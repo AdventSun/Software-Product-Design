@@ -30,9 +30,14 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "酒店日常订房管�
 
 演示订单保存在当前浏览器中。预览结束后，在终端按 `Ctrl+C` 停止服务。
 
-**发布界面原型到自己的服务器**时，先完成[一次性配置](部署/README.md)，再打开 [GitHub Actions → 发布界面原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/deploy-hotel.yml)，选择 `main` 和项目目录，填写网站端口后手动运行。新项目在 `项目名/界面原型/` 或其子目录下放置 `index.html`，配置好提交钩子后，项目菜单随提交更新。
+## 通过 GitHub Actions 自助部署
 
-**停止发布**时，先按[部署说明](部署/README.md#停止发布和恢复)升级服务器，再打开 [GitHub Actions → 停止发布界面原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/stop-prototype.yml)，选择 `main`、原项目和发布时使用的网站端口。停止后保留页面文件，重新发布即可恢复。
+共享服务器的访问 IP 为 `120.76.63.237`，仅开放 `8095`、`8096` 和 `8080` 三个网站端口，**最多同时部署 3 个原型站点**。每个站点占用一个端口，`8080` 仅供酒店双端使用。
+
+1. 打开 [GitHub Actions → 发布界面原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/deploy-hotel.yml)，点击 **Run workflow**，选择 `main` 分支和要发布的项目，填写空闲端口后运行。
+2. 更新已有站点时，选择原项目并填写原端口。若可用端口都已占用，请先通过 [GitHub Actions → 停止发布界面原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/stop-prototype.yml) 停止不再使用的站点，等端口释放后再部署。
+
+部署成功后，按所选端口访问 [8095 站点](http://120.76.63.237:8095/) 或 [8096 站点](http://120.76.63.237:8096/)。酒店双端部署在 `8080` 时，可分别打开[管理端](http://120.76.63.237:8080/admin/)和[客人端](http://120.76.63.237:8080/guest/)。停止与恢复步骤以及新增项目的方法见[部署说明](部署/README.md)。
 
 ## 在 Codex 中使用技能
 
