@@ -26,32 +26,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: 检查酒店双端页面，生成兼容包和小包
-        run: |
-          python3 酒店日常订房管理系统/部署/hotel.py pack > "$RUNNER_TEMP/hotel.zip"
-          python3 酒店日常订房管理系统/部署/hotel.py pack-xz > "$RUNNER_TEMP/hotel.zip.xz"
-          ls -lh "$RUNNER_TEMP/hotel.zip" "$RUNNER_TEMP/hotel.zip.xz"
+      - name: 检查并打包酒店双端页面
+        id: build
+        uses: ./.github/actions/build-hotel
 
-      - name: 通过 SSH 上传，检查两个入口
-        shell: bash
+      - name: 通过 SSH 上传并确认发布
+        uses: ./.github/actions/upload-hotel
+        with:
+          directory: ${{ steps.build.outputs.directory }}
         env:
           HOST: ${{ secrets.HOTEL_SSH_HOST }}
           PORT: ${{ vars.HOTEL_SSH_PORT || '22' }}
           SSH_KEY: ${{ secrets.HOTEL_SSH_KEY }}
           HOST_KEY: ${{ secrets.HOTEL_HOST_KEY }}
-        run: |
-          set -euo pipefail
-          : "${HOST:?请配置 HOTEL_SSH_HOST}" "${SSH_KEY:?请配置 HOTEL_SSH_KEY}" "${HOST_KEY:?请配置 HOTEL_HOST_KEY}"
-          umask 077
-          keydir=$(mktemp -d)
-          trap 'rm -f "$keydir/key" "$keydir/known_hosts"; rmdir "$keydir"' EXIT
-          printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$keydir/key"
-          printf 'hotel-server %s\n' "$HOST_KEY" > "$keydir/known_hosts"
-          unset SSH_KEY HOST_KEY
-          python3 -u 酒店日常订房管理系统/部署/upload.py "$RUNNER_TEMP/hotel.zip" \
-            ssh -T -p "$PORT" -i "$keydir/key" \
-            -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
-            -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
-            -o HostKeyAlias=hotel-server -o StrictHostKeyChecking=yes \
-            -o UserKnownHostsFile="$keydir/known_hosts" \
-            "hotel-deploy@$HOST" publish-hotel

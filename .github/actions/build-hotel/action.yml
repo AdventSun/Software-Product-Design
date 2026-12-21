@@ -1,0 +1,55 @@
+name: 打包酒店原型
+description: 校验管理端和客人端的页面清单，生成兼容 ZIP 和整包压缩的 XZ
+outputs:
+  directory:
+    description: 本次运行的发布包目录
+    value: ${{ steps.pack.outputs.directory }}
+
+runs:
+  using: composite
+  steps:
+    - name: 检查并打包酒店页面
+      id: pack
+      shell: bash
+      run: |
+        set -euo pipefail
+        source_root="$GITHUB_WORKSPACE/酒店日常订房管理系统/界面原型"
+        out=$(mktemp -d "$RUNNER_TEMP/hotel.XXXXXXXX")
+        mkdir -p "$out/site/admin" "$out/site/guest"
+        pages=()
+
+        collect_pages() {
+          local side=$1 source_dir=$2 name file
+          shift 2
+          for name in "$@"; do
+            file="$source_root/$source_dir/$name.html"
+            if [[ ! -f "$file" || -L "$file" || ! -s "$file" ]]; then
+              echo "::error::页面缺失、为空或为符号链接 $file"
+              exit 1
+            fi
+            if (( $(wc -c < "$file") > 16 * 1024 * 1024 )) ||
+               ! grep -Fq '<title>' "$file" ||
+               [[ ! $(tail -c 1024 "$file") =~ '</html>'[[:space:]]*$ ]]; then
+              echo "::error::页面不完整或超过 16 MiB $file"
+              exit 1
+            fi
+            cp "$file" "$out/site/$side/$name.html"
+            pages+=("$side/$name.html")
+          done
+        }
+
+        # 清单与服务器的接收规则保持一致，排除编辑器、验收资料和隐藏目录。
+        collect_pages admin 管理Web端/v1 index availability booking order-detail orders rooms settings
+        collect_pages guest 客人手机端/v2 index account booking-form booking-result change-dates \
+          order-detail orders room-detail stay-guide verify-phone
+
+        cd "$out/site"
+        # 旧接收程序读取逐页压缩的 ZIP。新版可跨页面压缩重复的内嵌脚本。
+        7z a -tzip -mm=LZMA -mx=5 -mmt=2 "$out/hotel.zip" "${pages[@]}" >/dev/null
+        zip -q -0 -X "$out/site.zip" "${pages[@]}"
+        xz -6 -T1 -c "$out/site.zip" > "$out/hotel.zip.xz"
+        7z t "$out/hotel.zip" >/dev/null
+        xz -t "$out/hotel.zip.xz"
+        echo "已校验并打包 ${#pages[@]} 个酒店原型页面"
+        ls -lh "$out/hotel.zip" "$out/hotel.zip.xz"
+        echo "directory=$out" >> "$GITHUB_OUTPUT"

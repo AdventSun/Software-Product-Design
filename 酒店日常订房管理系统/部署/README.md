@@ -9,11 +9,21 @@
 
 只发布 GitHub 上 `main` 分支的 17 个 HTML 页面。普通推送、合并以及双击原来的「原型编辑器」均不会触发部署。HTML 内含业务标注和演示数据，建议仅向评审人员开放。两端通过同一浏览器配置、同一协议、主机和端口下的 IndexedDB 共享订单，电脑和真实手机之间不会同步。请只使用虚拟信息。
 
-## 1. 在 Mac 准备部署密钥
+## 工作流结构
 
-以下示例使用 Ubuntu 22.04 或 24.04、系统 Nginx、Python 3 和 SSH。准备一个可以执行 sudo 的管理账号。GitHub 托管的运行器需要能通过 SSH 到达服务器。如果只有内网地址，需要先配置可达的运行器或私有网络。
+| 文件 | 负责的步骤 |
+| --- | --- |
+| [deploy-hotel.yml](../../.github/workflows/deploy-hotel.yml) | 手动触发、校验分支、配置环境和超时、按顺序调用两个本地 Action |
+| [build-hotel/action.yml](../../.github/actions/build-hotel/action.yml) | 按清单检查 HTML，用 7z、zip 和 xz 打包，输出本次构建的临时目录 |
+| [upload-hotel/action.yml](../../.github/actions/upload-hotel/action.yml) | 使用 Bash 和内嵌的 Node.js 代码选择压缩包、监控 SSH 传输并检查服务器回执 |
 
-在仓库根目录执行。将示例主机、端口和管理账号替换为实际值，后续 Mac 命令沿用这个终端。首次 SSH 连接时，通过服务器控制台核对主机指纹。
+两个 Action 在同一个 Ubuntu 运行器中执行。打包步骤通过 `steps.build.outputs.directory` 传递文件位置，只有上传步骤接收 SSH 密钥。GitHub 端无需安装 Python 依赖。服务器继续通过受限命令运行已安装的接收程序，负责验证文件、切换版本和回滚。**已经成功发布过的服务器无需重新初始化。**
+
+## 1. 首次安装时准备部署密钥和服务器接收程序
+
+以下示例使用 Ubuntu、系统 Nginx、Python 3 和 SSH。准备一个可以执行 sudo 的管理账号。GitHub 托管的运行器需要能通过 SSH 到达服务器。如果只有内网地址，需要先配置可达的运行器或私有网络。
+
+在完整克隆的仓库根目录执行。命令从 Git 历史提取[已验证的服务器接收程序](https://github.com/AdventSun/Software-Product-Design/blob/425ed7ad9279bea25b0e69454a5bd10ab6550fad/酒店日常订房管理系统/部署/hotel.py)，只在首次安装或升级服务器时需要。浅克隆缺少历史时可从链接下载原始文件。将示例主机、端口和管理账号替换为实际值，后续 Mac 命令沿用这个终端。首次 SSH 连接时，通过服务器控制台核对主机指纹。
 
 ```bash
 host=hotel.example.com
@@ -23,7 +33,9 @@ key="$HOME/.ssh/hotel_actions"
 mkdir -p "$HOME/.ssh"
 ssh-keygen -t ed25519 -N '' -C 'github-hotel' -f "$key"
 scp -P "$port" "$key.pub" "${admin}@${host}:hotel_actions.pub"
-scp -P "$port" 酒店日常订房管理系统/部署/hotel.py "${admin}@${host}:hotel.py"
+receiver=$(mktemp)
+git cat-file blob 9d9df3c8cb0c429af3107db41de179c1c2b0d4a2 > "$receiver" &&
+  scp -P "$port" "$receiver" "${admin}@${host}:hotel-prototype.py"
 ssh -p "$port" "$admin@$host"
 ```
 
@@ -38,7 +50,8 @@ sudo apt-get update
 sudo apt-get install -y nginx python3
 sudo useradd --create-home --user-group --shell /bin/bash hotel-deploy
 sudo install -d -o hotel-deploy -g hotel-deploy -m 755 /srv/hotel-prototype
-sudo install -m 644 hotel.py /usr/local/lib/hotel-prototype.py
+echo 'c2af9ea04b85e43954d139a474e1e90e2ae854f2f288754e39b4154423db99c6  hotel-prototype.py' | sha256sum -c - &&
+  sudo install -o root -g root -m 644 hotel-prototype.py /usr/local/lib/hotel-prototype.py
 sudo install -d -o root -g root -m 755 /home/hotel-deploy/.ssh
 printf 'restrict,command="/usr/bin/python3 -I /usr/local/lib/hotel-prototype.py publish" %s\n' \
   "$(cat hotel_actions.pub)" | sudo tee /home/hotel-deploy/.ssh/authorized_keys >/dev/null
@@ -87,18 +100,9 @@ gh variable set HOTEL_URL --repo "$repo" --body "$site"
 
 三个密钥属于 `hotel-demo` 环境，其中 `HOTEL_HOST_KEY` 是从可信管理连接取得的服务器主机公钥。SSH 端口为 22 时可以省略 `HOTEL_SSH_PORT`。只从网页触发时可以省略 `HOTEL_URL`，双击脚本需要从[仓库的 Actions Variables](https://github.com/AdventSun/Software-Product-Design/settings/variables/actions) 读取这个变量。
 
-## 4. 合并到 main，再双击发布
+## 4. 合并到 main，再手动发布
 
-在本地 `dev` 分支的仓库根目录执行，提交前检查暂存的文件。
-
-```bash
-git add .github/workflows/deploy-hotel.yml 酒店日常订房管理系统/部署 README.md
-git diff --cached --stat
-git commit -m "支持手动发布酒店双端原型"
-git push origin dev
-```
-
-在 GitHub [创建从 dev 到 main 的合并请求](https://github.com/AdventSun/Software-Product-Design/compare/main...dev)，检查变更并合并。工作流进入默认分支后才可[手动运行](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)。
+如果修改了原型或工作流，先把改动推送到 `dev`，在 GitHub [创建从 dev 到 main 的合并请求](https://github.com/AdventSun/Software-Product-Design/compare/main...dev)，检查变更并合并。工作流进入默认分支后才可[手动运行](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)。
 
 - **Mac** 在 Finder 双击 `发布并打开酒店原型.command`。终端会显示本次运行的链接，发布成功后自动打开双端。
 - **GitHub 网页** 进入 [Actions → 发布酒店原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/deploy-hotel.yml)，点击 **Run workflow**，选择 **main** 并运行。成功后手动访问两个网址。
@@ -108,11 +112,12 @@ git push origin dev
 
 合并后可直接从 `main` 新建一次运行。SSH 连接开始后，运行器最多等待 10 秒确认接收程序支持 XZ。没有收到声明时会自动发送兼容 ZIP。每次运行只上传一个文件，保留原有密钥、部署账号和 Nginx 配置。
 
-如需缩小传输量，把合并后的 [hotel.py](hotel.py) 上传到服务器。进入文件所在目录，确认文件来自已审核的提交，在没有发布任务运行时执行以下命令。服务器端只需更新这一个文件，无需安装 `upload.py`，也无需重新运行初始化脚本。
+若发布日志已显示 `发送 hotel.zip.xz`，无需升级。若仅支持 ZIP，按第 1 节提取接收程序并将其上传为 `hotel-prototype.py`。在没有发布任务运行时，进入服务器上文件所在目录，核对校验值后再替换。已经调整过本机校验端口或页面清单的服务器，需先对照现有配置。
 
 ```bash
-sudo install -o root -g root -m 0644 hotel.py /usr/local/lib/hotel-prototype.py.new &&
-sudo mv -T /usr/local/lib/hotel-prototype.py.new /usr/local/lib/hotel-prototype.py
+echo 'c2af9ea04b85e43954d139a474e1e90e2ae854f2f288754e39b4154423db99c6  hotel-prototype.py' | sha256sum -c - &&
+  sudo install -o root -g root -m 0644 hotel-prototype.py /usr/local/lib/hotel-prototype.py.new &&
+  sudo mv -T /usr/local/lib/hotel-prototype.py.new /usr/local/lib/hotel-prototype.py
 ```
 
 下一次发布若看到 `发送 hotel.zip.xz`，说明双方已启用整包压缩。接收程序同时兼容旧工作流发送的 ZIP。
@@ -130,4 +135,4 @@ sudo mv -T /usr/local/lib/hotel-prototype.py.new /usr/local/lib/hotel-prototype.
 | 返回的首页和发布内容不符 | 在服务器检查 `sudo nginx -t` 和 8080 对应的站点配置。接收程序用本机 HTTP 校验两个首页，失败时恢复旧版本，首次失败则撤销入口。 |
 | 流水线成功但浏览器打不开 | 检查 `HOTEL_URL`、域名解析、反向代理、证书及防火墙。本机检查不涵盖外网链路。 |
 
-以后修改现有 HTML，只需合并到 `main` 后再次手动发布。增删页面时同步更新 [hotel.py](hotel.py) 中的 `PAGES`，并把新版脚本重新安装到服务器的 `/usr/local/lib/hotel-prototype.py`。
+以后修改现有 HTML，只需合并到 `main` 后再次手动发布。增删页面时同步更新 [打包 Action](../../.github/actions/build-hotel/action.yml) 的 `collect_pages` 清单和服务器 `/usr/local/lib/hotel-prototype.py` 的 `PAGES`。

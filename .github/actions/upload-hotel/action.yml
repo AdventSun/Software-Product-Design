@@ -1,0 +1,102 @@
+name: 上传酒店原型
+description: 通过受限 SSH 命令传输一个发布包，并核对服务器的发布回执
+inputs:
+  directory:
+    description: 包含 hotel.zip 和 hotel.zip.xz 的打包目录
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: 上传并等待服务器验证双端首页
+      shell: bash
+      env:
+        PACKAGE_DIR: ${{ inputs.directory }}
+      run: |
+        set -euo pipefail
+        : "${HOST:?请配置 HOTEL_SSH_HOST}" "${SSH_KEY:?请配置 HOTEL_SSH_KEY}" "${HOST_KEY:?请配置 HOTEL_HOST_KEY}"
+        test -s "$PACKAGE_DIR/hotel.zip" && test -s "$PACKAGE_DIR/hotel.zip.xz" || {
+          echo "::error::缺少酒店发布包"
+          exit 1
+        }
+
+        umask 077
+        keydir=$(mktemp -d)
+        trap 'rm -f "$keydir/key" "$keydir/known_hosts"; rmdir "$keydir"' EXIT
+        printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$keydir/key"
+        printf 'hotel-server %s\n' "$HOST_KEY" > "$keydir/known_hosts"
+        unset SSH_KEY HOST_KEY
+
+        # 保持同一个 SSH 会话，先读取服务器声明，再通过标准输入发送选中的包。
+        node - -T -p "${PORT:-22}" -i "$keydir/key" \
+          -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+          -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+          -o HostKeyAlias=hotel-server -o StrictHostKeyChecking=yes \
+          -o UserKnownHostsFile="$keydir/known_hosts" \
+          "hotel-deploy@$HOST" publish-hotel <<'NODE'
+        const { spawn } = require('node:child_process');
+        const { createReadStream, statSync } = require('node:fs');
+        const { join } = require('node:path');
+        const { pipeline } = require('node:stream');
+
+        const ssh = spawn('ssh', process.argv.slice(2), { stdio: ['pipe', 'pipe', 'inherit'] });
+        let phase = 'hello';
+        let reply = '';
+        let progress;
+        let deadline = setTimeout(() => send('hotel.zip'), 10000);
+
+        function fail(reason) {
+          if (phase === 'failed') return;
+          phase = 'failed';
+          clearInterval(progress);
+          clearTimeout(deadline);
+          console.error('::error::发布失败，' + reason);
+          process.exitCode = 1;
+          ssh.kill('SIGKILL');
+        }
+
+        function send(name) {
+          clearTimeout(deadline);
+          phase = 'upload';
+          const file = join(process.env.PACKAGE_DIR, name);
+          const size = statSync(file).size;
+          console.log('发送 ' + name + '，共 ' + (size / 1048576).toFixed(2) + ' MiB');
+          const source = createReadStream(file);
+          deadline = setTimeout(() => fail('连续 180 秒无法继续写入 SSH'), 180000);
+          source.on('data', () => deadline.refresh());
+          progress = setInterval(() => {
+            const percent = (100 * ssh.stdin.bytesWritten / size).toFixed(1);
+            console.log('已交给本地 SSH 客户端 ' + percent + '%');
+          }, 15000);
+
+          pipeline(source, ssh.stdin, error => {
+            if (error) return fail('传输中断，' + error.message);
+            if (phase !== 'upload') return;
+            clearInterval(progress);
+            clearTimeout(deadline);
+            phase = 'receipt';
+            console.log('已交给本地 SSH 客户端 100%，等待服务器校验。');
+            deadline = setTimeout(() => fail('等待服务器回执超过 300 秒'), 300000);
+          });
+        }
+
+        ssh.on('error', error => fail(error.message));
+        ssh.stdout.setEncoding('utf8');
+        ssh.stdout.on('data', text => {
+          reply += text;
+          if (phase !== 'hello' || !reply.includes('\n')) return;
+          if (!reply.startsWith('HOTEL-XZ-1\n')) return fail('服务器声明异常，已停止发送');
+          reply = reply.slice('HOTEL-XZ-1\n'.length);
+          send('hotel.zip.xz');
+        });
+        ssh.on('close', (code, signal) => {
+          clearTimeout(deadline);
+          clearInterval(progress);
+          if (phase === 'failed') return;
+          if (code !== 0) return fail('SSH 或接收程序异常退出，' + (signal || code));
+          if (phase !== 'receipt' || !reply.includes('酒店原型发布成功')) {
+            return fail('没有收到服务器的发布成功回执');
+          }
+          console.log(reply.trim());
+        });
+        NODE
