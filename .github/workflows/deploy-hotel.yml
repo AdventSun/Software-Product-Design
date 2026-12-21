@@ -13,7 +13,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     environment: hotel-demo
     steps:
       - name: 仅允许发布 main 分支
@@ -26,8 +26,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: 检查并打包酒店管理端和客人端
-        run: python3 酒店日常订房管理系统/部署/hotel.py pack > "$RUNNER_TEMP/hotel.zip"
+      - name: 检查酒店双端页面，生成兼容包和小包
+        run: |
+          python3 酒店日常订房管理系统/部署/hotel.py pack > "$RUNNER_TEMP/hotel.zip"
+          python3 酒店日常订房管理系统/部署/hotel.py pack-xz > "$RUNNER_TEMP/hotel.zip.xz"
+          ls -lh "$RUNNER_TEMP/hotel.zip" "$RUNNER_TEMP/hotel.zip.xz"
 
       - name: 通过 SSH 上传，检查两个入口
         shell: bash
@@ -45,8 +48,10 @@ jobs:
           printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$keydir/key"
           printf 'hotel-server %s\n' "$HOST_KEY" > "$keydir/known_hosts"
           unset SSH_KEY HOST_KEY
-          ssh -T -p "$PORT" -i "$keydir/key" \
+          python3 -u 酒店日常订房管理系统/部署/upload.py "$RUNNER_TEMP/hotel.zip" \
+            ssh -T -p "$PORT" -i "$keydir/key" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+            -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
             -o HostKeyAlias=hotel-server -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="$keydir/known_hosts" \
-            "hotel-deploy@$HOST" publish-hotel < "$RUNNER_TEMP/hotel.zip"
+            "hotel-deploy@$HOST" publish-hotel

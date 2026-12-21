@@ -1,6 +1,6 @@
 # 手动发布酒店原型
 
-配置一次后，在 Mac 的 Finder 中双击 [发布并打开酒店原型.command](发布并打开酒店原型.command)。脚本触发 [GitHub Actions](../../.github/workflows/deploy-hotel.yml)，等待本次运行成功，然后打开两个浏览器标签页。平常只看原型，直接打开下表的网址即可。
+配置一次后，进入 [Actions → 发布酒店原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/deploy-hotel.yml)，点击 **Run workflow** 并选择 `main`。也可以在 Mac 的 Finder 中双击 [发布并打开酒店原型.command](发布并打开酒店原型.command)，脚本会等待本次运行成功并打开两个标签页。平常只看原型，直接打开下表的网址即可。
 
 | 入口 | 源目录 | 访问地址示例 |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ gh variable set HOTEL_SSH_PORT --repo "$repo" --body "$port"
 gh variable set HOTEL_URL --repo "$repo" --body "$site"
 ```
 
-三个密钥属于 `hotel-demo` 环境，其中 `HOTEL_HOST_KEY` 是从可信管理连接取得的服务器主机公钥。两个变量放在[仓库的 Actions Variables](https://github.com/AdventSun/Software-Product-Design/settings/variables/actions) 下，便于 Mac 脚本读取 `HOTEL_URL`。如果 SSH 端口为 22，可以省略 `HOTEL_SSH_PORT`。
+三个密钥属于 `hotel-demo` 环境，其中 `HOTEL_HOST_KEY` 是从可信管理连接取得的服务器主机公钥。SSH 端口为 22 时可以省略 `HOTEL_SSH_PORT`。只从网页触发时可以省略 `HOTEL_URL`，双击脚本需要从[仓库的 Actions Variables](https://github.com/AdventSun/Software-Product-Design/settings/variables/actions) 读取这个变量。
 
 ## 4. 合并到 main，再双击发布
 
@@ -104,13 +104,30 @@ git push origin dev
 - **GitHub 网页** 进入 [Actions → 发布酒店原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/deploy-hotel.yml)，点击 **Run workflow**，选择 **main** 并运行。成功后手动访问两个网址。
 - **验证联动** 在管理端用 `13800000001` 代客订房，在同一浏览器的客人端用该号码和演示验证码登录，核对订单号。
 
+## 已安装旧版接收程序的服务器
+
+合并后可直接从 `main` 新建一次运行。SSH 连接开始后，运行器最多等待 10 秒确认接收程序支持 XZ。没有收到声明时会自动发送兼容 ZIP。每次运行只上传一个文件，保留原有密钥、部署账号和 Nginx 配置。
+
+如需缩小传输量，把合并后的 [hotel.py](hotel.py) 上传到服务器。进入文件所在目录，确认文件来自已审核的提交，在没有发布任务运行时执行以下命令。服务器端只需更新这一个文件，无需安装 `upload.py`，也无需重新运行初始化脚本。
+
+```bash
+sudo install -o root -g root -m 0644 hotel.py /usr/local/lib/hotel-prototype.py.new &&
+sudo mv -T /usr/local/lib/hotel-prototype.py.new /usr/local/lib/hotel-prototype.py
+```
+
+下一次发布若看到 `发送 hotel.zip.xz`，说明双方已启用整包压缩。接收程序同时兼容旧工作流发送的 ZIP。
+
 ## 发布失败时
+
+工作流总时限为 30 分钟。发送期间每约 15 秒显示本地写入 SSH 的进度。100% 表示数据已交给 SSH，只有收到服务器的成功回执才能确认发布。新版接收程序还会输出实际收到的字节数和两个入口的校验进度。
 
 | 现象 | 检查项 |
 | --- | --- |
 | 找不到工作流或无法运行 | 检查默认分支中的工作流、Actions 开关、当前账号的写权限和 `gh auth status`。 |
 | SSH 超时或主机校验失败 | 检查运行器能否连接 SSH 端口、地址和主机公钥。主机密钥变更后先核实原因，再更新 `HOTEL_HOST_KEY`。 |
+| 连续 180 秒无法写入 SSH | 先查看服务器 SSH 日志和接收进程。若日志已有 `Accepted publickey`，已通过认证。检查链路与接收程序，慢链路优先升级接收程序。 |
+| 等待发布回执超过 300 秒 | 检查服务器日志、`/srv/hotel-prototype/current` 及两个入口。仅有空文件 `publish.lock` 无法判断锁是否被占用，无需删除它。 |
 | 返回的首页和发布内容不符 | 在服务器检查 `sudo nginx -t` 和 8080 对应的站点配置。接收程序用本机 HTTP 校验两个首页，失败时恢复旧版本，首次失败则撤销入口。 |
 | 流水线成功但浏览器打不开 | 检查 `HOTEL_URL`、域名解析、反向代理、证书及防火墙。本机检查不涵盖外网链路。 |
 
-以后修改现有 HTML，只需合并到 `main` 后再次双击。增删页面时同步更新 [hotel.py](hotel.py) 中的 `PAGES`，并把新版脚本重新安装到服务器的 `/usr/local/lib/hotel-prototype.py`。更改部署逻辑时也需同步服务器脚本。
+以后修改现有 HTML，只需合并到 `main` 后再次手动发布。增删页面时同步更新 [hotel.py](hotel.py) 中的 `PAGES`，并把新版脚本重新安装到服务器的 `/usr/local/lib/hotel-prototype.py`。
