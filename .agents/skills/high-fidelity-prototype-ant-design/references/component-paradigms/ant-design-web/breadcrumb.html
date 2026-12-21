@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>Breadcrumb 面包屑 · Ant Design Web</title>
+  <style>
+    :root {
+      --action-default: #376FE6;
+      --action-hover: #2F64D8;
+      --action-pressed: #2859C5;
+      --link: #2F64D8;
+      --link-hover: #2859C5;
+      --selection: #F3F7FF;
+      --selection-hover: #E7EFFF;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --shadow: 0 6px 20px rgba(16, 24, 40, .10);
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius-module: 6px;
+      --radius-control: 4px;
+      --radius-overlay: 10px;
+      --motion-fast: 120ms;
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); }
+    body { margin: 0; background: var(--canvas); font-size: 14px; line-height: 1.5715; }
+    a, button { font: inherit; letter-spacing: 0; }
+    .page { width: min(1200px, calc(100% - 48px)); margin: 24px auto 40px; }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .page-header h1 { margin: 0 0 2px; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .version { flex: none; color: var(--text-supporting); font-size: 12px; line-height: 20px; }
+    .module { margin-top: 16px; overflow: visible; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--surface); }
+    .module-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .module-head h2 { margin: 0; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .module-head span { color: var(--text-secondary); font-size: 12px; line-height: 20px; text-align: right; }
+    .specimen-row { min-height: 92px; display: grid; grid-template-columns: 176px minmax(0, 1fr); border-bottom: 1px solid var(--divider); }
+    .specimen-row:last-child { border-bottom: 0; }
+    .row-copy { padding: 16px; border-right: 1px solid var(--divider); }
+    .row-copy strong { display: block; margin-bottom: 2px; color: var(--text-strong); line-height: 22px; font-weight: 600; }
+    .row-copy span { color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .row-stage { min-width: 0; display: flex; align-items: center; gap: 24px; padding: 16px 20px; flex-wrap: wrap; }
+    .row-stage.vertical { align-items: stretch; flex-direction: column; justify-content: center; gap: 12px; }
+    .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel { min-width: 0; min-height: 224px; padding: 16px; }
+    .panel + .panel { border-left: 1px solid var(--divider); }
+    .panel-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .panel-title strong { color: var(--text-strong); line-height: 22px; font-weight: 600; }
+    .panel-title span { color: var(--text-secondary); font-size: 12px; line-height: 20px; text-align: right; }
+    .sample-stack { display: grid; gap: 16px; }
+    .sample-line { min-width: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: 12px; }
+    .sample-label { color: var(--text-supporting); font-size: 12px; line-height: 22px; }
+    .stage-box { min-width: 0; padding: 18px; border: 1px solid var(--divider); border-radius: var(--radius-control); background: var(--surface-subtle); }
+    .ant-breadcrumb { min-width: 0; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+    .ant-breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .ant-breadcrumb-item { min-width: 0; }
+    .ant-breadcrumb-link { min-width:24px; min-height: 24px; display: inline-flex; align-items: center; justify-content:center; gap: 4px; margin-inline: -4px; padding-inline: 4px; border-radius: var(--radius-control); color: var(--text-secondary); text-decoration: none; white-space: nowrap; }
+    a.ant-breadcrumb-link:hover, .ant-breadcrumb-overlay-link:hover { background: var(--selection); color: var(--link); }
+    a.ant-breadcrumb-link:active, .ant-breadcrumb-overlay-link:active { background: var(--selection-hover); color: var(--link-hover); }
+    a.ant-breadcrumb-link:focus-visible, .ant-breadcrumb-overlay-link:focus-visible { background: var(--surface); color: var(--link); outline: 0; box-shadow: 0 0 0 2px var(--focus-ring); }
+    .ant-breadcrumb-link[aria-current="page"] { color: var(--text-strong); cursor: default; }
+    .ant-breadcrumb-separator { margin-inline: 8px; color: var(--text-supporting); white-space: nowrap; }
+    .ant-breadcrumb-icon { width: 14px; height: 14px; display: inline-grid; flex: none; place-items: center; color: currentColor; }
+    .ant-breadcrumb-icon svg { width: 14px; height: 14px; display: block; fill: currentColor; }
+    .ant-breadcrumb-overlay-wrap { position: relative; display: inline-flex; }
+    .ant-breadcrumb-overlay-link { min-height: 24px; display: inline-flex; align-items: center; gap: 4px; margin-inline: -4px; padding: 0 4px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; }
+    .ant-breadcrumb-dropdown-icon { width: 16px; height: 16px; display: inline-grid; place-items: center; color: var(--text-supporting); transition: transform var(--motion-fast) ease; }
+    .ant-breadcrumb-dropdown-icon svg { display: block; width: 16px; height: 16px; }
+    .ant-breadcrumb-overlay-link[aria-expanded="true"] .ant-breadcrumb-dropdown-icon { transform: rotate(180deg); }
+    .ant-dropdown { position: absolute; z-index: 60; inset-block-start: calc(100% + 6px); inset-inline-start: -4px; min-width: 168px; margin: 0; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-overlay); background: var(--surface); box-shadow: var(--shadow); list-style: none; }
+    .ant-dropdown[hidden] { display: none; }
+    .ant-dropdown li { margin: 0; padding: 0; list-style: none; }
+    .ant-dropdown-menu-item { width: 100%; min-height: 32px; display: flex; align-items: center; padding: 5px 10px; border: 0; border-radius: var(--radius-control); background: var(--surface); color: var(--text); text-align: start; text-decoration: none; cursor: pointer; }
+    .ant-dropdown-menu-item:hover { background: var(--selection); color: var(--link); }
+    .ant-dropdown-menu-item:active { background: var(--selection-hover); color: var(--link-hover); }
+    .ant-dropdown-menu-item:focus-visible { background: var(--surface); color: var(--link); outline: 0; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+    .ant-breadcrumb-rtl { direction: rtl; }
+    .state-line { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--divider); border-radius: var(--radius-module); background: var(--surface-subtle); }
+    .state-cell { min-width: 0; min-height: 82px; display: grid; align-content: center; gap: 6px; padding: 12px 16px; border-right: 1px solid var(--divider); }
+    .state-cell:last-child { border-right: 0; }
+    .state-cell > span { color: var(--text-supporting); font-size: 12px; }
+    .state-cell > .focus-demo { width: fit-content; background: var(--surface); color: var(--link); box-shadow: 0 0 0 2px var(--focus-ring); pointer-events: none; }
+    .feedback { min-height: 20px; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .long-stage { width: min(720px, 100%); }
+    .long-stage .ant-breadcrumb-item { flex: none; max-width: 100%; }
+    .long-stage .ant-breadcrumb-link { max-width: 100%; margin-inline: 0; white-space: normal; overflow-wrap: anywhere; }
+    .boundary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .boundary { min-height: 82px; padding: 14px 16px; border-right: 1px solid var(--divider); }
+    .boundary:last-child { border-right: 0; }
+    .boundary strong { display: block; margin-bottom: 2px; font-size: 12px; line-height: 20px; }
+    .boundary span { color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+      .panel + .panel { border-left: 0; border-top: 1px solid var(--divider); }
+      .boundary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .boundary:nth-child(2) { border-right: 0; }
+      .boundary:nth-child(-n+2) { border-bottom: 1px solid var(--divider); }
+    }
+    @media (max-width: 640px) {
+      .page { width: calc(100% - 24px); margin-top: 16px; }
+      .page-header { display: block; }
+      .version { margin-top: 8px; }
+      .module-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .module-head span { text-align: left; }
+      .specimen-row { grid-template-columns: 1fr; }
+      .row-copy { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .row-stage { padding: 16px; }
+      .sample-line { grid-template-columns: 1fr; gap: 4px; }
+      .state-line, .boundary-grid { grid-template-columns: 1fr; }
+      .state-cell, .boundary { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .state-cell:last-child, .boundary:last-child { border-bottom: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-breadcrumb-paradigm data-ant-component="Breadcrumb" data-component="breadcrumb" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="navigation-hierarchy" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-header">
+      <div>
+        <h1>Breadcrumb 面包屑</h1>
+        <p>明确当前位置并返回上级；当前页不重复链接，菜单只收纳相关层级入口。</p>
+      </div>
+      <div class="version">Ant Design Web 6.6.1 · Web D</div>
+    </header>
+
+    <section class="module">
+      <div class="module-head"><h2>基础层级</h2><span>层级超过两级时使用；前序项可返回，末项表示当前页</span></div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>二级路径</strong><span>只保留必要的上级入口</span></div>
+        <div class="row-stage">
+          <nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="客户详情路径"><ol>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#customers" data-demo-link>客户管理</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">客户详情</span></li>
+          </ol></nav>
+        </div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>三级路径</strong><span>适合列表进入详情</span></div>
+        <div class="row-stage">
+          <nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="订单详情路径"><ol>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#workspace" data-demo-link>工作台</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#orders" data-demo-link>订单管理</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">订单详情</span></li>
+          </ol></nav>
+        </div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>四级路径</strong><span>名称简短，避免重复页面标题</span></div>
+        <div class="row-stage vertical">
+          <nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="商品编辑路径"><ol>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#workspace" data-demo-link>工作台</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#catalog" data-demo-link>商品中心</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#products" data-demo-link>商品列表</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">编辑商品</span></li>
+          </ol></nav>
+          <div class="feedback" data-navigation-feedback>当前：编辑商品</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="split">
+        <article class="panel">
+          <div class="panel-title"><strong>图标与文字</strong><span>图标 14px，图文间距 4px</span></div>
+          <div class="sample-stack">
+            <div class="sample-line"><span class="sample-label">首页图标</span><nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="图标路径"><ol>
+              <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#home" aria-label="首页" data-demo-link><span class="ant-breadcrumb-icon" aria-hidden="true"><svg viewBox="0 0 1024 1024"><path d="M946 505 560 119a68 68 0 0 0-96 0L78 505a64 64 0 0 0 45 109h43v326h692V614h43a64 64 0 0 0 45-109ZM568 868H456V664h112v204Zm218 0H632V640a40 40 0 0 0-40-40H432a40 40 0 0 0-40 40v228H238V542h-96l370-370 370 370h-96v326Z"/></svg></span></a></li>
+              <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">数据概览</span></li>
+            </ol></nav></div>
+            <div class="sample-line"><span class="sample-label">图文组合</span><nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="成员路径"><ol>
+              <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#team" data-demo-link><span class="ant-breadcrumb-icon" aria-hidden="true"><svg viewBox="0 0 1024 1024"><path d="M512 112a208 208 0 1 0 0 416 208 208 0 0 0 0-416Zm0 344a136 136 0 1 1 0-272 136 136 0 0 1 0 272Zm0 120c-196 0-356 120-356 268v68h72v-68c0-102 127-196 284-196s284 94 284 196v68h72v-68c0-148-160-268-356-268Z"/></svg></span><span>成员管理</span></a></li>
+              <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">成员详情</span></li>
+            </ol></nav></div>
+            <div class="sample-line"><span class="sample-label">纯文字</span><nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="知识库路径"><ol>
+              <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#knowledge" data-demo-link>知识库</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#guides" data-demo-link>使用指南</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">权限设置</span></li>
+            </ol></nav></div>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-title"><strong>分隔符</strong><span>同一条路径保持一种节奏</span></div>
+          <div class="sample-stack">
+            <div class="sample-line"><span class="sample-label">默认</span><nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="默认分隔路径"><ol><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#content" data-demo-link>内容管理</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#articles" data-demo-link>文章列表</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">文章详情</span></li></ol></nav></div>
+            <div class="sample-line"><span class="sample-label">箭头</span><nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="箭头分隔路径"><ol><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#projects" data-demo-link>项目</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">&gt;</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#iterations" data-demo-link>迭代计划</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">&gt;</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">任务详情</span></li></ol></nav></div>
+            <div class="sample-line"><span class="sample-label">独立分隔</span><nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="独立分隔路径"><ol><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link">位置</span></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">:</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#regions" data-demo-link>华东区域</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">上海站点</span></li></ol></nav></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="module-head"><h2>快捷菜单与交互状态</h2><span>菜单属于中间层级；Escape 关闭后焦点返回触发项</span></div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>层级菜单</strong><span>快速切换相关栏目</span></div>
+        <div class="row-stage vertical">
+          <nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="带快捷菜单的路径"><ol>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#workspace" data-demo-link>工作台</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><span data-ant-component="Dropdown+Menu" class="ant-breadcrumb-overlay-wrap" data-menu-wrap data-feedback-menu>
+              <button class="ant-breadcrumb-overlay-link" type="button" aria-haspopup="menu" aria-expanded="false" data-menu-trigger><span>客户运营</span><span class="ant-breadcrumb-dropdown-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+              <ul class="ant-dropdown" role="menu" hidden data-menu>
+                <li role="none"><button data-ant-component="Menu.Item" class="ant-dropdown-menu-item" type="button" role="menuitem" data-menu-item>客户分群</button></li>
+                <li role="none"><button data-ant-component="Menu.Item" class="ant-dropdown-menu-item" type="button" role="menuitem" data-menu-item>营销活动</button></li>
+                <li role="none"><button data-ant-component="Menu.Item" class="ant-dropdown-menu-item" type="button" role="menuitem" data-menu-item>触达记录</button></li>
+              </ul>
+            </span></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">营销活动</span></li>
+          </ol></nav>
+          <div class="feedback" aria-live="polite" data-menu-feedback>菜单已关闭</div>
+        </div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>链接与当前项</strong><span>状态清晰但不改变布局</span></div>
+        <div class="row-stage">
+          <div class="state-line">
+            <div class="state-cell"><span>默认链接</span><a class="ant-breadcrumb-link" href="#orders" data-demo-link>订单管理</a></div>
+            <div class="state-cell"><span>键盘焦点</span><span class="ant-breadcrumb-link focus-demo" aria-label="客户列表键盘焦点示例">客户列表</span></div>
+            <div class="state-cell"><span>当前页面</span><span class="ant-breadcrumb-link" aria-current="page">订单详情</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="module-head"><h2>动态路径、长路径与方向</h2><span>参数显示真实值；长路径自然换行；RTL 只改变逻辑方向</span></div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>动态参数</strong><span>标题和路径使用解析后的业务值</span></div>
+        <div class="row-stage">
+          <nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="动态客户路径"><ol><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#customers" data-demo-link>客户</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#customer-1024" data-demo-link>客户 1024</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">合同记录</span></li></ol></nav>
+        </div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>长路径换行</strong><span>保持完整层级，不产生整页横向滚动</span></div>
+        <div class="row-stage">
+          <div class="stage-box long-stage"><nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="长路径"><ol><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#workspace" data-demo-link>工作台</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#supply" data-demo-link>供应链协同</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#supplier" data-demo-link>供应商绩效管理</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">季度履约评估详情</span></li></ol></nav></div>
+        </div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>深层路径收敛</strong><span>保留首级和当前两级，中间层从菜单查看</span></div>
+        <div class="row-stage">
+          <nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb" aria-label="收敛的深层路径"><ol>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#workspace" data-demo-link>工作台</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><span data-ant-component="Dropdown+Menu" class="ant-breadcrumb-overlay-wrap" data-menu-wrap>
+              <button class="ant-breadcrumb-overlay-link" type="button" aria-label="展开隐藏层级" aria-haspopup="menu" aria-expanded="false" data-menu-trigger><span>···</span><span class="ant-breadcrumb-dropdown-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+              <ul class="ant-dropdown" role="menu" hidden data-menu>
+                <li role="none"><button data-ant-component="Menu.Item" class="ant-dropdown-menu-item" type="button" role="menuitem" data-menu-item>商品中心</button></li>
+                <li role="none"><button data-ant-component="Menu.Item" class="ant-dropdown-menu-item" type="button" role="menuitem" data-menu-item>分类管理</button></li>
+                <li role="none"><button data-ant-component="Menu.Item" class="ant-dropdown-menu-item" type="button" role="menuitem" data-menu-item>商品列表</button></li>
+              </ul>
+            </span></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#product" data-demo-link>商品详情</a></li>
+            <li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li>
+            <li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">编辑价格</span></li>
+          </ol></nav>
+        </div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>RTL</strong><span>数据顺序不反排，间距使用逻辑属性</span></div>
+        <div class="row-stage">
+          <nav data-ant-component="Breadcrumb" data-ant-semantic="root" class="ant-breadcrumb ant-breadcrumb-rtl" dir="rtl" aria-label="RTL 路径"><ol><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#home" data-demo-link>الرئيسية</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="#orders" data-demo-link>الطلبات</a></li><li data-ant-semantic="separator" class="ant-breadcrumb-separator" aria-hidden="true">/</li><li data-ant-semantic="item" class="ant-breadcrumb-item"><span class="ant-breadcrumb-link" aria-current="page">تفاصيل الطلب</span></li></ol></nav>
+        </div>
+      </div>
+      <div class="boundary-grid">
+        <div class="boundary"><strong>适用</strong><span>页面层级超过两级，需要定位或返回上级。</span></div>
+        <div class="boundary"><strong>当前项</strong><span>末项使用普通文本，不链接自身。</span></div>
+        <div class="boundary"><strong>菜单</strong><span>只收纳当前层级相关的同级或子级入口。</span></div>
+        <div class="boundary"><strong>避免</strong><span>不替代左侧导航、系统页签或页面标题。</span></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const menuGroups = Array.from(document.querySelectorAll('[data-menu-wrap]')).map((wrap) => ({
+        wrap,
+        trigger: wrap.querySelector('[data-menu-trigger]'),
+        menu: wrap.querySelector('[data-menu]'),
+        items: Array.from(wrap.querySelectorAll('[data-menu-item]'))
+      }));
+      const menuFeedback = document.querySelector('[data-menu-feedback]');
+      const navigationFeedback = document.querySelector('[data-navigation-feedback]');
+
+      function setMenuOpen(group, open, focusFirst = false) {
+        menuGroups.forEach((item) => {
+          const isCurrent = item === group && open;
+          item.menu.hidden = !isCurrent;
+          item.trigger.setAttribute('aria-expanded', String(isCurrent));
+        });
+        if (group.wrap.hasAttribute('data-feedback-menu')) menuFeedback.textContent = open ? '菜单已打开' : '菜单已关闭';
+        if (open && focusFirst) group.items[0]?.focus();
+      }
+
+      menuGroups.forEach((group) => {
+        group.trigger.addEventListener('click', () => setMenuOpen(group, group.menu.hidden));
+        group.trigger.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            setMenuOpen(group, true, true);
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            setMenuOpen(group, false);
+            group.trigger.focus();
+          }
+        });
+        group.menu.addEventListener('keydown', (event) => {
+          const current = group.items.indexOf(document.activeElement);
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            if (event.key === 'Home') group.items[0]?.focus();
+            else if (event.key === 'End') group.items.at(-1)?.focus();
+            else {
+              const step = event.key === 'ArrowDown' ? 1 : -1;
+              group.items[(current + step + group.items.length) % group.items.length].focus();
+            }
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            setMenuOpen(group, false);
+            group.trigger.focus();
+          } else if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            document.activeElement?.click();
+          }
+        });
+        group.items.forEach((item) => item.addEventListener('click', () => {
+          setMenuOpen(group, false);
+          if (group.wrap.hasAttribute('data-feedback-menu')) menuFeedback.textContent = `已选择：${item.textContent.trim()}`;
+          group.trigger.focus();
+        }));
+      });
+
+      document.addEventListener('click', (event) => {
+        const active = menuGroups.find((group) => !group.menu.hidden);
+        if (active && !active.wrap.contains(event.target)) setMenuOpen(active, false);
+      });
+      document.addEventListener('focusin', (event) => {
+        const active = menuGroups.find((group) => !group.menu.hidden);
+        if (active && !active.wrap.contains(event.target)) setMenuOpen(active, false);
+      });
+
+      document.querySelectorAll('[data-demo-link]').forEach((link) => link.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (navigationFeedback) navigationFeedback.textContent = `返回：${link.textContent.trim()}`;
+      }));
+    })();
+  </script>
+</body>
+</html>

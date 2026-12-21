@@ -1,0 +1,309 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.select",
+  "name": "Select 选择器",
+  "platform": "web",
+  "family": "data-entry",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "single",
+    "searchable",
+    "show-search-object",
+    "multiple",
+    "tags",
+    "max-count",
+    "label-in-value",
+    "opt-group",
+    "complex-option",
+    "large",
+    "medium",
+    "small",
+    "outlined",
+    "filled",
+    "borderless",
+    "underlined",
+    "default",
+    "hover",
+    "focus-visible",
+    "open",
+    "selected",
+    "loading",
+    "empty",
+    "disabled",
+    "error",
+    "warning",
+    "placement",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "category": "数据录入",
+  "purpose": "在有限空间中从较多候选项完成单选、多选、搜索或标签录入。",
+  "selection_boundary": [
+    {
+      "condition": "2-5 个短选项需要平铺比较",
+      "use": "Radio 或 Segmented"
+    },
+    {
+      "condition": "候选项较多且无需展示层级",
+      "use": "Select"
+    },
+    {
+      "condition": "存在省市区或分类层级",
+      "use": "Cascader 或 TreeSelect"
+    },
+    {
+      "condition": "自由输入为主、候选建议为辅",
+      "use": "AutoComplete"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "selector",
+      "required": true,
+      "rule": "承载值、占位符、标签和输入，控制尺寸、状态与变体。"
+    },
+    {
+      "part": "input",
+      "required": true,
+      "rule": "可搜索、Multiple 与 Tags 模式接收输入并承担键盘焦点。"
+    },
+    {
+      "part": "suffix",
+      "required": true,
+      "rule": "默认显示下箭头；Loading 时替换为加载反馈；不承担额外业务操作。"
+    },
+    {
+      "part": "clear",
+      "required": false,
+      "rule": "有值且可清除时在悬停或聚焦路径中出现，不与 suffix 重叠。"
+    },
+    {
+      "part": "popup",
+      "required": true,
+      "rule": "包含 listbox、option、group、empty 或 loading；仅候选列表允许局部滚动。"
+    }
+  ],
+  "tokens": {
+    "source": "../../design-system-contract.json",
+    "font_size_px": 14,
+    "line_height_px": 22,
+    "height_large_px": 40,
+    "height_default": "#/platforms/web/control_height_px/standard",
+    "height_compact": "#/platforms/web/control_height_px/compact",
+    "radius": "#/shared/radius/small",
+    "popup_gap_px": 4,
+    "option_height_px": 32,
+    "popup_max_height_px": 192,
+    "default_state": "#/shared/control_states/default",
+    "hover_state": "#/shared/control_states/hover",
+    "focus_state": "#/shared/control_states/focus",
+    "disabled_state": "#/shared/control_states/disabled",
+    "error_state": "#/shared/control_states/error",
+    "warning_color": "#/shared/semantic_colors/warning",
+    "warning_text": "#/shared/semantic_text_colors/warning",
+    "selected_option_bg": "#/shared/interaction_roles/selection_surface",
+    "selected_option_border": "#/shared/interaction_roles/selection_border",
+    "multiple_item_bg": "#/shared/surfaces/sunken",
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module",
+    "popup_radius": "#/shared/radius/overlay",
+    "popup_elevation": "#/shared/elevation/overlay"
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "listHeight_default_px": 256,
+    "showSearch_optionFilterProp_default": "value",
+    "popup_placement_default": "bottomLeft",
+    "semantic_dom": [
+      "root",
+      "prefix",
+      "suffix",
+      "input",
+      "placeholder",
+      "content",
+      "item",
+      "itemContent",
+      "itemRemove",
+      "clear",
+      "popup.root",
+      "popup.listItem",
+      "popup.list"
+    ]
+  },
+  "application_override": {
+    "listHeight_px": 192,
+    "search_matches": [
+      "label",
+      "configured_search_field"
+    ],
+    "basis": "Web D 组件范式的紧凑选项边界；仅候选列表局部滚动，保留官方 256px 默认记录。"
+  },
+  "sizes": [
+    {
+      "name": "large",
+      "height_px": 40,
+      "use_when": "宽松表单、重点筛选或低密度录入区"
+    },
+    {
+      "name": "default",
+      "height_px": 32,
+      "use_when": "Web D 常规表单、工具栏和筛选区"
+    },
+    {
+      "name": "small",
+      "height_px": 28,
+      "use_when": "紧凑表格工具栏和次级筛选"
+    }
+  ],
+  "modes": [
+    {
+      "name": "single",
+      "rule": "选择一项后关闭 popup；再次打开时当前项保持选中。"
+    },
+    {
+      "name": "searchable",
+      "rule": "搜索匹配用户可见 label 或明确配置的业务字段，不默认匹配内部 value。"
+    },
+    {
+      "name": "multiple",
+      "rule": "只接受 options 中存在的值；选中后 popup 保持打开；标签支持删除和空输入退格删除末项。"
+    },
+    {
+      "name": "tags",
+      "rule": "允许 Enter 或 tokenSeparators 创建自由值；去除空白和重复，不创建与 disabled option 同名的值。"
+    }
+  ],
+  "variants": [
+    {
+      "name": "outlined",
+      "rule": "默认变体，适合绝大多数表单和筛选。"
+    },
+    {
+      "name": "filled",
+      "rule": "用于浅灰内容区中的弱层级录入，不与错误或警告状态冲突。"
+    },
+    {
+      "name": "borderless",
+      "rule": "仅在外层容器已提供边界时使用。"
+    },
+    {
+      "name": "underlined",
+      "rule": "用于极简行式录入，不用于密集表格内联编辑。"
+    }
+  ],
+  "states": [
+    {
+      "name": "default",
+      "visual": "使用唯一合同的白色模块表面与默认控件边界。"
+    },
+    {
+      "name": "hover",
+      "visual": "只增强为中性 Hover 边界，不显示主色边框或焦点环。"
+    },
+    {
+      "name": "focus-open",
+      "visual": "唯一合同的主色边框与 2px 柔和焦点环；箭头翻转，不出现双重 Outline。"
+    },
+    {
+      "name": "selected",
+      "visual": "单选显示 label；多选显示可删除 Tag；Popup 项使用浅蓝底与勾选标记。"
+    },
+    {
+      "name": "loading",
+      "visual": "Suffix 显示加载反馈，Popup 显示正在加载，不接受选择。"
+    },
+    {
+      "name": "empty",
+      "visual": "说明暂无匹配项并给出调整关键词的下一步。"
+    },
+    {
+      "name": "disabled",
+      "visual": "弱化文字和背景，同时禁止鼠标、键盘和清除。"
+    },
+    {
+      "name": "error-warning",
+      "visual": "错误与警告使用不同语义色，同时由邻近说明呈现原因；只有错误设置 aria-invalid。"
+    },
+    {
+      "name": "max-count",
+      "visual": "达到上限后未选项禁用，已选项仍可取消。"
+    }
+  ],
+  "interaction": {
+    "open": "点击 selector、聚焦后按 Enter 或方向键打开；外部点击、Escape 或 Tab 关闭。",
+    "single": "点击或 Enter 选中后更新 value 与 label，并关闭 Popup。",
+    "multiple": "点击或 Enter 切换选中状态，Popup 保持打开；删除标签不得意外重开 Popup。",
+    "search": "输入即时过滤；查询更新后清除过期 active option，空结果进入明确 Empty 状态。",
+    "keyboard": "ArrowDown/ArrowUp 在可用项中循环；Enter 选择或创建 Tag；Escape 关闭；Tab 关闭并继续焦点顺序；不虚构 Home/End。",
+    "clear": "清除按钮与 suffix 使用互斥命中区；清除后焦点回到当前 Select，并发出 change 语义事件。",
+    "max_count": "达到上限后仅禁用未选项；已选项保持可点击和可删除。",
+    "controlled": "value、searchValue 与 open 各自保持唯一数据源，options 更新不得擅自重置仍然有效的 value。"
+  },
+  "popup": {
+    "placement": "默认 bottomLeft；视口下方不足且上方空间充足时翻转到 topLeft。",
+    "width": "最小等于 selector 宽度；复杂 option 可在明确需求下加宽，但不得超出视口。",
+    "gap_px": 4,
+    "scroll": "只有候选列表在超过最大高度时纵向滚动，页面仍保持唯一主滚动。",
+    "focus": "Popup 内自定义操作需避免 mousedown 导致输入失焦；关闭后焦点路径保持可预测。",
+    "layer": "位于当前内容层之上，不被普通模块 overflow 裁切。"
+  },
+  "option_content": [
+    "默认只显示一个简短 label。",
+    "复杂 option 可增加一行辅助说明，但选中区仍只显示主 label。",
+    "OptGroup 标题不可选择，不参与方向键 active 顺序。",
+    "禁用项保持可见以解释上下文，同时设置 aria-disabled。",
+    "长标签使用省略号，不能撑破 selector、Tag 或 Popup。"
+  ],
+  "accessibility": [
+    "输入节点使用 role=combobox、aria-expanded、aria-controls 和 aria-activedescendant。",
+    "Popup 使用 role=listbox，候选项使用 role=option 并同步 aria-selected 与 aria-disabled。",
+    "多选删除按钮提供包含标签名称的 aria-label。",
+    "Focus Visible 清晰可见；禁用、错误、警告和选中不能只依靠颜色表达。",
+    "键盘可完成打开、移动、选择、创建标签、关闭和继续 Tab 顺序。"
+  ],
+  "composition": {
+    "form": "字段标签置于控件上方；校验说明贴近当前字段，不把多个 Select 拼成不可读长行。",
+    "filter_bar": "常用筛选保持稳定宽度，查询与重置位于字段之后；提交只更新结果区域。",
+    "table_filter": "紧凑筛选可使用 small，但列表字段仍统一左对齐。",
+    "dependent_select": "上游值变化时替换下游 options；仅当旧值失效时重置到空值或明确默认值。"
+  },
+  "responsive": {
+    "desktop": "1440、1366、1280px 均维持固定字号与控件高度，不按视口整体缩放。",
+    "narrow_container": "字段降为单列或占满容器；Popup 最大宽度不得超过视口安全区。",
+    "overflow": "长标签省略，宽表格只在 table-wrap 内横向滚动，Select 不制造页面横向滚动。"
+  },
+  "generation_rules": [
+    "先判断 Select 是否优于 Radio、Segmented、Cascader、TreeSelect 或 AutoComplete，再选择模式。",
+    "默认使用 32px outlined、4px 圆角、14px 正文；页面框架遵循浅灰画布与纯白模块，普通 Select 表面不使用渐变。",
+    "业务页面只使用当前任务需要的模式和状态，不堆叠整套组件演示。",
+    "搜索匹配可读标签；分组标题不可选；复杂 option 的辅助说明不复制到选中区。",
+    "Multiple 不创建自由值；Tags 去重并跳过禁用值；maxCount 后仍允许取消已选项。",
+    "Popup 与 selector 间距 4px，视口不足时翻转，局部滚动只属于候选列表。",
+    "所有交互提供真实鼠标与键盘路径，保持 combobox/listbox/option 语义。",
+    "最终 HTML 自包含，不依赖 CDN、网络图片、外部字体、npm 或后端。"
+  ],
+  "acceptance": {
+    "default_viewport": "1280x720",
+    "supplemental_boundary": "390x844用于验证Popup安全区、长Tag和body无横溢；本组件范式不承担完整应用外壳验收。",
+    "checks": [
+      "首屏直接看到真实 Select，可见说明只保留选择条件和关键使用约束。",
+      "单选、搜索、分组、多选、Tags、maxCount、状态、变体、Loading、Empty 与 Popup 边界清晰。",
+      "40/32/28px 三种尺寸准确，正文 14px、圆角 4px；普通控件表面无渐变。",
+      "点击、清除、删除、退格、方向键、Enter、Escape、Tab、外部点击和筛选联动可用。",
+      "无外部请求、重复 ID、页面横向溢出、非预期双滚动和表格非左对齐。"
+    ]
+  },
+  "preview": "./select.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "family": "data-entry",
+    "profile": "web-d",
+    "rule": "Select 选择器 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。",
+    "version": "6.6.1",
+    "style_id": "web-d"
+  }
+}

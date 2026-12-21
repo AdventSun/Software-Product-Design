@@ -1,0 +1,1650 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rate 字符与语义扩展 - Ant Design Web D</title>
+    <style>
+      :root {
+        --primary-default: #376fe6;
+        --primary: #376fe6;
+        --text: #2b3447;
+        --text-2: #5f697c;
+        --text-3: #667085;
+        --border: #e3e8ef;
+        --split: #e9edf3;
+        --canvas: #f6f8fb;
+        --surface: #fff;
+        --inactive: #b6c0cf;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 22px;
+        letter-spacing: 0;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+      }
+      body {
+        overflow-x: hidden;
+        background: var(--canvas);
+      }
+      button {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      .page {
+        padding: 16px;
+      }
+      .catalog-head {
+        display: flex;
+        min-height: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 16px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+      .catalog-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 26px;
+      }
+      .catalog-desc {
+        margin-top: 2px;
+        color: var(--text-2);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .token-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-3);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .token-dot {
+        width: 14px;
+        height: 14px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: #fff;
+      }
+      .token-dot.primary {
+        border-color: var(--primary);
+        background: var(--primary);
+      }
+      .module {
+        margin-top: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+      }
+      .module-head {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 7px 14px;
+        border-bottom: 1px solid var(--split);
+      }
+      .module-title {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+      }
+      .module-note {
+        color: var(--text-3);
+        font-size: 12px;
+        text-align: right;
+      }
+      .matrix-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+        outline: 0;
+      }
+      .rating-matrix {
+        min-width: 1230px;
+      }
+      .matrix-row {
+        display: grid;
+        grid-template-columns: 140px repeat(5, 158px) minmax(300px, 1fr);
+        min-height: 78px;
+        border-bottom: 1px solid var(--split);
+      }
+      .matrix-row:last-child {
+        border-bottom: 0;
+      }
+      .matrix-row.header {
+        min-height: 36px;
+        background: #f2f5f9;
+        color: #4b5568;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .matrix-cell {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        padding: 8px 10px;
+        border-right: 1px solid var(--split);
+      }
+      .matrix-cell:last-child {
+        border-right: 0;
+      }
+      .matrix-row.header .matrix-cell {
+        justify-content: center;
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+      .matrix-row.header .matrix-cell:first-child {
+        justify-content: flex-start;
+      }
+      .shape-name {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 9px;
+      }
+      .shape-swatch {
+        width: 8px;
+        height: 28px;
+        flex: none;
+        border-radius: 2px;
+        background: var(--active);
+      }
+      .shape-copy {
+        min-width: 0;
+      }
+      .shape-copy strong,
+      .shape-copy span {
+        display: block;
+      }
+      .shape-copy strong {
+        font-size: 14px;
+      }
+      .shape-copy span {
+        overflow: hidden;
+        color: var(--text-3);
+        font-size: 12px;
+        line-height: 18px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    .static-cell {
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      padding-right: 4px;
+      padding-left: 4px;
+    }
+    .static-cell .meaning {
+      font-size: 12px;
+      line-height: 18px;
+    }
+      .static-rate {
+        display: inline-flex;
+        align-items: center;
+        gap: 1px;
+      }
+      .static-rate .static-glyph {
+        color: var(--inactive);
+      }
+      .static-rate .static-glyph.active {
+        color: var(--active);
+      }
+      .interactive-cell {
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr);
+        gap: 6px;
+        background: #fcfdfe;
+      }
+      .interactive-copy {
+        min-width: 0;
+      }
+      .interactive-copy strong,
+      .interactive-copy span {
+        display: block;
+      }
+      .interactive-copy strong {
+        font-size: 12px;
+      }
+      .interactive-copy span {
+        color: var(--text-3);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .interactive-cell .rate-wrap {
+        gap: 6px;
+      }
+      .interactive-cell .rate {
+        gap: 4px;
+      }
+      .interactive-cell .meaning {
+        min-width: 0;
+      }
+      .rate-wrap {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+      }
+      .rate {
+        display: inline-flex;
+        min-width: 0;
+        align-items: center;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        outline: 0;
+        user-select: none;
+      }
+      .rate-item {
+        position: relative;
+        width: 30px;
+        height: 30px;
+        flex: none;
+      }
+      .rate-layer {
+        position: absolute;
+        inset: 3px;
+        display: grid;
+        place-items: center;
+        color: var(--inactive);
+        pointer-events: none;
+        transition:
+          color 0.12s,
+          transform 0.12s;
+      }
+      .rate-layer.active {
+        clip-path: inset(0 calc(100% - var(--fill, 0%)) 0 0);
+        color: var(--active);
+      }
+      .rate:not(.disabled) .rate-item:hover .rate-layer {
+        transform: scale(1.12);
+      }
+      .rate svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .static-glyph {
+        display: inline-grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        color: var(--active);
+        vertical-align: middle;
+      }
+      .static-glyph svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      [data-static-specimen] .rate-layer {
+        position: static;
+        inset: auto;
+        width: 24px;
+        height: 24px;
+        display: inline-grid;
+        place-items: center;
+        transform: none !important;
+        clip-path: none;
+      }
+      .rate-button {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: transparent;
+        cursor: pointer;
+      }
+      .rate-button:focus {
+        outline: 0;
+      }
+      .rate-button:focus-visible {
+        border-radius: 4px;
+        box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14);
+      }
+      .rate-button:disabled {
+        cursor: default;
+      }
+      .rate.disabled {
+        opacity: 0.62;
+      }
+      .rate.disabled .rate-layer {
+        transition: none;
+      }
+      .meaning {
+        min-width: 92px;
+        color: var(--text-2);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .emoji-grid {
+        display: grid;
+        min-width: 1180px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .emoji-cell {
+        min-width: 0;
+        padding: 12px 14px;
+        border-right: 1px solid var(--split);
+      }
+      .emoji-cell:last-child {
+        border-right: 0;
+      }
+      .emoji-label {
+        margin-bottom: 8px;
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .emoji-cell .rate-wrap {
+        display: block;
+      }
+      .emoji-cell .meaning {
+        display: block;
+        margin-top: 5px;
+      }
+      .emoji-interactive {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 12px 14px;
+        border-top: 1px solid var(--split);
+        background: #fcfdfe;
+      }
+      .emoji-interactive-copy strong,
+      .emoji-interactive-copy span {
+        display: block;
+      }
+      .emoji-interactive-copy span {
+        color: var(--text-3);
+        font-size: 12px;
+      }
+      .business-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .business-item {
+        min-height: 96px;
+        padding: 12px 14px;
+      }
+      .business-item + .business-item {
+        border-left: 1px solid var(--split);
+      }
+      .business-title {
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .business-note {
+        margin-top: 5px;
+        color: var(--text-3);
+        font-size: 12px;
+      }
+      .summary-line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .summary-score {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .summary-count {
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .business-item.full {
+        grid-column: 1/-1;
+        border-top: 1px solid var(--split);
+        border-left: 0;
+      }
+      .dimension-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 24px;
+      }
+      .dimension-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .dimension-label {
+        min-width: 72px;
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .usage-line {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: 1px solid var(--split);
+      }
+      .usage-item {
+        padding: 10px 14px;
+        border-right: 1px solid var(--split);
+      }
+      .usage-item:last-child {
+        border-right: 0;
+      }
+      .usage-item strong,
+      .usage-item span {
+        display: block;
+      }
+      .usage-item strong {
+        font-size: 12px;
+      }
+      .usage-item span {
+        margin-top: 2px;
+        color: var(--text-3);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .live {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+      }
+      @media (max-width: 1279px) {
+        html,
+        body {
+          min-width: 0;
+        }
+        .token-line {
+          display: none;
+        }
+        .page {
+          padding: 12px;
+        }
+        .emoji-grid {
+          min-width: 1080px;
+        }
+        .usage-line {
+          grid-template-columns: 1fr 1fr;
+        }
+        .usage-item:nth-child(2) {
+          border-right: 0;
+        }
+        .usage-item:nth-child(n + 3) {
+          border-top: 1px solid var(--split);
+        }
+        .dimension-list {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      aria-hidden="true"
+      focusable="false"
+      style="position: absolute"
+    >
+      <defs>
+        <symbol id="rating-star" viewBox="0 0 24 24">
+          <path
+            d="M12 2.4 14.9 8l6.2.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2L2.9 8.9 9.1 8z"
+          />
+        </symbol>
+        <symbol id="rating-heart" viewBox="0 0 24 24">
+          <path
+            d="M12 21S3 14.7 3 8.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 9 2.6C21 14.7 12 21 12 21z"
+          />
+        </symbol>
+        <symbol id="rating-fire" viewBox="0 0 24 24">
+          <path
+            d="M12 1.5c-1.2 3.4-4.2 6.1-5.6 9a7 7 0 1 0 12 0c-.6 1.4-1.8 2.7-3.1 3.7.2-3.5-1.2-8.1-3.3-12.7z"
+          />
+        </symbol>
+        <symbol id="rating-bolt" viewBox="0 0 24 24">
+          <path d="M13 1.5 4 13.5h6.5L9 22.5l10.5-13H13z" />
+        </symbol>
+        <symbol id="rating-thumb" viewBox="0 0 24 24">
+          <path
+            d="M8.5 21.5v-9L12 8.5V6a1.5 1.5 0 0 1 3 0v5.5h4a2 2 0 0 1 2 2L19.5 20a2 2 0 0 1-2 1.5h-9z"
+          />
+          <rect x="3.5" y="12" width="3.5" height="10" rx="1.5" />
+        </symbol>
+      </defs>
+    </svg>
+    <main
+      class="page"
+      data-rating-extension
+      data-paradigm-root
+      data-component="rating"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+      data-proto-platform="web"
+    >
+      <header class="catalog-head">
+        <div>
+          <h1 class="catalog-title">Rate 字符与语义扩展</h1>
+          <div class="catalog-desc">
+            五种 Ant Design character 预设的完整 1–5
+            分状态、交互与动态表情；普通评价仍优先使用官方 Rate。
+          </div>
+        </div>
+        <div class="token-line">
+          <span class="token-dot"></span><span class="token-dot primary"></span
+          ><span>字符 24px</span><span>命中区 30px</span><span>正文 14px</span
+          ><span>圆角 4px</span>
+        </div>
+      </header>
+
+      <section class="module">
+        <header class="module-head">
+          <h2 class="module-title">字符评分矩阵</h2>
+          <div class="module-note">
+            每行一种 character；静态状态用于比对，行尾实例支持
+            Hover、Click、Clear 与 ArrowLeft/Right
+          </div>
+        </header>
+        <div
+          class="matrix-scroll"
+          tabindex="0"
+          aria-label="字符评分矩阵，可横向滚动"
+        >
+          <div class="rating-matrix" data-rating-matrix>
+            <div class="matrix-row header">
+              <div class="matrix-cell">字符语义</div>
+              <div class="matrix-cell">1 分 · 极差</div>
+              <div class="matrix-cell">2 分 · 较差</div>
+              <div class="matrix-cell">3 分 · 中等</div>
+              <div class="matrix-cell">4 分 · 满意</div>
+              <div class="matrix-cell">5 分 · 非常满意</div>
+              <div class="matrix-cell">可交互实例</div>
+            </div>
+            <div class="matrix-row" data-character-row="star">
+              <div class="matrix-cell">
+                <div class="shape-name" style="--active: #d97706">
+                  <span class="shape-swatch"></span
+                  ><span class="shape-copy"
+                    ><strong>星形</strong><span>通用评价</span></span
+                  >
+                </div>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d97706"
+                  role="img"
+                  aria-label="1 分，极差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span></span
+                ><span class="meaning">1 分 · 极差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d97706"
+                  role="img"
+                  aria-label="2 分，较差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span></span
+                ><span class="meaning">2 分 · 较差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d97706"
+                  role="img"
+                  aria-label="3 分，中等"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span></span
+                ><span class="meaning">3 分 · 中等</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d97706"
+                  role="img"
+                  aria-label="4 分，满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span></span
+                ><span class="meaning">4 分 · 满意</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d97706"
+                  role="img"
+                  aria-label="5 分，非常满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-star"></use></svg></span></span
+                ><span class="meaning">5 分 · 非常满意</span>
+              </div>
+              <div class="matrix-cell interactive-cell">
+                <div class="interactive-copy">
+                  <strong>试用</strong><span>再次点击清除</span>
+                </div>
+                <div data-interactive-mount data-ant-component="Rate" data-component-host="true"></div>
+              </div>
+            </div>
+            <div class="matrix-row" data-character-row="heart">
+              <div class="matrix-cell">
+                <div class="shape-name" style="--active: #d94f7d">
+                  <span class="shape-swatch"></span
+                  ><span class="shape-copy"
+                    ><strong>心形</strong><span>喜爱程度</span></span
+                  >
+                </div>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f7d"
+                  role="img"
+                  aria-label="1 分，极差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span></span
+                ><span class="meaning">1 分 · 极差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f7d"
+                  role="img"
+                  aria-label="2 分，较差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span></span
+                ><span class="meaning">2 分 · 较差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f7d"
+                  role="img"
+                  aria-label="3 分，中等"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span></span
+                ><span class="meaning">3 分 · 中等</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f7d"
+                  role="img"
+                  aria-label="4 分，满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span></span
+                ><span class="meaning">4 分 · 满意</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f7d"
+                  role="img"
+                  aria-label="5 分，非常满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-heart"></use></svg></span></span
+                ><span class="meaning">5 分 · 非常满意</span>
+              </div>
+              <div class="matrix-cell interactive-cell">
+                <div class="interactive-copy">
+                  <strong>试用</strong><span>再次点击清除</span>
+                </div>
+                <div data-interactive-mount></div>
+              </div>
+            </div>
+            <div class="matrix-row" data-character-row="fire">
+              <div class="matrix-cell">
+                <div class="shape-name" style="--active: #d94f4a">
+                  <span class="shape-swatch"></span
+                  ><span class="shape-copy"
+                    ><strong>火焰</strong><span>热度强度</span></span
+                  >
+                </div>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f4a"
+                  role="img"
+                  aria-label="1 分，极差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span></span
+                ><span class="meaning">1 分 · 极差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f4a"
+                  role="img"
+                  aria-label="2 分，较差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span></span
+                ><span class="meaning">2 分 · 较差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f4a"
+                  role="img"
+                  aria-label="3 分，中等"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span></span
+                ><span class="meaning">3 分 · 中等</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f4a"
+                  role="img"
+                  aria-label="4 分，满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span></span
+                ><span class="meaning">4 分 · 满意</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #d94f4a"
+                  role="img"
+                  aria-label="5 分，非常满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-fire"></use></svg></span></span
+                ><span class="meaning">5 分 · 非常满意</span>
+              </div>
+              <div class="matrix-cell interactive-cell">
+                <div class="interactive-copy">
+                  <strong>试用</strong><span>再次点击清除</span>
+                </div>
+                <div data-interactive-mount></div>
+              </div>
+            </div>
+            <div class="matrix-row" data-character-row="bolt">
+              <div class="matrix-cell">
+                <div class="shape-name" style="--active: #4f7df3">
+                  <span class="shape-swatch"></span
+                  ><span class="shape-copy"
+                    ><strong>闪电</strong><span>效率感知</span></span
+                  >
+                </div>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #4f7df3"
+                  role="img"
+                  aria-label="1 分，极差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span></span
+                ><span class="meaning">1 分 · 极差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #4f7df3"
+                  role="img"
+                  aria-label="2 分，较差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span></span
+                ><span class="meaning">2 分 · 较差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #4f7df3"
+                  role="img"
+                  aria-label="3 分，中等"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span></span
+                ><span class="meaning">3 分 · 中等</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #4f7df3"
+                  role="img"
+                  aria-label="4 分，满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span></span
+                ><span class="meaning">4 分 · 满意</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #4f7df3"
+                  role="img"
+                  aria-label="5 分，非常满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-bolt"></use></svg></span></span
+                ><span class="meaning">5 分 · 非常满意</span>
+              </div>
+              <div class="matrix-cell interactive-cell">
+                <div class="interactive-copy">
+                  <strong>试用</strong><span>再次点击清除</span>
+                </div>
+                <div data-interactive-mount></div>
+              </div>
+            </div>
+            <div class="matrix-row" data-character-row="thumb">
+              <div class="matrix-cell">
+                <div class="shape-name" style="--active: #8b6cf6">
+                  <span class="shape-swatch"></span
+                  ><span class="shape-copy"
+                    ><strong>点赞</strong><span>推荐程度</span></span
+                  >
+                </div>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #8b6cf6"
+                  role="img"
+                  aria-label="1 分，极差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span></span
+                ><span class="meaning">1 分 · 极差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #8b6cf6"
+                  role="img"
+                  aria-label="2 分，较差"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span></span
+                ><span class="meaning">2 分 · 较差</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #8b6cf6"
+                  role="img"
+                  aria-label="3 分，中等"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span></span
+                ><span class="meaning">3 分 · 中等</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #8b6cf6"
+                  role="img"
+                  aria-label="4 分，满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span></span
+                ><span class="meaning">4 分 · 满意</span>
+              </div>
+              <div class="matrix-cell static-cell">
+                <span
+                  class="static-rate"
+                  style="--active: #8b6cf6"
+                  role="img"
+                  aria-label="5 分，非常满意"
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span
+                  ><span class="static-glyph active"
+                    ><svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#rating-thumb"></use></svg></span></span
+                ><span class="meaning">5 分 · 非常满意</span>
+              </div>
+              <div class="matrix-cell interactive-cell">
+                <div class="interactive-copy">
+                  <strong>试用</strong><span>再次点击清除</span>
+                </div>
+                <div data-interactive-mount></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="module">
+        <header class="module-head">
+          <h2 class="module-title">动态表情</h2>
+          <div class="module-note">
+            character(props) 按当前 value 让整组同步换脸；前 N
+            项使用对应等级的评价色
+          </div>
+        </header>
+        <div
+          class="matrix-scroll"
+          tabindex="0"
+          aria-label="动态表情评分矩阵，可横向滚动"
+        >
+          <div class="emoji-grid" data-emoji-grid></div>
+        </div>
+        <div class="emoji-interactive">
+          <div class="emoji-interactive-copy">
+            <strong>满意度快速反馈</strong
+            ><span>Hover 预览整组表情，离开恢复；再次点击当前值清零。</span>
+          </div>
+          <div data-emoji-rate></div>
+        </div>
+      </section>
+
+      <section class="module">
+        <header class="module-head">
+          <h2 class="module-title">业务展示</h2>
+          <div class="module-note">
+            只读评分同时给出数值、满分和样本量；禁用态不进入 Tab 顺序
+          </div>
+        </header>
+        <div class="business-grid">
+          <article class="business-item">
+            <div class="business-title">表单只读状态</div>
+            <div data-disabled-rate></div>
+            <div class="business-note">disabled · 3 分 · 中等</div>
+          </article>
+          <article class="business-item">
+            <div class="business-title">详情聚合评分</div>
+            <div class="summary-line">
+              <div data-summary-rate></div>
+              <span class="summary-score">4.6 / 5</span
+              ><span class="summary-count">1,286 条评价</span>
+            </div>
+            <div class="business-note">
+              分值最多一位小数，星级不可替代数值事实。
+            </div>
+          </article>
+          <article class="business-item full">
+            <div class="business-title">多维评价</div>
+            <div class="dimension-list">
+              <div class="dimension-row">
+                <span class="dimension-label">内容质量</span>
+                <div data-dimension-rate="quality"></div>
+              </div>
+              <div class="dimension-row">
+                <span class="dimension-label">响应效率</span>
+                <div data-dimension-rate="speed"></div>
+              </div>
+            </div>
+            <div class="business-note">
+              每个维度独立取值；补充说明统一放在全部评分项之后。
+            </div>
+          </article>
+        </div>
+        <div class="usage-line">
+          <div class="usage-item">
+            <strong>普通评价</strong><span>使用官方 Rate 默认星形。</span>
+          </div>
+          <div class="usage-item">
+            <strong>领域字符</strong
+            ><span>确认字符语义稳定后再替换 character。</span>
+          </div>
+          <div class="usage-item">
+            <strong>动态表情</strong
+            ><span>只用于满意度或情绪反馈，保留文字。</span>
+          </div>
+          <div class="usage-item">
+            <strong>禁止虚构</strong
+            ><span>不存在 shape、emojiMode、labels、activeColor Props。</span>
+          </div>
+        </div>
+      </section>
+      <div class="live" data-live aria-live="polite"></div>
+    </main>
+
+    <script>
+      (() => {
+        const meanings = ["请评分", "极差", "较差", "中等", "满意", "非常满意"];
+        const icon = (body) =>
+          `<svg viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+        const characters = {
+          star: {
+            label: "星形",
+            use: "通用评价",
+            active: "#D97706",
+            svg: icon(
+              '<path d="M12 2.4 14.9 8l6.2.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2L2.9 8.9 9.1 8z"/>',
+            ),
+          },
+          heart: {
+            label: "心形",
+            use: "喜爱程度",
+            active: "#D94F7D",
+            svg: icon(
+              '<path d="M12 21S3 14.7 3 8.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 9 2.6C21 14.7 12 21 12 21z"/>',
+            ),
+          },
+          fire: {
+            label: "火焰",
+            use: "热度强度",
+            active: "#D94F4A",
+            svg: icon(
+              '<path d="M12 1.5c-1.2 3.4-4.2 6.1-5.6 9a7 7 0 1 0 12 0c-.6 1.4-1.8 2.7-3.1 3.7.2-3.5-1.2-8.1-3.3-12.7z"/>',
+            ),
+          },
+          bolt: {
+            label: "闪电",
+            use: "效率感知",
+            active: "#4F7DF3",
+            svg: icon('<path d="M13 1.5 4 13.5h6.5L9 22.5l10.5-13H13z"/>'),
+          },
+          thumb: {
+            label: "点赞",
+            use: "推荐程度",
+            active: "#8B6CF6",
+            svg: icon(
+              '<path d="M8.5 21.5v-9L12 8.5V6a1.5 1.5 0 0 1 3 0v5.5h4a2 2 0 0 1 2 2L19.5 20a2 2 0 0 1-2 1.5h-9z"/><rect x="3.5" y="12" width="3.5" height="10" rx="1.5"/>',
+            ),
+          },
+        };
+        const controllers = {};
+        const live = document.querySelector("[data-live]");
+        const announce = (message) => {
+          live.textContent = "";
+          requestAnimationFrame(() => {
+            live.textContent = message;
+          });
+        };
+
+        function face(level, color) {
+          const eyes =
+            level === 5
+              ? '<path d="M7.5 9.5q1.5-3 3 0m3 0q1.5-3 3 0"/>'
+              : '<circle cx="9" cy="10.5" r="1.15" fill="#fff" stroke="none"/><circle cx="15" cy="10.5" r="1.15" fill="#fff" stroke="none"/>';
+          const mouth =
+            level === 1
+              ? '<path d="M8.5 16.5q3.5-3 7 0"/>'
+              : level === 2
+                ? '<path d="M8.5 16q3.5-2 7 0"/>'
+                : level === 3
+                  ? '<path d="M9 15.5h6"/>'
+                  : level === 4
+                    ? '<path d="M9 14.5q3 4.5 6 0"/>'
+                    : '<path d="M8 13.5q4 7 8 0"/>';
+          return icon(
+            `<circle cx="12" cy="12" r="10" fill="${color}" stroke="none"/><g fill="none" stroke="#fff" stroke-width="1.35">${eyes}${mouth}</g>`,
+          );
+        }
+
+        function createRate(host, config) {
+          const state = {
+            value: Number(config.value || 0),
+            hover: null,
+            justCleared: null,
+          };
+          const root = document.createElement("div");
+          const meaning = document.createElement("span");
+          const entries = [];
+          root.className = "rate" + (config.disabled ? " disabled" : "");
+          root.dataset.antComponent = "Rate";
+          root.dataset.antSemantic = "root";
+          root.style.setProperty("--active", config.active || "#D97706");
+          root.setAttribute("role", "radiogroup");
+          root.setAttribute("aria-label", config.label || "评分");
+          root.tabIndex = -1;
+          if (config.disabled) root.setAttribute("aria-disabled", "true");
+          meaning.className = "meaning";
+          function displayed() {
+            return state.hover === null ? state.value : state.hover;
+          }
+          function contentFor(index, value, active) {
+            if (!config.dynamicFace) return config.svg;
+            const level = Math.max(1, Math.round(value || 3));
+            const palette = [
+              "",
+              "#D94F4A",
+              "#D97706",
+              "#B7791F",
+              "#23875C",
+              "#4F7DF3",
+            ];
+            return face(level, active ? palette[level] : "#B6C0CF");
+          }
+          function sync() {
+            const value = displayed();
+            entries.forEach((entry, index) => {
+              const fill =
+                value >= index + 1
+                  ? 100
+                  : value > index
+                    ? Math.round((value - index) * 100)
+                    : 0;
+              entry.active.style.setProperty("--fill", `${fill}%`);
+              entry.button.setAttribute(
+                "aria-checked",
+                String(index === (state.value ? Math.ceil(state.value) - 1 : -1)),
+              );
+              entry.button.setAttribute(
+                "aria-label",
+                `${index + 1} 分，${meanings[index + 1]}`,
+              );
+              entry.button.title = `${index + 1} 分 · ${meanings[index + 1]}`;
+              entry.button.tabIndex = config.disabled
+                ? -1
+                : index === (state.value ? Math.ceil(state.value) - 1 : 0)
+                  ? 0
+                  : -1;
+              entry.off.innerHTML = contentFor(index + 1, value, false);
+              entry.active.innerHTML = contentFor(index + 1, value, true);
+            });
+            meaning.textContent = value
+              ? `${value} 分 · ${meanings[Math.round(value)]}`
+              : "请评分";
+            root.setAttribute(
+              "aria-label",
+              `${config.label || "评分"}，${meaning.textContent}`,
+            );
+          }
+          function choose(value) {
+            if (config.disabled) return;
+            const next =
+              config.allowClear !== false && state.value === value ? 0 : value;
+            state.value = next;
+            state.hover = null;
+            state.justCleared = next === 0 ? value : null;
+            sync();
+            announce(
+              `${config.label || "评分"}：${next ? `${next} 分，${meanings[next]}` : "已清除"}`,
+            );
+          }
+          for (let value = 1; value <= 5; value += 1) {
+            const item = document.createElement("span"),
+              off = document.createElement("span"),
+              active = document.createElement("span"),
+              button = document.createElement("button");
+            item.className = "rate-item";
+            off.className = "rate-layer";
+            active.className = "rate-layer active";
+            button.className = "rate-button";
+            button.dataset.antSemantic = "item";
+            button.type = "button";
+            button.disabled = Boolean(config.disabled);
+            button.tabIndex = -1;
+            button.setAttribute("role", "radio");
+            button.setAttribute("aria-posinset", String(value));
+            button.setAttribute("aria-setsize", "5");
+            button.addEventListener("pointerenter", () => {
+              if (config.disabled || state.justCleared === value) return;
+              state.hover = value;
+              sync();
+            });
+            button.addEventListener("click", () => {
+              choose(value);
+              button.focus();
+            });
+            button.addEventListener("keydown", (event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                choose(value);
+              }
+            });
+            item.append(off, active, button);
+            root.append(item);
+            entries.push({ off, active, button });
+          }
+          root.addEventListener("pointerleave", () => {
+            if (config.disabled) return;
+            state.hover = null;
+            state.justCleared = null;
+            sync();
+          });
+          root.addEventListener("keydown", (event) => {
+            if (config.disabled) return;
+            let next = null;
+            if (event.key === "ArrowRight") next = Math.min(5, state.value + 1);
+            if (event.key === "ArrowLeft") next = Math.max(0, state.value - 1);
+            if (next === null) return;
+            event.preventDefault();
+            state.value = next;
+            state.hover = null;
+            state.justCleared = null;
+            sync();
+            entries[Math.max(0, Math.ceil(next) - 1)].button.focus();
+            announce(
+              `${config.label || "评分"}：${next ? `${next} 分，${meanings[next]}` : "已清除"}`,
+            );
+          });
+          host.classList.add("rate-wrap");
+          host.append(root, meaning);
+          sync();
+          const api = {
+            root,
+            meaning,
+            state,
+            choose,
+            reset: () => {
+              state.value = Number(config.value || 0);
+              state.hover = null;
+              state.justCleared = null;
+              sync();
+            },
+          };
+          if (config.id) controllers[config.id] = api;
+          return api;
+        }
+
+        document.querySelectorAll("[data-character-row]").forEach((row) => {
+          const id = row.dataset.characterRow,
+            config = characters[id];
+          createRate(row.querySelector("[data-interactive-mount]"), {
+            id,
+            label: `${config.label}评分`,
+            active: config.active,
+            svg: config.svg,
+          });
+        });
+
+        const emojiGrid = document.querySelector("[data-emoji-grid]");
+        for (let value = 1; value <= 5; value += 1) {
+          const cell = document.createElement("div");
+          cell.className = "emoji-cell";
+          cell.dataset.emojiState = String(value);
+          cell.innerHTML = `<div class="emoji-label">${value} 分 · ${meanings[value]}</div><div data-emoji-static></div>`;
+          emojiGrid.append(cell);
+          createRate(cell.querySelector("[data-emoji-static]"), {
+            label: `${value}分表情静态状态`,
+            value,
+            disabled: true,
+            dynamicFace: true,
+          });
+        }
+        createRate(document.querySelector("[data-emoji-rate]"), {
+          id: "emoji",
+          label: "满意度表情评分",
+          dynamicFace: true,
+        });
+        createRate(document.querySelector("[data-disabled-rate]"), {
+          id: "disabled",
+          label: "服务评价只读",
+          value: 3,
+          disabled: true,
+          active: characters.star.active,
+          svg: characters.star.svg,
+        });
+        const summary = createRate(
+          document.querySelector("[data-summary-rate]"),
+          {
+            id: "summary",
+            label: "聚合评分",
+            value: 4.6,
+            disabled: true,
+            active: characters.star.active,
+            svg: characters.star.svg,
+          },
+        );
+        summary.meaning.remove();
+        document
+          .querySelectorAll("[data-dimension-rate]")
+          .forEach((host, index) =>
+            createRate(host, {
+              id: `dimension-${host.dataset.dimensionRate}`,
+              label: `${host.previousElementSibling.textContent}评分`,
+              value: index === 0 ? 4 : 3,
+              active: characters.star.active,
+              svg: characters.star.svg,
+            }),
+          );
+
+        function reset() {
+          Object.values(controllers).forEach((controller) =>
+            controller.reset(),
+          );
+          live.textContent = "";
+        }
+      })();
+    </script>
+  </body>
+</html>

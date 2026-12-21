@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Result 结果实物范式</title>
+  <style>
+    :root{--canvas:#F6F8FB;--surface:#FFFFFF;--text:#2B3447;--strong:#172033;--secondary:#5F697C;--border:#E3E8EF;--info:#376FE6;--success:#087F5B;--warning:#A15C00;--danger:#B42318;--waiting:#168E84;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--text);font-size:14px;line-height:22px;letter-spacing:0}.board{width:min(1120px,100%);margin:0 auto;padding:16px}.board-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}h1{margin:0;color:var(--strong);font-size:18px;line-height:26px}.board-summary,.group-head span{color:var(--secondary);font-size:12px;line-height:18px}.board-summary{text-align:right}.group{padding:16px 0;border-bottom:1px solid var(--border)}.group:last-child{border-bottom:0}.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}.group-head h2{margin:0;color:var(--strong);font-size:16px;line-height:24px}.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.result{display:flex;align-items:center;flex-direction:column;min-width:0;min-height:238px;padding:24px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--tone,var(--info));text-align:center}.result-icon{display:grid;place-items:center;width:64px;height:64px;margin-bottom:20px;padding:6px}.result-icon svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.result-title{color:var(--strong);font-size:16px;line-height:24px;font-weight:600}.result-description{max-width:280px;margin-top:8px;color:var(--secondary);font-size:14px;line-height:20px}.result.success{--tone:var(--success)}.result.warning{--tone:var(--warning)}.result.error{--tone:var(--danger)}.result.waiting{--tone:var(--waiting)}.result.local{min-height:190px;padding:20px 12px}.result.local .result-icon{width:52px;height:52px;margin-bottom:12px}.result.local .result-icon svg{width:40px;height:40px}.custom-mark{display:grid;place-items:center;width:52px;height:52px;border:2px solid currentColor;border-radius:12px}
+    @media(max-width:800px){.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:430px){.board{padding:12px}.result{min-height:220px;padding:20px 10px}.result-icon{margin-bottom:12px}}
+    @media(orientation:landscape) and (max-height:500px){.board{padding:8px 12px}.group{padding:8px 0}.result-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.result{min-height:190px;padding:10px 8px}.result-icon{margin-bottom:4px}.result-description{margin-top:4px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="result">
+    <header class="board-head"><h1>Result 结果</h1><div class="board-summary">五状态 · 描述边界 · 自定义图标 · 局部结果</div></header>
+
+    <section class="group" data-specimen-group="status">
+      <div class="group-head"><h2>状态</h2><span>图标、状态词和说明共同表达</span></div>
+      <div class="result-grid">
+        <article class="result" data-specimen-id="status-info" data-first-view-specimen data-state="info" data-variant="info" role="status" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="M32 28v17M32 20h.01"/></svg></div><div class="result-title" data-component-anatomy="title">信息已更新</div><div class="result-description" data-component-anatomy="description">查看最新内容</div></article>
+        <article class="result success" data-specimen-id="status-success" data-first-view-specimen data-state="success" data-variant="success" role="status" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m19 32 9 9 18-20"/></svg></div><div class="result-title" data-component-anatomy="title">提交成功</div><div class="result-description" data-component-anatomy="description">可继续处理下一项</div></article>
+        <article class="result warning" data-specimen-id="status-warning" data-first-view-specimen data-state="warning" data-variant="warning" role="status" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M32 8 57 53H7Z"/><path d="M32 24v14M32 45h.01"/></svg></div><div class="result-title" data-component-anatomy="title">需要补充信息</div><div class="result-description" data-component-anatomy="description">完善缺失内容后重试</div></article>
+        <article class="result error" data-specimen-id="status-error" data-first-view-specimen data-state="error" data-variant="error" role="alert" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m23 23 18 18M41 23 23 41"/></svg></div><div class="result-title" data-component-anatomy="title">处理失败</div><div class="result-description" data-component-anatomy="description">检查内容后重新提交</div></article>
+        <article class="result waiting" data-specimen-id="status-waiting" data-first-view-specimen data-state="waiting" data-variant="waiting" role="status" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="M32 18v16l10 6"/></svg></div><div class="result-title" data-component-anatomy="title">等待处理</div><div class="result-description" data-component-anatomy="description">结果将在完成后更新</div></article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="content">
+      <div class="group-head"><h2>描述内容</h2><span>无描述不留空位，长描述自然换行</span></div>
+      <div class="result-grid">
+        <article class="result" data-specimen-id="content-description" data-variant="description" role="status" data-state="info" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="M32 28v17M32 20h.01"/></svg></div><div class="result-title" data-component-anatomy="title">校验已完成</div><div class="result-description" data-component-anatomy="description">当前内容符合提交条件</div></article>
+        <article class="result success" data-specimen-id="content-no-description" data-variant="no-description" role="status" data-state="success" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="m19 32 9 9 18-20"/></svg></div><div class="result-title" data-component-anatomy="title">保存成功</div></article>
+        <article class="result warning" data-specimen-id="content-long" data-variant="long-description" role="status" data-state="warning" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M32 8 57 53H7Z"/><path d="M32 24v14M32 45h.01"/></svg></div><div class="result-title" data-component-anatomy="title">部分内容待确认</div><div class="result-description" data-component-anatomy="description">请核对关键信息并完成缺失字段，确认无误后重新提交。</div></article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="custom">
+      <div class="group-head"><h2>自定义图标</h2><span>仍保留明确结果词</span></div>
+      <div class="result-grid">
+        <article class="result" data-specimen-id="custom-icon" data-state="custom" data-variant="custom-icon" role="status" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><span class="custom-mark"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M12 48h40M17 41l12-13 8 7 12-18"/></svg></span></div><div class="result-title" data-component-anatomy="title">分析已生成</div><div class="result-description" data-component-anatomy="description">可查看本次分析结果</div></article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="scope">
+      <div class="group-head"><h2>局部结果</h2><span>保持在当前内容模块，不生成页面壳</span></div>
+      <div class="result-grid">
+        <article class="result local" data-specimen-id="local" data-state="info" data-variant="local" role="status" data-ant-mobile-component="result" data-component-anatomy="result-root"><div class="result-icon" data-component-anatomy="icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25"/><path d="M32 28v17M32 20h.01"/></svg></div><div class="result-title" data-component-anatomy="title">当前模块暂无记录</div><div class="result-description" data-component-anatomy="description">调整条件后重新查看</div></article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

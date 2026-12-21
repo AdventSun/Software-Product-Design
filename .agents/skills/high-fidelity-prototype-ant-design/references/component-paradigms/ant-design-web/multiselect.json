@@ -1,0 +1,255 @@
+{
+  "schema_version": "21.0.0",
+  "id": "ant-design-web.multiselect",
+  "name": "Select multiple / tags 多选选择器",
+  "platform": "web",
+  "version": "6.6.1",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "multiple",
+    "tags",
+    "default",
+    "hover",
+    "focus",
+    "open",
+    "selected",
+    "disabled",
+    "warning",
+    "error",
+    "loading",
+    "empty",
+    "search-empty",
+    "request-error",
+    "maxed",
+    "overflow",
+    "grouped",
+    "active-option",
+    "mixed-scope",
+    "all-scope",
+    "tokenized",
+    "duplicate",
+    "long-label",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "category": "数据录入组合",
+  "family": "data-entry",
+  "preview": "./multiselect.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Select multiple / tags 多选选择器的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生，不创建第二套 Token。"
+  },
+  "purpose": "覆盖固定选项多选、搜索、分组、标签折叠、数量上限、当前结果全选，以及自由标签创建，并严格区分 Select multiple、tags 与 Checkbox Group。",
+  "authority": {
+    "design_system": "Web D V3",
+    "official_component": "Select",
+    "official_modes": [
+      "multiple",
+      "tags"
+    ],
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+      "./select.json",
+      "./checkbox.json",
+      "./tag.json",
+      "./empty.json",
+      "./spin.json"
+    ],
+    "rule": "Select 原子行为以 select.json 为准；全选是 popupRender 组合，不是 Select Prop。"
+  },
+  "selection_boundary": {
+    "multiple": "从固定 options 中选择多个稳定 value；不得创建新值。",
+    "tags": "允许创建自由值；必须处理去空格、去重、长度、数量和内容校验。",
+    "checkbox_group": "选项较少、需要同时完整可见且无需搜索时使用。",
+    "tree_select": "选项有真实父子层级且需要层级筛选时使用。",
+    "transfer": "需要在已选/未选两侧显式管理大量条目时使用。"
+  },
+  "official_boundary": {
+    "official": [
+      "mode=multiple",
+      "mode=tags",
+      "showSearch.autoClearSearchValue",
+      "showSearch.filterOption",
+      "showSearch.filterSort",
+      "showSearch.optionFilterProp",
+      "showSearch.searchValue",
+      "showSearch.onSearch",
+      "allowClear",
+      "maxCount",
+      "maxTagCount",
+      "maxTagPlaceholder",
+      "tokenSeparators",
+      "tagRender",
+      "popupRender",
+      "optionRender",
+      "loading",
+      "notFoundContent",
+      "virtual"
+    ],
+    "composite": {
+      "select_visible": "通过 popupRender 组合 Checkbox 语义入口，只作用于当前搜索结果或明确分组。",
+      "hide_selected": "由业务层预先过滤 options，不是 Select Prop。"
+    },
+    "forbidden_props": [
+      "selectAll",
+      "hideSelected",
+      "addOption"
+    ]
+  },
+  "application_override": {
+    "status": "applied",
+    "rule": "唯一 Web D 应用规则将 Selector 固定为 32px、Tag 固定为 22px、Option 固定为 40px；maxCount=4 与 tags 最多 5 项仅为本范式交互案例，不是 Select 官方默认。"
+  },
+  "anatomy": {
+    "selector": "32px 起的可聚焦 combobox，包含已选标签、内联搜索、计数、清空和展开状态。",
+    "selection_item": "22px Tag，包含可见 label 和具名移除按钮。",
+    "overflow": "固定 maxTagCount=2 后以可聚焦 +N Button/Popover 折叠剩余标签，并披露完整值。",
+    "search": "multiple/tags 内联输入；过滤 label 与明确辅助字段。",
+    "popup": "Listbox、分组标题、Option、空态和可选 popupRender 工具。",
+    "option": "40px 可点击项，维护 selected、active、disabled 和达到上限状态。",
+    "scope_action": "当前结果全选入口，显示范围、已选数和 indeterminate。"
+  },
+  "visual_contract": {
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "selector_min_height_px": 32,
+    "tag_height_px": 22,
+    "option_min_height_px": 40,
+    "radius_px": 4,
+    "popup_max_height_px": 232,
+    "surface": "#ffffff",
+    "canvas": "#F6F8FB",
+    "primary": "#376FE6",
+    "gradient": "forbidden",
+    "rule": "不使用大圆角、胶囊搜索框、彩色标签墙或页面自定义第二套 Token。"
+  },
+  "value_contract": {
+    "multiple": "Array<string|number|LabeledValue>，优先提交稳定 ID。",
+    "tags": "Array<string>，创建前 trim、去重、校验长度与数量。",
+    "controlled": "value + onChange 或 defaultValue 二选一，不混用。",
+    "ordering": "已选值保持 options 或业务定义顺序，不随搜索结果随机重排。"
+  },
+  "search_contract": {
+    "local": "将 autoClearSearchValue、filterOption、filterSort、optionFilterProp、searchValue 和 onSearch 置于 showSearch 对象，按 label 和明确辅助字段搜索。",
+    "remote": "受控 searchValue，处理 loading、empty、error、过期请求取消和结果去重。",
+    "empty": "显示无匹配原因和清除搜索路径；tags 可额外提供创建入口。",
+    "performance": "大量 options 保留 virtual；不因自定义 popup 随意关闭。"
+  },
+  "scope_selection_contract": {
+    "label": "必须写明‘全选当前搜索结果’、‘全选当前分组’等范围。",
+    "denominator": "disabled 与业务不可选项不计入分母。",
+    "indeterminate": "0 < 当前范围已选数 < 当前范围可选数时 aria-checked=mixed。",
+    "max_count": "全选不能突破 maxCount；达到上限后未选项禁用，已选项仍可取消。",
+    "remote_boundary": "远程分页下不得把当前已加载结果伪装为全库全选。"
+  },
+  "tag_contract": {
+    "max_tag_count": "优先使用固定数字；本范式固定 maxTagCount=2，+N 由可聚焦 Button/Popover 披露完整省略值。",
+    "remove": "移除按钮包含对象名称；mousedown 不得导致弹层意外开关。",
+    "long_label": "单行省略，完整内容通过可操作 +N 或 Tooltip 读取，不只依赖 hover。",
+    "tags_create": "只在 mode=tags 创建；tokenSeparators 结果 trim、去重、限制 12 字符与 5 项，并区分重复、过长和达到上限。"
+  },
+  "state_contract": {
+    "default": "中性边框与 placeholder。",
+    "open_focus": "主色边框、轻焦点环和 aria-expanded=true。",
+    "selected": "Option 使用浅主色背景、勾选与 aria-selected=true。",
+    "disabled": "Selector 或 Option 保留原因，不响应操作。",
+    "error": "aria-invalid=true 并关联修复说明。",
+    "loading": "保留尺寸，显示 Spin 并阻止重复请求。",
+    "empty": "区分真实无选项、搜索无结果与请求失败。",
+    "maxed": "显示当前数/上限，未选 Option 禁用且说明原因。"
+  },
+  "keyboard_contract": {
+    "open": [
+      "点击",
+      "聚焦后 ArrowDown",
+      "输入搜索"
+    ],
+    "navigate": "ArrowUp/ArrowDown 移动 active option，Enter 切换当前项。",
+    "remove": "搜索为空时 Backspace 删除末尾标签。",
+    "close": "Escape 关闭 Popup 并把焦点保留在输入。",
+    "clear": "具名按钮清空全部已选值，不依赖仅指针图标。"
+  },
+  "responsive_contract": {
+    "formal_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "selector": "宽度跟随容器，设置 min-width:0；标签可换行但不缩小文字。",
+    "popup": "不小于触发器宽度且不超过视口；大量选项只在 Popup 内纵向滚动。",
+    "layout": "双列范式在 980px 以下改为单列，不压缩 14px 正文和 40px Option。"
+  },
+  "accessibility": [
+    "输入使用 combobox，维护 aria-expanded、aria-controls 和清晰可访问名称。",
+    "Popup 使用 listbox + aria-multiselectable，Option 维护 aria-selected 与 aria-disabled。",
+    "全选扩展使用 checkbox 语义与 aria-checked=mixed。",
+    "标签移除、清空和展开操作具有包含对象名称的可访问名称。",
+    "错误使用 aria-invalid 并通过 aria-describedby 关联说明。",
+    "状态变化通过 aria-live 播报，焦点样式清晰可见。"
+  ],
+  "generation_rules": [
+    "先判断 fixed multiple、free tags、Checkbox Group、TreeSelect 或 Transfer。",
+    "固定选项多选默认生成 mode=multiple、showSearch、稳定 ID 和 allowClear。",
+    "自由录入仅使用 mode=tags，并固化 trim、去重、长度、数量和内容校验。",
+    "固定使用 32px 起 Selector、22px Tag、40px Option、4px 圆角和无渐变 Web D。",
+    "选项多时使用搜索和 virtual；窄容器使用固定 maxTagCount +N。",
+    "全选扩展必须写清范围、分母和 maxCount 行为，不写成 Select Prop。",
+    "达到上限后只禁用未选项，已选项仍可取消；同时显示当前数量。",
+    "最终单 HTML 自包含，并在三个正式 Web 视口验证 Popup、标签和页面无横向溢出。"
+  ],
+  "pitfalls": [
+    "把 selectAll、hideSelected 或 addOption 写成不存在的 Select Props。",
+    "固定枚举使用 tags 或在 multiple Popup 中提供新增，造成脏数据。",
+    "全选不写范围，或把远程当前页误称为全部数据。",
+    "disabled 项计入分母，导致全选永远无法完成。",
+    "达到 maxCount 后连已选项也禁用，用户无法恢复。",
+    "搜索按 value 过滤而可见文本是 label，用户搜不到。",
+    "不区分加载中、无结果和请求失败。",
+    "滥用 responsive maxTagCount 或关闭 virtual，造成性能问题。",
+    "把完整 API、源码、测试矩阵和事件日志塞进运行 HTML。"
+  ],
+  "acceptance_contract": {
+    "static": [
+      "JSON 可解析",
+      "引用全相对",
+      "无外部资源",
+      "无组织专属标识、业务或路径",
+      "无渐变",
+      "无虚假 Prop"
+    ],
+    "visual": [
+      "32px 起 Selector",
+      "22px Tag",
+      "40px Option",
+      "4px 圆角",
+      "标签 +N",
+      "页面无横向滚动"
+    ],
+    "interaction": [
+      "搜索",
+      "选择/取消",
+      "标签移除",
+      "清空",
+      "当前结果全选/半选",
+      "maxCount",
+      "tags 创建/去重/上限",
+      "键盘",
+      "外部关闭"
+    ],
+    "semantics": [
+      "combobox",
+      "listbox",
+      "aria-multiselectable",
+      "aria-selected",
+      "aria-disabled",
+      "aria-checked=mixed",
+      "aria-live"
+    ]
+  }
+}

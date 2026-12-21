@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TabBar 标签栏实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --primary: #376FE6;
+      --primary-pressed: #2859C5;
+      --primary-soft: #F3F7FF;
+      --primary-soft-pressed: #E7EFFF;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius: 6px;
+      --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      --tabbar-height: 72px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button { font: inherit; }
+    .board { width: min(100%, 960px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .tabbar-root { width: 100%; height: var(--tabbar-height); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); background: var(--surface); }
+    .tabbar-item { position: relative; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 6px; border: 0; background: transparent; color: var(--secondary); cursor: pointer; touch-action: manipulation; transition: color var(--motion), background-color var(--motion); }
+    .tabbar-item:hover { background: var(--surface-subtle); }
+    .tabbar-item:active, .tabbar-item[data-state="pressed"] { background: var(--primary-soft-pressed); color: var(--primary-pressed); }
+    .tabbar-item:focus-visible, .tabbar-item[data-state="focus-visible"] { z-index: 2; outline: 2px solid var(--primary); outline-offset: 2px; }
+    .tabbar-item[data-state="active"] { background: var(--primary-soft); color: var(--primary); }
+    .tabbar-item[data-state="active"]::after { content: ""; position: absolute; right: 25%; bottom: 2px; left: 25%; height: 2px; border-radius: 2px; background: var(--primary); }
+    .icon-wrap { width: 24px; height: 24px; position: relative; flex: 0 0 24px; }
+    .icon-wrap svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tabbar-title { max-width: 100%; overflow: hidden; font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+    .badge { position: absolute; z-index: 3; top: -6px; right: -10px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; border: 1px solid var(--surface); border-radius: 9px; background: var(--danger-text); color: #FFFFFF; font-size: 12px; line-height: 16px; }
+    .badge[data-badge="dot"] { top: -2px; right: -4px; min-width: 8px; width: 8px; height: 8px; padding: 0; }
+    .behavior-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .event-output { min-height: 40px; margin-top: 8px; padding: 9px 12px; border-left: 3px solid var(--primary); background: var(--primary-soft); color: var(--secondary); }
+    .clearance-demo { height: 220px; display: grid; grid-template-rows: minmax(0, 1fr) var(--tabbar-height) auto; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+    .clearance-body { min-height: 0; overflow-y: auto; padding: 10px 12px; background: var(--canvas); }
+    .clearance-row { min-height: 44px; display: flex; align-items: center; border-bottom: 1px solid var(--divider); color: var(--secondary); }
+    .safe-area { display: block; width: 100%; --multiple: 1; padding-bottom: calc(env(safe-area-inset-bottom, 0px) * var(--multiple)); background: var(--surface); }
+    .boundary-label { min-height: 36px; display: flex; align-items: center; padding: 6px 10px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--secondary); font-size: 12px; }
+    [data-static-state] { pointer-events: none; }
+    @media (max-width: 430px) { .board { padding: 12px; } .tabbar-item { padding-inline: 2px; } .behavior-grid { grid-template-columns: 1fr; } }
+    @media (orientation: landscape) and (max-height: 500px) { .specimen-group { padding: 10px 0; } .behavior-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .clearance-demo { height: 190px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="tab-bar">
+    <header class="board-head"><h1>TabBar 标签栏</h1><span>四项 · Badge边界 · 事件 · 正文让位</span></header>
+
+    <section class="specimen-group" data-specimen-group="default">
+      <h2>四项默认与active</h2>
+      <nav class="tabbar-root" data-specimen-id="default-four" data-first-view-specimen data-ant-mobile-component="tab-bar" data-component-anatomy="tab-bar-root" aria-label="四项一级导航">
+        <button class="tabbar-item" type="button" data-specimen-id="active" data-first-view-specimen data-component-anatomy="tab-bar-item" data-key="overview" data-state="active" aria-current="page" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></span><span class="tabbar-title" data-component-anatomy="title">概览</span></button>
+        <button class="tabbar-item" type="button" data-specimen-id="item-task" data-first-view-specimen data-component-anatomy="tab-bar-item" data-key="task" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M8 9h8M8 13h5M8 17h4"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">任务</span></button>
+        <button class="tabbar-item" type="button" data-specimen-id="item-insight" data-first-view-specimen data-component-anatomy="tab-bar-item" data-key="insight" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7M3 19h18"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">洞察</span></button>
+        <button class="tabbar-item" type="button" data-specimen-id="item-profile" data-first-view-specimen data-component-anatomy="tab-bar-item" data-key="profile" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.3 3.1-5 7-5s6.3 1.7 7 5"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">我的</span></button>
+      </nav>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="badge">
+      <h2>Badge能力边界</h2>
+      <nav class="tabbar-root" data-specimen-id="badge-boundary" data-ant-mobile-component="tab-bar" data-component-anatomy="tab-bar-root" aria-label="带提醒的一级导航">
+        <button class="tabbar-item" type="button" data-specimen-id="badge-dot" data-component-anatomy="tab-bar-item" data-key="home" data-state="active" aria-current="page" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H5z"></path></svg><span class="badge" data-badge="dot" aria-label="有新内容"></span></span><span class="tabbar-title" data-component-anatomy="title">首页</span></button>
+        <button class="tabbar-item" type="button" data-specimen-id="badge-number" data-component-anatomy="tab-bar-item" data-key="message" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 3z"></path></svg><span class="badge" data-badge="number" aria-label="12条未读">12</span></span><span class="tabbar-title" data-component-anatomy="title">消息</span></button>
+        <button class="tabbar-item" type="button" data-component-anatomy="tab-bar-item" data-key="service" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">服务</span></button>
+        <button class="tabbar-item" type="button" data-component-anatomy="tab-bar-item" data-key="mine" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.3 3.1-5 7-5s6.3 1.7 7 5"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">我的</span></button>
+      </nav>
+      <div class="boundary-label">Badge补充提醒，图标和标题仍提供完整入口名称</div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="behavior">
+      <h2>新项与重复当前项</h2>
+      <div class="behavior-grid">
+        <nav class="tabbar-root" data-specimen-id="behavior" data-ant-mobile-component="tab-bar" data-component-anatomy="tab-bar-root" aria-label="事件顺序导航">
+          <button class="tabbar-item" type="button" data-specimen-id="repeat" data-component-anatomy="tab-bar-item" data-key="current" data-state="pressed" data-demo-state="pressed" data-interaction="tabbar-repeat" aria-current="page" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle></svg></span><span class="tabbar-title" data-component-anatomy="title">当前</span></button>
+          <button class="tabbar-item" type="button" data-specimen-id="change" data-component-anatomy="tab-bar-item" data-key="next" data-state="default" data-interaction="tabbar-change" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M14 7l5 5-5 5"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">新项</span></button>
+          <button class="tabbar-item" type="button" tabindex="-1" aria-disabled="true" inert data-static-state data-component-anatomy="tab-bar-item" data-key="third" data-state="focus-visible" data-demo-state="focus-visible" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg></span><span class="tabbar-title" data-component-anatomy="title">Focus</span></button>
+          <button class="tabbar-item" type="button" data-component-anatomy="tab-bar-item" data-key="fourth" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">第四</span></button>
+        </nav>
+        <div class="event-output" id="tabbar-events" role="status" aria-live="polite">change 0 · itemClick 0</div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="clearance">
+      <h2>正文让位与SafeArea</h2>
+      <div class="clearance-demo" data-specimen-id="clearance" data-state="body-clearance" data-boundary="landscape">
+        <div class="clearance-body" data-state="landscape"><div class="clearance-row">正文顶部</div><div class="clearance-row">可滚动内容</div><div class="clearance-row">正文末项不被遮挡</div><div class="clearance-row">横屏仍可达</div></div>
+        <nav class="tabbar-root" data-ant-mobile-component="tab-bar" data-component-anatomy="tab-bar-root" aria-label="正文让位示例">
+          <button class="tabbar-item" type="button" data-component-anatomy="tab-bar-item" data-key="a" data-state="active" aria-current="page" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"></rect><rect x="14" y="4" width="6" height="6"></rect><rect x="4" y="14" width="6" height="6"></rect><rect x="14" y="14" width="6" height="6"></rect></svg></span><span class="tabbar-title" data-component-anatomy="title">概览</span></button>
+          <button class="tabbar-item" type="button" data-component-anatomy="tab-bar-item" data-key="b" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"></rect></svg></span><span class="tabbar-title" data-component-anatomy="title">任务</span></button>
+          <button class="tabbar-item" type="button" data-component-anatomy="tab-bar-item" data-key="c" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">洞察</span></button>
+          <button class="tabbar-item" type="button" data-component-anatomy="tab-bar-item" data-key="d" data-state="default" data-ant-mobile-component="tab-bar"><span class="icon-wrap" data-component-anatomy="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.3 3.1-5 7-5s6.3 1.7 7 5"></path></svg></span><span class="tabbar-title" data-component-anatomy="title">我的</span></button>
+        </nav>
+        <div class="safe-area" data-specimen-id="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      document.querySelectorAll('.tabbar-root').forEach(root => {
+        let activeKey = root.querySelector('[aria-current="page"]')?.dataset.key || root.querySelector('.tabbar-item')?.dataset.key;
+        const state = { change: 0, itemClick: 0 };
+        root.addEventListener('click', event => {
+          const item = event.target.closest('.tabbar-item');
+          if (!item) return;
+          const changed = item.dataset.key !== activeKey;
+          if (changed) {
+            activeKey = item.dataset.key;
+            state.change += 1;
+            root.dispatchEvent(new CustomEvent('change', { detail: { key: activeKey } }));
+          }
+          state.itemClick += 1;
+          root.dispatchEvent(new CustomEvent('itemClick', { detail: { key: activeKey } }));
+          root.querySelectorAll('.tabbar-item').forEach(button => {
+            const current = button.dataset.key === activeKey;
+            if (current) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+            button.dataset.state = button.dataset.demoState || (current ? 'active' : 'default');
+          });
+          if (root.dataset.specimenId === 'behavior') document.getElementById('tabbar-events').textContent = `change ${state.change} · itemClick ${state.itemClick} · ${changed ? 'new item' : 'repeat current'}`;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

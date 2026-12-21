@@ -1,0 +1,240 @@
+{
+  "schema_version": "3.1.0",
+  "id": "ant-design-web.page-header",
+  "name": "Page Header 页面标题区",
+  "version": "6.6.1",
+  "library": "Ant Design",
+  "component": "Page Header composition",
+  "platform": "web",
+  "preview": "./page-header.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "family": "navigation",
+    "profile": "web-d",
+    "rule": "视觉、尺寸、状态与交互从唯一 Web D 母规范及 navigation 组件族规则派生。"
+  },
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "detail",
+    "list",
+    "edit",
+    "analysis",
+    "simple",
+    "current-item",
+    "back",
+    "no-back",
+    "title",
+    "long-title",
+    "status",
+    "meta",
+    "single-primary",
+    "secondary-actions",
+    "overflow-dropdown",
+    "danger-confirmation-boundary",
+    "permission-limited",
+    "action-loading",
+    "action-success",
+    "content-tabs",
+    "tabs-overflow",
+    "dropdown-keyboard",
+    "dropdown-escape",
+    "dropdown-outside",
+    "focus-return",
+    "responsive",
+    "semantic-dom",
+    "rtl"
+  ],
+  "purpose": "组合 Typography、Button、Dropdown、Tag、Tabs 与 Input.Search，呈现唯一标题、对象状态和页面级操作；业务路径由 App Shell Topbar 唯一承载，本标题区不重复 Breadcrumb 或页面副标题。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "official_version": "6.6.1",
+    "composition": [
+      "Typography.Title",
+      "Typography.Text",
+      "Button",
+      "Space",
+      "Dropdown",
+      "Tag",
+      "Tabs",
+      "Input.Search",
+      "Modal"
+    ],
+    "forbidden_component": "PageHeader",
+    "forbidden_props": [
+      "ghost",
+      "subTitle",
+      "extra",
+      "footer",
+      "avatar",
+      "tags"
+    ],
+    "rule": "Ant Design 6 无独立 PageHeader 组件，本范式只组合公开原子组件。"
+  },
+  "role_boundary": {
+    "global_header": "48px 全局顶栏负责产品级工具和账户。",
+    "system_tabs": "40px 系统页签负责页面管理。",
+    "page_header": "当前内容的标题、必要状态和页面级操作；说明进入正文内容模块。",
+    "content_tabs": "同一对象的平级内容视图。",
+    "list_toolbar": "搜索、筛选、批量和导入导出位于列表内容上方。"
+  },
+  "page_types": {
+    "detail": {
+      "structure": "可选返回 + H1 + 状态 + 必要元信息 + 页面操作 + 可选内容 Tabs",
+      "actions": "次要、更多、唯一 Primary；危险动作必须确认。"
+    },
+    "list": {
+      "structure": "H1 + 可选创建 Primary + 独立 Toolbar；列表说明进入正文内容区",
+      "actions": "搜索、筛选、批量、导入导出不进入标题主行。"
+    },
+    "edit": {
+      "structure": "H1 + 取消/重置/保存；编辑说明进入表单正文",
+      "actions": "保存为唯一 Primary；离开未保存内容需确认。"
+    },
+    "analysis": {
+      "structure": "H1 + 时间范围或导出；数据口径和更新时间进入分析正文",
+      "actions": "无明确任务时不添加 Primary。"
+    },
+    "simple": {
+      "structure": "H1 + 必要状态或操作；可结合RTL或只读权限展示。",
+      "actions": "不为对称增加空操作；无权限动作禁用并说明原因。"
+    }
+  },
+  "anatomy": {
+    "back": "仅在有明确来源时使用，名称包含返回目标。",
+    "title": "页面唯一可见 H1；对象或任务标题使用 16px/24px、600。",
+    "status": "紧邻标题，以 Tag 和文字表达状态。",
+    "meta": "仅保留紧邻对象标题且影响当前判断的编号或更新时间；解释性说明进入正文。",
+    "actions": "次要、更多、Primary 依次排列，Primary 最多一个。",
+    "content_tabs": "40px 同对象 Tabs，局部横向滚动。"
+  },
+  "visual_contract": {
+    "body_font_px": 14,
+    "title_font_px": 16,
+    "title_line_height_px": 24,
+    "meta_font_px": 12,
+    "button_height_px": 32,
+    "content_tabs_height_px": 40,
+    "radius_px": 4,
+    "module_radius_px": 6,
+    "popover_radius_px": 10,
+    "dropdown_z_index": 60,
+    "horizontal_padding_px": 16,
+    "main_row_min_height_px": 72,
+    "surface": "#ffffff",
+    "canvas": "#F6F8FB",
+    "primary": "#376FE6",
+    "gradient": "页面标题区和普通控件表面不使用大面积装饰渐变；不限制其他功能性组件内部的受控局部渐变。",
+    "rule": "Page Header 为内容带，不包装为悬浮大卡片或全圆角按钮。"
+  },
+  "interaction": {
+    "back": "点击返回明确来源",
+    "dropdown": {
+      "open": [
+        "click",
+        "ArrowDown",
+        "Enter"
+      ],
+      "navigation": [
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End"
+      ],
+      "close": [
+        "Escape",
+        "outside"
+      ],
+      "focus_return": "关闭后回到触发器"
+    },
+    "danger": "危险项打开 Modal 确认边界，不直接执行不可逆结果。",
+    "primary": {
+      "loading": "保持宽度、disabled、aria-busy，阻止重复触发",
+      "success": "同步更新 Tag、按钮下一步和 aria-live"
+    },
+    "tabs": {
+      "activation": "点击或方向键激活",
+      "keyboard": [
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End"
+      ],
+      "sync": "aria-selected、tabindex、tabpanel、hidden"
+    },
+    "search": [
+      "按钮触发",
+      "Enter 触发",
+      "保留关键词与结果反馈"
+    ]
+  },
+  "responsive": {
+    "formal_viewports": [
+      "1280x720",
+      "760x720",
+      "375x812"
+    ],
+    "desktop": "完整显示标题、状态、说明和 2-3 个页面操作。",
+    "narrow_desktop": "低频动作收入 Dropdown，标题允许换行，Primary 保留。",
+    "overflow": "标题、状态、操作和 Tabs 不造成 body 横向滚动。"
+  },
+  "accessibility": [
+    "单一可见 H1",
+    "返回和图标按钮有可访问名称",
+    "Dropdown 维护 aria-haspopup/menu 与 aria-expanded",
+    "Tabs 使用 tablist/tab/tabpanel",
+    "异步 Primary 使用 aria-busy、disabled 和 aria-live"
+  ],
+  "official_capability_check": [
+    "Dropdown 键盘导航、Escape、外部关闭、焦点回归",
+    "Button/Tag/Tabs/Typography/Space/Modal 组合",
+    "Input.Search 的 Enter 与按钮触发"
+  ],
+  "known_pitfalls": [
+    "将 Page Header 当作应用外壳",
+    "在页面标题区重复Topbar已经提供的Breadcrumb或页面副标题",
+    "标题区出现多个 Primary",
+    "Dropdown 危险项无确认",
+    "内容 Tabs 承担系统页签能力",
+    "异步操作允许重复触发"
+  ],
+  "acceptance_contract": {
+    "visual": [
+      "18px 页面 H1、16px 对象标题",
+      "32px Button",
+      "4px 控件圆角",
+      "白色内容带",
+      "40px 内容 Tabs",
+      "无渐变"
+    ],
+    "interaction": [
+      "返回",
+      "Dropdown 键盘/关闭/回焦",
+      "Primary loading/success",
+      "Tabs",
+      "列表搜索"
+    ],
+    "content": [
+      "四类页面合同",
+      "角色边界清楚",
+      "唯一 Primary",
+      "HTML 与 JSON 一致"
+    ],
+    "static": [
+      "相对路径",
+      "无外部资源",
+      "无组织专属标识或路径",
+      "无虚假组件或 Prop"
+    ]
+  },
+  "family": "navigation",
+  "design_guidance": [
+    "Web D 正文 14px、标题 16px/24px",
+    "控件 4px、模块 6px、浮层 10px 圆角",
+    "唯一 Primary、低频 Dropdown、危险确认边界",
+    "内容 Tabs 仅切换同对象视图",
+    "长标题换行、标题区 min-width:0、Tabs 局部滚动"
+  ]
+}

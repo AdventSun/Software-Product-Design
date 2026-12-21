@@ -1,0 +1,363 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.alert",
+  "name": "Alert 警告提示",
+  "platform": "web",
+  "presentation_archetype": "feedback-state-board",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "success",
+    "info",
+    "warning",
+    "error",
+    "outlined",
+    "filled",
+    "title-only",
+    "description",
+    "show-icon",
+    "no-icon",
+    "action",
+    "closable",
+    "banner",
+    "long-content",
+    "error-boundary",
+    "semantic-dom",
+    "focus-return",
+    "reduced-motion"
+  ],
+  "library": "Ant Design Web 6.6.1",
+  "purpose": "在页面或模块内持续展示需要用户关注的状态、风险、异常或公告，并在必要时提供后续操作。",
+  "preview": "./alert.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "profile": "web-d",
+    "rule": "Alert 警告提示 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 feedback-overlays 组件族规则派生。",
+    "platform": "web-d",
+    "family": "feedback-overlays",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.spacing_px",
+      "shared.surfaces",
+      "shared.semantic_colors",
+      "platforms.web.typography",
+      "platforms.web.radius_px",
+      "platforms.web.control_height_px",
+      "platforms.web.responsive"
+    ],
+    "component_specific_tokens": {
+      "default_padding_px": [
+        7,
+        12
+      ],
+      "description_padding_px": [
+        12,
+        16
+      ],
+      "default_icon_size_px": 16,
+      "description_icon_size_px": 20,
+      "icon_gap_px": 8,
+      "description_icon_gap_px": 10,
+      "action_gap_px": 8,
+      "close_hit_area_px": 24,
+      "exit_motion_ms": 180
+    },
+    "state_coverage": [
+      "success",
+      "info",
+      "warning",
+      "error",
+      "outlined",
+      "filled",
+      "title-only",
+      "with-description",
+      "with-icon",
+      "without-icon",
+      "with-action",
+      "closable",
+      "banner",
+      "expandable-content",
+      "error-boundary"
+    ]
+  },
+  "routing": {
+    "kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "read_after": [
+      "../../design-system-contract.json"
+    ],
+    "use_when": [
+      "状态、风险、异常或公告需要持续留在当前页面或模块内",
+      "用户需要在理解原因后执行恢复、查看详情或关闭"
+    ],
+    "do_not_route_for": [
+      "短暂操作结果，改用Message",
+      "跨页面异步事件，改用Notification",
+      "阻断确认，改用Modal或Popconfirm",
+      "独立流程终态，改用Result"
+    ]
+  },
+  "selection": {
+    "use_alert": [
+      "信息需要在页面或模块内持续可见，而不是几秒后自动消失",
+      "用户需要在阅读原因后继续操作、关闭或展开详情",
+      "页面顶部需要展示维护、连接或全局业务公告",
+      "局部渲染异常需要被 ErrorBoundary 隔离并提供恢复入口"
+    ],
+    "use_message_instead": "保存成功、复制完成等短暂轻反馈使用 Message，不占据页面布局。",
+    "use_notification_instead": "异步任务完成或跨页面事件需要在右上角保留标题、说明和操作时使用 Notification。",
+    "use_modal_or_popconfirm_instead": "需要用户确认、输入或作出高风险选择时使用 Modal 或 Popconfirm；Alert 不承担阻断式确认。",
+    "use_result_instead": "完整流程已经结束且需要独立结果区域时使用 Result。",
+    "avoid": "不要把 Alert 当作装饰色块、普通卡片标题、自动消失提示或确认弹层。"
+  },
+  "official_baseline": {
+    "statuses": [
+      "success",
+      "info",
+      "warning",
+      "error"
+    ],
+    "default_status": "info",
+    "variants": [
+      "outlined",
+      "filled"
+    ],
+    "default_variant": "outlined",
+    "semantic_nodes": [
+      "root",
+      "icon",
+      "section",
+      "title",
+      "description",
+      "actions",
+      "close"
+    ],
+    "default_show_icon": false,
+    "banner_defaults": {
+      "type": "warning",
+      "show_icon": true,
+      "border": 0,
+      "radius": 0
+    },
+    "official_default_padding": "paddingContentVerticalSM × 12px",
+    "official_description_padding": "paddingMD × paddingContentHorizontalLG",
+    "official_description_icon_size": "fontSizeHeading3",
+    "role": "root 默认 role=alert，可由公开 role 属性覆盖",
+    "current_api": {
+      "title": "替代旧message属性",
+      "closable": "boolean或包含onClose/afterClose/closeIcon及aria属性的配置对象",
+      "variant": "outlined或filled，6.4.0起可用",
+      "semantic_customization": "classNames/styles可按root、icon、section、title、description、actions、close七个节点定制",
+      "deprecated": [
+        "message",
+        "onClose",
+        "afterClose",
+        "closeText",
+        "实例级closeIcon"
+      ]
+    },
+    "mapping_note": "本节记录 Ant Design 6.6.1 官方能力基线；视觉只从唯一V3 Design System派生，不保存官方色卡或第二套主题。"
+  },
+  "web_d_mapping": {
+    "token_source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/web",
+    "component_family_source": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "typography_roles": {
+      "title": "../../design-system-contract.json#/shared/typography/web_d/roles/body",
+      "description": "../../design-system-contract.json#/shared/typography/web_d/roles/helper",
+      "action": "../../design-system-contract.json#/shared/typography/web_d/roles/button"
+    },
+    "semantic_sources": {
+      "icons": "../../design-system-contract.json#/shared/semantic_colors",
+      "emphasized_text": "../../design-system-contract.json#/shared/semantic_text_colors",
+      "surfaces_and_borders": "../../design-system-contract.json#/shared/semantic_surfaces"
+    },
+    "routine_text": "../../design-system-contract.json#/shared/surfaces/text",
+    "secondary_text": "../../design-system-contract.json#/shared/surfaces/secondary_text",
+    "control_height": "../../design-system-contract.json#/platforms/web/control_height_px/standard",
+    "compact_control_height": "../../design-system-contract.json#/platforms/web/control_height_px/compact",
+    "control_radius": "../../design-system-contract.json#/platforms/web/radius_px/standard",
+    "module_radius": "../../design-system-contract.json#/platforms/web/radius_px/large",
+    "gradient": false,
+    "text_rule": "常规正文始终使用中性文字；语义色仅用于图标、浅色面、边界及确需强调且对比度合格的少量文字。",
+    "status_difference": "Info、Success、Warning、Danger分别使用独立图标、状态词、浅色面和边界；Warning与Danger不得共色。"
+  },
+  "anatomy": {
+    "root": "承载状态、变体、边框、背景、圆角、内边距和 root 级 aria-*、data-* 属性。",
+    "icon": "状态图标；颜色随 type 变化，不能替代文字结论。",
+    "section": "可伸缩内容区，必须使用 min-width:0 防止长文挤出容器。",
+    "title": "主要提示文字；无可渲染内容时省略节点。",
+    "description": "原因、影响或下一步说明；无内容时省略节点。",
+    "actions": "操作区域；单行位于右侧，多行跟随 description。",
+    "close": "可聚焦的原生关闭按钮，必须具有可访问名称。"
+  },
+  "status_contract": {
+    "success": {
+      "meaning": "操作或阶段已经按预期完成。",
+      "copy": "说明完成对象和结果，避免只写“成功”。"
+    },
+    "info": {
+      "meaning": "中性说明、进度告知或无需立即处理的信息。",
+      "copy": "说明当前状态及其是否影响继续操作。"
+    },
+    "warning": {
+      "meaning": "存在限制、风险或待补充事项，但当前页面仍可使用。",
+      "copy": "说明风险、影响范围和建议处理时机。"
+    },
+    "error": {
+      "meaning": "操作失败、内容不可用或必须修正的异常。",
+      "copy": "说明失败对象、可理解原因和真实恢复动作。"
+    }
+  },
+  "variant_contract": {
+    "outlined": "默认样式，保留状态浅底和状态边框，适合独立模块内提示。",
+    "filled": "仅隐藏可见边框，状态含义、文字层级和内边距不变。",
+    "banner": "页面或模块顶部连续公告，强制零边框和零圆角；默认 Warning 且显示图标。",
+    "with_description": "使用 12px×16px Web D 内边距，标题 14px/22px，描述 12px/18px，图标 20px。",
+    "title_only": "使用 7px×12px Web D 内边距，正文 14px/22px，图标 16px。"
+  },
+  "content_contract": {
+    "title": {
+      "rule": "先写状态结论，再写对象；避免“温馨提示”“系统消息”等无信息标题。",
+      "length": "建议单行；窄容器允许自然换行，不使用省略号隐藏关键结论。"
+    },
+    "description": {
+      "rule": "补充原因、影响或下一步之一，不重复标题。",
+      "long_content": "超过两行且不是必须立即完整阅读时，可以提供展开/收起；默认内容仍应包含关键结论。"
+    },
+    "action": {
+      "count": "通常 0 至 2 个。",
+      "single_line": "短提示的单个相关动作使用 Link Button 放在右侧。",
+      "multi_line": "带描述或多个动作时放在内容下方，先阅读再操作。",
+      "truthfulness": "所有操作必须可执行并产生可见结果，不生成装饰按钮。"
+    }
+  },
+  "close_contract": {
+    "enable": "使用 closable=true 或 closable 配置对象；closeIcon 为 null 或 false 时不渲染关闭按钮。",
+    "button": "使用原生 button，点击区域 24×24px，必须提供 aria-label。",
+    "sequence": [
+      "点击关闭时先触发 closable.onClose",
+      "组件执行高度、透明度和内边距离场",
+      "离场完成后移除 root",
+      "最后触发 closable.afterClose"
+    ],
+    "persistence": "不可恢复的重要公告默认不允许关闭；允许关闭时应有后续查找入口。"
+  },
+  "banner_contract": {
+    "placement": "贴近页面或模块顶部，不包在独立卡片内，不与同级内容产生额外圆角。",
+    "defaults": "未指定 type/showIcon 时使用 warning 和状态图标。",
+    "multiple": "多个公告必须按优先级合并或顺序排列，避免长期占据大面积首屏。",
+    "motion": "不默认轮播；必须轮播时支持 hover、focus 暂停并遵守 prefers-reduced-motion。"
+  },
+  "error_boundary_contract": {
+    "purpose": "隔离局部 React 渲染异常，避免整页失效。",
+    "fallback": "使用 error Alert 替换失败子树，标题可来自 error.toString()，描述可来自组件堆栈或用户可理解说明。",
+    "recovery": "存在可恢复路径时提供重置或重试；失败组件之外的页面仍保持可用。",
+    "avoid": "不要向普通用户直接展示完整技术堆栈或敏感环境信息。"
+  },
+  "semantic_customization": {
+    "slots": [
+      "root",
+      "icon",
+      "section",
+      "title",
+      "description",
+      "actions",
+      "close"
+    ],
+    "class_names": "允许使用对象或函数为七个稳定节点追加类名，不改变节点职责。",
+    "styles": "允许按节点调整当前实例布局，不创建第二套字体、圆角、按钮或语义色。",
+    "root_priority": "root 级 style 处理实例尺寸和定位；节点 styles 处理公开语义区域。",
+    "public_only": "原型只依赖公开 Alert 属性和 Semantic DOM，不依赖临时内部类名。"
+  },
+  "accessibility": {
+    "role": "需要立即播报的 Alert 使用 role=alert；静态中性说明可按语义改为 status 或普通区域，避免重复打断。",
+    "close": "关闭按钮必须可键盘聚焦、支持 Enter/Space，并具有描述关闭对象的 aria-label。",
+    "icon": "装饰性状态图标对辅助技术隐藏，文字承担完整状态含义。",
+    "color": "状态由图标、标题和说明共同表达，禁止只靠颜色。",
+    "focus": "关闭后焦点回到合理的触发点或后续内容，不落在已经关闭的节点。",
+    "motion": "prefers-reduced-motion 下不依赖动画表达关闭结果。",
+    "rtl": "间距使用逻辑方向属性，操作顺序按阅读方向映射。"
+  },
+  "generation_contract": {
+    "required": [
+      "先判断信息是否需要持续留在页面，再选择 Alert",
+      "从 success、info、warning、error 中选择准确状态",
+      "标题直接说明结论，描述补充原因、影响或下一步",
+      "按单行或多行决定 actions 位置",
+      "可关闭实例提供明确 aria-label 和完整关闭时序",
+      "Banner 使用零边框、零圆角及正确默认状态",
+      "长内容保证 section min-width:0，不挤出容器",
+      "全部实例只读取 Web D 唯一 Token",
+      "单 HTML 自包含运行"
+    ],
+    "forbidden": [
+      "把 Alert 用作自动消失反馈或阻断式确认",
+      "使用渐变、随机状态色或不同页面自行创造圆角",
+      "只写“成功”“错误”而不说明对象和下一步",
+      "把多行多个操作挤在 Alert 最右侧",
+      "给不可关闭的系统级公告提供装饰关闭按钮",
+      "关闭时直接删除节点而跳过 onClose、离场和 afterClose",
+      "在 HTML 中加入属性配置器、完整 API 表或开发审计说明",
+      "依赖 CDN、外部字体、网络图片或外部运行时"
+    ],
+    "self_contained_html": "交付为单个自包含 HTML；图标、样式和交互全部内联。"
+  },
+  "coverage_presentation": {
+    "visual_specimens": [
+      "four-status-alert-rows",
+      "title-and-description",
+      "four-status-title-and-description",
+      "outlined-and-filled",
+      "default-without-icon",
+      "single-line-action",
+      "multi-line-actions",
+      "closable-sequence",
+      "three-banner-patterns",
+      "expandable-long-content",
+      "error-boundary-fallback",
+      "seven-semantic-dom-map"
+    ],
+    "contract_only": [
+      "classNames and styles function form",
+      "ConfigProvider icon overrides",
+      "deprecated message/onClose/afterClose/closeText migration",
+      "ref.nativeElement",
+      "RTL logical mapping"
+    ],
+    "rule": "HTML 直接成行展示真实 Alert 组件及高价值交互；低频 API、兼容关系和生成边界只进入 JSON。"
+  },
+  "acceptance_contract": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "static_checks": [
+      "JSON 可解析且 preview 指向同名相对路径",
+      "无外部资源、绝对路径、组织专属标识、业务或路径或开发审计正文",
+      "无渐变、页面横向溢出、重复 id 或嵌套纵向滚动",
+      "四种状态、两种 variant、Banner、可关闭、长内容和 ErrorBoundary 均有真实组件",
+      "七个 Semantic DOM 节点可识别"
+    ],
+    "interaction_checks": [
+      "关闭按 onClose、离场、移除、afterClose 顺序执行并可重置",
+      "长内容可展开和收起，aria-expanded 同步更新",
+      "操作按钮可键盘触发并产生可见反馈",
+      "ErrorBoundary 示例可切换为 error Alert 并重置",
+      "正文和按钮14px、辅助文字12px、标准按钮32px、紧凑按钮28px、Alert与控件圆角4px、模块圆角6px",
+      "Banner 零边框零圆角，普通 Alert 使用状态浅底和状态边框",
+      "reduced motion 下关闭结果仍完整可理解"
+    ]
+  },
+  "design_guidance": [
+    "状态由图标、文字结论、浅色面和边界共同表达，不只依赖颜色",
+    "Error必须说明恢复动作，Warning必须说明风险和处理时机",
+    "长结论自然换行，不缩小字号或截断关键内容",
+    "关闭按钮具有可访问名称、可见焦点和离场后反馈",
+    "动态紧急错误使用role=alert，中性静态说明避免重复打断",
+    "默认与常用状态均以直接静态DOM呈现"
+  ]
+}

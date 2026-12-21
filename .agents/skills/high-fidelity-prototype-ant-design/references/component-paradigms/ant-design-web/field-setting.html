@@ -1,0 +1,2204 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Field Setting 字段设置 - Ant Design Web 6.6.1</title>
+    <style>
+      :root {
+        --primary: #376fe6;
+        --primary-action: #376fe6;
+        --primary-hover: #2f64d8;
+        --primary-pressed: #2859c5;
+        --primary-bg: #f3f7ff;
+        --canvas: #f6f8fb;
+        --canvas-quiet: #f9fafc;
+        --surface: #ffffff;
+        --surface-subtle: #fcfdfe;
+        --sunken: #f2f5f9;
+        --border: #e3e8ef;
+        --divider: #e9edf3;
+        --control-border: #c9d2de;
+        --control-hover: #aab5c4;
+        --text: #2b3447;
+        --text-strong: #172033;
+        --secondary: #5f697c;
+        --supporting: #667085;
+        --disabled: #9aa7b8;
+        --success: #12a06a;
+        --success-text: #087f5b;
+        --warning: #f2a51a;
+        --warning-text: #a15c00;
+        --danger: #f04455;
+        --danger-text: #b42318;
+        --scrim: rgba(16, 24, 40, 0.42);
+        --shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+        color: var(--text);
+        letter-spacing: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--canvas);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      body {
+        overflow-x: hidden;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      button {
+        touch-action: manipulation;
+      }
+      .page {
+        width: calc(100% - 48px);
+        max-width: 1320px;
+        margin: 24px auto 48px;
+      }
+      .intro {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 16px;
+      }
+      .intro h1 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 600;
+        color: var(--text-strong);
+      }
+      .intro p {
+        margin: 4px 0 0;
+        color: var(--secondary);
+      }
+      .version {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+        text-align: right;
+        white-space: nowrap;
+      }
+      .module {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+      .module-head {
+        min-height: 44px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .module-head h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        color: var(--text-strong);
+      }
+      .module-head span {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+      }
+      .workspace {
+        position: relative;
+        min-height: 590px;
+      }
+      .table-side {
+        min-width: 0;
+        height: 100%;
+        padding: 16px;
+      }
+      .toolbar {
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .toolbar-left,
+      .toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .btn {
+        min-height: 32px;
+        padding: 4px 12px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          border-color 0.16s ease,
+          background-color 0.16s ease,
+          color 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+      .btn:hover {
+        border-color: var(--control-hover);
+        background: var(--surface-subtle);
+      }
+      .btn:active {
+        background: var(--sunken);
+      }
+      .btn.primary {
+        border-color: var(--primary-action);
+        background: var(--primary-action);
+        color: #fff;
+      }
+      .btn.primary:hover {
+        border-color: var(--primary-hover);
+        background: var(--primary-hover);
+      }
+      .btn.primary:active {
+        border-color: var(--primary-pressed);
+        background: var(--primary-pressed);
+      }
+      .btn:disabled {
+        border-color: var(--border);
+        background: var(--sunken);
+        color: var(--disabled);
+        cursor: not-allowed;
+      }
+      .btn:disabled svg {
+        opacity: 0.55;
+      }
+      .btn svg,
+      .icon-btn svg,
+      .drag-handle svg,
+      .status-icon {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+      }
+      .control:focus-visible,
+      .btn:focus-visible,
+      .icon-btn:focus-visible,
+      .check:focus-visible,
+      .fixed-select:focus-visible,
+      .drawer-search:focus-visible,
+      .scope-select:focus-visible {
+        outline: 0;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14);
+      }
+      .search-shell {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .search-shell > svg {
+        position: absolute;
+        left: 9px;
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        color: var(--supporting);
+        pointer-events: none;
+      }
+      .drawer-search {
+        width: 100%;
+        height: 32px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        padding: 4px 30px 4px 32px;
+        background: var(--surface);
+        color: var(--text);
+      }
+      .drawer-search::placeholder {
+        color: var(--supporting);
+      }
+      .clear-search {
+        position: absolute;
+        right: 4px;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--supporting);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .clear-search.show {
+        display: inline-flex;
+      }
+      .clear-search:hover {
+        background: var(--sunken);
+        color: var(--text);
+      }
+      .table-scroll {
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--surface);
+      }
+      .table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      .table caption {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .table th,
+      .table td {
+        height: 40px;
+        padding: 0 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--divider);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .table th {
+        height: 36px;
+        background: var(--sunken);
+        font-weight: 500;
+        color: var(--secondary);
+      }
+      .table tr:last-child td {
+        border-bottom: 0;
+      }
+      .table td {
+        color: var(--text);
+      }
+      .table .sticky-left {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: var(--surface);
+        box-shadow: 1px 0 0 var(--divider);
+      }
+      .table .sticky-right {
+        position: sticky;
+        right: 0;
+        z-index: 2;
+        background: var(--surface);
+        box-shadow: -1px 0 0 var(--divider);
+      }
+      .table th.sticky-left,
+      .table th.sticky-right {
+        z-index: 3;
+        background: var(--sunken);
+      }
+      .table .link {
+        color: var(--primary-hover);
+        font-weight: 500;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .status:before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--success);
+      }
+      .status.pending:before {
+        background: var(--warning);
+      }
+      .table-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+        color: var(--supporting);
+        font-size: 12px;
+      }
+      .context-note {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 16px;
+        border-top: 1px solid var(--divider);
+        padding-top: 16px;
+      }
+      .context-note > div {
+        padding: 0 16px;
+        border-right: 1px solid var(--divider);
+      }
+      .context-note > div:first-child {
+        padding-left: 0;
+      }
+      .context-note > div:last-child {
+        padding-right: 0;
+        border-right: 0;
+      }
+      .context-note strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-strong);
+      }
+      .context-note span {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+      }
+      .drawer-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 100;
+        display: none;
+      }
+      .drawer-layer.open {
+        display: block;
+      }
+      .drawer-mask {
+        position: absolute;
+        inset: 0;
+        background: var(--scrim);
+      }
+      .drawer-panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(420px, 100%);
+        display: grid;
+        grid-template-rows: 56px minmax(0, 1fr) 64px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        border-left: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .drawer-panel[aria-busy="true"] .drawer-body {
+        cursor: progress;
+      }
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .drawer-title {
+        margin: 0;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 600;
+        color: var(--text-strong);
+      }
+      .drawer-subtitle {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+      }
+      .head-copy {
+        min-width: 0;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .icon-btn:hover {
+        background: var(--sunken);
+        color: var(--text);
+      }
+      .drawer-body {
+        min-height: 0;
+        overflow: auto;
+        padding: 16px;
+      }
+      .drawer-tools {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 120px;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .scope-select,
+      .fixed-select {
+        height: 32px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        padding: 4px 8px;
+        background: var(--surface);
+        color: var(--text);
+        min-width: 0;
+      }
+      .select-control {
+        position: relative;
+        min-width: 0;
+      }
+      .select-trigger {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .select-trigger svg {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+      }
+      .select-popup {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        left: 0;
+        z-index: 60;
+        max-height: 220px;
+        overflow: auto;
+        padding: 4px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .select-popup[hidden] {
+        display: none;
+      }
+      .select-option {
+        width: 100%;
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        text-align: left;
+      }
+      .select-option:hover,
+      .select-option:focus-visible,
+      .select-option[aria-selected="true"] {
+        outline: 0;
+        background: var(--primary-bg);
+        color: var(--primary-hover);
+      }
+      .select-all-row {
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 4px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .check-label {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+        cursor: pointer;
+      }
+      .check-label span {
+        min-width: 0;
+        line-height: 22px;
+      }
+      .check {
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        margin: 3px 0 0;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--surface);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .checkbox-icon {
+        display: none;
+      }
+      .check:checked + .checkbox-icon,
+      .check[data-mixed="true"] + .checkbox-icon {
+        border-color: var(--primary);
+        background: var(--primary);
+      }
+      .check:focus-visible {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14);
+      }
+      .check:checked + .checkbox-icon::after {
+        content: "";
+        display: block;
+        width: 8px;
+        height: 5px;
+        margin: 3px 0 0 3px;
+        border-left: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        transform: rotate(-45deg);
+      }
+      .check[data-mixed="true"] + .checkbox-icon::after {
+        content: "";
+        display: block;
+        width: 8px;
+        height: 2px;
+        margin: 6px 0 0 3px;
+        background: #fff;
+      }
+      .check:disabled {
+        cursor: not-allowed;
+      }
+      .check:disabled + .checkbox-icon {
+        border-color: var(--border);
+        background: var(--sunken);
+      }
+      .check:checked,
+      .check[data-mixed="true"] {
+        border-color: var(--primary);
+        background: var(--primary);
+      }
+      .check:checked::after {
+        content: "";
+        display: block;
+        width: 8px;
+        height: 5px;
+        border-left: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        transform: rotate(-45deg) translate(1px, -1px);
+      }
+      .check[data-mixed="true"]::after {
+        content: "";
+        display: block;
+        width: 8px;
+        height: 2px;
+        background: #fff;
+      }
+      .check:disabled:checked {
+        border-color: var(--supporting);
+        background: var(--supporting);
+      }
+      .count {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+        white-space: nowrap;
+      }
+      .field-list {
+        margin-top: 12px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .field-row {
+        min-height: 52px;
+        display: grid;
+        grid-template-columns: 24px 24px minmax(80px, 1fr) 100px 64px;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--divider);
+        transition:
+          background-color 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+      .field-row:last-child {
+        border-bottom: 0;
+      }
+      .field-row:hover {
+        background: var(--surface-subtle);
+      }
+      .field-row.dragging {
+        background: var(--primary-bg);
+        box-shadow: inset 3px 0 0 var(--primary);
+      }
+      .field-row.drop-target {
+        box-shadow: inset 0 2px 0 var(--primary);
+      }
+      .drag-handle {
+        width: 24px;
+        height: 32px;
+        border: 0;
+        background: transparent;
+        color: var(--supporting);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        border-radius: 4px;
+      }
+      .drag-handle:hover {
+        background: var(--sunken);
+        color: var(--text);
+      }
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+      .field-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .required-note {
+        display: block;
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+      }
+      .move-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 4px;
+      }
+      .move-actions .icon-btn {
+        width: 28px;
+        height: 28px;
+      }
+      .fixed-select {
+        width: 100%;
+        font-size: 12px;
+      }
+      .field-empty {
+        padding: 24px 12px;
+        text-align: center;
+        color: var(--supporting);
+        font-size: 14px;
+      }
+      .empty-actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 8px;
+      }
+      .save-error {
+        display: none;
+        margin-top: 12px;
+        padding: 8px 10px;
+        border: 1px solid #f5c2c9;
+        border-radius: 4px;
+        background: #fff2f3;
+        color: var(--danger-text);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .save-error.show {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .save-error strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .save-error p {
+        margin: 2px 0 8px;
+      }
+      .drawer-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 16px;
+        border-top: 1px solid var(--divider);
+        background: var(--surface);
+      }
+      .footer-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .save-state {
+        min-width: 0;
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+      }
+      .drawer-panel.saving .save-state {
+        color: var(--primary-hover);
+      }
+      .drawer-panel.saving .save-state svg {
+        animation: spin 1s linear infinite;
+      }
+      .drawer-panel.saving .btn.primary {
+        min-width: 106px;
+      }
+      .drawer-panel.saving .btn.primary svg {
+        animation: spin 1s linear infinite;
+      }
+      .live-region {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .samples {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        padding: 16px;
+      }
+      .sample {
+        min-height: 116px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--surface);
+      }
+      .sample strong {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-strong);
+      }
+      .sample span {
+        display: block;
+        margin-top: 4px;
+        color: var(--supporting);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .sample-state {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        padding: 8px 10px;
+        border-radius: 4px;
+        background: var(--sunken);
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .sample-state.success {
+        background: #f0fbf6;
+        color: var(--success-text);
+      }
+      .sample-state.warning {
+        background: #fff8e8;
+        color: var(--warning-text);
+      }
+      .sample-state svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+      }
+      .modal-mask {
+        position: absolute;
+        inset: 0;
+        z-index: 120;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: var(--scrim);
+      }
+      .modal-mask.open {
+        display: flex;
+      }
+      .modal {
+        width: min(420px, calc(100% - 32px));
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .modal-head {
+        min-height: 56px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--divider);
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        color: var(--text-strong);
+      }
+      .modal-body {
+        padding: 16px;
+        color: var(--secondary);
+      }
+      .modal-footer {
+        min-height: 64px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        border-top: 1px solid var(--divider);
+      }
+      .toast {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        z-index: 160;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px 12px;
+        transform: translateX(-50%);
+        border: 1px solid #b8ecd6;
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: 0 6px 20px rgba(16, 24, 40, 0.10);
+        color: var(--success-text);
+        font-size: 14px;
+        line-height: 22px;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.16s ease,
+          transform 0.16s ease;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 4px);
+      }
+      .toast svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (max-width: 760px) {
+        .page {
+          width: calc(100% - 32px);
+          margin-top: 16px;
+        }
+        .intro {
+          display: block;
+        }
+        .version {
+          text-align: left;
+          margin-top: 4px;
+        }
+        .module-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 2px;
+          padding-top: 10px;
+          padding-bottom: 10px;
+        }
+        .workspace {
+          min-height: 650px;
+        }
+        .table-side {
+          padding: 12px;
+        }
+        .toolbar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .toolbar-right {
+          justify-content: space-between;
+        }
+        .toolbar-right .search-shell {
+          flex: 1;
+        }
+        .context-note {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .context-note > div {
+          padding: 0;
+          border-right: 0;
+        }
+        .samples {
+          grid-template-columns: 1fr;
+        }
+        .drawer-panel {
+          position: fixed;
+          inset: 0;
+          width: 100vw;
+          max-width: 100vw;
+          grid-template-rows: 56px minmax(0, 1fr) 64px;
+        }
+        .drawer-mask {
+          position: fixed;
+        }
+        .modal-mask {
+          position: fixed;
+        }
+        .toast {
+          position: fixed;
+        }
+      }
+      @media (max-width: 430px) {
+        .page {
+          width: calc(100% - 24px);
+        }
+        .drawer-body {
+          padding: 12px;
+        }
+        .drawer-tools {
+          grid-template-columns: minmax(0, 1fr) 108px;
+        }
+        .field-row {
+          grid-template-columns: 24px 24px minmax(70px, 1fr) 88px 60px;
+          padding-left: 4px;
+          padding-right: 4px;
+        }
+        .drawer-footer {
+          padding: 0 12px;
+        }
+        .save-state {
+          display: none;
+        }
+        .footer-actions {
+          width: 100%;
+          justify-content: flex-end;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-component="field-setting"
+      data-ant-component="field-setting"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-presentation-archetype="overlay-specimen-runtime"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header class="intro">
+        <div>
+          <h1>Field Setting 字段设置</h1>
+          <p>
+            在表格上下文中调整字段显隐、顺序与固定位置，应用后更新已保存视图。
+          </p>
+        </div>
+        <div class="version">
+          Ant Design Web 6.6.1<br />Web D · overlay-specimen-runtime
+        </div>
+      </header>
+      <section class="module" aria-labelledby="context-title">
+        <div class="module-head">
+          <h2 id="context-title">字段设置与表格上下文</h2>
+          <span>Drawer size=420 · 表格预览随草稿更新</span>
+        </div>
+        <div class="workspace">
+          <section
+            class="table-side"
+            data-table-context
+            aria-label="表格内容上下文"
+          >
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <button type="button" class="btn primary" data-ant-component="Button" aria-label="新增记录">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                      d="M8 3v10M3 8h10"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    /></svg
+                  >新增记录</button
+                ><button type="button" class="btn" data-ant-component="Button" aria-label="刷新表格">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                      d="M13 7a5 5 0 1 0 1 3M13 3v4H9"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    /></svg
+                  >刷新
+                </button>
+              </div>
+              <div class="toolbar-right">
+                <div class="search-shell">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <circle
+                      cx="7"
+                      cy="7"
+                      r="4.25"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                    />
+                    <path
+                      d="m10.2 10.2 3 3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linecap="round"
+                    /></svg
+                  ><input
+                    data-ant-component="Input.Search"
+                    class="drawer-search"
+                    aria-label="搜索记录"
+                    placeholder="搜索记录"
+                  />
+                </div>
+                <button type="button" class="btn" data-ant-component="Button" data-open-settings>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                      d="M3 4h10M3 8h10M3 12h10"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linecap="round"
+                    />
+                    <circle cx="6" cy="4" r="1.2" fill="currentColor" />
+                    <circle cx="10" cy="8" r="1.2" fill="currentColor" />
+                    <circle cx="7" cy="12" r="1.2" fill="currentColor" /></svg
+                  >字段设置
+                </button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="table" data-ant-component="Table">
+                <caption>
+                  当前字段配置预览表
+                </caption>
+                <thead>
+                  <tr data-table-head></tr>
+                </thead>
+                <tbody data-table-body></tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span data-table-summary>已显示字段</span
+              ><span>可在字段设置中调整显示方式</span>
+            </div>
+            <div class="context-note">
+              <div>
+                <strong>草稿即时预览</strong
+                ><span
+                  >抽屉内的显隐、顺序与固定变更先作用于预览，应用后才保存。</span
+                >
+              </div>
+              <div>
+                <strong>固定列分区</strong
+                ><span>固定左列在普通列之前，固定右列在普通列之后。</span>
+              </div>
+              <div>
+                <strong>关闭可恢复</strong
+                ><span>未应用的修改通过确认弹窗保留或放弃。</span>
+              </div>
+            </div>
+          </section>
+          <div class="drawer-layer open" data-drawer-layer aria-hidden="false">
+            <div class="drawer-mask" data-drawer-mask aria-hidden="true"></div>
+            <aside
+              class="drawer-panel"
+              data-drawer
+              data-ant-component="Drawer"
+              data-size="420"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="drawer-title"
+              aria-describedby="drawer-description"
+            >
+              <header class="drawer-head" data-ant-semantic="header">
+                <div class="head-copy">
+                  <h2 class="drawer-title" id="drawer-title">字段设置</h2>
+                  <div class="drawer-subtitle" id="drawer-description">
+                    调整表格中字段的显示、顺序与固定位置
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="icon-btn drawer-close"
+                  data-ant-component="Button"
+                  data-close
+                  aria-label="关闭字段设置"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path
+                      d="m4 4 8 8M12 4l-8 8"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              </header>
+              <div class="drawer-body" data-drawer-body>
+                <div class="drawer-tools">
+                  <div class="search-shell">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <circle
+                        cx="7"
+                        cy="7"
+                        r="4.25"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                      />
+                      <path
+                        d="m10.2 10.2 3 3"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                        stroke-linecap="round"
+                      /></svg
+                    ><label class="live-region" for="field-search"
+                      >搜索字段</label
+                    ><input
+                      data-ant-component="Input.Search"
+                      id="field-search"
+                      class="drawer-search"
+                      data-search
+                      aria-label="搜索字段"
+                      placeholder="搜索字段"
+                      autocomplete="off"
+                    /><button
+                      type="button"
+                      class="clear-search"
+                      data-ant-component="Button"
+                      data-clear-search
+                      aria-label="清空字段搜索"
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path
+                          d="m5 5 6 6M11 5l-6 6"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <label class="live-region" for="scope-filter">字段范围</label
+                  ><div class="select-control" data-ant-component="Select" data-scope-control data-value="all">
+                    <button id="scope-filter" class="scope-select select-trigger" data-ant-component="Select+Button" type="button" role="combobox" aria-haspopup="listbox" aria-controls="scope-filter-options" aria-expanded="false" aria-label="字段范围">
+                      <span data-select-value>全部字段</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </button>
+                    <div id="scope-filter-options" class="select-popup" role="listbox" hidden>
+                      <button class="select-option" type="button" role="option" data-value="all" aria-selected="true">全部字段</button>
+                      <button class="select-option" type="button" role="option" data-value="visible" aria-selected="false">仅已显示</button>
+                      <button class="select-option" type="button" role="option" data-value="hidden" aria-selected="false">仅已隐藏</button>
+                    </div>
+                    <input type="hidden" data-scope value="all" />
+                  </div>
+                </div>
+                <div class="select-all-row">
+                  <label class="check-label"
+                    ><input
+                      class="check"
+                      type="checkbox"
+                      data-ant-component="Checkbox"
+                      data-select-all
+                      aria-label="显示全部可隐藏字段"
+                    /><span class="checkbox-icon" aria-hidden="true"></span><span>显示全部可隐藏字段</span></label
+                  ><span class="count" data-count aria-live="polite"></span>
+                </div>
+                <div
+                  class="field-list"
+                  data-field-list
+                  role="list"
+                  aria-label="字段设置列表"
+                ></div>
+                <div
+                  class="save-error"
+                  data-save-error
+                  role="alert"
+                  aria-live="assertive"
+                >
+                  <svg
+                    class="status-icon"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="8"
+                      cy="8"
+                      r="6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                    />
+                    <path
+                      d="M8 4.5v4M8 10.8v.2"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <div>
+                    <strong>保存未完成</strong>
+                    <p data-save-error-text>保存失败，当前草稿仍保留。</p>
+                    <button type="button" class="btn" data-ant-component="Button" data-retry>
+                      重试保存
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <footer class="drawer-footer" data-ant-semantic="footer">
+                <span class="save-state" data-save-state>没有未应用的修改</span>
+                <div class="footer-actions">
+                  <button type="button" class="btn" data-ant-component="Button" data-reset>恢复默认</button
+                  ><button type="button" class="btn" data-ant-component="Button" data-cancel>取消</button
+                  ><button
+                    type="button"
+                    class="btn primary"
+                    data-ant-component="Button"
+                    data-apply
+                    disabled
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path
+                        d="m3.5 8.2 2.8 2.8 6.2-6.2"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      /></svg
+                    >应用设置
+                  </button>
+                </div>
+              </footer>
+            </aside>
+          </div>
+          <div class="modal-mask" data-modal-mask>
+            <section
+              class="modal"
+              data-ant-component="Modal"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="discard-title"
+              aria-describedby="discard-description"
+            >
+              <header class="modal-head" data-ant-semantic="header" id="discard-title">
+                放弃未应用的修改？
+              </header>
+              <div class="modal-body" data-ant-semantic="body" id="discard-description">
+                当前字段显隐、顺序或固定位置尚未应用。放弃后将恢复上一次已保存配置。
+              </div>
+              <footer class="modal-footer" data-ant-semantic="footer">
+                <button type="button" class="btn" data-ant-component="Button" data-keep>继续编辑</button
+                ><button type="button" class="btn primary" data-ant-component="Button" data-discard>
+                  放弃修改
+                </button>
+              </footer>
+            </section>
+          </div>
+          <div class="toast" data-toast data-ant-component="Message" role="status" aria-live="polite">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+              />
+              <path
+                d="m5.2 8.1 1.8 1.8 3.8-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            ><span>字段设置已应用</span>
+          </div>
+        </div>
+      </section>
+      <section class="module" aria-labelledby="states-title">
+        <div class="module-head">
+          <h2 id="states-title">状态与恢复</h2>
+          <span>加载、空搜索、规则提示和保存结果均保留明确下一步</span>
+        </div>
+        <div class="samples">
+          <article class="sample">
+            <strong>保存中</strong><span>应用按钮锁定，避免重复提交</span>
+            <div class="sample-state">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M8 2.5a5.5 5.5 0 1 1-3.9 1.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                /></svg
+              >正在保存草稿
+            </div>
+          </article>
+          <article class="sample">
+            <strong>搜索无结果</strong><span>搜索词保留，草稿不被清空</span>
+            <div class="sample-state warning">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="m8 2.5 5 10H3l5-10Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8 6v3M8 10.8v.2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                /></svg
+              >未找到匹配字段
+            </div>
+          </article>
+          <article class="sample">
+            <strong>规则提示</strong><span>必显列不计入可隐藏字段集合</span>
+            <div class="sample-state success">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+                <path
+                  d="m5.2 8.1 1.8 1.8 3.8-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >至少保留一个业务字段
+            </div>
+          </article>
+        </div>
+      </section>
+      <div
+        class="live-region"
+        data-live
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+    </main>
+    <script>
+      (function () {
+        const root = document.querySelector(
+          '[data-ant-component="field-setting"]',
+        );
+        const layer = root.querySelector("[data-drawer-layer]"),
+          drawer = root.querySelector("[data-drawer]"),
+          tableContext = root.querySelector("[data-table-context]"),
+          list = root.querySelector("[data-field-list]");
+        const tableHead = root.querySelector("[data-table-head]"),
+          tableBody = root.querySelector("[data-table-body]"),
+          search = root.querySelector("[data-search]"),
+          scope = root.querySelector("[data-scope]"),
+          scopeControl = root.querySelector("[data-scope-control]"),
+          selectAll = root.querySelector("[data-select-all]"),
+          apply = root.querySelector("[data-apply]"),
+          saveState = root.querySelector("[data-save-state]"),
+          modal = root.querySelector("[data-modal-mask]"),
+          toast = root.querySelector("[data-toast]"),
+          live = root.querySelector("[data-live]");
+
+        const rows = [
+          {
+            id: "record-id",
+            title: "记录编号",
+            visible: true,
+            fixed: "left",
+            requiredVisible: true,
+            hideable: false,
+          },
+          {
+            id: "record-name",
+            title: "记录名称",
+            visible: true,
+            fixed: "none",
+            requiredVisible: false,
+            hideable: true,
+          },
+          {
+            id: "owner",
+            title: "负责人",
+            visible: true,
+            fixed: "none",
+            requiredVisible: false,
+            hideable: true,
+          },
+          {
+            id: "status",
+            title: "状态",
+            visible: true,
+            fixed: "none",
+            requiredVisible: false,
+            hideable: true,
+          },
+          {
+            id: "updated-at",
+            title: "更新时间",
+            visible: true,
+            fixed: "none",
+            requiredVisible: false,
+            hideable: true,
+          },
+          {
+            id: "priority",
+            title: "优先级",
+            visible: false,
+            fixed: "none",
+            requiredVisible: false,
+            hideable: true,
+          },
+          {
+            id: "label",
+            title: "协作标签",
+            visible: false,
+            fixed: "none",
+            requiredVisible: false,
+            hideable: true,
+          },
+          {
+            id: "actions",
+            title: "操作",
+            visible: true,
+            fixed: "right",
+            requiredVisible: true,
+            hideable: false,
+          },
+        ];
+        const data = [
+          {
+            "record-id": "REC-018",
+            "record-name": "月度复盘",
+            owner: "负责人甲",
+            status: "处理中",
+            "updated-at": "今天 10:28",
+            priority: "高",
+            label: "待跟进",
+            actions: "查看",
+          },
+          {
+            "record-id": "REC-012",
+            "record-name": "反馈归档",
+            owner: "负责人乙",
+            status: "待确认",
+            "updated-at": "今天 09:52",
+            priority: "中",
+            label: "已归档",
+            actions: "查看",
+          },
+          {
+            "record-id": "REC-097",
+            "record-name": "数据复核",
+            owner: "负责人丙",
+            status: "处理中",
+            "updated-at": "昨天 17:36",
+            priority: "高",
+            label: "需复核",
+            actions: "处理",
+          },
+        ];
+        const clone = (value) => JSON.parse(JSON.stringify(value)),
+          statusRank = (value) =>
+            value === "left" ? 0 : value === "right" ? 2 : 1;
+        let saved = clone(rows),
+          draft = clone(rows),
+          lastTrigger = null,
+          dragId = null,
+          modalReturn = null,
+          toastTimer = null,
+          saving = false;
+        let selectOutsideBound = false;
+        function selectOptions(control) {
+          return [...control.querySelectorAll('.select-option')];
+        }
+        function closeSelect(control, returnFocus = false) {
+          const popup = control.querySelector('.select-popup');
+          const trigger = control.querySelector('.select-trigger');
+          if (!popup || !trigger) return;
+          popup.hidden = true;
+          trigger.setAttribute('aria-expanded', 'false');
+          if (returnFocus) trigger.focus();
+        }
+        function setSelectValue(control, value) {
+          if (!control) return;
+          control.dataset.value = value;
+          const hidden = control.querySelector('input[type="hidden"][data-scope], input[type="hidden"][data-fixed]');
+          if (hidden) hidden.value = value;
+          const option = selectOptions(control).find((item) => item.dataset.value === value);
+          const label = control.querySelector('[data-select-value]');
+          if (option && label) label.textContent = option.textContent.trim();
+          selectOptions(control).forEach((item) => item.setAttribute('aria-selected', String(item.dataset.value === value)));
+        }
+        function applySelectValue(control, value) {
+          setSelectValue(control, value);
+          closeSelect(control, true);
+          if (control.hasAttribute('data-scope-control')) {
+            renderList();
+            announce('字段范围已切换为' + control.querySelector('[data-select-value]').textContent.trim());
+            return;
+          }
+          const field = draft.find((item) => item.id === control.dataset.fixed);
+          if (!field) return;
+          field.fixed = value;
+          normalizeOrder();
+          renderList();
+          announce(field.title + '已设为' + fixedLabel(field.fixed) + '，字段顺序已按固定分区整理');
+        }
+        function setupSelect(control) {
+          if (!control || control.dataset.selectReady === 'true') return;
+          const trigger = control.querySelector('.select-trigger');
+          const popup = control.querySelector('.select-popup');
+          if (!trigger || !popup) return;
+          control.dataset.selectReady = 'true';
+          const open = () => {
+            root.querySelectorAll('.select-control').forEach((item) => {
+              if (item !== control) closeSelect(item);
+            });
+            popup.hidden = false;
+            trigger.setAttribute('aria-expanded', 'true');
+            (selectOptions(control).find((item) => item.getAttribute('aria-selected') === 'true') || selectOptions(control)[0])?.focus();
+          };
+          trigger.addEventListener('click', () => (popup.hidden ? open() : closeSelect(control)));
+          trigger.addEventListener('keydown', (event) => {
+            if (['Enter', ' ', 'ArrowDown'].includes(event.key)) { event.preventDefault(); open(); }
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeSelect(control, true); }
+          });
+          popup.addEventListener('click', (event) => {
+            const option = event.target.closest('.select-option');
+            if (option) applySelectValue(control, option.dataset.value);
+          });
+          popup.addEventListener('keydown', (event) => {
+            const options = selectOptions(control);
+            const current = options.indexOf(document.activeElement);
+            if (event.key === 'ArrowDown') { event.preventDefault(); options[(current + 1) % options.length].focus(); }
+            if (event.key === 'ArrowUp') { event.preventDefault(); options[(current - 1 + options.length) % options.length].focus(); }
+            if (event.key === 'Home') { event.preventDefault(); options[0].focus(); }
+            if (event.key === 'End') { event.preventDefault(); options.at(-1).focus(); }
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (options[current]) applySelectValue(control, options[current].dataset.value); }
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeSelect(control, true); }
+          });
+          if (!selectOutsideBound) {
+            selectOutsideBound = true;
+            document.addEventListener('pointerdown', (event) => {
+              if (!event.target.closest('.select-control')) root.querySelectorAll('.select-control').forEach(closeSelect);
+            });
+          }
+          setSelectValue(control, control.dataset.value || control.querySelector('[data-scope]')?.value || 'all');
+        }
+        function announce(message) {
+          live.textContent = "";
+          window.setTimeout(() => {
+            live.textContent = message;
+          }, 20);
+        }
+        function currentVisible() {
+          return draft.filter((field) => field.visible);
+        }
+        function visibleBusinessCount() {
+          return draft.filter(
+            (field) => field.visible && !field.requiredVisible,
+          ).length;
+        }
+        function normalizeOrder() {
+          const grouped = [[], [], []];
+          draft.forEach((field) =>
+            grouped[statusRank(field.fixed)].push(field),
+          );
+          draft = [].concat(grouped[0], grouped[1], grouped[2]);
+        }
+        function renderTable() {
+          const columns = currentVisible(),
+            stickyClass = (field) =>
+              field.fixed === "left"
+                ? "sticky-left"
+                : field.fixed === "right"
+                  ? "sticky-right"
+                  : "";
+          tableHead.innerHTML = columns
+            .map(
+              (field) =>
+                '<th scope="col" class="' +
+                stickyClass(field) +
+                '">' +
+                field.title +
+                "</th>",
+            )
+            .join("");
+          tableBody.innerHTML = data
+            .map(
+              (row) =>
+                "<tr>" +
+                columns
+                  .map((field) => {
+                    const value = row[field.id] || "",
+                      cellClass = stickyClass(field);
+                    if (field.id === "record-id" || field.id === "actions")
+                      return (
+                        '<td class="' +
+                        cellClass +
+                        '"><span class="link">' +
+                        value +
+                        "</span></td>"
+                      );
+                    if (field.id === "status")
+                      return (
+                        '<td class="' +
+                        cellClass +
+                        '"><span class="status' +
+                        (value === "待确认" ? " pending" : "") +
+                        '">' +
+                        value +
+                        "</span></td>"
+                      );
+                    return '<td class="' + cellClass + '">' + value + "</td>";
+                  })
+                  .join("") +
+                "</tr>",
+            )
+            .join("");
+          root.querySelector("[data-table-summary]").textContent =
+            "已显示 " + columns.length + " 个字段";
+        }
+        function filteredRows() {
+          const query = search.value.trim().toLowerCase();
+          return draft.filter(
+            (field) =>
+              (!query || field.title.toLowerCase().includes(query)) &&
+              (scope.value === "all" ||
+                (scope.value === "visible" && field.visible) ||
+                (scope.value === "hidden" && !field.visible)),
+          );
+        }
+        function fixedLabel(value) {
+          return value === "left"
+            ? "固定左侧"
+            : value === "right"
+              ? "固定右侧"
+              : "不固定";
+        }
+        function renderList() {
+          const fields = filteredRows();
+          list.innerHTML = fields.length
+            ? fields
+                .map((field) => {
+                  const index = draft.findIndex((item) => item.id === field.id),
+                    rank = statusRank(field.fixed),
+                    previous = draft[index - 1],
+                    next = draft[index + 1],
+                    canMoveUp = Boolean(
+                      previous && statusRank(previous.fixed) === rank,
+                    ),
+                    canMoveDown = Boolean(
+                      next && statusRank(next.fixed) === rank,
+                    );
+                  return (
+                    '<div class="field-row" role="listitem" draggable="false" data-drag-source="' +
+                    field.hideable +
+                    '" data-id="' +
+                    field.id +
+                    '"><button type="button" class="drag-handle" data-ant-component="Button" draggable="true" data-drag-handle aria-label="拖动' +
+                    field.title +
+                    '排序" ' +
+                    (field.hideable ? "" : "disabled") +
+                    '><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="4" r="1" fill="currentColor"/><circle cx="11" cy="4" r="1" fill="currentColor"/><circle cx="5" cy="8" r="1" fill="currentColor"/><circle cx="11" cy="8" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="11" cy="12" r="1" fill="currentColor"/></svg></button><input class="check" type="checkbox" draggable="false" data-ant-component="Checkbox" data-toggle="' +
+                    field.id +
+                    '" aria-label="显示' +
+                    field.title +
+                    '" ' +
+                    (field.visible ? "checked " : "") +
+                    (field.requiredVisible ? "disabled" : "") +
+                    '><span class="checkbox-icon" aria-hidden="true"></span><div class="field-name"><span>' +
+                    field.title +
+                    "</span>" +
+                    (field.requiredVisible
+                      ? '<span class="required-note">必显列，不可隐藏</span>'
+                      : "") +
+                    '</div><div class="select-control fixed-select-control" data-ant-component="Select" data-fixed-control data-fixed="' +
+                    field.id +
+                    '" data-value="' +
+                    field.fixed +
+                    '"><button class="fixed-select select-trigger" data-ant-component="Select+Button" draggable="false" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="fixed-options-' +
+                    field.id +
+                    '" aria-label="' +
+                    field.title +
+                    '固定位置"><span data-select-value>' +
+                    fixedLabel(field.fixed) +
+                    '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg></button><div id="fixed-options-' +
+                    field.id +
+                    '" class="select-popup" role="listbox" hidden><button class="select-option" type="button" role="option" data-value="none" aria-selected="' +
+                    String(field.fixed === "none") +
+                    '">不固定</button><button class="select-option" type="button" role="option" data-value="left" aria-selected="' +
+                    String(field.fixed === "left") +
+                    '">固定左侧</button><button class="select-option" type="button" role="option" data-value="right" aria-selected="' +
+                    String(field.fixed === "right") +
+                    '">固定右侧</button></div><input type="hidden" data-fixed="' +
+                    field.id +
+                    '" value="' +
+                    field.fixed +
+                    '" /></div><span class="move-actions"><button type="button" class="icon-btn" data-ant-component="Button" data-up="' +
+                    field.id +
+                    '" aria-label="上移' +
+                    field.title +
+                    '" ' +
+                    (canMoveUp ? "" : "disabled") +
+                    '><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 9 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="icon-btn" draggable="false" data-ant-component="Button" data-down="' +
+                    field.id +
+                    '" aria-label="下移' +
+                    field.title +
+                    '" ' +
+                    (canMoveDown ? "" : "disabled") +
+                    '><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 7 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></div>'
+                  );
+                })
+                .join("")
+            : '<div class="field-empty">未找到匹配字段<div class="empty-actions"><button type="button" class="btn" data-ant-component="Button" data-clear-empty>清空搜索</button></div></div>';
+          list.querySelectorAll("[data-fixed-control]").forEach(setupSelect);
+          const hideable = draft.filter((field) => field.hideable),
+            checked = hideable.filter((field) => field.visible).length,
+            mixed = checked > 0 && checked < hideable.length;
+          selectAll.checked = checked === hideable.length;
+          selectAll.indeterminate = mixed;
+          selectAll.dataset.mixed = String(mixed);
+          selectAll.setAttribute(
+            "aria-checked",
+            mixed ? "mixed" : String(selectAll.checked),
+          );
+          root.querySelector("[data-count]").textContent =
+            "已显示 " + currentVisible().length + "/" + draft.length;
+          apply.disabled =
+            JSON.stringify(draft) === JSON.stringify(saved) || saving;
+          saveState.textContent = apply.disabled
+            ? "没有未应用的修改"
+            : "有未应用的修改";
+          renderTable();
+        }
+        function setDraft(nextDraft) {
+          draft = nextDraft;
+          renderList();
+        }
+        function moveField(id, direction) {
+          if (saving) return;
+          const index = draft.findIndex((field) => field.id === id),
+            target = index + direction;
+          if (index < 0 || target < 0 || target >= draft.length) return;
+          if (
+            statusRank(draft[index].fixed) !== statusRank(draft[target].fixed)
+          ) {
+            announce("固定列需保持在对应分区，未移动");
+            return;
+          }
+          const item = draft.splice(index, 1)[0];
+          draft.splice(target, 0, item);
+          renderList();
+          announce(item.title + "已移至第" + (target + 1) + "项");
+          window.setTimeout(
+            () =>
+              list
+                .querySelector(
+                  '[data-id="' +
+                    id +
+                    '"] [data-up], [data-id="' +
+                    id +
+                    '"] [data-down]',
+                )
+                ?.focus(),
+            0,
+          );
+        }
+        function dropField(targetId) {
+          if (!dragId || dragId === targetId || saving) return;
+          const from = draft.findIndex((field) => field.id === dragId),
+            to = draft.findIndex((field) => field.id === targetId);
+          if (
+            from < 0 ||
+            to < 0 ||
+            statusRank(draft[from].fixed) !== statusRank(draft[to].fixed)
+          ) {
+            announce("固定列需保持在对应分区，未改变顺序");
+            return;
+          }
+          const item = draft.splice(from, 1)[0],
+            adjusted = from < to ? to - 1 : to;
+          draft.splice(adjusted, 0, item);
+          renderList();
+          announce(item.title + "已移至第" + (adjusted + 1) + "项");
+        }
+        function showModal() {
+          modal.classList.add("open");
+          modalReturn = document.activeElement;
+          drawer.setAttribute("inert", "");
+          root.querySelector("[data-keep]").focus();
+        }
+        function closeModal() {
+          modal.classList.remove("open");
+          drawer.removeAttribute("inert");
+          (modalReturn || search).focus();
+          modalReturn = null;
+        }
+        function closeDrawer() {
+          layer.classList.remove("open");
+          layer.setAttribute("aria-hidden", "true");
+          tableContext.removeAttribute("inert");
+          drawer.removeAttribute("inert");
+          drawer.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+          draft = clone(saved);
+          search.value = "";
+          setSelectValue(scopeControl, "all");
+          root.querySelector("[data-clear-search]").classList.remove("show");
+          renderList();
+          (lastTrigger || root.querySelector("[data-open-settings]")).focus();
+        }
+        function requestClose() {
+          if (saving) return;
+          if (JSON.stringify(draft) !== JSON.stringify(saved)) showModal();
+          else closeDrawer();
+        }
+        function openDrawer(event) {
+          lastTrigger =
+            event?.currentTarget || root.querySelector("[data-open-settings]");
+          draft = clone(saved);
+          search.value = "";
+          setSelectValue(scopeControl, "all");
+          root.querySelector("[data-clear-search]").classList.remove("show");
+          layer.classList.add("open");
+          layer.setAttribute("aria-hidden", "false");
+          drawer.setAttribute("aria-hidden", "false");
+          tableContext.setAttribute("inert", "");
+          document.body.style.overflow = "hidden";
+          renderList();
+          window.setTimeout(() => search.focus(), 0);
+        }
+        function finishSave() {
+          saving = false;
+          drawer.classList.remove("saving");
+          drawer.removeAttribute("aria-busy");
+          apply.disabled = false;
+          saveState.textContent = "没有未应用的修改";
+          toast.classList.add("show");
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(
+            () => toast.classList.remove("show"),
+            2400,
+          );
+          closeDrawer();
+          announce("字段设置已应用");
+        }
+        function save() {
+          if (saving || JSON.stringify(draft) === JSON.stringify(saved)) return;
+          if (visibleBusinessCount() < 1) {
+            root.querySelector("[data-save-error]").classList.add("show");
+            root.querySelector("[data-save-error-text]").textContent =
+              "至少保留一个可见业务字段后再保存。";
+            announce("保存失败，至少保留一个可见业务字段");
+            return;
+          }
+          saving = true;
+          drawer.classList.add("saving");
+          drawer.setAttribute("aria-busy", "true");
+          apply.disabled = true;
+          saveState.innerHTML =
+            '<svg class="status-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a5.5 5.5 0 1 1-3.9 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>正在保存';
+          window.setTimeout(() => {
+            saved = clone(draft);
+            root.querySelector("[data-save-error]").classList.remove("show");
+            finishSave();
+          }, 520);
+        }
+        root
+          .querySelector("[data-open-settings]")
+          .addEventListener("click", openDrawer);
+        root
+          .querySelector("[data-close]")
+          .addEventListener("click", requestClose);
+        root
+          .querySelector("[data-cancel]")
+          .addEventListener("click", requestClose);
+        root
+          .querySelector("[data-drawer-mask]")
+          .addEventListener("click", requestClose);
+        root.querySelector("[data-apply]").addEventListener("click", save);
+        root.querySelector("[data-retry]").addEventListener("click", save);
+        root.querySelector("[data-reset]").addEventListener("click", () => {
+          if (saving) return;
+          setDraft(clone(rows));
+          root.querySelector("[data-save-error]").classList.remove("show");
+          announce("已恢复默认字段设置，点击应用设置后保存");
+        });
+        root.querySelector("[data-keep]").addEventListener("click", closeModal);
+        root.querySelector("[data-discard]").addEventListener("click", () => {
+          closeModal();
+          closeDrawer();
+          announce("已放弃未应用的修改");
+        });
+        root
+          .querySelector("[data-clear-search]")
+          .addEventListener("click", () => {
+            search.value = "";
+            renderList();
+            search.focus();
+          });
+        search.addEventListener("input", () => {
+          root
+            .querySelector("[data-clear-search]")
+            .classList.toggle("show", Boolean(search.value));
+          renderList();
+        });
+        setupSelect(scopeControl);
+        const selectAllLabel = root.querySelector(".select-all-row .check-label");
+        let selectAllPointerHandled = false;
+        const toggleSelectAll = (forcedValue) => {
+          const next = forcedValue ?? (selectAll.indeterminate ? true : !selectAll.checked);
+          selectAll.checked = next;
+          selectAll.indeterminate = false;
+          selectAll.dataset.mixed = "false";
+          selectAll.setAttribute("aria-checked", String(next));
+          selectAll.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+        selectAllLabel.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          selectAllPointerHandled = true;
+          toggleSelectAll();
+        });
+        selectAllLabel.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (selectAllPointerHandled) {
+            selectAllPointerHandled = false;
+            return;
+          }
+          toggleSelectAll();
+        });
+        selectAll.addEventListener("keydown", (event) => {
+          if (event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          toggleSelectAll();
+        });
+        root
+          .querySelector("[data-select-all]")
+          .addEventListener("change", () => {
+            if (saving) return;
+            draft.forEach((field) => {
+              if (field.hideable) field.visible = selectAll.checked;
+            });
+            renderList();
+            announce(
+              selectAll.checked
+                ? "已显示全部可隐藏字段"
+                : "已隐藏可隐藏字段，必显列保持显示",
+            );
+          });
+        list.addEventListener("change", (event) => {
+          const toggle = event.target.closest("[data-toggle]"),
+            fixed = event.target.closest("[data-fixed]");
+          if (toggle) {
+            const field = draft.find(
+              (item) => item.id === toggle.dataset.toggle,
+            );
+            if (!field || field.requiredVisible) return;
+            if (!toggle.checked && visibleBusinessCount() <= 1) {
+              toggle.checked = true;
+              root.querySelector("[data-save-error]").classList.add("show");
+              root.querySelector("[data-save-error-text]").textContent =
+                "至少保留一个可见业务字段。";
+              announce("无法隐藏最后一个可见业务字段");
+              return;
+            }
+            field.visible = toggle.checked;
+            root.querySelector("[data-save-error]").classList.remove("show");
+            renderList();
+            announce(field.title + (field.visible ? "已显示" : "已隐藏"));
+          }
+          if (fixed) {
+            const field = draft.find((item) => item.id === fixed.dataset.fixed);
+            if (!field) return;
+            field.fixed = fixed.value;
+            normalizeOrder();
+            renderList();
+            announce(
+              field.title +
+                "已设为" +
+                fixedLabel(field.fixed) +
+                "，字段顺序已按固定分区整理",
+            );
+          }
+        });
+        list.addEventListener("pointerdown", (event) => {
+          const toggle = event.target.closest("[data-toggle]");
+          if (!toggle || toggle.disabled) return;
+          event.preventDefault();
+          event.stopPropagation();
+          toggle.checked = !toggle.checked;
+          toggle.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        list.addEventListener("keydown", (event) => {
+          const toggle = event.target.closest("[data-toggle]");
+          if (!toggle || toggle.disabled || event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          toggle.checked = !toggle.checked;
+          toggle.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        list.addEventListener("click", (event) => {
+          const up = event.target.closest("[data-up]"),
+            down = event.target.closest("[data-down]"),
+            clear = event.target.closest("[data-clear-empty]");
+          if (up) moveField(up.dataset.up, -1);
+          if (down) moveField(down.dataset.down, 1);
+          if (clear) {
+            search.value = "";
+            root.querySelector("[data-clear-search]").classList.remove("show");
+            renderList();
+            search.focus();
+          }
+        });
+        list.addEventListener("dragstart", (event) => {
+          const row = event.target.closest("[data-id]");
+          const handle = event.target.closest("[data-drag-handle]");
+          if (!row || !handle || handle.disabled) return;
+          dragId = row.dataset.id;
+          row.classList.add("dragging");
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", dragId);
+        });
+        list.addEventListener("dragover", (event) => {
+          const row = event.target.closest("[data-id]");
+          if (!row || !dragId) return;
+          event.preventDefault();
+          list
+            .querySelectorAll(".drop-target")
+            .forEach((item) => item.classList.remove("drop-target"));
+          if (row.dataset.id !== dragId) row.classList.add("drop-target");
+        });
+        list.addEventListener("dragend", () => {
+          list
+            .querySelectorAll(".dragging,.drop-target")
+            .forEach((item) =>
+              item.classList.remove("dragging", "drop-target"),
+            );
+          dragId = null;
+        });
+        list.addEventListener("drop", (event) => {
+          const row = event.target.closest("[data-id]");
+          if (!row) return;
+          event.preventDefault();
+          dropField(row.dataset.id);
+          list
+            .querySelectorAll(".dragging,.drop-target")
+            .forEach((item) =>
+              item.classList.remove("dragging", "drop-target"),
+            );
+          dragId = null;
+        });
+        function trapTab(event, container) {
+          const focusables = [
+            ...container.querySelectorAll(
+              'button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])',
+            ),
+          ].filter(
+            (element) =>
+              !element.closest("[hidden]") &&
+              getComputedStyle(element).visibility !== "hidden",
+          );
+          if (!focusables.length) return;
+          const first = focusables[0],
+            last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            const openPopup = root.querySelector(".select-popup:not([hidden])");
+            if (openPopup) {
+              closeSelect(openPopup.closest(".select-control"), true);
+              event.preventDefault();
+              event.stopPropagation();
+              return;
+            }
+            if (modal.classList.contains("open")) closeModal();
+            else if (layer.classList.contains("open")) requestClose();
+          }
+          if (event.key === "Tab") {
+            if (modal.classList.contains("open")) trapTab(event, modal);
+            else if (layer.classList.contains("open")) trapTab(event, drawer);
+          }
+        });
+        renderList();
+        tableContext.setAttribute("inert", "");
+        document.body.style.overflow = "hidden";
+        window.setTimeout(() => search.focus(), 0);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Ant Design Web - Radio 单选框范式</title>
+  <style>
+    :root {
+      --primary-default:#376FE6;--primary:#376FE6;
+      --primary-hover:#2F64D8;--primary-active:#2859C5;
+      --primary-soft: #F3F7FF;
+      --success:#12A06A;
+      --warning:#F2A51A;
+      --danger:#F04455;
+      --text: #2B3447;
+      --text-secondary:#5F697C;
+      --text-disabled: #9AA7B8;
+      --border: #E3E8EF;
+      --control-border:#C9D2DE;
+      --control-hover: #AAB5C4;
+      --border-light: #E3E8EF;
+      --divider: #E9EDF3;
+      --canvas: #F6F8FB;
+      --module: #FFFFFF;
+      --header: #FCFDFE;
+      --disabled-bg: #F2F4F7;
+      --radius: 4px;
+      --focus: 0 0 0 2px rgba(55, 111, 230, .14);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; }
+    body { margin: 0; }
+    body {
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button, input { color: inherit; font: inherit; letter-spacing: 0; }
+    button:focus-visible, input:focus-visible { outline: none; }
+    h1, h2, h3, p { margin: 0; }
+    .page { width: min(1200px, calc(100% - 40px)); margin: 0 auto; padding: 20px 0 40px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    h1 { color: var(--text); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .lead { max-width: 680px; margin-top: 4px; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+    .token-strip { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .token { padding: 2px 8px; color: var(--text-secondary); background: var(--module); border: 1px solid var(--border-light); border-radius: var(--radius); font-size: 12px; line-height: 20px; }
+
+    .section { overflow: hidden; margin-bottom: 16px; background: var(--module); border: 1px solid var(--border-light); border-radius: 6px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .section-title { font-size: 16px; line-height: 24px; font-weight: 600; }
+    .section-note { color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: right; }
+    .section-body { padding: 20px 16px; }
+    .demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .demo-panel { min-width: 0; padding: 16px; }
+    .demo-panel + .demo-panel { border-left: 1px solid var(--divider); }
+    .demo-title { margin-bottom: 12px; font-size: 13px; line-height: 20px; font-weight: 600; }
+    .demo-help { margin-top: 10px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .row-list { display: grid; }
+    .sample-row { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 48px; border-bottom: 1px solid var(--divider); }
+    .sample-row:last-child { border-bottom: 0; }
+    .sample-label { color: var(--text-secondary); font-size: 13px; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .radio-group { display: inline-flex; max-width: 100%; align-items: center; gap: 16px; }
+    .radio-group.vertical { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .radio-item { position: relative; display: inline-flex; min-width: 0; align-items: flex-start; color: var(--text); line-height: 22px; cursor: pointer; }
+    .radio-item > input { position: absolute; top: 3px; left: 0; z-index: 1; width: 16px; height: 16px; margin: 0; opacity: 0; cursor: pointer; }
+    .radio-mark { position: relative; width: 16px; height: 16px; flex: none; margin-top: 3px; background: var(--module); border: 1px solid var(--control-border); border-radius: 50%; transition: border-color .18s, background .18s, box-shadow .18s; }
+    .radio-mark::after { content: ""; position: absolute; inset: 4px; background: var(--module); border-radius: 50%; opacity: 0; transform: scale(.2); transition: opacity .18s, transform .18s; }
+    .radio-text { min-width: 0; padding-left: 8px; overflow-wrap: anywhere; }
+    .radio-item:hover > input:not(:disabled) + .radio-mark { border-color: var(--control-hover); }
+    .radio-item.is-hover .radio-mark { border-color: var(--control-hover); }
+    .radio-item > input:focus-visible + .radio-mark,
+    .radio-item.is-focus .radio-mark { border-color: var(--primary-default); box-shadow: var(--focus); }
+    .radio-item > input:checked + .radio-mark { background: var(--primary); border-color: var(--primary); }
+    .radio-item > input:checked + .radio-mark::after { opacity: 1; transform: scale(1); }
+    .radio-item > input:disabled { cursor: not-allowed; }
+    .radio-item:has(input:disabled) { color: var(--text-disabled); cursor: not-allowed; }
+    .radio-item > input:disabled + .radio-mark { background: var(--disabled-bg); border-color: var(--border-light); }
+    .radio-item > input:disabled:checked + .radio-mark::after { background: var(--text-disabled); }
+    .status-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .status-item { min-width: 0; padding: 14px 12px; }
+    .status-item + .status-item { border-left: 1px solid var(--divider); }
+    .status-name { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; }
+
+    .other-line { display: flex; align-items: flex-start; gap: 12px; min-height: 32px; }
+    .other-input { width: 220px; max-width: 100%; height: 32px; padding: 4px 10px; color: var(--text); background: var(--module); border: 1px solid var(--control-border); border-radius: var(--radius); }
+    .other-input:focus { border-color: var(--primary); box-shadow: var(--focus); }
+    .other-input:disabled { color: var(--text-disabled); background: var(--disabled-bg); border-color: var(--border-light); }
+
+    .button-stack { display: grid; gap: 14px; }
+    .button-line { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; }
+    .radio-buttons { display: inline-flex; max-width: 100%; }
+    .radio-button { position: relative; display: inline-flex; min-width: 0; height: 32px; align-items: center; justify-content: center; margin-left: -1px; padding: 0 13px; color: var(--text); background: var(--module); border: 1px solid var(--control-border); cursor: pointer; }
+    .radio-button:first-child { margin-left: 0; border-radius: var(--radius) 0 0 var(--radius); }
+    .radio-button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+    .radio-button > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .radio-button:hover:has(input:not(:disabled)) { z-index: 1; color: var(--text); border-color: var(--control-hover); }
+    .radio-button:has(input:checked) { z-index: 1; color: var(--primary-default); border-color: var(--primary); }
+    .radio-button:has(input:focus-visible) { z-index: 2; box-shadow: var(--focus); }
+    .radio-buttons.solid .radio-button:has(input:checked) { color: var(--module); background: var(--primary-default); border-color: var(--primary); }
+    .radio-button:has(input:disabled) { color: var(--text-disabled); background: var(--disabled-bg); border-color: var(--border-light); cursor: not-allowed; }
+    .radio-button > input:disabled { cursor: not-allowed; }
+    .radio-buttons.large .radio-button { height: 40px; padding: 0 16px; }
+    .radio-buttons.small .radio-button { height: 24px; padding: 0 9px; font-size: 12px; }
+    .radio-buttons.block { display: flex; width: 100%; }
+    .radio-buttons.block .radio-button { flex: 1; }
+    .vertical-buttons { display: inline-flex; flex-direction: column; align-items: stretch; }
+    .vertical-buttons .radio-button { width: 180px; margin: -1px 0 0; justify-content: flex-start; }
+    .vertical-buttons .radio-button:first-child { margin-top: 0; border-radius: var(--radius) var(--radius) 0 0; }
+    .vertical-buttons .radio-button:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+
+    .choice-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .choice-card { position: relative; display: grid; min-width: 0; min-height: 96px; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-content: start; padding: 14px; border: 1px solid var(--control-border); border-radius: 6px; background: var(--module); cursor: pointer; transition: border-color .18s, background .18s, box-shadow .18s; }
+    .choice-card > input { position: absolute; top: 14px; left: 14px; z-index: 1; width: 16px; height: 16px; margin: 0; opacity: 0; cursor: pointer; }
+    .choice-card:hover:has(input:not(:disabled)) { border-color: var(--control-hover); }
+    .choice-card:has(input:focus-visible) { border-color: var(--primary-default); box-shadow: var(--focus); }
+    .choice-card:has(input:checked) { border-color: var(--primary-default); background: var(--primary-soft); }
+    .choice-card:has(input:checked) .radio-mark { border-color: var(--primary-default); background: var(--primary-default); }
+    .choice-card:has(input:checked) .radio-mark::after { opacity: 1; transform: scale(1); }
+    .choice-card:has(input:disabled) { color: var(--text-disabled); border-color: var(--border-light); background: var(--disabled-bg); cursor: not-allowed; }
+    .choice-card > input:disabled { cursor: not-allowed; }
+    .choice-card-copy { min-width: 0; }
+    .choice-card-copy strong { display: block; color: var(--text); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .choice-card-copy span { display: block; margin-top: 3px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .choice-card:has(input:disabled) .choice-card-copy strong,
+    .choice-card:has(input:disabled) .choice-card-copy span { color: var(--text-disabled); }
+
+    .form-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; }
+    .form-sheet { border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .form-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); min-height: 56px; border-bottom: 1px solid var(--divider); }
+    .form-row:last-child { border-bottom: 0; }
+    .form-label { padding: 16px 12px 12px 16px; font-size: 13px; font-weight: 600; }
+    .required::before { content: "*"; margin-right: 4px; color: var(--danger); }
+    .form-control { min-width: 0; padding: 12px 16px; }
+    .form-help { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .form-actions { display: flex; gap: 8px; padding-top: 14px; justify-content: flex-end; }
+    .button { display: inline-flex; height: 32px; align-items: center; justify-content: center; padding: 0 14px; color: var(--text); background: var(--module); border: 1px solid var(--control-border); border-radius: var(--radius); cursor: pointer; }
+    .button:hover { color: var(--primary-default); border-color: var(--primary); }
+    .button:focus-visible { outline: 2px solid var(--primary-default); outline-offset: 2px; }
+    .button.primary { color: var(--module); background: var(--primary); border-color: var(--primary); }
+    .button.primary:hover { background: var(--primary-hover); }
+    .summary { padding: 16px; background: var(--header); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .summary h3 { margin-bottom: 10px; font-size: 13px; }
+    .summary-list { display: grid; gap: 8px; }
+    .summary-row { display: grid; grid-template-columns: 88px 1fr; gap: 8px; }
+    .summary-row dt { color: var(--text-secondary); }
+    .summary-row dd { margin: 0; font-weight: 500; }
+    .summary-message { min-height: 22px; margin-top: 12px; color: var(--success); font-size: 12px; }
+
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .filter-group { display: flex; align-items: center; gap: 16px; }
+    .filter-label { color: var(--text-secondary); font-size: 13px; }
+    .result-count { color: var(--text-secondary); font-size: 12px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: var(--radius); }
+    table { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; }
+    th { height: 36px; padding: 0 12px; color: var(--text-secondary); background: var(--header); font-size: 14px; font-weight: 500; text-align: left; }
+    td { height: 40px; padding: 0 12px; border-top: 1px solid var(--divider); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status { display: inline-flex; align-items: center; gap: 6px; }
+    .status::before { content: ""; width: 6px; height: 6px; flex: none; background: currentColor; border-radius: 50%; }
+    .status.active { color: var(--primary-default); }
+    .status.waiting { color: var(--warning); }
+    .status.done { color: var(--success); }
+    .text-button { min-height: 24px; display: inline-flex; align-items: center; padding: 0; color: var(--primary-default); background: transparent; border: 0; cursor: pointer; }
+    .text-button:focus-visible { box-shadow: var(--focus); }
+    .rules { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .rule { min-width: 0; padding: 14px 16px; }
+    .rule + .rule { border-left: 1px solid var(--divider); }
+    .rule strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .rule span { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    @media (max-width:760px){
+      .page{width:min(100% - 24px,620px);padding-top:12px}.page-head,.section-head{display:block}.token-strip{justify-content:flex-start;margin-top:12px}.section-note{margin-top:4px;text-align:left}.section-body{padding:12px}.demo-grid,.form-layout,.choice-card-grid{grid-template-columns:1fr}.demo-panel+.demo-panel{border-top:1px solid var(--divider);border-left:0}.status-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.status-item:nth-child(odd)+.status-item{border-left:0}.status-item:nth-child(n+3){border-top:1px solid var(--divider)}.button-line{grid-template-columns:1fr;gap:6px;align-items:start}.radio-group{flex-wrap:wrap;row-gap:8px}.radio-buttons.block .radio-button{min-width:0;padding-inline:8px}.form-row{grid-template-columns:1fr}.form-label{padding:12px 12px 4px}.form-control{padding:4px 12px 12px}.other-line,.toolbar,.filter-group{flex-wrap:wrap}.toolbar{align-items:flex-start;flex-direction:column}.rules{grid-template-columns:1fr}.rule+.rule{border-top:1px solid var(--divider);border-left:0}
+    }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+    <main class="page" data-ant-component="Radio" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="radio" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-radio-paradigm>
+    <header class="page-head">
+      <div>
+        <h1>Radio 单选框</h1>
+        <p class="lead">用于在多个备选项中选择单个状态。默认优先使用 Radio.Group 的 options，复杂标签才使用 children。</p>
+      </div>
+      <div class="token-strip" aria-label="固定规范">
+        <span class="token">正文 14px</span>
+        <span class="token">Radio 16px</span>
+        <span class="token">Control 32px</span>
+        <span class="token">Radius 4px</span>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="basic-title" data-section="basic">
+      <header class="section-head">
+        <h2 class="section-title" id="basic-title">基础选择与完整状态</h2>
+        <span class="section-note">一组只允许一个选中值；禁用态不可通过鼠标或键盘变更</span>
+      </header>
+      <div class="section-body">
+        <div class="demo-grid">
+          <div class="demo-panel">
+            <h3 class="demo-title">Radio.Group options</h3>
+            <fieldset class="radio-group" data-ant-component="Radio.Group" data-group="priority" data-api="options" role="radiogroup" aria-label="任务优先级">
+              <legend class="sr-only">任务优先级</legend>
+              <label class="radio-item" data-semantic="root"><input id="priority-low" type="radio" name="priority" value="low"><span class="radio-mark ant-radio-inner" data-semantic="icon"></span><span class="radio-text" data-semantic="label">低</span></label>
+              <label class="radio-item" data-semantic="root"><input id="priority-medium" type="radio" name="priority" value="medium" checked required><span class="radio-mark ant-radio-inner" data-semantic="icon"></span><span class="radio-text" data-semantic="label">中</span></label>
+              <label class="radio-item" data-semantic="root"><input id="priority-high" type="radio" name="priority" value="high"><span class="radio-mark ant-radio-inner" data-semantic="icon"></span><span class="radio-text" data-semantic="label">高</span></label>
+              <label class="radio-item" title="当前不可用"><input id="priority-disabled" type="radio" name="priority" value="urgent" disabled><span class="radio-mark ant-radio-inner"></span><span class="radio-text">不可用</span></label>
+            </fieldset>
+            <p class="demo-help">当前优先级：<strong data-output="priority">中</strong></p>
+          </div>
+          <div class="demo-panel">
+            <h3 class="demo-title">默认、选中与禁用</h3>
+            <div class="status-strip" data-static-sample>
+              <div class="status-item"><span class="status-name">默认</span><label class="radio-item"><input type="radio" name="state-default"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">未选</span></label></div>
+              <div class="status-item"><span class="status-name">Hover</span><label class="radio-item is-hover"><input type="radio" name="state-hover"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">悬停</span></label></div>
+              <div class="status-item"><span class="status-name">Focus</span><label class="radio-item is-focus"><input type="radio" name="state-focus" tabindex="-1" aria-hidden="true"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">聚焦</span></label></div>
+              <div class="status-item"><span class="status-name">选中</span><label class="radio-item"><input type="radio" name="state-checked" checked><span class="radio-mark ant-radio-inner"></span><span class="radio-text">已选</span></label></div>
+              <div class="status-item"><span class="status-name">禁用</span><label class="radio-item"><input type="radio" name="state-disabled" disabled><span class="radio-mark ant-radio-inner"></span><span class="radio-text">未选</span></label></div>
+              <div class="status-item"><span class="status-name">选中禁用</span><label class="radio-item"><input type="radio" name="state-disabled-checked" checked disabled><span class="radio-mark ant-radio-inner"></span><span class="radio-text">已选</span></label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="boundary-title" data-section="boundary">
+      <header class="section-head">
+        <h2 class="section-title" id="boundary-title">语义结构、RTL 与长内容</h2>
+        <span class="section-note">root / icon / label；窄容器自然换行，不缩小正文</span>
+      </header>
+      <div class="section-body">
+        <div class="demo-grid">
+          <div class="demo-panel">
+            <h3 class="demo-title">Semantic DOM</h3>
+            <p class="demo-help">root 是可点击 label 的布局容器，icon 是圆点和焦点结构，label 是文本结构。静态状态不使用 live region。</p>
+            <fieldset class="radio-group vertical" data-group="long-label" style="margin-top:12px">
+              <legend class="sr-only">长内容</legend>
+              <label class="radio-item"><input type="radio" name="long-label" value="full" checked><span class="radio-mark ant-radio-inner"></span><span class="radio-text">完整显示当前内容并在容器内自然换行，避免截断关键说明</span></label>
+              <label class="radio-item"><input type="radio" name="long-label" value="summary"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">显示简短摘要</span></label>
+            </fieldset>
+          </div>
+          <div class="demo-panel" dir="rtl">
+            <h3 class="demo-title">RTL / name=routine</h3>
+            <fieldset class="radio-group" data-group="rtl" aria-label="排列方向">
+              <legend class="sr-only">排列方向</legend>
+              <label class="radio-item"><input type="radio" name="routine" value="start" checked><span class="radio-mark ant-radio-inner"></span><span class="radio-text">بدء</span></label>
+              <label class="radio-item"><input type="radio" name="routine" value="end"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">نهاية</span></label>
+            </fieldset>
+            <p class="demo-help">同组 name 保留浏览器原生方向键、Tab 和 Space 行为。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="layout-title" data-section="layout">
+      <header class="section-head">
+        <h2 class="section-title" id="layout-title">横向、纵向与联动内容</h2>
+        <span class="section-note">短标签横排；长说明纵排；附加输入只在选择“其他”后启用</span>
+      </header>
+      <div class="section-body">
+        <div class="demo-grid">
+          <div class="demo-panel">
+            <h3 class="demo-title">Group options / 长标签</h3>
+            <fieldset class="radio-group vertical" data-group="options-long">
+              <legend class="sr-only">内容呈现</legend>
+              <label class="radio-item"><input type="radio" name="options-long" value="complete" checked><span class="radio-mark ant-radio-inner"></span><span class="radio-text">完整显示当前内容并在需要时自然换行</span></label>
+              <label class="radio-item"><input type="radio" name="options-long" value="summary"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">显示简短摘要</span></label>
+            </fieldset>
+            <p class="demo-help">长说明优先纵向排列；复杂 children 仍保留原生 Radio 语义。</p>
+          </div>
+          <div class="demo-panel">
+            <h3 class="demo-title">纵向选项与“其他”</h3>
+            <fieldset class="radio-group vertical" data-group="channel">
+              <legend class="sr-only">通知渠道</legend>
+              <label class="radio-item"><input type="radio" name="channel" value="site" checked><span class="radio-mark ant-radio-inner"></span><span class="radio-text">站内通知</span></label>
+              <label class="radio-item"><input type="radio" name="channel" value="email"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">邮件通知</span></label>
+              <label class="radio-item"><input type="radio" name="channel" value="sms"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">短信通知</span></label>
+              <div class="other-line">
+                <label class="radio-item"><input type="radio" name="channel" value="other" data-other-trigger><span class="radio-mark ant-radio-inner"></span><span class="radio-text">其他</span></label>
+                <input class="other-input" data-ant-component="Input" type="text" aria-label="其他通知渠道" placeholder="请输入渠道名称" disabled data-other-input>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="card-title" data-section="card-composition">
+      <header class="section-head">
+        <h2 class="section-title" id="card-title">Card + Radio 卡片式互斥选择</h2>
+        <span class="section-note">整卡可点，但互斥、键盘与提交值仍由同名原生 Radio 负责</span>
+      </header>
+      <div class="section-body">
+        <fieldset class="choice-card-grid" data-ant-component="Radio.Group" data-group="service-plan">
+          <legend class="sr-only">服务方案</legend>
+          <label class="choice-card" data-ant-component="Card"><input data-ant-component="Radio" type="radio" name="service-plan" value="standard"><span class="radio-mark ant-radio-inner" aria-hidden="true"></span><span class="choice-card-copy"><strong>标准方案</strong><span>适合规则稳定、按固定周期执行的常规任务。</span></span></label>
+          <label class="choice-card" data-ant-component="Card"><input data-ant-component="Radio" type="radio" name="service-plan" value="advanced" checked><span class="radio-mark ant-radio-inner" aria-hidden="true"></span><span class="choice-card-copy"><strong>增强方案</strong><span>提供更细的执行策略与结果复核，当前已选。</span></span></label>
+          <label class="choice-card" data-ant-component="Card"><input data-ant-component="Radio" type="radio" name="service-plan" value="custom" disabled><span class="radio-mark ant-radio-inner" aria-hidden="true"></span><span class="choice-card-copy"><strong>自定义方案</strong><span>当前账号暂未获得该方案的配置权限。</span></span></label>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="button-title" data-section="button">
+      <header class="section-head">
+        <h2 class="section-title" id="button-title">Radio.Button 按钮组</h2>
+        <span class="section-note">用于少量模式切换；视觉是按钮，底层仍为同名原生 Radio</span>
+      </header>
+      <div class="section-body">
+        <div class="button-stack">
+          <div class="button-line"><span class="sample-label">描边 / 默认</span><fieldset class="radio-buttons" data-group="view-mode"><legend class="sr-only">视图模式</legend><label class="radio-button ant-radio-inner"><input type="radio" name="view-mode" value="list" checked><span>列表</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="view-mode" value="board"><span>看板</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="view-mode" value="calendar"><span>日历</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="view-mode" value="map" disabled><span>地图</span></label></fieldset></div>
+          <div class="button-line"><span class="sample-label">实色 / 默认</span><fieldset class="radio-buttons solid" data-ant-component="Radio.Group" data-group="range"><legend class="sr-only">数据范围</legend><label class="radio-button ant-radio-inner"><input type="radio" name="range" value="today"><span>今天</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="range" value="week" checked><span>本周</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="range" value="month"><span>本月</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="range" value="quarter"><span>本季度</span></label></fieldset></div>
+          <div class="button-line"><span class="sample-label">大 / 40px</span><fieldset class="radio-buttons large" data-group="size-large"><legend class="sr-only">大尺寸按钮组</legend><label class="radio-button ant-radio-inner"><input type="radio" name="size-large" value="all" checked><span>全部事项</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="size-large" value="mine"><span>我负责的</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="size-large" value="follow"><span>我关注的</span></label></fieldset></div>
+          <div class="button-line"><span class="sample-label">小 / 24px</span><fieldset class="radio-buttons small" data-group="size-small"><legend class="sr-only">小尺寸按钮组</legend><label class="radio-button ant-radio-inner"><input type="radio" name="size-small" value="day" checked><span>日</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="size-small" value="week"><span>周</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="size-small" value="month"><span>月</span></label></fieldset></div>
+          <div class="button-line"><span class="sample-label">铺满容器</span><fieldset class="radio-buttons block solid" data-group="block"><legend class="sr-only">分析维度</legend><label class="radio-button ant-radio-inner"><input type="radio" name="block" value="trend" checked><span>趋势分析</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="block" value="structure"><span>结构分析</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="block" value="comparison"><span>对比分析</span></label></fieldset></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="form-title" data-section="form">
+      <header class="section-head">
+        <h2 class="section-title" id="form-title">表单中的单选项</h2>
+        <span class="section-note">标签、必填、帮助文案和提交结果保持同一阅读路径</span>
+      </header>
+      <div class="section-body">
+        <form class="form-layout" data-preference-form data-ant-component="Form">
+          <div>
+            <div class="form-sheet">
+              <div class="form-row"><label class="form-label required" id="scope-label">执行范围</label><div class="form-control"><fieldset class="radio-group" data-ant-component="Radio.Group" aria-labelledby="scope-label" data-group="scope"><legend class="sr-only">执行范围</legend><label class="radio-item"><input type="radio" name="scope" value="current" checked><span class="radio-mark ant-radio-inner"></span><span class="radio-text">当前项目</span></label><label class="radio-item"><input type="radio" name="scope" value="all"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">全部项目</span></label><label class="radio-item"><input type="radio" name="scope" value="selected"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">指定项目</span></label></fieldset><span class="form-help">只影响本次任务，不修改项目默认配置。</span></div></div>
+              <div class="form-row"><label class="form-label required" id="strategy-label">处理策略</label><div class="form-control"><fieldset class="radio-group" data-ant-component="Radio.Group" aria-labelledby="strategy-label" data-group="strategy"><legend class="sr-only">处理策略</legend><label class="radio-item"><input type="radio" name="strategy" value="auto" checked><span class="radio-mark ant-radio-inner"></span><span class="radio-text">自动处理</span></label><label class="radio-item"><input type="radio" name="strategy" value="review"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">人工复核</span></label><label class="radio-item"><input type="radio" name="strategy" value="skip" disabled><span class="radio-mark ant-radio-inner"></span><span class="radio-text">跳过异常（无权限）</span></label></fieldset><span class="form-help">选择人工复核后，任务将进入待办队列。</span></div></div>
+              <div class="form-row"><label class="form-label" id="notify-label">完成通知</label><div class="form-control"><fieldset class="radio-buttons" data-ant-component="Radio.Group" aria-labelledby="notify-label" data-group="notify"><legend class="sr-only">完成通知</legend><label class="radio-button ant-radio-inner"><input type="radio" name="notify" value="site" checked><span>站内</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="notify" value="email"><span>邮件</span></label><label class="radio-button ant-radio-inner"><input type="radio" name="notify" value="none"><span>不通知</span></label></fieldset></div></div>
+            </div>
+            <div class="form-actions"><button class="button" type="reset" data-ant-component="Button">重置</button><button class="button primary" type="submit" data-ant-component="Button">保存配置</button></div>
+          </div>
+          <aside class="summary" aria-live="polite">
+            <h3>当前配置</h3>
+            <dl class="summary-list">
+              <div class="summary-row"><dt>执行范围</dt><dd data-summary="scope">当前项目</dd></div>
+              <div class="summary-row"><dt>处理策略</dt><dd data-summary="strategy">自动处理</dd></div>
+              <div class="summary-row"><dt>完成通知</dt><dd data-summary="notify">站内</dd></div>
+            </dl>
+            <p class="summary-message" data-form-message></p>
+          </aside>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="table-title" data-section="table">
+      <header class="section-head">
+        <h2 class="section-title" id="table-title">筛选与表格组合</h2>
+        <span class="section-note">单选筛选靠近数据区域；表头、数据与操作统一左对齐</span>
+      </header>
+      <div class="section-body">
+        <div class="toolbar">
+          <div class="filter-group"><span class="filter-label">任务状态</span><fieldset class="radio-group" data-status-filter><legend class="sr-only">筛选任务状态</legend><label class="radio-item"><input type="radio" name="status-filter" value="all" checked><span class="radio-mark ant-radio-inner"></span><span class="radio-text">全部</span></label><label class="radio-item"><input type="radio" name="status-filter" value="active"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">进行中</span></label><label class="radio-item"><input type="radio" name="status-filter" value="waiting"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">待确认</span></label><label class="radio-item"><input type="radio" name="status-filter" value="done"><span class="radio-mark ant-radio-inner"></span><span class="radio-text">已完成</span></label></fieldset></div>
+          <span class="result-count" data-result-count>共 4 项</span>
+        </div>
+        <div class="table-wrap">
+          <table data-ant-component="Table">
+            <colgroup><col style="width:140px"><col><col style="width:140px"><col style="width:140px"><col style="width:180px"><col style="width:100px"></colgroup>
+            <thead><tr><th>编号</th><th>事项名称</th><th>负责人</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr data-row-status="active"><td>条目 A</td><td>内容检查</td><td>成员 A</td><td><span class="status active">进行中</span></td><td>2026-08-12 10:28</td><td><button class="text-button" type="button" data-ant-component="Button">查看</button></td></tr>
+              <tr data-row-status="waiting"><td>条目 B</td><td>资料归档</td><td>成员 B</td><td><span class="status waiting">待确认</span></td><td>2026-08-12 09:52</td><td><button class="text-button" type="button" data-ant-component="Button">处理</button></td></tr>
+              <tr data-row-status="done"><td>条目 C</td><td>内容复核</td><td>成员 C</td><td><span class="status done">已完成</span></td><td>2026-08-11 17:36</td><td><button class="text-button" type="button" data-ant-component="Button">查看</button></td></tr>
+              <tr data-row-status="active"><td>条目 D</td><td>版本归档</td><td>成员 D</td><td><span class="status active">进行中</span></td><td>2026-08-11 14:08</td><td><button class="text-button" type="button" data-ant-component="Button">跟进</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rules" style="margin-top:16px">
+          <div class="rule"><strong>少量且可比较</strong><span>建议 2–5 项；选项很多或需要搜索时使用 Select。</span></div>
+          <div class="rule"><strong>一组一个 name</strong><span>保留原生互斥、方向键切换与表单提交，不用普通按钮模拟。</span></div>
+          <div class="rule"><strong>Button 只做短切换</strong><span>保持标签简短；复杂说明使用普通纵向 Radio。</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const labels = {
+        priority: { low: '低', medium: '中', high: '高', urgent: '紧急' },
+        scope: { current: '当前项目', all: '全部项目', selected: '指定项目' },
+        strategy: { auto: '自动处理', review: '人工复核', skip: '跳过异常' },
+        notify: { site: '站内', email: '邮件', none: '不通知' }
+      };
+      document.querySelectorAll('.status-strip input').forEach((input) => {
+        input.tabIndex = -1;
+        input.setAttribute('aria-hidden', 'true');
+      });
+
+      document.querySelectorAll('[data-group]').forEach((group) => {
+        group.addEventListener('change', (event) => {
+          const input = event.target;
+          if (!(input instanceof HTMLInputElement) || input.type !== 'radio') return;
+          const output = document.querySelector(`[data-output="${group.dataset.group}"]`);
+          if (output) output.textContent = labels[group.dataset.group]?.[input.value] || input.value;
+          const summary = document.querySelector(`[data-summary="${group.dataset.group}"]`);
+          if (summary) summary.textContent = labels[group.dataset.group]?.[input.value] || input.value;
+        });
+      });
+
+      const otherInput = document.querySelector('[data-other-input]');
+      document.querySelector('[data-group="channel"]').addEventListener('change', (event) => {
+        const selectedOther = event.target.matches('[data-other-trigger]');
+        otherInput.disabled = !selectedOther;
+        if (selectedOther) otherInput.focus();
+        else otherInput.value = '';
+      });
+
+      const form = document.querySelector('[data-preference-form]');
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        document.querySelector('[data-form-message]').textContent = '配置已保存';
+      });
+      form.addEventListener('reset', () => {
+        requestAnimationFrame(() => {
+          ['scope', 'strategy', 'notify'].forEach((name) => {
+            const input = form.querySelector(`input[name="${name}"]:checked`);
+            document.querySelector(`[data-summary="${name}"]`).textContent = labels[name][input.value];
+          });
+          document.querySelector('[data-form-message]').textContent = '';
+        });
+      });
+
+      const filter = document.querySelector('[data-status-filter]');
+      filter.addEventListener('change', (event) => {
+        const value = event.target.value;
+        let count = 0;
+        document.querySelectorAll('[data-row-status]').forEach((row) => {
+          const visible = value === 'all' || row.dataset.rowStatus === value;
+          row.hidden = !visible;
+          if (visible) count += 1;
+        });
+        document.querySelector('[data-result-count]').textContent = `共 ${count} 项`;
+      });
+
+    })();
+  </script>
+</body>
+</html>

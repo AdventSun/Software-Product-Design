@@ -1,0 +1,282 @@
+{
+  "schema_version": "9.0.0",
+  "id": "ant-design-web.space",
+  "name": "Space 间距",
+  "platform": "web",
+  "family": "layout",
+  "preview": "./space.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "profile": "web-d",
+    "rule": "Space 间距 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 layout 组件族规则派生。",
+    "family": "layout"
+  },
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "horizontal",
+    "vertical",
+    "size-preset",
+    "size-number",
+    "size-pair",
+    "align-start",
+    "align-end",
+    "align-center",
+    "align-baseline",
+    "separator",
+    "wrap",
+    "empty-children",
+    "compact-horizontal",
+    "compact-vertical",
+    "compact-block",
+    "addon-variant",
+    "addon-status",
+    "addon-disabled",
+    "semantic-dom",
+    "rtl"
+  ],
+  "official_contract": {
+    "version": "6.6.1",
+    "space_current_apis": [
+      "prefixCls",
+      "className",
+      "rootClassName",
+      "style",
+      "size",
+      "vertical",
+      "orientation",
+      "align",
+      "separator",
+      "wrap",
+      "classNames",
+      "styles"
+    ],
+    "space_defaults": {
+      "orientation": "horizontal",
+      "horizontal_align": "center",
+      "size": "small",
+      "wrap": false
+    },
+    "space_deprecated_replacements": {
+      "direction": "orientation",
+      "split": "separator"
+    },
+    "compact_current_apis": [
+      "prefixCls",
+      "size",
+      "orientation",
+      "vertical",
+      "block",
+      "rootClassName"
+    ],
+    "compact_deprecated_replacements": {
+      "direction": "orientation"
+    },
+    "compact_ref": "nativeElement",
+    "addon_current_apis": [
+      "children",
+      "prefixCls",
+      "variant",
+      "disabled",
+      "status"
+    ],
+    "semantic_dom": [
+      "root",
+      "item",
+      "separator"
+    ]
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=space，不声明为单个 Space。",
+    "space_instances": "每个实际 Space 独立声明 root/item/separator Semantic DOM。",
+    "compact_instances": "每个连续控件组合独立声明 Space.Compact。",
+    "addon_instances": "协议、单位和固定说明独立声明 Space.Addon，保持不可聚焦。",
+    "supporting_components": [
+      "Form",
+      "Select",
+      "Input",
+      "InputNumber",
+      "Button",
+      "Segmented"
+    ]
+  },
+  "selection": {
+    "space": "少量相邻元素需要稳定间距，并允许每个直接子项增加包装层。",
+    "compact": "强关联输入、选择或按钮需要无缝连接，并合并相邻边框与外侧圆角。",
+    "addon": "Compact 内需要协议、单位或固定前后说明，且该单元格不参与交互。",
+    "use_flex_or_grid_instead": "页面结构需要伸缩、分栏、空间分配，或不能增加直接子项包装层。"
+  },
+  "space": {
+    "anatomy": [
+      "root",
+      "item",
+      "separator"
+    ],
+    "default": {
+      "display": "inline-flex",
+      "orientation": "horizontal",
+      "horizontal_align": "center",
+      "size": "small"
+    },
+    "gap": {
+      "small": 8,
+      "middle": 16,
+      "large": 24,
+      "custom_number": "明确需要时可使用非负数。",
+      "two_axis": "数组第一项控制 columnGap，第二项控制 rowGap。",
+      "zero": "0 是合法间距，不得被默认值覆盖。"
+    },
+    "orientation": {
+      "horizontal": "默认用于按钮、标签、链接和少量混合控件。",
+      "vertical": "用于少量连续内容块，容器改为 flex column。",
+      "priority": "新原型只写 orientation；兼容时 orientation 优先于旧 direction/vertical。",
+      "deprecated_direction": "direction → orientation"
+    },
+    "align": [
+      "start",
+      "center",
+      "end",
+      "baseline"
+    ],
+    "wrap": {
+      "supported_orientation": "horizontal",
+      "rule": "换行时同时规定横向和纵向间距，保持 DOM 顺序。"
+    },
+    "children": {
+      "filtered": [
+        "null",
+        "undefined",
+        "false",
+        "空字符串"
+      ],
+      "preserved": [
+        "数字 0",
+        "有效文本",
+        "有效组件"
+      ],
+      "wrapper": "每个可渲染直接子项由 item 包装；返回空内容的子组件不得形成可见空白。"
+    },
+    "separator": {
+      "position": "只位于过滤后的相邻 item 之间，首尾不出现。",
+      "accessibility": "纯视觉 separator 对辅助技术隐藏；具有语义时提供明确名称。",
+      "deprecated_split": "split → separator"
+    },
+    "rtl": "改变视觉方向，不改变数据顺序、值含义和 item 数量。",
+    "semantic_dom": {
+      "classNames": [
+        "root",
+        "item",
+        "separator"
+      ],
+      "styles": [
+        "root",
+        "item",
+        "separator"
+      ],
+      "rule": "语义 classNames/styles 仅定位对应节点，不改变 Space 的子项顺序。"
+    }
+  },
+  "compact": {
+    "anatomy": [
+      "root",
+      "first-item",
+      "middle-item",
+      "last-item"
+    ],
+    "mechanism": "通过首中末身份合并相邻边框与圆角，不等同于 gap: 0。",
+    "orientation": {
+      "horizontal": "用于官方支持的输入、选择、日期、时间、树选择和按钮等相邻控件。",
+      "vertical": "只用于 Button，不为其他控件虚构垂直支持。"
+    },
+    "block": "根容器占满父级，弹性子项使用 min-width:0 并伸展。",
+    "rootClassName": "追加到 Compact 根节点，不改变 orientation、vertical 或 block 语义。",
+    "sizes": {
+      "small": 24,
+      "middle": 32,
+      "large": 40,
+      "priority": "子组件显式尺寸高于 Compact 尺寸，Compact 尺寸高于应用默认尺寸。",
+      "application_override": {
+        "default_control_height": 32,
+        "basis": "Web D density.control_height_px"
+      }
+    },
+    "border_and_radius": {
+      "radius": 4,
+      "horizontal": "只保留整个组合左侧与右侧外圆角，相邻边框重合。",
+      "vertical": "只保留整个组合上侧与下侧外圆角，相邻边框重合。",
+      "focus": "当前 hover/focus 控件提升层级，完整显示自身边框和 focus ring。",
+      "nested": "嵌套组合继续传递最外层 first/last 身份，避免中间双圆角。"
+    },
+    "overlay_isolation": "Modal、Drawer、Dropdown、Tooltip、Popover 等浮层内容必须脱离 Compact item 上下文，内部控件恢复完整圆角。",
+    "recommended_groups": [
+      "搜索范围 + 关键词 + 搜索按钮",
+      "关系 + 下限 + 上限 + 单位",
+      "协议 + 地址 + 复制动作",
+      "弹性输入 + 提交按钮",
+      "同一任务的并列按钮"
+    ]
+  },
+  "addon": {
+    "role": "Compact 中的非交互单元格，用于协议、单位或固定说明。",
+    "variants": [
+      "outlined",
+      "filled",
+      "borderless",
+      "underlined"
+    ],
+    "states": [
+      "default",
+      "disabled",
+      "error",
+      "warning"
+    ],
+    "size_inheritance": "跟随 Compact 的 24 / 32 / 40px 高度和首中末边界。",
+    "rules": [
+      "不得获得焦点或冒充按钮。",
+      "不得替代可见字段名或 accessible name。",
+      "错误和警告作用于完整组合，不只染色 Addon。"
+    ]
+  },
+  "web_d": {
+    "body_font": 14,
+    "control_font": 14,
+    "control_height": 32,
+    "radius": 4,
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module",
+    "primary": "#/shared/interaction_roles/action_default",
+    "page_gradient": false,
+    "token_source": "../../design-system-contract.json#/shared"
+  },
+  "interaction": {
+    "gap_switch": "切换 small/middle/large 后同步 root gap 与当前值反馈。",
+    "wrap_width": "允许切换容器宽度检查真实换行，不改变子项顺序。",
+    "compact_focus": "键盘或指针聚焦某个子控件时，该控件边框覆盖相邻边框。",
+    "compact_ref": "Space.Compact ref 暴露 nativeElement 根节点。",
+    "rtl_switch": "切换 dir 后保持三个有效 item，并保留数字 0。"
+  },
+  "accessibility": [
+    "输入、选择和按钮必须具有可理解名称。",
+    "纯视觉 separator 使用 aria-hidden。",
+    "Compact 不改变子控件本身的键盘语义。",
+    "颜色不是错误、警告或禁用状态的唯一信息。"
+  ],
+  "generation_rules": [
+    "先选择 Space、Compact 或 Flex/Grid，再决定间距和方向。",
+    "首屏直接展示真实组件，不生成参数索引、调试记录或实现证据。",
+    "同类变体按行或矩阵排列，说明只保留用途、尺寸、状态和关键边界。",
+    "标准 Web 页面优先 8px 组件间距和 32px 控件；16/24px 只用于明确层级。",
+    "不得使用渐变、超大圆角、装饰卡片堆叠或第二套 Token。",
+    "最终原型为自包含单 HTML，不依赖网络资源或外部运行时。"
+  ],
+  "forbidden": [
+    "把 Space 当页面级通用布局系统",
+    "用 gap:0 假装 Compact",
+    "给非 Button 组件虚构垂直 Compact",
+    "在有效项首尾或空项旁生成多余 separator",
+    "让浮层控件继承 Compact 的半圆角",
+    "将完整参数清单、内部实现或开发证据写入运行文件"
+  ]
+}

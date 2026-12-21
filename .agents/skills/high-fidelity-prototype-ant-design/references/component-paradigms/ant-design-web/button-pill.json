@@ -1,0 +1,229 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.button-pill",
+  "name": "Button Round 圆角按钮",
+  "platform": "web",
+  "family": "actions",
+  "presentation_archetype": "atomic-control-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "decision-boundary",
+    "primary",
+    "default",
+    "filled",
+    "dashed",
+    "danger",
+    "danger-solid",
+    "small",
+    "medium",
+    "large",
+    "icon-start",
+    "icon-end",
+    "dropdown-hint",
+    "default-state",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "loading",
+    "disabled",
+    "result",
+    "long-label",
+    "reduced-motion"
+  ],
+  "category": "动作组合",
+  "preview": "./button-pill.html",
+  "authority": {
+    "component_system": "Ant Design Web",
+    "verified_version": "6.6.1",
+    "verified_on": "2026-08-18",
+    "official_semantics": "Round 是 Button 的 shape 取值，类型、颜色、状态、Loading 和 Disabled 行为继续继承 Button。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/actions",
+    "profile": "web-d",
+    "component_contracts": [
+      "./button.json"
+    ],
+    "rule": "只扩展 shape=round 的选择边界；不得创建第二套按钮 Token 或语义。"
+  },
+  "routing": {
+    "kind": "conditional-composition",
+    "extends": "./button.json",
+    "default_priority": 40,
+    "use_only_when": [
+      "操作相对独立",
+      "可见文案简短",
+      "当前操作区命令数量少",
+      "需求明确希望使用圆角按钮"
+    ],
+    "fallback": "不满足条件时使用官方 Button 默认 shape。"
+  },
+  "purpose": "为短、独立、低密度的行动入口提供 shape=round 外形，同时阻止胶囊按钮污染表格、表单和复杂工具栏。",
+  "decision_boundary": {
+    "recommended": [
+      "空状态中的单一恢复行动",
+      "相对独立的短创建入口",
+      "明确确认上下文中的主次操作"
+    ],
+    "use_default_shape": [
+      "密集表格行操作",
+      "复杂表单工具栏",
+      "连续编辑器命令",
+      "多个同级操作并列"
+    ],
+    "icon_only": "无可见文字时使用 shape=circle，并提供 Tooltip 和 aria-label。",
+    "rule": "操作密度和信息层级优先于外观偏好。"
+  },
+  "fixed_contract": {
+    "shape": "round",
+    "radius_role": "pill",
+    "radius_px": 999,
+    "font_px": 14,
+    "sizes": {
+      "small": {
+        "height_px": 28,
+        "padding_inline_px": 12
+      },
+      "middle": {
+        "height_px": 32,
+        "padding_inline_px": 16,
+        "default": true
+      },
+      "large": {
+        "height_px": 36,
+        "padding_inline_px": 18
+      }
+    },
+    "content_gap_px": 6,
+    "border_px": 1,
+    "module_radius_px": 6,
+    "gradient": false,
+    "token_source": "../../design-system-contract.json"
+  },
+  "visual_roles": {
+    "primary": {
+      "default": "shared.interaction_roles.action_default",
+      "hover": "shared.interaction_roles.action_hover",
+      "pressed": "shared.interaction_roles.action_pressed",
+      "text": "shared.interaction_roles.action_text"
+    },
+    "default": {
+      "text": "shared.surfaces.text",
+      "border": "shared.surfaces.control_border",
+      "hover_border": "shared.surfaces.control_border_hover",
+      "surface": "shared.surfaces.module"
+    },
+    "danger": {
+      "text": "shared.semantic_text_colors.danger",
+      "border": "shared.semantic_surfaces.danger.border",
+      "surface": "shared.semantic_surfaces.danger.background",
+      "solid": "只在明确确认步骤使用 danger text 色作为实心背景"
+    },
+    "disabled": {
+      "text": "shared.surfaces.disabled_text",
+      "surface": "shared.surfaces.disabled",
+      "border": "shared.surfaces.border"
+    }
+  },
+  "semantic_hierarchy": {
+    "primary_solid": "当前操作区唯一主任务。",
+    "default_outlined": "常规次操作或取消。",
+    "filled": "低于实心按钮的弱强调。",
+    "dashed": "添加、创建占位或弱新增。",
+    "danger_outlined": "危险操作入口，后续进入 Popconfirm 或 Modal。",
+    "danger_solid": "只在用户已经看见后果的确认步骤使用。",
+    "text_and_link": "通常保持默认 shape，避免为了圆角而增加轮廓。"
+  },
+  "content_contract": {
+    "text": "使用简短、明确的动宾文案；不把说明句塞入按钮。",
+    "icon_start": "创建、添加、上传等动作可放起始图标。",
+    "icon_end": "导出、下一步或下拉等方向性语义可放结束图标。",
+    "dropdown_hint": "文字加下拉箭头只提示存在菜单；菜单行为由 Dropdown 合同负责。",
+    "single_line": true,
+    "overflow": "改写过长文案或迁入菜单，不允许换行、裁切或页面横向滚动。"
+  },
+  "states": {
+    "default": "可操作，尺寸与位置稳定。",
+    "hover": "边界或表面变化强于 Default，不改变尺寸。",
+    "pressed": "使用更深的 action_pressed。",
+    "focus_visible": "使用主色边界与 2px rgba(55, 111, 230, 0.14) 柔和外环，不叠加硬 Outline。",
+    "loading": "锁定当前宽度、aria-busy=true、原生 disabled、防止重复触发并显示进行态文案。",
+    "disabled": "原生 disabled；附近说明原因或恢复条件。",
+    "result": "操作完成后使用 2400ms Message，并让焦点返回触发按钮。"
+  },
+  "destructive_flow": {
+    "entry": "危险入口使用描边或默认按钮。",
+    "confirmation": "根据影响范围进入 Popconfirm 或 Modal，明确对象、后果、取消和确认路径。",
+    "confirm_action": "确认步骤才允许 Danger Solid Round。",
+    "feedback": "完成后提供成功或失败 Message；失败时保留重试或关闭路径。"
+  },
+  "accessibility": [
+    "命令使用原生 button；导航使用带 href 的链接。",
+    "所有 button 明确 type=button，避免在 Form 中意外提交。",
+    "图标与文字共存时图标 aria-hidden，动作名称由文字提供。",
+    "纯图标改用 circle，并同时提供可访问名称和 Tooltip。",
+    "保留 focus-visible，Hover 不是唯一反馈。",
+    "Loading 使用 aria-busy 和 disabled；结果通过 aria-live 播报。",
+    "禁用和危险状态不得只靠颜色表达。"
+  ],
+  "responsive": {
+    "default_viewport": "1280x720",
+    "validation_scope": "component-specimen仅验证Round实物、适用状态和核心交互，不承担完整应用外壳三视口验收。",
+    "rule": "尺寸和字号不随视口缩放；空间不足时重排或收纳动作。",
+    "page_overflow": "页面不得横向滚动。",
+    "content_overflow": "按钮文字保持单行；不可预测值进入可操作的完整内容披露。"
+  },
+  "generation_sequence": [
+    "先读取 Button 基础合同，确认当前操作是否真的低密度且相对独立。",
+    "不满足 Round 条件时回退到 Button 默认 shape。",
+    "确定唯一 Primary、次操作和危险入口，危险实心只放在确认上下文。",
+    "按 28/32/36px 选择高度，所有可见按钮文字保持 14px。",
+    "补齐 Hover、Pressed、Focus、Loading、Disabled 与结果反馈。",
+    "检查纯图标、长文案、多个 Primary、表格行堆叠和页面溢出。"
+  ],
+  "forbidden": [
+    "把 Round 当成独立按钮主题或覆盖 Button 语义。",
+    "同一操作区并列多个 Primary Round。",
+    "在密集表格、表单或编辑器中堆叠胶囊按钮。",
+    "无文字时继续使用 Round 伪装图标按钮。",
+    "Loading 后按钮宽度变化或仍可重复点击。",
+    "没有确认步骤就执行不可逆操作。",
+    "使用非 canonical 色值、渐变、第二套 Token 或其他 UI 库。",
+    "引入 CDN、网络图片、外部字体、绝对路径或组织专属内容。"
+  ],
+  "acceptance": {
+    "coverage": [
+      "使用边界",
+      "语义层级",
+      "三档尺寸",
+      "图标位置",
+      "Loading",
+      "Disabled",
+      "空状态行动",
+      "危险确认"
+    ],
+    "interaction": [
+      "Loading 防重复且宽度稳定",
+      "2400ms 结果 Message",
+      "取消与危险确认",
+      "键盘焦点可见并返回触发器"
+    ],
+    "layout": [
+      "Web 正文和按钮 14px",
+      "28/32/36px 高度",
+      "模块 6px 圆角",
+      "Round 999px 圆角",
+      "无渐变",
+      "无页面横向滚动"
+    ],
+    "runtime": [
+      "单 HTML 离线自包含",
+      "0 Error",
+      "0 Warning",
+      "0 外部请求",
+      "无组织专属内容"
+    ]
+  }
+}

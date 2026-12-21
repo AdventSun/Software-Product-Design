@@ -1,0 +1,368 @@
+{
+  "schema_version": "7.0.0",
+  "id": "ant-design-web.menu",
+  "name": "Menu 导航菜单",
+  "platform": "web",
+  "family": "navigation",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "inline",
+    "vertical",
+    "horizontal",
+    "theme",
+    "selectable",
+    "selected-keys",
+    "open-keys",
+    "multiple",
+    "inline-collapsed",
+    "submenu",
+    "group",
+    "divider",
+    "disabled",
+    "danger",
+    "extra",
+    "popup",
+    "overflow",
+    "rtl",
+    "dynamic-items",
+    "keyboard",
+    "long-label"
+  ],
+  "design_system": "Ant Design Web 6.6.1 + Web D V3",
+  "preview": "./menu.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "Menu 导航菜单 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 navigation 组件族规则派生。",
+    "family": "navigation",
+    "token_source": "../../design-system-contract.json#/platforms/web",
+    "platform_contract": "../../design-systems/profiles/ant-design.md",
+    "visual_rule": "默认 Menu 使用 Web D V3 的纯白表面、14px 正文、4px 项圆角、10px 浮层圆角、浅色选中面和统一交互主色；theme=dark 仅作为明确的局部组件状态，不改变 Web D 页面框架，也不建立第二套色卡。"
+  },
+  "purpose": "用稳定层级和明确当前位置组织全局导航、侧栏信息架构或局部功能入口。",
+  "dimensions": {
+    "page_title_px": 18,
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "item_height_px": 40,
+    "item_radius_px": 4,
+    "item_gap_px": 4,
+    "item_padding_inline_px": 12,
+    "inline_indent_px": 20,
+    "sider_width_px": {
+      "expanded": 196,
+      "collapsed": 56
+    },
+    "popup_min_width_px": 180,
+    "popup_radius_px": 10,
+    "popup_max_height": "calc(100vh - 24px)",
+    "horizontal_active_bar_px": 2
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json",
+    "surface_roles": "../../design-system-contract.json#/shared/surfaces",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "semantic_states": "../../design-system-contract.json#/shared/semantic_surfaces",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "radius": "../../design-system-contract.json#/shared/radius",
+    "elevation": "../../design-system-contract.json#/shared/elevation",
+    "motion": "../../design-system-contract.json#/shared/motion",
+    "popup_layer": "../../design-system-contract.json#/platforms/web/z_index/dropdown",
+    "rules": [
+      "页面框架、全局导航、系统页签、模块表面和普通 Menu 项不使用大面积渐变；其他组件仅可按自身合同使用局部功能渐变。",
+      "inline 和 vertical 选中项使用浅色背景与文字主色；horizontal 使用底部 2px 指示线。",
+      "长标题与 extra 共享可收缩空间，extra 和箭头始终可见。",
+      "Popup 使用纯白表面、10px 浮层圆角和 overlay 阴影，层级读取 Web D dropdown。",
+      "Chevron 与 Overflow 使用内联 SVG，16px 容器内视觉居中，不使用字符箭头或标点临时代替图标。"
+    ]
+  },
+  "official_contract": {
+    "version_checked": "6.6.1",
+    "props": [
+      "className",
+      "classNames",
+      "defaultOpenKeys",
+      "defaultSelectedKeys",
+      "disabled",
+      "direction",
+      "expandIcon",
+      "forceSubMenuRender",
+      "inlineCollapsed",
+      "inlineIndent",
+      "items",
+      "mode",
+      "multiple",
+      "openKeys",
+      "overflowedIndicator",
+      "popupRender",
+      "prefixCls",
+      "rootClassName",
+      "selectable",
+      "selectedKeys",
+      "styles",
+      "style",
+      "theme",
+      "tooltip",
+      "triggerSubMenuAction",
+      "motion",
+      "defaultMotions",
+      "subMenuCloseDelay",
+      "subMenuOpenDelay",
+      "builtinPlacements",
+      "itemIcon",
+      "getPopupContainer"
+    ],
+    "events": [
+      "onClick",
+      "onDeselect",
+      "onOpenChange",
+      "onSelect"
+    ],
+    "item_types": [
+      "MenuItemType",
+      "SubMenuType",
+      "MenuItemGroupType",
+      "MenuDividerType"
+    ],
+    "semantic_dom": [
+      "root",
+      "itemTitle",
+      "list",
+      "item",
+      "itemIcon",
+      "itemContent",
+      "popup.root",
+      "subMenu.item",
+      "subMenu.itemTitle",
+      "subMenu.list",
+      "subMenu.itemContent",
+      "subMenu.itemIcon"
+    ],
+    "deprecated_replacements": {
+      "children": "items"
+    },
+    "private_or_excluded": [
+      "activeKey",
+      "defaultActiveFirst",
+      "_internalComponents",
+      "_internalDisableMenuItemTitleTooltip",
+      "disabledOverflow",
+      "overflowedIndicatorPopupClassName",
+      "_internalRenderMenuItem",
+      "_internalRenderSubMenuItem"
+    ],
+    "ref_contract": {
+      "focus(options?)": "聚焦当前活动项；没有活动项时聚焦首个可用项。",
+      "menu": "底层 MenuRef，只用于框架集成，不作为业务状态存储。"
+    },
+    "boundary": "inlineCollapsed 仅用于 inline mode；新原型以 items 为默认数据源；Menu 根语义保持 ul/list，定制节点不得破坏合法列表结构。"
+  },
+  "semantic_anatomy": {
+    "root": "可聚焦的菜单根列表，承载 mode、direction 和选择状态。",
+    "item": "具有稳定 key 的可操作叶子项。",
+    "item_icon": "一级菜单项的 Ant Design Icons 语义图标。",
+    "item_content": "可省略的标题与可选 extra。",
+    "submenu_title": "只负责展开或收起，不直接成为当前页面。",
+    "submenu_list": "与标题通过 aria-controls 关联的子菜单。",
+    "group": "不可选择的分组标题及其菜单项集合。",
+    "divider": "仅用于垂直或 Popup 中的视觉分隔。",
+    "popup": "horizontal 或 vertical 模式的浮层子菜单。",
+    "overflow": "horizontal 空间不足时收纳尾部菜单项的更多入口。"
+  },
+  "item_tree": {
+    "recommended_source": "使用 items 数组，不把旧 children 写法作为新原型默认。",
+    "item_types": [
+      "item",
+      "submenu",
+      "group",
+      "divider"
+    ],
+    "key": "使用跨路由、折叠、排序和动态更新保持稳定的业务标识，禁止用数组下标。",
+    "leaf": "叶子项才切换当前页面；可以包含 icon、label、extra、disabled 或 danger。",
+    "parent": "有 children 的父项只控制展开状态；选中叶子时父路径显示祖先高亮。",
+    "depth": "Web D 侧栏支持一至四级；超过四级应重组信息架构，不继续缩小文字或缩进。",
+    "group": "分组标题不可选择，不写入 selectedKeys。",
+    "divider": "只用于垂直菜单或 Popup，不插入 horizontal 一级导航。"
+  },
+  "selection_model": {
+    "selected_keys": "当前页面使用单个叶子 key；选择型局部菜单明确需要时才启用 multiple。",
+    "ancestor_state": "从当前叶子的 keyPath 推导祖先高亮，不把父项写入 selectedKeys。",
+    "click": "disabled 项不触发 onClick、onSelect、路由或关闭 Popup。",
+    "persistence": "折叠、展开、mode 切换和容器宽度变化不得清空 selectedKeys。",
+    "unknown_key": "找不到 selected key 时不伪造选中项，并提供稳定默认入口或空选择状态。"
+  },
+  "open_model": {
+    "open_keys": "与 selectedKeys 分离；受控模式只由外部状态更新。",
+    "accordion": "全局侧栏同一级只展开一个父项，并保留当前叶子所在祖先路径。",
+    "collapse": "收起侧栏时视觉上隐藏 inline 子列表并通知空 openKeys；业务缓存完整展开路径，重新展开后恢复。",
+    "descendant_close": "关闭父项时同时关闭它的全部后代 open key。",
+    "mode_switch": "inline 与 vertical 切换后仍以当前受控 openKeys 为准。"
+  },
+  "inline_sidebar": {
+    "width": "展开 196px、收起 56px，与 app-shell 完全一致。",
+    "levels": "一级图标+文字；二至四级按每级 20px 逻辑缩进，保留 40px 行高。",
+    "collapsed": "只显示一级图标；标题、extra 和箭头隐藏，完整名称通过 Tooltip 与 aria-label 提供。",
+    "no_icon": "缺少图标时可使用首字符占位，但正式系统优先补充语义图标。",
+    "scroll": "栏目真实溢出时只让菜单正文局部纵向滚动，应用根和侧栏头尾不滚动。"
+  },
+  "horizontal_overflow": {
+    "layout": "在 Flex 中设置 min-width:0 和 flex:auto，使 Menu 可以正确测量可用宽度。",
+    "priority": "关键入口靠前；空间不足时从尾部进入 overflow，不压缩字号、不截断整个导航。",
+    "trigger": "更多入口是 SubMenu，保持相同主题、角色、键盘和 Popup 合同。",
+    "selected_hidden_item": "被收纳项为当前页面时，更多入口同时显示祖先选中语义。",
+    "resize": "宽度恢复后项目返回原顺序，key 和 selectedKeys 不变。"
+  },
+  "popup_navigation": {
+    "modes": [
+      "horizontal",
+      "vertical"
+    ],
+    "trigger": "桌面导航可使用 hover；需要触屏兼容或明确操作时使用 click，单个菜单内保持一致。",
+    "delay": {
+      "open_ms": 0,
+      "close_ms": 100
+    },
+    "placement": "horizontal 从标题下方打开；vertical 从标题逻辑末端打开；RTL 镜像。每次打开及视口尺寸变化后检查可用空间，右侧不足时向左翻转、下方不足时向上翻转，浮层边缘距视口至少 8px。",
+    "focus": "打开后方向键进入首个可用项，Escape 关闭并把焦点还给触发标题。",
+    "nested": "嵌套 Popup 使用相同选择和关闭模型；逐级执行视口翻转，禁止被窗口、模块 overflow 或页面边缘裁切。",
+    "scroll": "超过最大高度时只让当前 Popup 列表纵向滚动。",
+    "custom_render": "可以包装原菜单节点形成丰富导航面板，但不能破坏 menu/menuitem、keyPath 或焦点顺序。"
+  },
+  "item_states": {
+    "default": "可聚焦、未选中。",
+    "hover": "使用浅灰 hover 表面，不改变行高和左右布局。",
+    "focus": "显示统一 focus ring，颜色不是唯一线索。",
+    "selected": "叶子项使用主色文字和浅色背景；父路径只显示祖先强调。",
+    "disabled": "同步 aria-disabled=true，跳过键盘激活并阻断内部链接。",
+    "danger": "只用于明确危险动作；导航到普通错误页面不使用 danger。执行清空、删除等不可恢复操作前必须显示 Popconfirm 或等价确认浮层，取消或完成后将焦点还给触发项。",
+    "extra": "快捷键、计数或轻量状态靠右，不与箭头重叠。",
+    "long_label": "标题单行省略，Tooltip 或可访问名称保留完整文本。"
+  },
+  "keyboard_model": {
+    "roving_tabindex": "根进入后只有当前 active item 为 tabindex=0，其余为 -1。",
+    "vertical_inline": {
+      "previous_next": [
+        "ArrowUp",
+        "ArrowDown"
+      ],
+      "open": [
+        "ArrowRight",
+        "Enter"
+      ],
+      "close": [
+        "ArrowLeft",
+        "Escape"
+      ]
+    },
+    "horizontal": {
+      "previous_next": [
+        "ArrowLeft",
+        "ArrowRight"
+      ],
+      "open": [
+        "ArrowDown",
+        "Enter"
+      ],
+      "close": [
+        "Escape"
+      ]
+    },
+    "range": {
+      "first": "Home",
+      "last": "End"
+    },
+    "selection": "Enter 或 Space 激活叶子；disabled 项被跳过。",
+    "rtl": "水平和层级方向键按逻辑起点与终点镜像。"
+  },
+  "accessibility": {
+    "root": "使用 role=menu，并按模式提供正确方向语义。",
+    "item": "叶子使用 role=menuitem；当前路由额外使用 aria-current=page。",
+    "submenu": "标题同步 aria-haspopup、aria-expanded、aria-controls。",
+    "group": "分组列表使用 role=group，标题不可进入选择序列。",
+    "divider": "使用 role=separator。",
+    "disabled": "使用 aria-disabled=true，且不响应点击或键盘激活。",
+    "tooltip": "折叠 Tooltip 是补充信息，不是唯一可访问名称。",
+    "announcement": "路由选择、折叠变化和动态更新通过轻量 live region 反馈。"
+  },
+  "dynamic_boundaries": {
+    "empty": "空 items 保留菜单容器尺寸，并在外层提供明确空导航说明或默认入口。",
+    "loading": "导航结构加载时保持侧栏宽度和框架稳定，不用 Spin 覆盖整个应用。",
+    "update": "新增、删除和重排后按稳定 key 保留仍存在的 selected/open 状态。",
+    "removed_selected": "当前叶子被删除时跳转到最近有效祖先的默认叶子或安全首页。",
+    "invalid_open_key": "不存在的 open key 被忽略，不创建空 Popup。",
+    "overflow": "长菜单只在自身区域滚动，禁止产生页面横向滚动或双纵向滚动。"
+  },
+  "composition_patterns": [
+    {
+      "name": "Web 中后台侧栏",
+      "composition": "Layout.Sider + Menu inline + collapse trigger",
+      "mode": "inline",
+      "authority": "Web D 应用级全局导航的唯一入口，必须嵌入 app-shell，不能另造顶部主导航或第二套侧栏。"
+    },
+    {
+      "name": "站点顶部导航",
+      "composition": "Header + Menu horizontal + overflow",
+      "mode": "horizontal",
+      "use_only_when": "需求明确为网站前台或模块内横向导航；不得替代 Web D 中后台 app-shell 的全局侧栏与系统页签。"
+    },
+    {
+      "name": "局部功能导航",
+      "composition": "Menu vertical + popup submenu",
+      "mode": "vertical"
+    },
+    {
+      "name": "丰富导航面板",
+      "composition": "Menu horizontal + popupRender + Grid/Typography",
+      "mode": "horizontal"
+    }
+  ],
+  "html_examples": [
+    "Web D 侧栏与四级栏目",
+    "顶部导航与响应式收纳",
+    "垂直弹出菜单",
+    "选择模式与主题",
+    "菜单项状态与内容边界",
+    "键盘导航与 RTL",
+    "动态数据与空状态"
+  ],
+  "generation_rules": [
+    "第一屏直接展示可展开、可折叠、可选择的真实 Menu，不以说明、API 或 Token 表为主体。",
+    "先判断导航职责和 mode，再生成 items、selectedKeys、openKeys 与层级，不按业务名称随机改变视觉。",
+    "中后台主侧栏固定使用 196/56px、最多四级和受控展开；与 app-shell 的导航状态共用同一来源。",
+    "所有模式只从唯一 Web D V3 合同读取颜色、字体、边界、圆角、层级和动效，不保存或生成第二套主题、色卡或局部近似值。",
+    "Popup、Overflow、Tooltip、键盘、RTL、disabled、theme、selectable 和动态边界必须真实可操作；嵌套 Popup 打开后焦点进入首个可用项，Escape 只关闭当前层并回焦当前触发标题。",
+    "正式范式以源码中直接可读、成行展示的默认态和常用状态为主；JavaScript 只负责真实状态切换、Popup 定位和动态 items，不生成不可阅读的挂载空壳。",
+    "范式以 1280×720 为主视口，只在真实窄容器、Popup 翻转或 Overflow 边界需要时增加定向视口；不按完整系统页面执行三视口验收。"
+  ],
+  "anti_patterns": [
+    "把 Menu 仅实现成一组静态链接或只展示左侧导航外观。",
+    "把父级栏目和叶子页面同时写入 selectedKeys。",
+    "折叠后清空当前路由、展开路径或完整可访问名称。",
+    "用水平滚动条、整体缩字或 CSS 隐藏代替 Overflow 收纳。",
+    "只支持 hover，导致触屏和键盘无法打开子菜单。",
+    "让 disabled 项内的链接继续执行。",
+    "建立第二套主题、色卡、近似 Token 或把其他组件库样式混入 Web D。",
+    "用字符箭头、标点省略号或基线文本代替居中的 Chevron 与 Overflow 图标。",
+    "固定 Popup 打开方向而不检查视口，导致嵌套菜单被裁切。",
+    "点击危险菜单项后立即执行，不提供确认、取消和焦点返回。",
+    "把 horizontal Menu 误当成 Web D 中后台的第二套全局框架。",
+    "把完整 API、Token、源码、测试或调试面板放入正式范式。"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "窄容器触发horizontal overflow而非页面横向滚动",
+      "Popup靠近视口边缘时翻转并保留8px边距",
+      "折叠侧栏、长标签和四级缩进只验证组件自身几何"
+    ],
+    "browser": [
+      "selectedKeys与openKeys保持分离",
+      "方向键跳过disabled并闭环Popup焦点",
+      "Chevron与Overflow SVG中心偏差不超过1px",
+      "reduced-motion下关闭装饰性动效"
+    ]
+  }
+}

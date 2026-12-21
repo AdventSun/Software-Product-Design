@@ -1,0 +1,341 @@
+{
+  "schema_version": "4.1.0",
+  "id": "ant-design-web.time-picker",
+  "name": "TimePicker 时间选择器",
+  "version": "6.6.1",
+  "platform": "web",
+  "design_system": "Web D V3",
+  "library": "Ant Design",
+  "component": "TimePicker",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "controlled",
+    "uncontrolled",
+    "open-controlled",
+    "clear",
+    "on-clear",
+    "disabled",
+    "input-read-only",
+    "large",
+    "medium",
+    "small",
+    "outlined",
+    "filled",
+    "borderless",
+    "underlined",
+    "error",
+    "warning",
+    "success",
+    "validating",
+    "hh-mm-ss",
+    "hh-mm",
+    "milliseconds",
+    "12-hours",
+    "step-options",
+    "disabled-time",
+    "hide-disabled",
+    "preview-hover",
+    "preview-false",
+    "need-confirm",
+    "change-on-scroll",
+    "show-now",
+    "extra-footer",
+    "cell-render",
+    "range",
+    "range-order",
+    "range-disabled-time",
+    "prefix",
+    "suffix",
+    "placement",
+    "semantic-dom",
+    "focus-blur",
+    "rtl"
+  ],
+  "category": "数据录入",
+  "purpose": "录入单个时间或时间范围；格式决定可见列，确认型交互必须区分草稿与已提交值。",
+  "preview": "./time-picker.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "profile": "web-d",
+    "family": "data-entry",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "rule": "结构与交互遵循 Ant Design Web；字体、画布、表面、间距、圆角、边框、动效和响应式遵循唯一 Web D。"
+  },
+  "selection_boundary": {
+    "time_picker": "只选择时间点或时间范围，不包含日期语义。",
+    "date_picker": "选择日期、日期时间或相对日期范围。",
+    "select": "候选项是业务枚举，不需要时间列和格式解析。",
+    "input": "自由文本或无需时间合法性、步长、禁用时段校验的内容。"
+  },
+  "anatomy": [
+    {
+      "part": "root",
+      "required": true,
+      "rule": "承载 prefix、input、clear、suffix、variant、size 和 status；范围模式仍只有一个 root。"
+    },
+    {
+      "part": "prefix",
+      "required": false,
+      "rule": "可选业务前缀，位于输入文字之前；图标不重复传达已有标签。"
+    },
+    {
+      "part": "input",
+      "required": true,
+      "rule": "单值一个输入语义；范围模式分别提供开始与结束时间名称。"
+    },
+    {
+      "part": "clear",
+      "required": false,
+      "rule": "已有值且 allowClear=true 时显示；点击后触发 onClear 与值更新。"
+    },
+    {
+      "part": "suffix",
+      "required": true,
+      "rule": "承载时钟、清除或自定义后缀；独立图标按钮必须有可访问名称。"
+    },
+    {
+      "part": "popup.root",
+      "required": true,
+      "rule": "唯一浮层根节点，负责 placement、浮层圆角、阴影与层级。"
+    },
+    {
+      "part": "popup.content",
+      "required": true,
+      "rule": "按 format 组合小时、分钟、秒和 AM/PM 列。"
+    },
+    {
+      "part": "popup.item",
+      "required": true,
+      "rule": "每项具备默认、悬停、选中、禁用状态和 option 语义。"
+    },
+    {
+      "part": "popup.footer",
+      "required": false,
+      "rule": "按 showNow、needConfirm、renderExtraFooter 决定是否出现。"
+    },
+    {
+      "part": "popup.container",
+      "required": true,
+      "rule": "由 getPopupContainer 决定挂载边界，不能破坏局部滚动或层级。"
+    }
+  ],
+  "component_adoption": {
+    "preview_root": "只使用 data-component=time-picker 标识范式，不把整张预览页声明成 TimePicker。",
+    "single_instances": "每个实际 picker-shell 声明 TimePicker，并在 trigger/input/prefix/suffix/popup.root/popup.content/popup.item/popup.footer/popup.container 落实际 Semantic DOM。",
+    "range_instance": "共享根声明 TimePicker.RangePicker；开始与结束输入关联同一 Popup。",
+    "supporting_components": [
+      "Button"
+    ],
+    "initial_markup": "所有触发框和 Popup 结构直接存在于 HTML；每列固化选中项与相邻候选，运行时按 JSON 生成完整候选集。"
+  },
+  "tokens": {
+    "page_font_size": "14px",
+    "control_height_default": "32px",
+    "control_height_small": "24px",
+    "control_height_large": "40px",
+    "control_width_single": "196px",
+    "control_width_range": "324px",
+    "module_radius": "6px",
+    "control_radius": "4px",
+    "control_padding_inline": "9px",
+    "popup_offset": "5px",
+    "popup_radius": "10px",
+    "popup_shadow": "0 12px 32px rgba(16, 24, 40, 0.14)",
+    "popup_z_index": 60,
+    "column_width": "56px",
+    "column_height": "224px",
+    "option_height": "28px",
+    "footer_min_height": "40px",
+    "focus_ring": "0 0 0 2px rgba(55, 111, 230, 0.14)",
+    "letter_spacing": "0"
+  },
+  "modes": {
+    "hms": {
+      "format": "HH:mm:ss",
+      "columns": [
+        "hour",
+        "minute",
+        "second"
+      ],
+      "use": "需要秒级精度的调度、运行时间或日志条件。"
+    },
+    "hm": {
+      "format": "HH:mm",
+      "columns": [
+        "hour",
+        "minute"
+      ],
+      "use": "预约、营业时间和常规计划的默认选择。"
+    },
+    "hour": {
+      "format": "HH",
+      "columns": [
+        "hour"
+      ],
+      "use": "只关心小时粒度的周期任务或汇总条件。"
+    },
+    "twelve_hour": {
+      "format": "h:mm A",
+      "columns": [
+        "hour",
+        "minute",
+        "period"
+      ],
+      "use": "使用 12 小时制的地区或用户偏好。"
+    },
+    "range": {
+      "component": "TimePicker.RangePicker",
+      "columns": [
+        "start",
+        "end"
+      ],
+      "use": "营业时段、值班时间和时间窗口。"
+    }
+  },
+  "variants": {
+    "outlined": {
+      "default": true,
+      "use": "独立表单项的默认形态。"
+    },
+    "filled": {
+      "use": "需要弱化边框、依靠表面区分的输入区域。"
+    },
+    "borderless": {
+      "use": "仅用于已有明确边界的单元格或容器内部。"
+    },
+    "underlined": {
+      "use": "紧凑行内编辑；不得用于需要强边界识别的复杂表单。"
+    }
+  },
+  "states": {
+    "default": "白色表面和中性边框。",
+    "hover": "可操作时边框变为主色，不改变尺寸。",
+    "focus_open": "主色边框与 2px focus ring，同时同步 aria-expanded。",
+    "completed": "显示格式化值；允许清除时悬停显示 clear。",
+    "disabled": "禁用表面、弱文字、不可聚焦和展开。",
+    "warning": "警告边框加文字说明，不只依赖颜色。",
+    "error": "错误边框、aria-invalid 和 role=alert 文字说明。"
+  },
+  "value_contract": {
+    "single": "value/defaultValue 使用日期对象承载时间；原型数据用 [hour, minute, second] 等价表达。",
+    "range": "值为 [start, end]；order=true 时提交前按时间顺序排列。",
+    "format": "format 同时决定展示字符串、可见列和输入解析。",
+    "controlled": "value 与 onChange 配套；调用方必须回写 value，不能同时把 defaultValue 当持续真值源。",
+    "clear": "清除后值为 null；RangePicker 清除整个范围，不保留半个旧值。"
+  },
+  "constraint_contract": {
+    "steps": "hourStep、minuteStep、secondStep 只生成对应倍数的候选值。",
+    "disabled_time": "按当前草稿和范围端点返回禁用小时、分钟、秒或毫秒。",
+    "hide_disabled_options": "默认 false；仅在候选量少且不会破坏时间连续性认知时开启。",
+    "input_read_only": "不允许键盘直接录入时开启，但仍必须支持键盘展开和选择。",
+    "preview_value": "允许 hover 预览时只改变显示，不得提前触发 onChange。"
+  },
+  "submission_state_machine": {
+    "confirm": {
+      "select": "更新 draft 并触发 onCalendarChange。",
+      "confirm": "将 draft 写入 value，触发 onChange，再关闭 popup。",
+      "escape": "丢弃未提交 draft，恢复 value 并关闭。"
+    },
+    "instant": {
+      "select": "立即写入 value 并触发 onChange；是否关闭由场景决定。",
+      "change_on_scroll": "滚动停止后对齐最近可用项，再按即时模式提交。"
+    },
+    "range": {
+      "start": "先编辑开始端，提交后将焦点和草稿切换到结束端。",
+      "end": "结束端确认后提交完整范围；order=true 时自动排序。",
+      "partial": "未完成两端时不得把半成品当作完整业务值提交。"
+    }
+  },
+  "popup_contract": {
+    "placements": [
+      "bottomLeft",
+      "bottomRight",
+      "topLeft",
+      "topRight"
+    ],
+    "columns": "每列固定 56px，最大高度 224px，选中项进入可视区；只允许列内部纵向滚动。",
+    "footer": "showNow 在左，确认或额外操作在右；无操作时不保留空 footer。",
+    "layer": "白色表面、唯一 overlay 阴影；不得使用彩色 popup、渐变或多重装饰边框。",
+    "close_paths": [
+      "确认提交",
+      "Escape 取消",
+      "点击外部",
+      "清除后按场景关闭"
+    ]
+  },
+  "accessibility": [
+    "触发框具备明确 label、aria-haspopup、aria-expanded 和 popup 关联。",
+    "每个时间列使用 listbox，候选项使用 option、aria-selected 和 disabled。",
+    "范围开始与结束输入分别命名，不能只读同一个 placeholder。",
+    "ArrowDown 展开，Enter 提交或确认，Escape 取消草稿并关闭；Tab 顺序与视觉顺序一致。",
+    "错误使用 aria-invalid 与 role=alert 文字；状态不能只靠颜色。",
+    "焦点环清晰可见；Reduced Motion 下关闭非必要动效。"
+  ],
+  "responsive_behavior": {
+    "desktop": "控件按表单网格排列；popup 优先保持列宽，不压缩字号。",
+    "narrow_container": "控件行自然换行；RangePicker 可占满容器，但开始/结束文字不得重叠。",
+    "overflow": "页面只有主纵向滚动；popup 仅时间列内部滚动，不产生横向滚动。"
+  },
+  "generation_rules": [
+    "先判断只选时间还是包含日期；包含日期改用 DatePicker。",
+    "根据业务精度选择 HH、HH:mm 或 HH:mm:ss，不默认展示无用的秒列。",
+    "国际化需要 12 小时制时使用 use12Hours 并保留 AM/PM 列。",
+    "低风险快捷筛选可即时提交；表单录入或多列选择默认使用确认提交。",
+    "有不可用时段时配置 disabledTime，并为禁用原因提供附近说明。",
+    "候选粒度稳定时使用 step，避免让用户滚动大量无效值。",
+    "范围场景使用 RangePicker，不拼接两个互不关联的单值 TimePicker。",
+    "outlined 为默认；borderless 只用于已有边界容器，不随机选择 variant。",
+    "校验状态同时使用文字和可访问属性，不只改变边框颜色。",
+    "所有路径使用相对路径，最终 HTML 自包含且无外部资源。"
+  ],
+  "forbidden": [
+    "用原生 time input 替代 Ant Design 时间列和 footer。",
+    "format 已隐藏秒列但 popup 仍渲染秒。",
+    "确认型点击列项就直接覆盖已提交业务值。",
+    "Escape 关闭后仍保留未提交草稿。",
+    "12 小时制只改字符串而没有 AM/PM 选择。",
+    "把 RangePicker 画成两个无共享状态的输入框。",
+    "禁用状态仍可聚焦、清除或展开。",
+    "展示彩色 popup、内部调试面板、API 清单或源码审计信息。",
+    "为 TimePicker 创建第二套页面 Token。",
+    "在运行 HTML 或 JSON 中出现组织专属标识、业务或路径、绝对路径、外部资源或研发过程噪声。"
+  ],
+  "official_capability_check": [
+    "入口与 API 采用 Ant Design 6.6.1 TimePicker / RangePicker；format 决定小时、分钟、秒、毫秒和 meridiem 列。",
+    "覆盖 allowClear、disabledTime、hourStep/minuteStep/secondStep、hideDisabledOptions、needConfirm、changeOnScroll、previewValue、showNow、renderExtraFooter、prefix、suffixIcon、placement、variant、status 和 Semantic DOM。",
+    "范围入口共享一个 root，按 start/end 计算 disabledTime，order=true 时提交前自动排序。",
+    "时间列采用 rc-component/picker TimePanel 的固定列宽、列内滚动、选中项回滚定位和停止滚动后吸附原则。",
+    "兼容边界记录 popupClassName、popupStyle、addon 为迁移项，不在运行示例中使用。"
+  ],
+  "manual_input": {
+    "default": "inputReadOnly=false 时允许输入与粘贴，blur 或 Enter 时按 format 解析并校验。",
+    "invalid": "解析失败或命中 disabledTime 时保留输入文字、设置 aria-invalid 并显示恢复说明，不提交业务值。",
+    "read_only": "inputReadOnly=true 只阻止直接编辑，仍允许键盘展开、选择、确认、清除和 Escape 关闭。"
+  },
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "620x900 验证 RangePicker、Popup 列宽和布局换行"
+    ],
+    "browser": [
+      "全部实际 TimePicker/RangePicker 与 Semantic DOM 身份完整",
+      "32/24/40px 控件、196/326px 宽度、4/6/10px 圆角层级正确",
+      "format 决定列；HH:mm、HH:mm:ss、毫秒和12小时制含正确列",
+      "Popup 56×224px 列、28px Option、10px/z60/overlay shadow，只有列内部纵向滚动",
+      "manual input 解析、inputReadOnly、clear、disabled、error/warning/success/validating 正确",
+      "needConfirm 草稿/提交/Escape、instant、previewValue、changeOnScroll 正确",
+      "RangePicker 共享状态、start/end、order、disabledTime 和清除正确",
+      "点击外部关闭普通 Popup，keepOpen showcase 保持展示",
+      "无原生 time input、页面横向溢出、Console Error 和外部请求"
+    ]
+  },
+  "design_guidance": [
+    "键盘路径与视觉顺序一致，所有可操作项保留可见 focus ring；Escape 取消草稿并回焦输入。",
+    "错误状态使用 aria-invalid、role=alert、邻近说明和恢复指引，不只依赖颜色。",
+    "浮层只使用单一轻阴影；时间列内部滚动，页面和组件不产生横向溢出。",
+    "触控和点击目标保持可操作间距，正文与可见文字不低于 12px。"
+  ]
+}

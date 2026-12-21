@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "9ecd577eb9eced0fb91f2dc8b9fe0a88fa01ce1329512c6151402a488dbef0a5",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T13:38:00.962Z",
+  "pages": [
+    {
+      "id": "page:orders",
+      "title": "我的订单",
+      "scope": "page:orders",
+      "selector": "[data-proto-scope^=\"page:orders\"]",
+      "key": "orders",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": []
+}

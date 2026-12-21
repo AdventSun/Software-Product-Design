@@ -1,0 +1,367 @@
+{
+  "schema_version": "2.0.0",
+  "id": "ant-design-web.progress",
+  "name": "Progress 进度条",
+  "platform": "web",
+  "library": "Ant Design Web 6.6.1",
+  "family": "data-visualization",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "presentation_archetype": "feedback-state-board",
+  "applicable_states": [
+    "normal",
+    "active",
+    "exception",
+    "success",
+    "loading",
+    "zero",
+    "complete",
+    "clamped",
+    "no-info",
+    "success-segment",
+    "line",
+    "circle",
+    "dashboard",
+    "line-steps",
+    "circle-steps",
+    "local-gradient",
+    "reduced-motion"
+  ],
+  "purpose": "持续反馈可量化任务的完成程度、处理状态和阶段结果。",
+  "preview": "./progress.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-visualization",
+    "profile": "web-d",
+    "rule": "Progress 进度条 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-visualization 组件族规则派生。",
+    "platform": "web-d",
+    "family": "data-visualization",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.spacing_px",
+      "shared.surfaces",
+      "shared.semantic_colors",
+      "platforms.web.typography",
+      "platforms.web.radius_px",
+      "platforms.web.motion",
+      "platforms.web.data_display"
+    ],
+    "component_specific_tokens": {
+      "line_height_px": 8,
+      "line_small_height_px": 6,
+      "circle_size_px": 120,
+      "circle_small_size_px": 60,
+      "circle_micro_threshold_px": 20,
+      "line_gap_px": 8,
+      "step_gap_px": 2,
+      "motion_ms": 240
+    },
+    "state_coverage": [
+      "normal",
+      "active",
+      "exception",
+      "success",
+      "loading",
+      "zero",
+      "complete",
+      "clamped",
+      "no-info",
+      "success-segment"
+    ],
+    "responsive_behavior": "Web D 最低支持 1280px；线形进度随容器收缩，圆形、仪表盘和分段圆环保持固定尺寸；页面不得产生横向滚动。"
+  },
+  "selection": {
+    "use_progress": [
+      "任务预计持续超过 2 秒且存在可计算的完成比例",
+      "需要同时表达完成度与正常、进行中、异常、成功状态",
+      "需要展示多个离散阶段的完成情况"
+    ],
+    "use_steps_instead": "任务必须由用户主动完成多个有名称的步骤时，使用 Steps，而不是把 Progress 伪装成流程导航。",
+    "use_spin_instead": "无法计算完成比例、只需表达短时处理中状态时使用 Spin 或局部 Skeleton。",
+    "avoid": "不要展示虚假的百分比，不要把瞬时操作包装成长进度，不要同时堆叠多个含义相同的进度反馈。"
+  },
+  "official_baseline": {
+    "types": [
+      "line",
+      "circle",
+      "dashboard"
+    ],
+    "statuses": [
+      "normal",
+      "active",
+      "exception",
+      "success"
+    ],
+    "line_steps": true,
+    "circle_steps": true,
+    "default_line_size_px": 8,
+    "small_line_size_px": 6,
+    "default_circle_size_px": 120,
+    "small_circle_size_px": 60,
+    "micro_circle_threshold_px": 20,
+    "dashboard_default_gap_degree": 75,
+    "dashboard_default_gap_placement": "bottom",
+    "semantic_nodes": [
+      "root",
+      "body",
+      "rail",
+      "track",
+      "indicator"
+    ],
+    "mapping_note": "以上为 Ant Design 6.6.1 官方能力基线；正式原型使用下方 Web D 映射，不混写两套默认值。"
+  },
+  "preview_supporting_components": [
+    "Button"
+  ],
+  "web_d_mapping": {
+    "primary": "#376FE6",
+    "primary_text": "#2F64D8",
+    "success": "#12A06A",
+    "success_text": "#087F5B",
+    "warning": "#F2A51A",
+    "warning_text": "#A15C00",
+    "danger": "#F04455",
+    "danger_text": "#B42318",
+    "rail": "#E9EDF3",
+    "text": "#2B3447",
+    "secondary_text": "#5F697C",
+    "surface": "#FFFFFF",
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "page_or_module_gradient": false,
+    "local_progress_track_gradient": true,
+    "gradient_component_exception": "Progress line 的局部 strokeColor gradient 为官方能力；仅允许作用于组件 track，不得扩散到页面画布、模块表面或导航。",
+    "line_height_px": 8,
+    "line_small_height_px": 6,
+    "circle_size_px": 120,
+    "circle_small_size_px": 60,
+    "motion_ms": 240
+  },
+  "anatomy": {
+    "root": "进度组件根节点，承担状态类、尺寸、role=progressbar 和数值属性。",
+    "body": "组织轨道与指标的布局容器。",
+    "rail": "尚未完成部分的底轨；线形、圆形和仪表盘存在，步骤型不生成 rail 节点。",
+    "track": "已完成部分；步骤型每一段均为独立 track。",
+    "indicator": "百分比、格式化文案或结果图标；隐藏信息时可省略，但可访问数值必须保留。"
+  },
+  "value_contract": {
+    "percent": {
+      "range": [
+        0,
+        100
+      ],
+      "normalization": "渲染前限制在 0 至 100；小数可以保留，但界面文案按业务精度格式化。",
+      "zero": "0 仍然渲染可识别轨道，并保留 aria-valuenow=0。",
+      "complete": "percent=100 且未显式设置有效 status 时自动进入 success。"
+    },
+    "success_percent": {
+      "range": [
+        0,
+        100
+      ],
+      "relationship": "success.percent 独立限制在 0 至 100，并绘制在普通进度轨道之上；不得超过总进度产生视觉穿透。",
+      "status_rule": "存在 success.percent 时，自动状态和 aria-valuenow 以 success.percent 作为官方兼容判断依据；产品文案仍需明确总进度与已成功进度。"
+    },
+    "invalid_input": "空值、NaN 和无穷值必须归一化为安全数值，不得输出非法 CSS 或 aria 属性。"
+  },
+  "types": {
+    "line": {
+      "use": "列表行、详情页、任务区和横向空间充足的状态反馈。",
+      "height_px": 8,
+      "small_height_px": 6,
+      "indicator_default": "轨道右侧显示百分比或状态图标。",
+      "stroke_linecap": [
+        "round",
+        "butt",
+        "square"
+      ],
+      "default_stroke_linecap": "round"
+    },
+    "circle": {
+      "use": "独立指标、汇总状态或宽度受限的卡片。",
+      "size_px": 120,
+      "small_size_px": 60,
+      "stroke_width_percent": 6,
+      "micro": "尺寸不大于 20px 时隐藏内部 indicator，并通过相邻标签、title 或 Tooltip 提供名称和数值。"
+    },
+    "dashboard": {
+      "use": "容量、健康度、达成率等需要保留缺口的单项指标。",
+      "gap_degree_default": 75,
+      "gap_degree_range": [
+        0,
+        295
+      ],
+      "gap_placement": [
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "start",
+        "end"
+      ],
+      "default_gap_placement": "bottom",
+      "zero_is_valid": "gapDegree=0 必须被保留，不得因假值判断退回默认值。",
+      "rtl": "start/end 在 RTL 下交换物理方向，top/bottom 不变。"
+    },
+    "steps": {
+      "line": "每段为独立 track，不生成 rail；激活段数按 rounding(steps × percent / 100) 计算。",
+      "circle": "每段为独立圆弧，保持段数、间隔和起始角一致。",
+      "step_colors": "允许每段使用独立语义色，但颜色必须来自共享色卡。",
+      "indicator": "百分比或 n / total 均可，必须与实际激活段一致。"
+    }
+  },
+  "sizes_and_layout": {
+    "line": {
+      "width": "填满所在内容列，不设置跨页面固定像素宽度。",
+      "label_gap_px": 8,
+      "min_track_width_px": 96,
+      "indicator_min_width_px": 36
+    },
+    "circle": {
+      "standard_px": 120,
+      "small_px": 60,
+      "custom_size": "只在信息密度或容器约束明确时使用统一的数字尺寸；同一区域不得混用无规律尺寸。"
+    },
+    "stable_geometry": "状态图标、百分比变化和加载动画不得改变组件占位尺寸或推动相邻内容。"
+  },
+  "status_contract": {
+    "normal": "使用主色，表达未完成的常规进度。",
+    "active": "使用主色并允许轨道内部进行非位移动效；不得用页面级渐变。",
+    "exception": "使用 danger 色和异常图标，同时提供文字说明或可访问名称。",
+    "success": "使用 success 色和完成图标；不得仅用绿色表达结果。",
+    "explicit_status": "显式传入有效 status 时优先于自动状态；无效 status 按 normal 处理。"
+  },
+  "indicator_and_format": {
+    "show_info_default": true,
+    "hidden": "showInfo=false 时省略可视 indicator，但 root 仍保留 role、名称和数值。",
+    "format": "支持根据 percent 与 successPercent 输出业务文案或图标；格式化结果为空时不预留空白字符。",
+    "percent_position": {
+      "position": [
+        "outer",
+        "inner"
+      ],
+      "align": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "outer/end",
+      "inner_rule": "内部文案必须满足对比度；浅色轨道使用深色文字，窄轨道不放长文案。",
+      "bottom_rule": "复杂文案可放在轨道下方，但不得与下一行内容重叠。"
+    }
+  },
+  "semantic_customization": {
+    "slots": [
+      "root",
+      "body",
+      "rail",
+      "track",
+      "indicator"
+    ],
+    "steps_exception": "步骤型没有独立 rail；每一段均为 track。",
+    "class_names": "只允许针对当前结构做必要适配，不改变 Web D 统一字体、尺寸、色卡和间距。",
+    "styles": "可以调整当前实例的宽度或段色，禁止创建第二套默认视觉。",
+    "public_only": "生成原型只使用公开 API 和稳定 Semantic DOM，不依赖内部组件或测试辅助入口。"
+  },
+  "accessibility": {
+    "role": "progressbar",
+    "name": "每个进度条必须通过 aria-label 或可见标签获得独立、可理解的名称。",
+    "values": "提供 aria-valuemin=0、aria-valuemax=100 和归一化后的 aria-valuenow。",
+    "result_state": "异常和成功必须同时通过名称、文案或图标说明，颜色不是唯一线索。",
+    "micro": "微型圆环没有内部数值时，必须保留完整 aria-label，并提供邻近可见名称。",
+    "live_updates": "高频变化不默认使用强制播报；确需通知时，用相邻 aria-live=polite 输出节流后的关键节点。"
+  },
+  "motion": {
+    "duration_ms": 240,
+    "properties": [
+      "width",
+      "stroke-dasharray",
+      "opacity"
+    ],
+    "active": "只在 track 内表达进行中，不平移整个组件，不产生闪烁。",
+    "reduced_motion": "prefers-reduced-motion: reduce 下把过渡压缩为不可感知时长，并停用循环动画。"
+  },
+  "color_and_gradient": {
+    "palette": "主进度使用 primary；成功、警告和异常使用固定语义色；多段或多指标使用共享多色色卡，不限制为主色相邻颜色。",
+    "official_gradient_support": "Ant Design 官方 line Progress 支持 gradient strokeColor。",
+    "web_d_policy": "Web D 页面框架、模块表面和普通控件禁止渐变；Progress line 的 gradient strokeColor 属于官方组件本体能力，可作为受控局部 track 示例。"
+  },
+  "deprecated_mapping": {
+    "trailColor": "使用 railColor",
+    "width": "使用 size",
+    "gapPosition": "使用 gapPlacement",
+    "size_default": "使用 medium",
+    "line_strokeWidth": "使用 size"
+  },
+  "generation_contract": {
+    "required": [
+      "真实且可计算的 percent",
+      "与任务对应的可访问名称",
+      "0 至 100 数值归一化",
+      "Web D 固定高度、尺寸和共享语义色",
+      "状态文字或图标与颜色共同表达结果",
+      "动态变化不引发布局跳动",
+      "单 HTML 自包含运行"
+    ],
+    "forbidden": [
+      "页面背景、模块表面或未在组件合同中声明的渐变；单个受控 Progress track 功能渐变除外",
+      "用假的随机百分比模拟不可测量任务",
+      "把 Progress 当作页面导航或步骤表单",
+      "只靠颜色表达异常或成功",
+      "无名称的 role=progressbar",
+      "超过 100 或小于 0 的可视、CSS 或 aria 数值",
+      "从测试、源码内部入口或实验 API 生成业务原型",
+      "让不同页面随机改变高度、圆形尺寸、语义色或动效"
+    ],
+    "self_contained_html": "交付为单个自包含 HTML，不依赖 CDN、外部字体、网络图片或外部运行时。"
+  },
+  "coverage_presentation": {
+    "visual_specimens": [
+      "line-normal-active-exception-success",
+      "line-and-circle-zero-state",
+      "line-no-info",
+      "circle-standard-small-micro",
+      "circle-exception-success",
+      "dashboard",
+      "line-steps",
+      "circle-steps",
+      "success-segment",
+      "local-gradient-line",
+      "inner-and-bottom-indicator",
+      "dynamic-clamped-progress"
+    ],
+    "contract_only": [
+      "custom format callback",
+      "RTL start/end gap placement",
+      "semantic classNames/styles function",
+      "deprecated property compatibility"
+    ],
+    "rule": "HTML 以成组的真实进度组件展示常用能力；少见 API 和兼容关系只进入 JSON，不把页面变成属性控制台。"
+  },
+  "acceptance_contract": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "static_checks": [
+      "JSON 可解析",
+      "只使用相对路径",
+      "无外部资源",
+      "渐变仅限声明的局部 Progress track，端点来自 V3 色阶",
+      "无组织专属标识、业务或路径",
+      "无横向页面溢出",
+      "五个 Semantic DOM 节点可识别"
+    ],
+    "interaction_checks": [
+      "动态增减同步更新线形、圆形、文案和 aria-valuenow",
+      "数值在 0 与 100 正确锁定且按钮状态同步",
+      "100 自动进入 success，回落后恢复 normal",
+      "线形 8px、小型线形 6px",
+      "圆形 120px、小型圆形 60px、微型圆环无内部文案",
+      "步骤段数、成功段和总进度一致",
+      "异常与成功具有图标或文字说明",
+      "reduced motion 下无可感知循环动画"
+    ]
+  }
+}

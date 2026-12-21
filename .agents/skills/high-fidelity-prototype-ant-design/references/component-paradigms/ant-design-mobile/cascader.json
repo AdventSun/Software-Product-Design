@@ -1,0 +1,427 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.cascader",
+  "canonical_id": "cascader",
+  "name": "Cascader 级联选择",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./cascader.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "hidden",
+    "shown",
+    "selecting",
+    "loading",
+    "confirmed",
+    "cancelled",
+    "destroyed",
+    "retained"
+  ],
+  "purpose": "在底部Popup中用Tabs和单选列表逐级浏览树形数据，确认后提交完整路径，取消后回滚。",
+  "choose_when": [
+    "省市区、组织、分类等层级标签较长，需要逐层列表浏览。",
+    "需要disabled、fieldNames、骨架加载或明确isLeaf，并保留确认事务。"
+  ],
+  "avoid_when": [
+    "轮盘更紧凑时使用CascadePicker。",
+    "页面内即时选择时使用CascaderView。"
+  ],
+  "ownership": {
+    "cascader": "负责Popup、临时路径、确认/取消、Mask、actions/ref、prompt和默认销毁。",
+    "cascader_view": "负责Tabs、当前层CheckList、disabled、fieldNames、loading和isLeaf。",
+    "host": "业务字段、错误和提交由宿主负责。",
+    "async": "optionSkeleton或children=[]由宿主异步回填。"
+  },
+  "anatomy": {
+    "trigger": "显示提交路径并打开。",
+    "popup": "底部Mask和面板。",
+    "header": "取消、标题、确定。",
+    "body": "CascaderView的Tabs和当前层列表。",
+    "tabs": "路径层级和placeholder。",
+    "options": "当前层CheckList。",
+    "loading": "骨架选项。"
+  },
+  "props": {
+    "options": {
+      "type": "CascaderOption[]",
+      "default": null
+    },
+    "value": {
+      "type": "CascaderValue[]",
+      "default": "undefined"
+    },
+    "defaultValue": {
+      "type": "CascaderValue[]",
+      "default": []
+    },
+    "visible": {
+      "type": "boolean",
+      "default": false
+    },
+    "placeholder": {
+      "type": "string",
+      "default": "请选择"
+    },
+    "title": {
+      "type": "ReactNode",
+      "default": null
+    },
+    "confirmText": {
+      "type": "ReactNode",
+      "default": "确定"
+    },
+    "cancelText": {
+      "type": "ReactNode",
+      "default": "取消"
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false
+    },
+    "activeIcon": {
+      "type": "ReactNode",
+      "default": null
+    },
+    "fieldNames": {
+      "type": "FieldNamesType",
+      "default": "label/value/disabled/children"
+    },
+    "destroyOnClose": {
+      "type": "boolean",
+      "default": true
+    },
+    "forceRender": {
+      "type": "boolean",
+      "default": false
+    },
+    "onSelect": {
+      "type": "(value, extend) => void",
+      "default": null
+    },
+    "onConfirm": {
+      "type": "(value, extend) => void",
+      "default": null
+    },
+    "onCancel": {
+      "type": "() => void",
+      "default": null
+    },
+    "onClose": {
+      "type": "() => void",
+      "default": null
+    },
+    "onTabsChange": {
+      "type": "index => void",
+      "default": null
+    }
+  },
+  "value_model": {
+    "committed": "value是已提交路径。",
+    "inner": "打开时innerValue复制value；onSelect只更新innerValue。",
+    "extend": "items为路径节点，isLeaf描述当前路径是否到叶子。",
+    "confirm": "提交innerValue并调用onConfirm(value,extend)。",
+    "cancel": "取消、Mask或Escape丢弃innerValue。",
+    "prompt": "确认解析路径数组，取消解析null。",
+    "actions": [
+      "open()",
+      "close()",
+      "toggle()"
+    ]
+  },
+  "states": {
+    "hidden": "默认不可见。",
+    "shown": "Popup打开，当前Tabs与选项可操作。",
+    "selecting": "临时路径变化并触发onSelect。",
+    "loading": "骨架替代选项，确定保留但不应提交未完成路径。",
+    "confirmed": "提交并关闭回焦。",
+    "cancelled": "回滚并关闭回焦。",
+    "destroyed": "默认destroyOnClose=true，关闭后移除内容。",
+    "retained": "forceRender=true时隐藏保留但不可操作。"
+  },
+  "interaction": {
+    "select": "选择节点更新innerValue和isLeaf；有children自动进入下一Tab。",
+    "tab": "回看已选层并触发onTabsChange，不改变提交值。",
+    "confirm": "提交临时路径并关闭。",
+    "cancel": "取消按钮、Mask和Escape回滚。",
+    "focus_return": "afterClose后回到本次触发器。",
+    "prompt": "指令式调用只解析一次并在关闭后卸载。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "底部面板全宽，Header固定，Tabs局部横滚，列表承担唯一纵向滚动。",
+    "landscape": "面板不超过视口高度并可收窄至520px，当前层列表可滚动。"
+  },
+  "accessibility": {
+    "dialog": "Popup有可见标题、Escape和焦点恢复。",
+    "tabs_options": "继承CascaderView的Tab/tabpanel/单选列表关系。",
+    "disabled": "禁用节点不可选择并保留语义。",
+    "loading": "aria-busy与骨架状态可读。",
+    "transaction": "选择、确认与取消结果通过状态文本区分。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {
+      "surface": "#FFFFFF",
+      "text": "#2B3447",
+      "secondary": "#5F697C",
+      "divider": "#E9EDF3",
+      "primary": "#376FE6",
+      "selection": "#F3F7FF",
+      "scrim": "rgba(16, 24, 40, 0.42)",
+      "disabled_surface": "#F2F4F7"
+    },
+    "overlay_radius_px": 10,
+    "overlay_shadow": "0 12px 32px rgba(16, 24, 40, 0.14)",
+    "touch_target_min_px": 44
+  },
+  "specimen_groups": [
+    {
+      "id": "triggers",
+      "purpose": "未选择、已选路径、actions和prompt"
+    },
+    {
+      "id": "view",
+      "purpose": "Tabs、列表、disabled、fieldNames和长数据"
+    },
+    {
+      "id": "transaction",
+      "purpose": "临时路径、确认、取消、Mask和回焦"
+    },
+    {
+      "id": "states",
+      "purpose": "Loading、async、destroyed和retained"
+    }
+  ],
+  "required_variants": [
+    "default",
+    "children-actions",
+    "prompt",
+    "disabled-option",
+    "field-names",
+    "long-options"
+  ],
+  "required_states": [
+    "hidden",
+    "shown",
+    "selecting",
+    "loading",
+    "confirmed",
+    "cancelled",
+    "destroyed",
+    "retained"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "open",
+      "selector": "button[data-interaction=cascader-open]",
+      "result": "打开并复制提交路径"
+    },
+    {
+      "id": "root",
+      "selector": "button[data-interaction=cascader-root]",
+      "result": "选择首级并进入下一Tab"
+    },
+    {
+      "id": "child",
+      "selector": "button[data-interaction=cascader-child]",
+      "result": "继续选择路径"
+    },
+    {
+      "id": "confirm",
+      "selector": "button[data-interaction=cascader-confirm]",
+      "result": "提交并回焦"
+    },
+    {
+      "id": "cancel",
+      "selector": "button[data-interaction=cascader-cancel]",
+      "result": "回滚并回焦"
+    },
+    {
+      "id": "prompt",
+      "selector": "button[data-interaction=cascader-prompt]",
+      "result": "确认路径或取消null"
+    }
+  ],
+  "boundary_cases": [
+    "默认关闭销毁",
+    "forceRender隐藏保留",
+    "children=[]不是叶子",
+    "disabled不改变路径",
+    "长Tabs局部滚动",
+    "prompt只解析一次"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "trigger",
+      "json_path": "$.anatomy.trigger",
+      "specimen_id": "selected-trigger",
+      "dom_selector": "[data-specimen-id=selected-trigger]",
+      "browser_assertion": "显示提交路径"
+    },
+    {
+      "capability_id": "actions",
+      "json_path": "$.value_model.actions",
+      "specimen_id": "children-actions",
+      "dom_selector": "[data-variant=children-actions]",
+      "browser_assertion": "actions可用"
+    },
+    {
+      "capability_id": "prompt",
+      "json_path": "$.value_model.prompt",
+      "specimen_id": "prompt",
+      "dom_selector": "button[data-interaction=cascader-prompt]",
+      "browser_assertion": "路径或null"
+    },
+    {
+      "capability_id": "tabs",
+      "json_path": "$.anatomy.tabs",
+      "specimen_id": "tabs-list",
+      "dom_selector": "[data-variant=default]",
+      "browser_assertion": "Tabs与列表组合"
+    },
+    {
+      "capability_id": "disabled",
+      "json_path": "$.props.fieldNames",
+      "specimen_id": "disabled-option",
+      "dom_selector": "[data-variant=disabled-option]",
+      "browser_assertion": "禁用不选择"
+    },
+    {
+      "capability_id": "field-names",
+      "json_path": "$.props.fieldNames",
+      "specimen_id": "field-names",
+      "dom_selector": "[data-variant=field-names]",
+      "browser_assertion": "字段映射"
+    },
+    {
+      "capability_id": "long",
+      "json_path": "$.responsive.layout",
+      "specimen_id": "long-options",
+      "dom_selector": "[data-variant=long-options]",
+      "browser_assertion": "列表独立滚动"
+    },
+    {
+      "capability_id": "shown",
+      "json_path": "$.states.shown",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=cascader-open]",
+      "browser_assertion": "打开后Portal面板显示",
+      "verified": true
+    },
+    {
+      "capability_id": "select",
+      "json_path": "$.interaction.select",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=cascader-open]",
+      "browser_assertion": "临时路径与isLeaf",
+      "verified": true
+    },
+    {
+      "capability_id": "confirm",
+      "json_path": "$.value_model.confirm",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=cascader-open]",
+      "browser_assertion": "提交并回焦",
+      "verified": true
+    },
+    {
+      "capability_id": "cancel",
+      "json_path": "$.value_model.cancel",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=cascader-open]",
+      "browser_assertion": "回滚并回焦",
+      "verified": true
+    },
+    {
+      "capability_id": "loading",
+      "json_path": "$.states.loading",
+      "specimen_id": "loading",
+      "dom_selector": "[data-component-anatomy=loading]",
+      "browser_assertion": "骨架稳定"
+    },
+    {
+      "capability_id": "rendering",
+      "json_path": "$.states.destroyed",
+      "specimen_id": "rendering",
+      "dom_selector": "[data-state=destroyed]",
+      "browser_assertion": "destroyed与retained区分"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=cascader]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=cascader-root]",
+      "[data-component-anatomy=trigger]",
+      "[data-component-anatomy=header]",
+      "[data-component-anatomy=body]",
+      "[data-component-anatomy=loading]"
+    ],
+    "state_selectors": [
+      "[data-state=hidden]",
+      "[data-state=selecting]",
+      "[data-state=loading]",
+      "[data-state=confirmed]",
+      "[data-state=cancelled]",
+      "[data-state=destroyed]",
+      "[data-state=retained]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=cascader-open]",
+      "button[data-interaction=cascader-prompt]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.launcher",
+        "button.header-action",
+        "button.cascader-tab",
+        "button.cascader-option"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".cascader-panel",
+        "foreground": "#2B3447",
+        "background": "#FFFFFF",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 12,
+    "first_view_min_specimens": 4
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.cascader",
+    "mobile.cascader-view",
+    "mobile.tabs",
+    "mobile.check-list"
+  ],
+  "audit_components": [
+    "cascader",
+    "cascader-view",
+    "tabs",
+    "check-list"
+  ],
+  "acceptance": [
+    "触发路径、Tabs+列表、disabled、fieldNames、长数据、临时选择、确认、取消、loading和prompt均有实物。",
+    "onSelect只更新临时路径，确认提交，取消/Mask/Escape回滚。",
+    "默认关闭销毁，forceRender保留不可见结构。",
+    "横竖屏无页面溢出、外部请求或Console错误。"
+  ]
+}

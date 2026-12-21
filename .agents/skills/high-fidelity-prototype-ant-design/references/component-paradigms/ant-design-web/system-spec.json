@@ -1,0 +1,113 @@
+{
+  "id": "ant-design-web",
+  "label": "Ant Design Web",
+  "platform": "web",
+  "version": "6.6.1（固定版本）",
+  "verified_on": "2026-08-18",
+  "audience": [
+    "Web 中后台",
+    "运营平台",
+    "审批与数据分析",
+    "企业 SaaS"
+  ],
+  "tone": "清爽、克制、清晰、数据友好",
+  "tokens": {
+    "canonical_contract": "../../design-system-contract.json#/platforms/web",
+    "rule": "本文件不复制应用级 Token；所有最终视觉、密度、框架尺寸和通用交互只从唯一 Design System 读取。"
+  },
+  "mapping": {
+    "alert": "Alert",
+    "avatar": "Avatar",
+    "back-to-top": "FloatButton.BackTop",
+    "badge": "Badge",
+    "capsule-tabs": "Segmented",
+    "breadcrumb": "Breadcrumb",
+    "button": "Button",
+    "button-pill": "Button(shape=round)",
+    "captcha": "Input + Button + Image",
+    "cascader": "Cascader",
+    "checkbox": "Checkbox",
+    "collapse": "Collapse",
+    "datepicker": "DatePicker",
+    "drawer": "Drawer",
+    "dropdown": "Dropdown + Menu",
+    "empty": "Empty + Result",
+    "field-setting": "Drawer + Table + Checkbox",
+    "formitem": "Form.Item",
+    "global": "ConfigProvider + App",
+    "image-viewer": "Image.PreviewGroup",
+    "input": "Input + Input.TextArea",
+    "listy": "Listy",
+    "main-sidenav": "Layout + Menu",
+    "message": "message",
+    "metric-card": "Card + Statistic",
+    "color-system": "ConfigProvider theme.token",
+    "typography-system": "Ant Design Theme Token + Typography foundation extension",
+    "multiselect": "Select(mode=multiple)",
+    "notification": "notification",
+    "number-input": "InputNumber",
+    "page-header": "Breadcrumb + Typography + Space",
+    "page-layout": "Layout + Flex + Grid",
+    "pagination": "Pagination",
+    "popover": "Popover",
+    "progress": "Progress",
+    "radio": "Radio.Group",
+    "rating": "Rate",
+    "rich-text": "Typography + Button toolbar + contenteditable composition",
+    "scrollbar": "native overflow + Table scroll",
+    "select": "Select",
+    "sidenav": "Menu(mode=inline)",
+    "steps": "Steps",
+    "switch": "Switch",
+    "tab-bar": "Tabs",
+    "tab": "Tabs",
+    "table-form": "Form.List + Table",
+    "table": "Table",
+    "tag": "Tag",
+    "timepicker": "TimePicker",
+    "toolbar-search": "Form + Input.Search + Space",
+    "tooltip": "Tooltip",
+    "transfer": "Transfer",
+    "upload": "Upload",
+    "audio-viewer": "native HTMLAudioElement + Slider + Button + Select + Listy + Modal + Message composite extension",
+    "video-viewer": "native HTMLVideoElement + Modal + Slider + Button + Tooltip + Popover + Tabs + Listy + Empty + Result composite extension",
+    "button-responsive-actions": "Button + Space"
+  },
+  "special_semantic_mapping": {
+    "single-choice-filter": {
+      "semantic_role": "页面内单选筛选与轻量视图切换",
+      "required_semantics": [
+        "状态筛选",
+        "单选切换",
+        "文本与图标标签",
+        "默认、Hover、选中、禁用四态"
+      ],
+      "ant_web_json": "./segmented.json",
+      "ant_web_html": "./segmented.html",
+      "ant_component": "Segmented",
+      "content_panel_alternative": {
+        "json": "./tabs.json",
+        "html": "./tabs.html",
+        "component": "Tabs"
+      },
+      "not_equivalent": {
+        "json": "./border-beam.json",
+        "html": "./border-beam.html",
+        "reason": "BorderBeam 仅提供边框流光装饰，不具备标签、筛选或状态切换语义。"
+      },
+      "mapping_status": "canonical",
+      "coverage_rule": "计入 58 个 capability mapping topics，并复用已有 Segmented 官方组件对；不重复计入 official_components 或 total_component_pairs。"
+    }
+  },
+  "coverage": {
+    "mapping_count": 56,
+    "capability_mapping_topics": 56,
+    "special_semantic_topics": 1,
+    "special_semantic_topics_covered": 1,
+    "official_components": 72,
+    "composite_and_extension_topics": 28,
+    "total_component_pairs": 100,
+    "json": 100,
+    "html": 100
+  }
+}

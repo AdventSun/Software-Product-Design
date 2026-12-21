@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Ant Design Web - Listy 高性能列表范式</title>
+  <style>
+    :root {
+      --action:#376FE6;
+      --action-hover:#2F64D8;
+      --action-pressed:#2859C5;
+      --action-text:#FFFFFF;
+      --selection:#F3F7FF;
+      --focus-ring:rgba(55,111,230,.14);
+      --canvas:#F6F8FB;
+      --module:#FFFFFF;
+      --module-subtle:#FCFDFE;
+      --sunken:#F2F5F9;
+      --text:#2B3447;
+      --text-strong:#172033;
+      --secondary:#5F697C;
+      --supporting:#667085;
+      --placeholder:#667085;
+      --disabled:#9AA7B8;
+      --border:#E3E8EF;
+      --divider:#E9EDF3;
+      --control-border:#C9D2DE;
+      --control-hover:#AAB5C4;
+      --success:#12A06A;
+      --warning:#F2A51A;
+      --danger:#F04455;
+      --danger-text:#B42318;
+      --danger-surface:#FFF2F3;
+      --danger-border:#F5C2C9;
+      --success-surface:#F0FBF6;
+      --success-border:#B8ECD6;
+      --category-green-fill:#D8F0E4;
+      --category-purple-fill:#E8E0FF;
+      --category-teal-fill:#D5F4EF;
+      --radius-sm:4px;
+      --radius:6px;
+      --radius-lg:8px;
+      --shadow-float:0 6px 20px rgba(16,24,40,0.10);
+      --motion-fast:120ms;
+      --motion-base:180ms;
+    }
+
+    * { box-sizing:border-box; }
+    [hidden] { display:none!important; }
+    html, body { min-width:320px; margin:0; }
+    body {
+      overflow-x:hidden;
+      color:var(--text);
+      background:var(--canvas);
+      font:14px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+      letter-spacing:0;
+      -webkit-font-smoothing:antialiased;
+    }
+    button, select { font:inherit; }
+    button { color:inherit; }
+    button, [role="button"] { touch-action:manipulation; }
+    h1, h2, h3, p { margin:0; }
+
+    .page {
+      width:min(1440px,calc(100% - 40px));
+      margin:0 auto;
+      padding:20px 0 40px;
+    }
+    .page-head {
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:24px;
+      margin-bottom:16px;
+    }
+    .page-head-copy { min-width:0; }
+    .eyebrow {
+      display:block;
+      margin-bottom:4px;
+      color:var(--action-hover);
+      font-size:12px;
+      line-height:18px;
+      font-weight:600;
+    }
+    h1 { color:var(--text-strong); font-size:18px; line-height:26px; font-weight:600; }
+    .lead { margin-top:4px; color:var(--secondary); }
+    .token-list { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+    .token {
+      min-height:28px;
+      display:inline-flex;
+      align-items:center;
+      padding:2px 8px;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      color:var(--secondary);
+      background:var(--module);
+      font-size:12px;
+      line-height:18px;
+      white-space:nowrap;
+    }
+
+    .spec-section {
+      margin-bottom:16px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      background:var(--module);
+    }
+    .section-head {
+      min-height:44px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      padding:10px 14px;
+      border-bottom:1px solid var(--divider);
+    }
+    .section-head h2 { color:var(--text-strong); font-size:16px; line-height:24px; font-weight:600; }
+    .section-note { color:var(--supporting); font-size:12px; line-height:18px; text-align:right; }
+    .two-column { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .two-column > article { min-width:0; }
+    .two-column > article + article { border-left:1px solid var(--divider); }
+    .demo-head {
+      min-height:40px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:8px 14px;
+      background:var(--module-subtle);
+      border-bottom:1px solid var(--divider);
+    }
+    .demo-head h3 { color:var(--text-strong); font-size:14px; line-height:22px; font-weight:600; }
+    .demo-head span { color:var(--supporting); font-size:12px; line-height:18px; }
+
+    .listy {
+      margin:0;
+      padding:0;
+      list-style:none;
+      background:var(--module);
+    }
+    .listy-item {
+      min-width:0;
+      min-height:44px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:10px 14px;
+      border-bottom:1px solid var(--divider);
+      background:var(--module);
+      transition:background-color var(--motion-base) ease;
+    }
+    .listy-item:last-child { border-bottom:0; }
+    .listy-item:hover { background:var(--module-subtle); }
+    .avatar {
+      width:32px;
+      height:32px;
+      flex:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:50%;
+      color:var(--action-hover);
+      background:var(--selection);
+      font-size:12px;
+      line-height:18px;
+      font-weight:600;
+    }
+    .avatar.green { color:var(--text-strong); background:var(--category-green-fill); }
+    .avatar.violet { color:var(--text-strong); background:var(--category-purple-fill); }
+    .avatar.cyan { color:var(--text-strong); background:var(--category-teal-fill); }
+    .item-copy { min-width:0; flex:1 1 auto; }
+    .item-title-row { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .item-title {
+      min-width:0;
+      overflow:hidden;
+      color:var(--text-strong);
+      font-size:14px;
+      line-height:22px;
+      font-weight:600;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .item-meta {
+      overflow:hidden;
+      color:var(--secondary);
+      font-size:12px;
+      line-height:18px;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .item-description { margin-top:2px; color:var(--secondary); font-size:14px; line-height:22px; }
+    .item-time { flex:none; color:var(--supporting); font-size:12px; line-height:18px; }
+    .status {
+      flex:none;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      color:var(--text);
+      white-space:nowrap;
+    }
+    .status::before { width:7px; height:7px; content:""; border-radius:50%; background:var(--success); }
+    .status.pending::before { background:var(--warning); }
+    .status.risk::before { background:var(--danger); }
+
+    .text-button {
+      min-width:24px;
+      min-height:24px;
+      padding:0 4px;
+      border:0;
+      border-radius:var(--radius-sm);
+      color:var(--action-hover);
+      background:transparent;
+      cursor:pointer;
+    }
+    .text-button:hover { color:var(--action-pressed); text-decoration:underline; }
+    .button {
+      min-height:32px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      padding:4px 12px;
+      border:1px solid var(--control-border);
+      border-radius:var(--radius-sm);
+      color:var(--text);
+      background:var(--module);
+      font-size:14px;
+      line-height:22px;
+      font-weight:500;
+      cursor:pointer;
+      transition:border-color var(--motion-fast) ease,color var(--motion-fast) ease,background-color var(--motion-fast) ease;
+    }
+    .button:hover { color:var(--action-hover); border-color:var(--control-hover); background:var(--module-subtle); }
+    .button:active { color:var(--action-pressed); background:var(--sunken); }
+    .button:disabled { color:var(--disabled); border-color:var(--border); background:var(--sunken); cursor:not-allowed; }
+    .button svg { width:16px; height:16px; flex:none; fill:currentColor; }
+    .field {
+      height:32px;
+      min-width:132px;
+      padding:0 30px 0 10px;
+      border:1px solid var(--control-border);
+      border-radius:var(--radius-sm);
+      color:var(--text);
+      background:var(--module);
+      font-size:14px;
+      line-height:22px;
+    }
+    .field:hover { border-color:var(--control-hover); }
+    .field:focus { border-color:var(--action); outline:0; box-shadow:0 0 0 2px var(--focus-ring); }
+    .select-wrap { position:relative; min-width:132px; }
+    .select-control {
+      width:100%;
+      min-height:32px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      padding:4px 10px;
+      border:1px solid var(--control-border);
+      border-radius:var(--radius-sm);
+      color:var(--text);
+      background:var(--module);
+      cursor:pointer;
+      text-align:left;
+    }
+    .select-control:hover { border-color:var(--control-hover); }
+    .select-control:focus-visible { outline:0; border-color:var(--action); box-shadow:0 0 0 2px var(--focus-ring); }
+    .select-control:disabled { color:var(--disabled); background:var(--sunken); cursor:not-allowed; }
+    .select-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .select-chevron { width:14px; height:14px; flex:none; color:var(--supporting); fill:currentColor; transition:transform var(--motion-fast) ease; }
+    .select-wrap[data-open="true"] .select-chevron { transform:rotate(180deg); }
+    .select-popup {
+      position:absolute;
+      z-index:60;
+      top:calc(100% + 4px);
+      left:0;
+      right:0;
+      max-height:176px;
+      overflow:auto;
+      padding:4px;
+      border:1px solid var(--border);
+      border-radius:var(--radius-lg);
+      background:var(--module);
+      box-shadow:0 12px 32px rgba(16,24,40,.14);
+    }
+    .select-option { width:100%; min-height:32px; padding:5px 8px; border:0; border-radius:var(--radius-sm); color:var(--text); background:transparent; cursor:pointer; text-align:left; }
+    .select-option:hover,.select-option[aria-selected="true"] { color:var(--action-hover); background:var(--selection); }
+    .select-option:focus-visible { outline:0; box-shadow:inset 0 0 0 2px var(--focus-ring); }
+    [dir="rtl"] .select-option { text-align:right; }
+    .button:focus-visible,.text-button:focus-visible,.row-action:focus-visible {
+      outline:0;
+      border-color:var(--action);
+      box-shadow:0 0 0 2px var(--focus-ring);
+    }
+
+    .rich-list .listy-item { align-items:flex-start; min-height:72px; }
+    .rich-list .item-description {
+      display:-webkit-box;
+      overflow:hidden;
+      -webkit-box-orient:vertical;
+      -webkit-line-clamp:2;
+    }
+
+    .scroll-tools {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px;
+      padding:12px 14px;
+      border-bottom:1px solid var(--divider);
+      background:var(--module);
+    }
+    .scroll-tools label { display:flex; align-items:center; gap:6px; color:var(--secondary); }
+    .scroll-tools .field { min-width:112px; }
+    .scroll-status { margin-left:auto; color:var(--supporting); font-size:12px; line-height:18px; font-variant-numeric:tabular-nums; }
+    .scroll-viewport {
+      height:264px;
+      position:relative;
+      overflow-y:auto;
+      overscroll-behavior:contain;
+      scroll-padding-top:38px;
+      background:var(--module);
+      scrollbar-gutter:stable;
+    }
+    .scroll-viewport:focus-visible { outline:0; box-shadow:inset 0 0 0 2px var(--focus-ring); }
+
+    .virtual-spacer { position:relative; height:5280px; }
+    .virtual-row {
+      position:absolute;
+      inset-inline:0;
+      height:44px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:0 14px;
+      border-bottom:1px solid var(--divider);
+      background:var(--module);
+      will-change:transform;
+    }
+    .virtual-index { width:44px; flex:none; color:var(--supporting); font-size:12px; font-variant-numeric:tabular-nums; }
+    .virtual-name { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .virtual-type { flex:none; color:var(--secondary); font-size:12px; }
+    .row-action {
+      min-width:24px;
+      min-height:24px;
+      padding:0 4px;
+      border:0;
+      border-radius:var(--radius-sm);
+      color:var(--action-hover);
+      background:transparent;
+      cursor:pointer;
+    }
+    .row-action:hover { color:var(--action-pressed); text-decoration:underline; }
+
+    .group-list { margin:0; padding:0; list-style:none; }
+    .group-section { position:relative; }
+    .group-header {
+      min-height:36px;
+      position:sticky;
+      z-index:1;
+      top:0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:7px 14px;
+      border-bottom:1px solid var(--divider);
+      color:var(--secondary);
+      background:var(--module-subtle);
+      font-size:12px;
+      line-height:18px;
+      font-weight:600;
+    }
+    .group-header span:last-child { color:var(--supporting); font-weight:400; }
+    .group-list .listy-item { min-height:48px; scroll-margin-top:38px; }
+
+    .state-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .state-panel { min-width:0; min-height:192px; padding:14px; }
+    .state-panel + .state-panel { border-left:1px solid var(--divider); }
+    .state-title { margin-bottom:12px; color:var(--text-strong); font-size:14px; line-height:22px; font-weight:600; }
+    .skeleton-row { display:flex; align-items:center; gap:10px; padding:8px 0; }
+    .skeleton-avatar { width:32px; height:32px; flex:none; border-radius:50%; background:var(--sunken); }
+    .skeleton-copy { min-width:0; flex:1; }
+    .skeleton-line { height:8px; border-radius:var(--radius-sm); background:var(--sunken); }
+    .skeleton-line + .skeleton-line { width:68%; margin-top:8px; }
+    .empty-state { min-height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+    .empty-icon {
+      width:44px;
+      height:44px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:8px;
+      border:1px solid var(--border);
+      border-radius:50%;
+      color:var(--supporting);
+      background:var(--module-subtle);
+    }
+    .empty-icon svg { width:22px; height:22px; fill:currentColor; }
+    .empty-state strong { color:var(--text-strong); font-size:14px; line-height:22px; }
+    .empty-state p { margin-top:2px; color:var(--secondary); font-size:12px; line-height:18px; }
+    .error-state {
+      min-height:140px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:12px;
+      border:1px solid var(--danger-border);
+      border-radius:var(--radius);
+      background:var(--danger-surface);
+    }
+    .error-title { display:flex; align-items:center; gap:8px; color:var(--text-strong); font-weight:600; }
+    .error-title svg { width:18px; height:18px; flex:none; fill:var(--danger); }
+    .error-state p { margin:4px 0 12px 26px; color:var(--secondary); }
+    .error-state .button { align-self:flex-start; margin-left:26px; }
+    .error-state.is-success { border-color:var(--success-border); background:var(--success-surface); }
+    .error-state.is-success .error-title svg { fill:var(--success); }
+    .error-state:focus-visible { outline:0; box-shadow:0 0 0 2px var(--focus-ring); }
+    .continuation-state { min-height:140px; display:flex; flex-direction:column; justify-content:center; gap:8px; }
+    .continuation-state strong { color:var(--text-strong); font-size:14px; line-height:22px; }
+    .continuation-state p { color:var(--secondary); font-size:12px; line-height:18px; }
+    .continuation-state .status-line { min-height:32px; display:flex; align-items:center; gap:8px; padding:5px 8px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--module-subtle); }
+    .continuation-state .status-line::before { width:7px; height:7px; flex:none; border-radius:50%; background:var(--warning); content:""; }
+    .continuation-state.end .status-line::before { background:var(--success); }
+    .compact-list .listy-item { min-height:44px; }
+    .inline-status { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:12px 14px; border-top:1px solid var(--divider); color:var(--secondary); }
+    .inline-status [role="status"] { color:var(--supporting); font-size:12px; line-height:18px; }
+    .rtl-demo { direction:rtl; }
+    .rtl-demo .listy-item { text-align:right; }
+    .rtl-demo .item-title-row { flex-direction:row-reverse; }
+    .rtl-demo .text-button { margin-inline-start:auto; }
+    .live-region { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+
+    @media (max-width:960px) {
+      .two-column { grid-template-columns:1fr; }
+      .two-column > article + article { border-left:0; border-top:1px solid var(--divider); }
+      .state-grid { grid-template-columns:1fr; }
+      .state-panel + .state-panel { border-left:0; border-top:1px solid var(--divider); }
+    }
+    @media (max-width:640px) {
+      .page { width:calc(100% - 24px); padding-top:16px; }
+      .page-head { align-items:flex-start; flex-direction:column; }
+      .token-list { justify-content:flex-start; }
+      .section-head { align-items:flex-start; flex-direction:column; gap:4px; }
+      .section-note { text-align:left; }
+      .listy-item { align-items:flex-start; flex-wrap:wrap; }
+      .item-copy { flex-basis:calc(100% - 44px); }
+      .status { margin-left:44px; }
+      .scroll-status { width:100%; margin-left:0; }
+      .scroll-tools label { width:100%; justify-content:space-between; }
+      .scroll-tools .field { flex:1; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-paradigm-root data-component="listy" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-head">
+      <div class="page-head-copy">
+        <span class="eyebrow">DATA DISPLAY · LISTY</span>
+        <h1>Listy 高性能列表</h1>
+        <p class="lead">长数据、分组吸顶和程序化定位的连续列表；普通短列表不默认启用虚拟化。</p>
+      </div>
+      <div class="token-list" aria-label="本页固定规则">
+        <span class="token">正文 14px</span>
+        <span class="token">行高 44px 起</span>
+        <span class="token">圆角 6px</span>
+        <span class="token">纯白无渐变</span>
+      </div>
+    </header>
+
+    <section class="spec-section" aria-labelledby="basic-heading">
+      <div class="section-head">
+        <h2 id="basic-heading">基础列表与富内容</h2>
+        <span class="section-note">rowKey 必填；条目结构由 itemRender 决定，长内容在可收缩区域内换行或截断</span>
+      </div>
+      <div class="two-column">
+        <article>
+          <div class="demo-head"><h3>对象摘要</h3><span>items · itemRender · rowKey</span></div>
+          <ul class="listy" role="list" data-ant-component="Listy" data-example="basic" data-row-key="id" data-item-render="custom" data-semantic-slot="root">
+            <li class="listy-item" role="listitem">
+              <span class="avatar">周</span>
+              <div class="item-copy"><div class="item-title">版本回归清单</div><div class="item-meta">12 项检查 · 今天 10:28 更新</div></div>
+              <span class="status">进行中</span>
+              <button type="button" class="text-button" data-ant-component="Button">查看</button>
+            </li>
+            <li class="listy-item" role="listitem">
+              <span class="avatar green">林</span>
+              <div class="item-copy"><div class="item-title">客户反馈归档</div><div class="item-meta">8 条记录 · 今天 09:42 更新</div></div>
+              <span class="status pending">待确认</span>
+              <button type="button" class="text-button" data-ant-component="Button">查看</button>
+            </li>
+            <li class="listy-item" role="listitem">
+              <span class="avatar violet">陈</span>
+              <div class="item-copy"><div class="item-title">内容发布排期</div><div class="item-meta">本周 6 个节点 · 昨天 17:18 更新</div></div>
+              <span class="status risk">有风险</span>
+              <button type="button" class="text-button" data-ant-component="Button">处理</button>
+            </li>
+            <li class="listy-item" role="listitem">
+              <span class="avatar cyan">赵</span>
+              <div class="item-copy"><div class="item-title">服务数据复核</div><div class="item-meta">已完成 24 条校验 · 昨天 15:30 更新</div></div>
+              <span class="status">已完成</span>
+              <button type="button" class="text-button" data-ant-component="Button">查看</button>
+            </li>
+          </ul>
+        </article>
+        <article>
+          <div class="demo-head"><h3>富内容条目</h3><span>Avatar · Typography · Flex</span></div>
+          <ul class="listy rich-list" role="list" data-ant-component="Listy" data-example="rich" data-row-key="id" data-item-render="custom" data-semantic-slot="root">
+            <li class="listy-item" role="listitem">
+              <span class="avatar green">李</span>
+              <div class="item-copy">
+                <div class="item-title-row"><span class="item-title">李明更新了需求说明</span><time class="item-time">10:26</time></div>
+                <p class="item-description">补充了权限边界、异常恢复和返回路径，请在评审前确认影响范围。</p>
+              </div>
+            </li>
+            <li class="listy-item" role="listitem">
+              <span class="avatar violet">王</span>
+              <div class="item-copy">
+                <div class="item-title-row"><span class="item-title">王佳发起了设计评审</span><time class="item-time">09:48</time></div>
+                <p class="item-description">评审内容包含列表密度、固定操作区和长文本折行，相关材料已整理到任务附件。</p>
+              </div>
+            </li>
+            <li class="listy-item" role="listitem">
+              <span class="avatar cyan">孙</span>
+              <div class="item-copy">
+                <div class="item-title-row"><span class="item-title">孙宁完成了数据校验</span><time class="item-time">昨天</time></div>
+                <p class="item-description">所有异常记录均已附带原因与下一步处理动作，本轮无需新增字段。</p>
+              </div>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="long-heading">
+      <div class="section-head">
+        <h2 id="long-heading">虚拟长列表与分组吸顶</h2>
+        <span class="section-note">virtual 必须与固定 height 同时使用；吸顶表头不得遮挡键盘焦点</span>
+      </div>
+      <div class="two-column">
+        <article>
+          <div class="demo-head"><h3>虚拟窗口</h3><span>120 项 · 仅复用可见行节点 · overscan 为内部实现</span></div>
+          <div class="scroll-viewport" role="list" aria-label="虚拟任务列表，共120项" tabindex="0" data-ant-component="Listy" data-example="virtual" data-virtual="true" data-overscan="2" data-height="264" data-row-key="id" data-item-render="custom" data-virtual-viewport data-semantic-slot="root">
+            <div class="virtual-spacer" data-virtual-spacer>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-001" data-virtual-row data-semantic-slot="item"><span class="virtual-index">001</span><span class="virtual-name">需求核对任务 001</span><span class="virtual-type">分析</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 001">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-002" data-virtual-row><span class="virtual-index">002</span><span class="virtual-name">需求核对任务 002</span><span class="virtual-type">设计</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 002">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-003" data-virtual-row><span class="virtual-index">003</span><span class="virtual-name">需求核对任务 003</span><span class="virtual-type">验收</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 003">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-004" data-virtual-row><span class="virtual-index">004</span><span class="virtual-name">需求核对任务 004</span><span class="virtual-type">分析</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 004">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-005" data-virtual-row><span class="virtual-index">005</span><span class="virtual-name">需求核对任务 005</span><span class="virtual-type">设计</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 005">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-006" data-virtual-row><span class="virtual-index">006</span><span class="virtual-name">需求核对任务 006</span><span class="virtual-type">验收</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 006">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-007" data-virtual-row><span class="virtual-index">007</span><span class="virtual-name">需求核对任务 007</span><span class="virtual-type">分析</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 007">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-008" data-virtual-row><span class="virtual-index">008</span><span class="virtual-name">需求核对任务 008</span><span class="virtual-type">设计</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 008">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-009" data-virtual-row><span class="virtual-index">009</span><span class="virtual-name">需求核对任务 009</span><span class="virtual-type">验收</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 009">打开</button></div>
+              <div class="virtual-row" role="listitem" data-row-key="virtual-010" data-virtual-row><span class="virtual-index">010</span><span class="virtual-name">需求核对任务 010</span><span class="virtual-type">分析</span><button type="button" class="row-action" data-ant-component="Button" aria-label="打开需求核对任务 010">打开</button></div>
+            </div>
+          </div>
+          <div class="scroll-tools"><span class="scroll-status" data-virtual-status>当前 1–10 / 120</span></div>
+        </article>
+
+        <article>
+          <div class="demo-head"><h3>分组与定位</h3><span>group · sticky · scrollTo</span></div>
+          <div class="scroll-tools">
+            <label>条目
+            <div class="select-wrap" data-ant-component="Select" data-listy-select data-item-select data-value="task-3">
+              <button class="select-control" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="listy-item-options" aria-label="选择要定位的条目" data-select-trigger>
+                <span class="select-label" data-select-label>任务 3</span>
+                <svg class="select-chevron" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M128 352 512 736 896 352l-56-56-328 328-328-328z"/></svg>
+              </button>
+              <div class="select-popup" id="listy-item-options" role="listbox" hidden data-select-popup>
+                <button class="select-option" type="button" role="option" aria-selected="true" data-option-value="task-3">任务 3</button>
+                <button class="select-option" type="button" role="option" aria-selected="false" data-option-value="task-7">任务 7</button>
+                <button class="select-option" type="button" role="option" aria-selected="false" data-option-value="task-11">任务 11</button>
+              </div>
+            </div>
+            </label>
+            <button type="button" class="button" data-ant-component="Button" data-scroll-item>定位条目</button>
+            <label>分组
+            <div class="select-wrap" data-ant-component="Select" data-listy-select data-group-select data-value="planning">
+              <button class="select-control" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="listy-group-options" aria-label="选择要定位的分组" data-select-trigger>
+                <span class="select-label" data-select-label>规划中</span>
+                <svg class="select-chevron" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M128 352 512 736 896 352l-56-56-328 328-328-328z"/></svg>
+              </button>
+              <div class="select-popup" id="listy-group-options" role="listbox" hidden data-select-popup>
+                <button class="select-option" type="button" role="option" aria-selected="true" data-option-value="planning">规划中</button>
+                <button class="select-option" type="button" role="option" aria-selected="false" data-option-value="delivery">执行中</button>
+                <button class="select-option" type="button" role="option" aria-selected="false" data-option-value="done">已完成</button>
+              </div>
+            </div>
+            </label>
+            <button type="button" class="button" data-ant-component="Button" data-scroll-group>定位分组</button>
+            <button type="button" class="button" data-ant-component="Button" data-scroll-top>
+              <svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M512 160 176 496l56 56 240-240v552h80V312l240 240 56-56z"/></svg>
+              返回顶部
+            </button>
+          </div>
+          <div class="scroll-viewport" role="list" aria-label="分组任务列表，共12项" data-ant-component="Listy" data-example="grouped" data-group="true" data-sticky="true" data-height="264" data-row-key="id" data-item-render="custom" data-group-viewport>
+            <section class="group-section" data-group="planning">
+              <div class="group-header" id="group-planning" data-semantic-slot="groupHeader"><span>规划中</span><span>4项</span></div>
+              <ul class="group-list" role="list" aria-labelledby="group-planning">
+                <li class="listy-item" id="task-1" data-row-key="task-1" role="listitem"><div class="item-copy"><div class="item-title">范围确认</div><div class="item-meta">负责人：林然</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-2" data-row-key="task-2" role="listitem"><div class="item-copy"><div class="item-title">数据口径核对</div><div class="item-meta">负责人：周言</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-3" data-row-key="task-3" role="listitem"><div class="item-copy"><div class="item-title">交互路径梳理</div><div class="item-meta">负责人：王佳</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-4" data-row-key="task-4" role="listitem"><div class="item-copy"><div class="item-title">异常场景补充</div><div class="item-meta">负责人：陈卓</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+              </ul>
+            </section>
+            <section class="group-section" data-group="delivery">
+              <div class="group-header" id="group-delivery"><span>执行中</span><span>4项</span></div>
+              <ul class="group-list" role="list" aria-labelledby="group-delivery">
+                <li class="listy-item" id="task-5" data-row-key="task-5" role="listitem"><div class="item-copy"><div class="item-title">页面实现</div><div class="item-meta">负责人：赵敏</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-6" data-row-key="task-6" role="listitem"><div class="item-copy"><div class="item-title">组件联调</div><div class="item-meta">负责人：李明</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-7" data-row-key="task-7" role="listitem"><div class="item-copy"><div class="item-title">权限验证</div><div class="item-meta">负责人：孙宁</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-8" data-row-key="task-8" role="listitem"><div class="item-copy"><div class="item-title">浏览器回归</div><div class="item-meta">负责人：何悦</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+              </ul>
+            </section>
+            <section class="group-section" data-group="done">
+              <div class="group-header" id="group-done"><span>已完成</span><span>4项</span></div>
+              <ul class="group-list" role="list" aria-labelledby="group-done">
+                <li class="listy-item" id="task-9" data-row-key="task-9" role="listitem"><div class="item-copy"><div class="item-title">需求评审</div><div class="item-meta">完成于08-12</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-10" data-row-key="task-10" role="listitem"><div class="item-copy"><div class="item-title">原型确认</div><div class="item-meta">完成于08-13</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-11" data-row-key="task-11" role="listitem"><div class="item-copy"><div class="item-title">视觉复核</div><div class="item-meta">完成于08-14</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+                <li class="listy-item" id="task-12" data-row-key="task-12" role="listitem"><div class="item-copy"><div class="item-title">交付归档</div><div class="item-meta">完成于08-15</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+              </ul>
+            </section>
+          </div>
+          <div class="scroll-tools"><span class="scroll-status" data-group-scroll-status>scrollTop: 0px</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="state-heading">
+      <div class="section-head">
+        <h2 id="state-heading">加载、空、错误与续载</h2>
+        <span class="section-note">Listy 只负责列表；加载由 Spin/Skeleton，分页由 Pagination，错误恢复由业务层组合</span>
+      </div>
+      <div class="state-grid">
+        <article class="state-panel" aria-busy="true">
+          <h3 class="state-title">加载中</h3>
+          <div class="skeleton-row"><span class="skeleton-avatar"></span><span class="skeleton-copy"><span class="skeleton-line"></span><span class="skeleton-line"></span></span></div>
+          <div class="skeleton-row"><span class="skeleton-avatar"></span><span class="skeleton-copy"><span class="skeleton-line"></span><span class="skeleton-line"></span></span></div>
+          <div class="skeleton-row"><span class="skeleton-avatar"></span><span class="skeleton-copy"><span class="skeleton-line"></span><span class="skeleton-line"></span></span></div>
+        </article>
+        <article class="state-panel">
+          <h3 class="state-title">空数据</h3>
+          <div class="empty-state">
+            <span class="empty-icon"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M512 96 144 304v416l368 208 368-208V304L512 96zm0 92 245 139-245 139-245-139 245-139zm-288 209 248 140v278L224 675V397zm328 418V537l248-140v278L552 815z"/></svg></span>
+            <strong>暂无匹配记录</strong>
+            <p>调整筛选条件后再试</p>
+          </div>
+        </article>
+        <article class="state-panel">
+          <h3 class="state-title">错误与恢复</h3>
+          <div class="error-state" data-error-state tabindex="-1">
+            <div class="error-title"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path data-error-icon d="M512 64 64 896h896L512 64zm0 196 302 560H210l302-560zm-40 180v196h80V440h-80zm0 244v80h80v-80h-80z"/><path data-success-icon hidden d="M512 64a448 448 0 1 0 0 896 448 448 0 0 0 0-896zm0 80a368 368 0 1 1 0 736 368 368 0 0 1 0-736zm184 226-42-42-202 202-82-82-42 42 124 124 244-244z"/></svg><span data-error-title>列表加载失败</span></div>
+            <p data-error-copy>连接中断，请检查网络后重试。</p>
+            <button type="button" class="button" data-ant-component="Button" data-retry>重新加载</button>
+          </div>
+        </article>
+        <article class="state-panel" data-state="partial">
+          <h3 class="state-title">部分数据</h3>
+          <div class="continuation-state"><strong>已加载 40 / 120 项</strong><p>保留已加载条目，仅在列表尾继续追加。</p><div class="status-line">正在加载下一批 20 项</div></div>
+        </article>
+        <article class="state-panel" data-state="end">
+          <h3 class="state-title">加载结束</h3>
+          <div class="continuation-state end"><strong>已加载全部 120 项</strong><p>停止继续请求，列表与当前位置保持不变。</p><div class="status-line">全部内容已加载</div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="boundary-heading">
+      <div class="section-head">
+        <h2 id="boundary-heading">无限追加与方向继承</h2>
+        <span class="section-note">无限加载由 onScroll 与业务状态组合；RTL 由 ConfigProvider 方向继承，Listy 不改变数据语义</span>
+      </div>
+      <div class="two-column">
+        <article>
+          <div class="demo-head"><h3>无限追加</h3><span>Listy + Spin · 保留已加载条目</span></div>
+          <ul class="listy compact-list" role="list" data-ant-component="Listy" data-example="infinite" data-row-key="id" data-item-render="custom" data-infinite-list>
+            <li class="listy-item" role="listitem"><div class="item-copy"><div class="item-title">内容审核队列</div><div class="item-meta">第 1 批 · 20 项已加载</div></div><span class="status">已加载</span></li>
+            <li class="listy-item" role="listitem"><div class="item-copy"><div class="item-title">客户回访记录</div><div class="item-meta">第 1 批 · 20 项已加载</div></div><span class="status">已加载</span></li>
+          </ul>
+          <div class="inline-status">
+            <button type="button" class="button" data-ant-component="Button" data-infinite-more>加载下一批</button>
+            <span role="status" aria-live="polite" data-infinite-status>已加载 40 项</span>
+          </div>
+        </article>
+        <article>
+          <div class="demo-head"><h3>RTL 列表</h3><span>direction=rtl · same rowKey</span></div>
+          <div class="rtl-demo" dir="rtl" data-ant-component="Listy" data-example="rtl" data-row-key="id" data-item-render="custom">
+            <ul class="listy" role="list" data-semantic-slot="root">
+              <li class="listy-item" role="listitem" data-semantic-slot="item"><div class="item-copy"><div class="item-title">待处理事项</div><div class="item-meta">负责人：周言 · 今天 10:28</div></div><button type="button" class="text-button" data-ant-component="Button">打开</button></li>
+              <li class="listy-item" role="listitem"><div class="item-copy"><div class="item-title">已完成事项</div><div class="item-meta">负责人：林然 · 昨天 16:12</div></div><button type="button" class="text-button" data-ant-component="Button">查看</button></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="live-region" role="status" aria-live="polite" aria-atomic="true" data-live></div>
+  </main>
+
+  <script>
+    (() => {
+      const live = document.querySelector('[data-live]');
+      let liveTimer = 0;
+      const announce = (message) => { clearTimeout(liveTimer); live.textContent = ''; requestAnimationFrame(() => { live.textContent = message; liveTimer = setTimeout(() => { live.textContent = ''; }, 2400); }); };
+
+      const closeSelect = (select) => {
+        select.dataset.open = 'false';
+        const trigger = select.querySelector('[data-select-trigger]');
+        const popup = select.querySelector('[data-select-popup]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        if (popup) popup.hidden = true;
+      };
+      const closeOtherSelects = (current) => document.querySelectorAll('[data-listy-select]').forEach((select) => { if (select !== current) closeSelect(select); });
+      const setSelectValue = (select, option, moveFocus = false) => {
+        const options = [...select.querySelectorAll('[data-option-value]')];
+        options.forEach((item) => item.setAttribute('aria-selected', item === option ? 'true' : 'false'));
+        select.dataset.value = option.dataset.optionValue || '';
+        const label = select.querySelector('[data-select-label]');
+        if (label) label.textContent = option.textContent.trim();
+        if (moveFocus) option.focus();
+        select.dispatchEvent(new CustomEvent('listy-select-change', { bubbles:true }));
+      };
+      document.querySelectorAll('[data-listy-select]').forEach((select) => {
+        const trigger = select.querySelector('[data-select-trigger]');
+        const popup = select.querySelector('[data-select-popup]');
+        const options = [...select.querySelectorAll('[data-option-value]')];
+        if (!trigger || !popup || !options.length) return;
+        const open = () => {
+          if (trigger.disabled) return;
+          closeOtherSelects(select);
+          select.dataset.open = 'true';
+          trigger.setAttribute('aria-expanded', 'true');
+          popup.hidden = false;
+          (options.find((item) => item.getAttribute('aria-selected') === 'true') || options[0]).focus();
+        };
+        trigger.addEventListener('click', () => select.dataset.open === 'true' ? closeSelect(select) : open());
+        trigger.addEventListener('keydown', (event) => {
+          if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) { event.preventDefault(); open(); }
+          if (event.key === 'Escape' && select.dataset.open === 'true') { event.preventDefault(); closeSelect(select); trigger.focus(); }
+        });
+        options.forEach((option, index) => option.addEventListener('click', () => { setSelectValue(select, option); closeSelect(select); trigger.focus(); }));
+        popup.addEventListener('keydown', (event) => {
+          const current = Math.max(0, options.indexOf(document.activeElement));
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); const delta = event.key === 'ArrowDown' ? 1 : -1; options[(current + delta + options.length) % options.length].focus(); }
+          if (event.key === 'Home') { event.preventDefault(); options[0].focus(); }
+          if (event.key === 'End') { event.preventDefault(); options[options.length - 1].focus(); }
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectValue(select, document.activeElement); closeSelect(select); trigger.focus(); }
+          if (event.key === 'Escape') { event.preventDefault(); closeSelect(select); trigger.focus(); }
+        });
+      });
+      document.addEventListener('click', (event) => { if (!(event.target instanceof Element) || !event.target.closest('[data-listy-select]')) document.querySelectorAll('[data-listy-select]').forEach(closeSelect); });
+
+      const viewport = document.querySelector('[data-virtual-viewport]');
+      const rows = [...document.querySelectorAll('[data-virtual-row]')];
+      const total = 120;
+      const rowHeight = 44;
+      const labels = ['分析', '设计', '验收'];
+      const virtualStatus = document.querySelector('[data-virtual-status]');
+
+      const renderVirtualRows = () => {
+        const first = Math.max(0, Math.min(total - rows.length, Math.floor(viewport.scrollTop / rowHeight) - 2));
+        rows.forEach((row, offset) => {
+          const index = first + offset;
+          row.style.transform = `translateY(${index * rowHeight}px)`;
+          row.setAttribute('aria-posinset', String(index + 1));
+          row.setAttribute('aria-setsize', String(total));
+          row.querySelector('.virtual-index').textContent = String(index + 1).padStart(3, '0');
+          row.querySelector('.virtual-name').textContent = `需求核对任务 ${String(index + 1).padStart(3, '0')}`;
+          row.querySelector('.virtual-type').textContent = labels[index % labels.length];
+          row.querySelector('.row-action').setAttribute('aria-label', `打开需求核对任务 ${String(index + 1).padStart(3, '0')}`);
+        });
+        virtualStatus.textContent = `当前 ${first + 1}–${Math.min(total, first + rows.length)} / ${total}`;
+      };
+      viewport.addEventListener('scroll', renderVirtualRows, { passive:true });
+      renderVirtualRows();
+
+      const groupViewport = document.querySelector('[data-group-viewport]');
+      const groupStatus = document.querySelector('[data-group-scroll-status]');
+      groupViewport.addEventListener('scroll', () => {
+        groupStatus.textContent = `scrollTop: ${Math.round(groupViewport.scrollTop)}px`;
+      }, { passive:true });
+
+      const listyScrollTo = ({ top, key, groupKey, align = 'auto', offset = 0 } = {}) => {
+        const target = key ? document.querySelector(`[data-row-key="${key}"]`) : groupKey ? document.querySelector(`[data-group="${groupKey}"]`) : null;
+        const targetTop = typeof top === 'number'
+          ? top
+          : target
+            ? target.getBoundingClientRect().top - groupViewport.getBoundingClientRect().top + groupViewport.scrollTop
+            : 0;
+        const targetHeight = target ? target.getBoundingClientRect().height : 0;
+        const maxTop = Math.max(0, groupViewport.scrollHeight - groupViewport.clientHeight);
+        let nextTop = targetTop - offset;
+        if (align === 'bottom') nextTop = targetTop - groupViewport.clientHeight + targetHeight + offset;
+        if (align === 'auto') {
+          const visibleTop = groupViewport.scrollTop + 38;
+          const visibleBottom = groupViewport.scrollTop + groupViewport.clientHeight;
+          if (targetTop >= visibleTop && targetTop + targetHeight <= visibleBottom) nextTop = groupViewport.scrollTop;
+        }
+        groupViewport.scrollTo({ top: Math.max(0, Math.min(maxTop, nextTop)), behavior: 'auto' });
+        return target;
+      };
+
+      const focusTarget = (target, label) => {
+        if (!target) return;
+        listyScrollTo({ key: target.dataset.rowKey, align: 'top', offset: 38 });
+        const control = target.querySelector('button');
+        if (control) control.focus({ preventScroll:true });
+        announce(label);
+      };
+
+      document.querySelector('[data-scroll-item]').addEventListener('click', () => {
+        const id = document.querySelector('[data-item-select]').dataset.value;
+        const target = listyScrollTo({ key: id, align: 'top', offset: 38 });
+        focusTarget(target, `已定位到${target.querySelector('.item-title').textContent}`);
+      });
+      document.querySelector('[data-scroll-group]').addEventListener('click', () => {
+        const key = document.querySelector('[data-group-select]').dataset.value;
+        const group = listyScrollTo({ groupKey: key, align: 'top' });
+        const firstControl = group.querySelector('button');
+        if (firstControl) firstControl.focus({ preventScroll:true });
+        announce(`已定位到${group.querySelector('.group-header span').textContent}分组`);
+      });
+      document.querySelector('[data-scroll-top]').addEventListener('click', (event) => {
+        listyScrollTo({ top: 0, align: 'top' });
+        event.currentTarget.focus();
+        announce('已返回列表顶部');
+      });
+
+      const infiniteMore = document.querySelector('[data-infinite-more]');
+      const infiniteList = document.querySelector('[data-infinite-list]');
+      const infiniteStatus = document.querySelector('[data-infinite-status]');
+      let loadedBatches = 2;
+      infiniteMore.addEventListener('click', () => {
+        infiniteMore.disabled = true;
+        infiniteMore.textContent = '加载中';
+        infiniteStatus.textContent = '正在加载下一批';
+        window.setTimeout(() => {
+          loadedBatches += 1;
+          const index = loadedBatches * 2 - 1;
+          const item = document.createElement('li');
+          item.className = 'listy-item';
+          item.setAttribute('role', 'listitem');
+          item.dataset.rowKey = `infinite-${index}`;
+          item.innerHTML = `<div class="item-copy"><div class="item-title">新增审核批次 ${index}</div><div class="item-meta">第 ${loadedBatches} 批 · 20 项已加载</div></div><span class="status">已加载</span>`;
+          infiniteList.appendChild(item);
+          infiniteMore.disabled = false;
+          infiniteMore.textContent = '加载下一批';
+          infiniteStatus.textContent = `已加载 ${loadedBatches * 20} 项`;
+          announce(`第 ${loadedBatches} 批列表已加载`);
+        }, 500);
+      });
+
+      let retryTimer = 0;
+      document.querySelector('[data-retry]').addEventListener('click', (event) => {
+        const button = event.currentTarget;
+        const state = document.querySelector('[data-error-state]');
+        const title = document.querySelector('[data-error-title]');
+        const copy = document.querySelector('[data-error-copy]');
+        const errorIcon = document.querySelector('[data-error-icon]');
+        const successIcon = document.querySelector('[data-success-icon]');
+        clearTimeout(retryTimer);
+        state.classList.remove('is-success');
+        state.setAttribute('aria-busy', 'true');
+        title.textContent = '正在重新加载';
+        errorIcon.hidden = false;
+        successIcon.hidden = true;
+        button.disabled = true;
+        button.textContent = '加载中';
+        copy.textContent = '正在重新连接并获取列表数据。';
+        announce('正在重新加载列表');
+        retryTimer = window.setTimeout(() => {
+          state.classList.add('is-success');
+          state.setAttribute('aria-busy', 'false');
+          title.textContent = '列表加载成功';
+          errorIcon.hidden = true;
+          successIcon.hidden = false;
+          button.disabled = false;
+          button.textContent = '再次加载';
+          copy.textContent = '已重新连接，列表数据可正常加载。';
+          button.focus();
+          announce('列表重新加载成功');
+        }, 700);
+      });
+    })();
+  </script>
+</body>
+</html>

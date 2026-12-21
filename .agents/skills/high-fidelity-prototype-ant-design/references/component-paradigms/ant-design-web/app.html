@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>App 应用上下文 - Ant Design Web</title>
+  <style>
+    :root {
+      --action:#376FE6;
+      --action-hover:#2F64D8;
+      --action-pressed:#2859C5;
+      --action-soft:#F3F7FF;
+      --focus:#376FE6;
+      --text:#2B3447;
+      --text-strong:#172033;
+      --text-secondary:#5F697C;
+      --text-supporting:#667085;
+      --text-tertiary:#8490A3;
+      --canvas:#F6F8FB;
+      --surface:#FFFFFF;
+      --surface-subtle:#FCFDFE;
+      --surface-sunken:#F2F5F9;
+      --border:#E3E8EF;
+      --divider:#E9EDF3;
+      --control-border:#C9D2DE;
+      --control-border-hover:#AAB5C4;
+      --info:#376FE6;
+      --success:#12A06A;
+      --warning:#F2A51A;
+      --danger:#F04455;
+      --shadow-float:0 6px 20px rgba(16, 24, 40, 0.10);
+      --shadow-overlay:0 12px 32px rgba(16, 24, 40, 0.14);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body { margin: 0; background: var(--canvas); font-size: 14px; line-height: 22px; }
+    button { font: inherit; letter-spacing: 0; }
+    button:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14); }
+    .page { width: min(1240px, calc(100% - 40px)); margin: 0 auto; padding: 20px 0 32px; }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .page-header h1 { margin: 0 0 2px; color:var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+    .version { margin-top: 2px; color: var(--text-tertiary); font-size: 12px; white-space: nowrap; }
+    .module { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+    .module:last-child { margin-bottom: 0; }
+    .module-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .module-head h2 { margin: 0; font-size: 14px; line-height: 22px; font-weight: 600; }
+    .module-head span { color: var(--text-secondary); font-size: 12px; line-height: 20px; text-align: right; }
+    .spec-list { padding: 0 16px; }
+    .spec-row { min-height: 82px; display: grid; grid-template-columns: 170px minmax(0, 1fr) 270px; align-items: center; gap: 20px; border-bottom: 1px solid var(--divider); }
+    .spec-row:last-child { border-bottom: 0; }
+    .spec-name strong { display: block; font-weight: 600; }
+    .spec-name span, .spec-note { color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn { height: 32px; padding: 0 12px; border: 1px solid var(--control-border); border-radius: 4px; background: var(--surface); color: var(--text); cursor: pointer; transition:background-color 120ms,border-color 120ms,color 120ms; }
+    .btn:hover { color: var(--action-hover); border-color: var(--control-border-hover); background:var(--surface-subtle); }
+    .btn:active { color:var(--action-pressed); border-color:var(--action-pressed); }
+    .btn.primary { color: #fff; border-color: var(--action); background:var(--action); font-weight:500; }
+    .btn.primary:hover { color:#fff; border-color: var(--action-hover); background: var(--action-hover); }
+    .btn.primary:active { border-color:var(--action-pressed); background:var(--action-pressed); }
+    .btn.text { padding-inline: 6px; border-color: transparent; background: transparent; color: var(--action-hover); }
+    .btn.danger { color: #B42318; border-color: #F5C2C9; }
+    .scope-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .scope { min-width: 0; padding: 16px; border-right: 1px solid var(--divider); }
+    .scope:last-child { border-right: 0; }
+    .scope-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .scope-head strong { display: block; font-weight: 600; }
+    .scope-head p { margin: 2px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .scope-badge { flex: none; min-height: 22px; padding: 0 7px; border: 1px solid #C9D8FF; border-radius: 4px; background: var(--action-soft); color: var(--action-hover); font-size: 12px; line-height: 20px; }
+    .scope dl { margin: 0 0 14px; border-top: 1px solid var(--divider); }
+    .scope dl div { min-height: 34px; display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 8px; border-bottom: 1px solid var(--divider); }
+    .scope dt { color: var(--text-secondary); font-size: 12px; }
+    .scope dd { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .scope-status { min-height: 30px; display: flex; align-items: center; margin-top: 12px; padding: 4px 9px; border-left: 3px solid var(--action); background: var(--action-soft); color: var(--text-secondary); font-size: 12px; }
+    .rtl-scope { direction: rtl; }
+    .rtl-scope .scope-head, .rtl-scope .actions { direction: rtl; }
+    .rtl-scope dl div { grid-template-columns: minmax(0, 1fr) 110px; }
+    .rtl-scope dt { grid-column: 2; }
+    .rtl-scope dd { grid-column: 1; grid-row: 1; }
+    .root-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px; gap: 12px; }
+    .root-specimen { min-height: 118px; padding: 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-subtle); }
+    .root-specimen.active { border-color: #A8C0FF; background: var(--action-soft); }
+    .root-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .root-title strong { font-weight: 600; }
+    .root-title code { color: var(--action-hover); font: 12px/20px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .root-specimen p { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .root-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .flag { padding: 0 6px; border: 1px solid var(--border); border-radius: 3px; background: #fff; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .flag.off { color: var(--text-tertiary); text-decoration: line-through; }
+    .rule-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--divider); }
+    .rule { min-height: 72px; padding: 12px 16px; border-right: 1px solid var(--divider); }
+    .rule:last-child { border-right: 0; }
+    .rule strong { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; }
+    .rule span { color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .boundary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px; }
+    .boundary-card { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-subtle); }
+    .boundary-card h3 { margin: 0 0 4px; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .boundary-card p { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .boundary-code { display: block; margin: 0 0 8px; color: var(--action-hover); font: 12px/20px ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+    .semantic-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .semantic-tag { padding: 0 6px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .boundary-card .scope-status { margin-top: 10px; }
+    .message-holder { position: fixed; top: 20px; left: 50%; z-index: 160; display: grid; gap: 8px; width: min(360px, calc(100vw - 40px)); transform: translateX(-50%); pointer-events: none; }
+    .message { min-height: 40px; display: flex; align-items: center; justify-content: center; gap:8px; padding: 8px 14px; border:1px solid var(--border); border-radius: 4px; background: var(--surface); box-shadow: var(--shadow-float); color:var(--text); animation:feedback-in 220ms cubic-bezier(.22,1,.36,1); }
+    .feedback-icon { width:16px; height:16px; flex:none; color:var(--success); }
+    .notification-holder { position: fixed; top: 24px; right: 24px; z-index: 140; display: grid; gap: 8px; width: min(340px, calc(100vw - 48px)); }
+    .notification-holder.bottom-left { top: auto; right: auto; bottom: 24px; left: 24px; }
+    .notification { position: relative; min-height: 82px; padding: 14px 44px 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-float); animation:feedback-in 220ms cubic-bezier(.22,1,.36,1); }
+    .notification strong { display: block; margin-bottom: 3px; font-weight: 600; }
+    .notification p { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .notification-holder[dir="rtl"] .notification { padding:14px 16px 14px 44px; }
+    .notification-holder[dir="rtl"] .icon-btn { right:auto; left:8px; }
+    .icon-btn { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display:grid; place-items:center; padding: 0; border: 0; border-radius:4px; background: transparent; color: var(--text-supporting); cursor: pointer; }
+    .icon-btn:hover { background:var(--surface-sunken); color:var(--text); }
+    .icon-btn svg { width:16px; height:16px; }
+    .modal-mask { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 24px; background: rgba(16, 24, 40, 0.42); animation:mask-in 180ms ease-out; }
+    .modal { width: min(420px, 100%); overflow: hidden; border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-overlay); animation:modal-in 220ms cubic-bezier(.22,1,.36,1); }
+    .modal-head { min-height: 48px; display: flex; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--divider); color:var(--text-strong); font-size: 16px; line-height:24px; font-weight: 600; }
+    .modal-body { padding: 20px; color: var(--text-secondary); }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--divider); }
+    @keyframes feedback-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+    @keyframes mask-in { from { opacity:0; } to { opacity:1; } }
+    @keyframes modal-in { from { opacity:0; transform:translateY(-8px) scale(.98); } to { opacity:1; transform:none; } }
+    @media (max-width: 1000px) {
+      .spec-row { grid-template-columns: 150px minmax(0, 1fr); }
+      .spec-note { grid-column: 2; padding-bottom: 12px; }
+      .scope-grid { grid-template-columns: 1fr; }
+      .scope { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .scope:last-child { border-bottom: 0; }
+      .root-grid { grid-template-columns: 1fr; }
+      .boundary-grid { grid-template-columns: 1fr; }
+      .rule-strip { grid-template-columns: 1fr 1fr; }
+      .rule:nth-child(2) { border-right: 0; }
+      .rule:nth-child(-n+2) { border-bottom: 1px solid var(--divider); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ant-app" data-ant-component="App" data-component="app" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="foundation-board" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+  <div class="modal-holder" data-holder="modal" data-ant-holder="Modal"></div>
+  <div class="message-holder" data-holder="message" data-ant-holder="Message" role="status" aria-live="polite" aria-relevant="additions text"></div>
+  <div class="notification-holder" data-holder="notification" data-ant-holder="Notification"></div>
+
+  <main class="page" data-business-subtree>
+    <header class="page-header">
+      <div>
+        <h1>App 应用上下文</h1>
+        <p>统一提供 Message、Notification 与 Modal 实例；App 本身不创造新的业务视觉。</p>
+      </div>
+      <div class="version">Ant Design Web 6.6.1 · Web D</div>
+    </header>
+
+    <section class="module" aria-labelledby="default-title">
+      <div class="module-head">
+        <h2 id="default-title">默认应用上下文</h2>
+        <span>ConfigProvider → App → 业务子树</span>
+      </div>
+      <div class="spec-list" data-app-scope="default">
+        <div class="spec-row">
+          <div class="spec-name"><strong>Message</strong><span>轻量、非阻断反馈</span></div>
+          <div class="actions">
+            <button class="btn primary" data-ant-component="Button" type="button" data-action="default-message">连续触发 4 条</button>
+            <button class="btn text" data-ant-component="Button" type="button" data-action="clear">清空反馈</button>
+          </div>
+          <div class="spec-note">顶部居中，最多保留 3 条；新消息替换最早一条。</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-name"><strong>Notification</strong><span>可持续阅读的异步结果</span></div>
+          <div class="actions"><button class="btn" data-ant-component="Button" type="button" data-action="default-notification">右上通知</button></div>
+          <div class="spec-note">包含标题、说明和关闭路径；默认位于右上。</div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-name"><strong>Modal</strong><span>需要决策的阻断任务</span></div>
+          <div class="actions"><button class="btn" data-ant-component="Button" type="button" data-action="default-modal">提交确认</button></div>
+          <div class="spec-note">焦点进入弹窗；关闭后返回触发按钮。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="scope-title">
+      <div class="module-head">
+        <h2 id="scope-title">局部配置与上下文合并</h2>
+        <span>只覆盖有差异的字段，未声明字段继承外层</span>
+      </div>
+      <div class="scope-grid">
+        <article class="scope" data-app-scope="outer">
+          <div class="scope-head">
+            <div><strong>外层 App</strong><p>应用级反馈默认值</p></div>
+            <span class="scope-badge">父级</span>
+          </div>
+          <dl>
+            <div><dt>Message</dt><dd>maxCount 2 · top 16</dd></div>
+            <div><dt>Notification</dt><dd>topRight · maxCount 3</dd></div>
+          </dl>
+          <div class="actions">
+            <button class="btn" data-ant-component="Button" type="button" data-action="outer-message">验证 2 条</button>
+            <button class="btn" data-ant-component="Button" type="button" data-action="outer-notification">右上通知</button>
+          </div>
+          <div class="scope-status" data-scope-status="outer">等待调用外层实例</div>
+        </article>
+
+        <article class="scope" data-app-scope="inner">
+          <div class="scope-head">
+            <div><strong>内层 App</strong><p>按字段浅合并父级配置</p></div>
+            <span class="scope-badge">子级</span>
+          </div>
+          <dl>
+            <div><dt>Message</dt><dd>maxCount 1 · top 继承 16</dd></div>
+            <div><dt>Notification</dt><dd>bottomLeft · maxCount 继承 3</dd></div>
+          </dl>
+          <div class="actions">
+            <button class="btn" data-ant-component="Button" type="button" data-action="inner-message">验证 1 条</button>
+            <button class="btn" data-ant-component="Button" type="button" data-action="inner-notification">左下通知</button>
+          </div>
+          <div class="scope-status" data-scope-status="inner">等待调用最近一层实例</div>
+        </article>
+
+        <article class="scope rtl-scope" dir="rtl" data-app-scope="rtl">
+          <div class="scope-head">
+            <div><strong>RTL App</strong><p>方向由 ConfigProvider 传入</p></div>
+            <span class="scope-badge">RTL</span>
+          </div>
+          <dl>
+            <div><dt>根节点</dt><dd>div.ant-app-rtl</dd></div>
+            <div><dt>反馈方向</dt><dd>内容和操作跟随 RTL</dd></div>
+          </dl>
+          <div class="actions"><button class="btn" data-ant-component="Button" type="button" data-action="rtl-notification">RTL 通知</button></div>
+          <div class="scope-status" data-scope-status="rtl">方向与反馈实例保持一致</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="root-title">
+      <div class="module-head">
+        <h2 id="root-title">根节点模式</h2>
+        <span>component=false 仍提供上下文，但不承载根样式和 ref</span>
+      </div>
+      <div class="root-grid">
+        <article class="root-specimen active">
+          <div class="root-title"><strong>默认根节点</strong><code>div.ant-app</code></div>
+          <p>推荐用于应用入口，承载统一字体、文本方向、reset style 与 CSS Variables。</p>
+          <div class="root-flags"><span class="flag">DOM</span><span class="flag">Token</span><span class="flag">ref</span></div>
+        </article>
+        <article class="root-specimen">
+          <div class="root-title"><strong>自定义根节点</strong><code>section.ant-app</code></div>
+          <p>需要明确语义元素时使用；className、style 和 ref 仍落在真实根节点。</p>
+          <div class="root-flags"><span class="flag">DOM</span><span class="flag">Token</span><span class="flag">ref</span></div>
+        </article>
+        <article class="root-specimen">
+          <div class="root-title"><strong>无根节点</strong><code>component=false</code></div>
+          <p>仅保留上下文。启用 CSS Variables 或依赖 .ant-app reset style 时禁止使用。</p>
+          <div class="root-flags"><span class="flag off">DOM</span><span class="flag off">Token</span><span class="flag off">ref</span></div>
+        </article>
+      </div>
+      <div class="rule-strip">
+        <div class="rule"><strong>Holder 顺序</strong><span>Modal → Message → Notification → children</span></div>
+        <div class="rule"><strong>实例来源</strong><span>业务组件必须位于 App 后代中</span></div>
+        <div class="rule"><strong>嵌套边界</strong><span>无局部差异时不重复嵌套 App</span></div>
+        <div class="rule"><strong>视觉边界</strong><span>三类反馈读取各自专属范式</span></div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="boundary-title">
+      <div class="module-head">
+        <h2 id="boundary-title">实例与语义边界</h2>
+        <span>Hooks、静态方法与 Semantic DOM 不互相替代</span>
+      </div>
+      <div class="boundary-grid">
+        <article class="boundary-card" data-boundary="use-app">
+          <code class="boundary-code">App.useApp()</code>
+          <h3>Hooks 实例</h3>
+          <p>只能在 App 后代读取 message、notification、modal，并继承最近一层上下文配置。</p>
+          <div class="scope-status">推荐：需要主题、语言或业务 Context 时使用</div>
+        </article>
+        <article class="boundary-card" data-boundary="holder-render">
+          <code class="boundary-code">ConfigProvider.config({ holderRender })</code>
+          <h3>静态方法桥接</h3>
+          <p>只包裹非-hooks 的 message、notification、Modal 静态调用；holderRender 内需接入同一主题、语言和方向。</p>
+          <div class="scope-status">边界：不会改变 App.useApp 的最近上下文</div>
+        </article>
+        <article class="boundary-card" data-boundary="semantic-dom">
+          <code class="boundary-code">App 无 Semantic DOM 槽位</code>
+          <h3>子实例语义结构</h3>
+          <p>App 只负责根节点与 Context；公开语义槽位属于被调用的反馈组件，不虚构 App 自有槽位。</p>
+          <div class="semantic-tags" aria-label="反馈组件的公开语义节点">
+            <span class="semantic-tag">Message: root / title</span>
+            <span class="semantic-tag">Notification: root / title / close</span>
+            <span class="semantic-tag">Modal: root / header / body / footer</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script>
+    (() => {
+      const modalHolder = document.querySelector('[data-holder="modal"]');
+      const messageHolder = document.querySelector('[data-holder="message"]');
+      const notificationHolder = document.querySelector('[data-holder="notification"]');
+      const page = document.querySelector('[data-business-subtree]');
+      let feedbackIndex = 0;
+
+      const icons = {
+        success: '<svg class="feedback-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        close: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      };
+
+      function trim(holder, maxCount) {
+        while (holder.children.length > maxCount) {
+          const oldest = holder.firstElementChild;
+          window.clearTimeout(oldest._timer);
+          oldest.remove();
+        }
+      }
+
+      function showMessage(prefix, maxCount) {
+        feedbackIndex += 1;
+      const node = document.createElement('div');
+      node.className = 'message';
+      node.setAttribute('data-ant-component', 'Message');
+      node.setAttribute('data-semantic-node', 'root');
+        node.innerHTML = icons.success + '<span></span>';
+        node.querySelector('span').textContent = prefix + ' ' + feedbackIndex;
+        messageHolder.append(node);
+        trim(messageHolder, maxCount);
+        node._timer = window.setTimeout(() => node.remove(), 2400);
+      }
+
+      function showNotification(options) {
+        feedbackIndex += 1;
+        const returnTarget = options.trigger || document.activeElement;
+        notificationHolder.classList.toggle('bottom-left', options.placement === 'bottomLeft');
+        notificationHolder.dir = options.rtl ? 'rtl' : 'ltr';
+        const node = document.createElement('article');
+        const titleId = 'notification-title-' + feedbackIndex;
+        const descriptionId = 'notification-description-' + feedbackIndex;
+        node.className = 'notification';
+        node.setAttribute('data-ant-component', 'Notification');
+        node.setAttribute('data-semantic-node', 'root');
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        node.setAttribute('aria-labelledby', titleId);
+        node.setAttribute('aria-describedby', descriptionId);
+        node.innerHTML = '<strong id="' + titleId + '" data-semantic-node="title"></strong><p id="' + descriptionId + '" data-semantic-node="description"></p><button class="icon-btn" data-ant-component="Button" type="button" data-semantic-node="close" aria-label="关闭通知">' + icons.close + '</button>';
+        node.querySelector('strong').textContent = options.title;
+        node.querySelector('p').textContent = options.description;
+        const closeNotification = () => {
+          const restoreFocus = node.contains(document.activeElement);
+          window.clearTimeout(node._timer);
+          node.remove();
+          if (restoreFocus && returnTarget?.isConnected) returnTarget.focus();
+        };
+        node.querySelector('button').addEventListener('click', closeNotification);
+        notificationHolder.append(node);
+        trim(notificationHolder, options.maxCount);
+        node._timer = window.setTimeout(closeNotification, 5000);
+      }
+
+      function closeModal(mask, trigger, confirmed, previousOverflow) {
+        if (!mask.isConnected) return;
+        mask.remove();
+        page.inert = false;
+        page.removeAttribute('aria-hidden');
+        notificationHolder.inert = false;
+        messageHolder.inert = false;
+        document.body.style.overflow = previousOverflow;
+        trigger.focus();
+        if (confirmed) showMessage('提交成功', 3);
+      }
+
+      function showModal(trigger) {
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        page.inert = true;
+        page.setAttribute('aria-hidden', 'true');
+        notificationHolder.inert = true;
+        messageHolder.inert = true;
+        const mask = document.createElement('div');
+        mask.className = 'modal-mask';
+        mask.innerHTML = '<section class="modal" data-ant-component="Modal" data-semantic-node="root" role="dialog" aria-modal="true" aria-labelledby="app-modal-title" aria-describedby="app-modal-description"><div class="modal-head" data-semantic-node="header" id="app-modal-title">确认提交任务？</div><div class="modal-body" data-semantic-node="body" id="app-modal-description">提交后任务将进入处理队列，可在事项列表中继续查看进度。</div><div class="modal-foot" data-semantic-node="footer"><button class="btn" data-ant-component="Button" type="button" data-cancel>取消</button><button class="btn primary" data-ant-component="Button" type="button" data-confirm>确认提交</button></div></section>';
+        modalHolder.append(mask);
+        const cancel = mask.querySelector('[data-cancel]');
+        const confirm = mask.querySelector('[data-confirm]');
+        mask.addEventListener('click', event => { if (event.target === mask) closeModal(mask, trigger, false, previousOverflow); });
+        mask.addEventListener('keydown', event => {
+          if (event.key === 'Escape') closeModal(mask, trigger, false, previousOverflow);
+          if (event.key === 'Tab') {
+            if (event.shiftKey && document.activeElement === cancel) {
+              event.preventDefault();
+              confirm.focus();
+            } else if (!event.shiftKey && document.activeElement === confirm) {
+              event.preventDefault();
+              cancel.focus();
+            }
+          }
+        });
+        cancel.addEventListener('click', () => closeModal(mask, trigger, false, previousOverflow));
+        confirm.addEventListener('click', () => closeModal(mask, trigger, true, previousOverflow));
+        confirm.focus();
+      }
+
+      function updateStatus(scope, text) {
+        const node = document.querySelector('[data-scope-status="' + scope + '"]');
+        if (node) node.textContent = text;
+      }
+
+      document.addEventListener('click', event => {
+        const button = event.target.closest('[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'default-message') {
+          for (let i = 0; i < 4; i += 1) showMessage('操作完成', 3);
+        }
+        if (action === 'default-notification') {
+          showNotification({ placement: 'topRight', maxCount: 3, title: '同步任务已完成', description: '最新数据已经更新，可继续处理。' });
+        }
+        if (action === 'default-modal') showModal(button);
+        if (action === 'clear') {
+          messageHolder.querySelectorAll('.message').forEach(node => window.clearTimeout(node._timer));
+          notificationHolder.querySelectorAll('.notification').forEach(node => window.clearTimeout(node._timer));
+          messageHolder.replaceChildren();
+          notificationHolder.replaceChildren();
+        }
+        if (action === 'outer-message') {
+          for (let i = 0; i < 3; i += 1) showMessage('外层消息', 2);
+          updateStatus('outer', '父级 maxCount 2：保留最新 2 条');
+        }
+        if (action === 'outer-notification') {
+          showNotification({ placement: 'topRight', maxCount: 3, title: '外层任务完成', description: '使用父级 topRight 配置。' });
+          updateStatus('outer', '父级 placement：topRight');
+        }
+        if (action === 'inner-message') {
+          showMessage('内层消息 A', 1);
+          showMessage('内层消息 B', 1);
+          updateStatus('inner', '子级 maxCount 1；top 16 继承父级');
+        }
+        if (action === 'inner-notification') {
+          showNotification({ placement: 'bottomLeft', maxCount: 3, title: '内层任务完成', description: 'placement 覆盖为 bottomLeft，maxCount 继承 3。' });
+          updateStatus('inner', '子级 bottomLeft；maxCount 3 继承父级');
+        }
+        if (action === 'rtl-notification') {
+          showNotification({ placement: 'topRight', maxCount: 3, rtl: true, title: 'اكتملت المزامنة', description: 'يتبع اتجاه المحتوى سياق التطبيق.' });
+          updateStatus('rtl', '根节点与反馈内容均使用 RTL');
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>

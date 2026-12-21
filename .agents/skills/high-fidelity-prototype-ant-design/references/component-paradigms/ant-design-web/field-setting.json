@@ -1,0 +1,163 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.field-setting-composition",
+  "name": "Field Setting 字段设置组合",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "feedback-overlays",
+  "preview": "./field-setting.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "profile": "web-d",
+    "family": "feedback-overlays",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "rule": "Field Setting 是 Drawer、Table、Checkbox、Input.Search、Select、Button、Modal 与 Message 的组合，只继承唯一 Web D V3 视觉和已验证组件语义，不创建 FieldSetting API。"
+  },
+  "presentation_archetype": "overlay-specimen-runtime",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "closed",
+    "open",
+    "loading",
+    "clean",
+    "dirty",
+    "search",
+    "scope-filter",
+    "mixed",
+    "all-visible",
+    "required-visible",
+    "reordered",
+    "fixed-left",
+    "fixed-right",
+    "empty-search",
+    "conflict",
+    "discard-confirm",
+    "saving",
+    "save-error",
+    "saved",
+    "focus-trap",
+    "focus-return",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "official_component": false,
+  "official_version": "Ant Design Web 6.6.1",
+  "description": "在真实 Table 上下文中用 Drawer 配置字段显隐、完整顺序和固定位置；草稿与已保存配置分离，应用后通过 Message 反馈结果。",
+  "composition": {
+    "components": [
+      "Drawer",
+      "Table",
+      "Checkbox",
+      "Input.Search",
+      "Select",
+      "Button",
+      "Modal",
+      "Message"
+    ],
+    "boundary": "不创建 FieldSetting 或列配置虚构 Props；不加入高级查询、表头筛选、批量操作、导入导出流程。",
+    "drawer": {
+      "current_semantics": [
+        "open",
+        "onClose",
+        "size",
+        "mask",
+        "focusable",
+        "loading",
+        "destroyOnHidden"
+      ],
+      "application_value": "size=420",
+      "application_override": "Web D 组合在表格容器内采用 420px 相对 Drawer，窄 Web 容器占满视口；不使用废弃 width、maskClosable 或 destroyOnClose。",
+      "structure": [
+        "mask",
+        "section[role=dialog]",
+        "header",
+        "title",
+        "body[scroll]",
+        "footer",
+        "close"
+      ]
+    },
+    "table": {
+      "structure": [
+        "caption",
+        "thead",
+        "tbody",
+        "th",
+        "td"
+      ],
+      "scroll_boundary": "过宽表格只在表格容器内横向滚动，页面不产生横向溢出。"
+    }
+  },
+  "data_contract": {
+    "field": {
+      "id": "稳定字段标识",
+      "title": "展示名称",
+      "visible": "是否显示",
+      "fixed": "none | left | right",
+      "requiredVisible": "是否必显",
+      "hideable": "是否允许隐藏"
+    },
+    "saved": "最后一次成功应用的字段配置",
+    "draft": "Drawer 打开时从 saved 深复制的可编辑副本",
+    "preview": "Table 随 draft 更新，但不代表已保存",
+    "scope": "搜索和范围筛选只过滤设置行，不改变 draft 顺序或清空 draft"
+  },
+  "selection_rules": {
+    "select_all": "只作用于 hideable 字段，requiredVisible 字段不计入分母",
+    "mixed": "部分 hideable 字段可见时同步原生 indeterminate 与 aria-checked=mixed",
+    "minimum": "至少保留一个可见非必显业务字段；必显识别列和操作列不满足该规则",
+    "required": "必显列 Checkbox disabled，并在同一字段行说明必显原因",
+    "conflict": "隐藏最后一个可见业务字段被阻止，就近显示原因并通过 live region 播报"
+  },
+  "ordering_rules": {
+    "drag": "真实 HTML5 pointer drag 只调整完整 draft 顺序，不改变显隐；固定分区冲突时保留原顺序并播报原因",
+    "keyboard": "每行始终提供具名上移/下移 Button；筛选时仍按完整 draft index 移动，并播报新位置",
+    "fixed": "left 分区在普通列之前，right 分区在普通列之后；修改 fixed 后按分区归位",
+    "fixed_width": "固定列数量不改变 Drawer 尺寸，Table 在自身容器滚动"
+  },
+  "draft_lifecycle": {
+    "open": "打开 Drawer 时从 saved 复制 draft，焦点进入搜索框",
+    "edit": "显隐、顺序和固定只写 draft，Table 即时预览",
+    "reset": "恢复默认只写 draft，仍需应用",
+    "close_clean": "关闭、取消、遮罩和 Escape 在无变化时直接关闭",
+    "close_dirty": "关闭、取消、遮罩和 Escape 进入同一个放弃 Modal",
+    "modal": "Modal role=alertdialog 锁定焦点；继续编辑返回 Drawer 搜索框，放弃返回字段设置触发器",
+    "apply": "校验通过后原子替换 saved，Drawer 关闭，Message 使用 success 语义反馈",
+    "saving": "应用期间设置 aria-busy，锁定重复提交和关闭路径",
+    "save_error": "保存校验或持久化失败时保留 Drawer 与 draft，使用 role=alert 说明原因并提供恢复路径",
+    "focus_return": "关闭、放弃或成功应用后焦点回到真实字段设置按钮"
+  },
+  "visual_contract": {
+    "tokens": "全部颜色、字号、间距、边界、圆角和阴影来自 design-system-contract.json；不建立第二套 Token",
+    "typography": "Web D 正文 14px/22px；标题 18px/26px 或 16px/24px；帮助 12px/18px",
+    "controls": "V3 Web 控件 32px、模块标题栏 44px、控件圆角 4px、模块 6px、Drawer/Modal 10px",
+    "icons": "关闭、拖动、上下移、搜索、状态均为 16px 内联 SVG，不使用字符或 Emoji",
+    "focus": "控件使用主色边界和 2px rgba(55,111,230,.14) 焦点环，静态样本不抢占焦点"
+  },
+  "responsive": {
+    "desktop": "1280x720 首屏显示 Table 与打开的 420px Drawer；Drawer 保留 header/footer，body 独立滚动",
+    "medium": "900x720 保持 420px Drawer 与 Table 上下文共存，横向滚动仅在表格容器",
+    "narrow_web": "390x844 Drawer 占满视口，正文独立滚动，Footer 操作区无横向溢出。",
+    "reduced_motion": "prefers-reduced-motion 下关闭过渡、旋转和位移动效，交互状态保持可用"
+  },
+  "accessibility": [
+    "Drawer 使用 role=dialog、aria-modal=true、可读标题和关闭按钮；打开时父表格 inert",
+    "原生 Checkbox 保留 checked、disabled、indeterminate 和 aria-checked=mixed 语义",
+    "字段 Select 具名关联；拖动柄与上移/下移按钮包含字段名",
+    "Modal 只让最上层按钮参与 Tab 循环，Escape 返回 Drawer；关闭后焦点回到触发器",
+    "保存中使用 aria-busy；失败使用 role=alert 和重试路径；成功使用 Message status",
+    "状态同时提供文字、图形和语义颜色；文字最小 12px，正文 14px"
+  ],
+  "content_boundary": {
+    "allowed": "中性的记录字段、状态和通用操作示例",
+    "prohibited": [
+      "组织或产品专名",
+      "人员、地区和指标",
+      "开发元数据",
+      "迁移过程和审查话术",
+      "绝对路径和外部运行资源"
+    ]
+  }
+}

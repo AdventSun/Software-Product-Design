@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ant Design Web - Masonry 瀑布流范式</title>
+  <style>
+    :root {
+      --primary:#376FE6;--primary-text:#2F64D8;--primary-hover:#2F64D8;--primary-active:#2859C5;--primary-soft:#F3F7FF;
+      --success:#12A06A;--success-text:#087F5B;--success-soft:#F0FBF6;--success-border:#B8ECD6;
+      --warning:#F2A51A;--warning-text:#A15C00;--warning-soft:#FFF8E8;--warning-border:#F4D995;
+      --danger:#F04455;--danger-text:#B42318;--danger-soft:#FFF2F3;--danger-border:#F5C2C9;
+      --neutral:#8490A3;--text:#2B3447;--text-strong:#172033;--secondary:#5F697C;--supporting:#667085;--disabled-text:#9AA7B8;
+      --canvas:#F6F8FB;--canvas-quiet:#F9FAFC;--module:#FFFFFF;--module-subtle:#FCFDFE;--sunken:#F2F5F9;--disabled:#F2F4F7;
+      --border:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;--control-hover:#AAB5C4;--control-focus:#376FE6;
+      --info-border:#C9D8FF;--radius-small:4px;--radius:6px;--radius-large:8px;--radius-overlay:10px;
+      --focus:0 0 0 2px rgba(55,111,230,.14);--shadow-float:0 6px 20px rgba(16, 24, 40, 0.10);--shadow-overlay:0 12px 32px rgba(16, 24, 40, 0.14);
+      --chart-blue:#4F7DF3;--chart-blue-soft:#DCE6FF;--chart-teal:#168E84;--chart-teal-soft:#D5F4EF;--chart-orange:#D97706;--chart-orange-soft:#FDE8C6;--chart-purple:#8B6CF6;--chart-purple-soft:#E8E0FF;--chart-rose:#D94F7D;--chart-rose-soft:#F9DCE7;--chart-green:#23875C;--chart-green-soft:#D8F0E4;
+    }
+    *{box-sizing:border-box}html,body{min-width:320px;margin:0}body{overflow-x:hidden;color:var(--text);background:var(--canvas);font:14px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+    button{font:inherit;color:inherit}button:focus-visible{outline:0;border-color:var(--primary);box-shadow:var(--focus)}h1,h2,h3,h4,p{margin:0}.page{width:min(1480px,calc(100% - 40px));margin:0 auto;padding:20px 0 40px}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}.eyebrow{display:block;margin-bottom:4px;color:var(--primary-text);font-size:12px;line-height:18px;font-weight:600}h1{font-size:18px;line-height:26px;font-weight:600;color:var(--text-strong)}.lead{margin-top:4px;color:var(--secondary)}
+    .token-strip{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.token{padding:2px 8px;border:1px solid var(--border);border-radius:var(--radius-small);color:var(--secondary);background:var(--module);font-size:12px;line-height:20px}
+    .spec-block{margin-bottom:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--module)}.spec-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 16px;border-bottom:1px solid var(--divider)}.spec-head h2{font-size:14px;line-height:22px;font-weight:600;color:var(--text-strong)}.spec-note{color:var(--supporting);font-size:12px;line-height:18px;text-align:right}
+    .toolbar{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--divider);background:var(--module)}.toolbar-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.segmented{display:inline-flex;padding:2px;border-radius:var(--radius);background:var(--sunken)}.segmented button{height:28px;padding:0 10px;border:1px solid transparent;border-radius:var(--radius-small);color:var(--secondary);background:transparent;font-size:14px;cursor:pointer}.segmented button:hover{color:var(--text-strong);background:var(--module-subtle)}.segmented button[aria-checked="true"]{color:var(--text-strong);background:var(--module);box-shadow:var(--shadow-float)}.btn{height:32px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--radius-small);background:var(--module);font-size:14px;font-weight:500;cursor:pointer}.btn:hover{color:var(--primary-text);border-color:var(--control-hover)}.btn.primary{color:var(--module);border-color:var(--primary);background:var(--primary)}.btn.primary:hover{color:var(--module);border-color:var(--primary-hover);background:var(--primary-hover)}.btn.primary:active{border-color:var(--primary-active);background:var(--primary-active)}.btn.danger{color:var(--danger-text);border-color:var(--danger-border);background:var(--module)}.btn.danger:hover{color:var(--module);border-color:var(--danger-text);background:var(--danger-text)}.btn.icon{width:32px;padding:0}.btn:disabled{color:var(--disabled-text);border-color:var(--border);background:var(--disabled);cursor:not-allowed}.count{color:var(--supporting);font-size:12px}
+    .masonry-stage{padding:12px;background:var(--module)}.masonry{position:relative;min-height:80px}.masonry-item{position:absolute;min-width:0;transition:opacity 180ms cubic-bezier(.22,1,.36,1)}.masonry-card{height:100%;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);background:var(--module)}.masonry-card:hover{border-color:var(--control-hover)}.card-body{padding:12px}.card-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--supporting);font-size:12px}.card-title{font-size:14px;line-height:22px;font-weight:600;color:var(--text-strong)}.card-copy{display:-webkit-box;overflow:hidden;margin-top:4px;color:var(--secondary);font-size:14px;line-height:22px;-webkit-box-orient:vertical;-webkit-line-clamp:3}.card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:8px;border-top:1px solid var(--divider);color:var(--supporting);font-size:12px}.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{padding:0 8px;border:1px solid var(--info-border);border-radius:999px;color:var(--primary-text);background:var(--primary-soft);font-size:12px;line-height:20px}.tag.success{color:var(--success-text);border-color:var(--success-border);background:var(--success-soft)}.tag.warning{color:var(--warning-text);border-color:var(--warning-border);background:var(--warning-soft)}.status{display:inline-flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:var(--success)}.dot.warning{background:var(--warning)}.dot.danger{background:var(--danger)}
+    .media-img{display:block;width:100%;height:auto;background:var(--sunken)}.media-caption{padding:10px 12px}.media-caption b{display:block;font-size:14px;color:var(--text-strong)}.media-caption span{display:block;margin-top:2px;color:var(--supporting);font-size:12px}.metric{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:8px}.metric strong{font-size:24px;line-height:32px;font-weight:600;color:var(--text-strong)}.metric em{color:var(--success-text);font-size:12px;font-style:normal}.mini-bars{height:72px;display:flex;align-items:flex-end;gap:7px;margin-top:10px;padding:8px 6px 0;border-top:1px solid var(--divider)}.mini-bars i{flex:1;background:var(--chart-blue)}.mini-bars i:nth-child(2){background:var(--chart-teal)}.mini-bars i:nth-child(3){background:var(--chart-orange)}.mini-bars i:nth-child(4){background:var(--chart-purple)}.mini-bars i:nth-child(5){background:var(--chart-rose)}.check-list{margin:8px 0 0;padding:0;list-style:none}.check-list li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--divider);font-size:14px}.check-mark{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin-top:2px;border:1px solid var(--success-border);border-radius:50%;color:var(--success-text);font-size:12px}
+    .dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dual>section+section{border-left:1px solid var(--divider)}.subhead{min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--divider);background:var(--canvas-quiet);font-size:14px;font-weight:600}.subhead small{color:var(--supporting);font-size:12px;font-weight:400}.compact-stage{padding:12px}.compact-card{height:100%;padding:10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--module)}.compact-card b,.compact-card span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.compact-card b{font-size:14px;color:var(--text-strong)}.compact-card span{margin-top:4px;color:var(--supporting);font-size:12px}.compact-card .line{height:6px;margin-top:8px;border-radius:var(--radius-small);background:var(--chart-blue-soft)}.compact-card .line.short{width:58%}
+    .media-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,.6fr)}.media-grid>div+div{border-left:1px solid var(--divider)}.state-stack{padding:12px}.state-box{min-height:96px;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--module)}.state-box+.state-box{margin-top:8px}.state-title{font-size:14px;line-height:22px;font-weight:600;color:var(--text-strong)}.state-copy{margin-top:2px;color:var(--supporting);font-size:12px}.state-actions{margin-top:8px}.skeleton-line{height:8px;border-radius:var(--radius-small);background:var(--sunken)}.skeleton-line+.skeleton-line{width:72%;margin-top:8px}.media-error{aspect-ratio:6 / 5;min-height:138px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1px solid var(--divider);color:var(--supporting);background:var(--canvas-quiet);text-align:center}.media-error strong{color:var(--text-strong);font-size:14px}.media-error .btn{margin-top:8px}
+    .dynamic-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,.7fr)}.dynamic-grid>div+div{border-left:1px solid var(--divider)}.dynamic-info{padding:12px}.rule-list{margin:0;padding:0;list-style:none}.rule-list li{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid var(--divider)}.rule-list li:last-child{border-bottom:0}.rule-index{width:24px;height:24px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-small);color:var(--primary-text);background:var(--primary-soft);font-size:12px}.rule-list b{display:block;font-size:14px;color:var(--text-strong)}.rule-list span{display:block;color:var(--supporting);font-size:12px}
+    .item-actions{display:flex;align-items:center;gap:4px}.item-actions .btn{height:32px}.pin-badge{display:inline-flex;align-items:center;gap:4px;padding:0 8px;border:1px solid var(--warning-border);border-radius:999px;color:var(--warning-text);background:var(--warning-soft);font-size:12px;line-height:20px}.expanded-copy{margin-top:8px;padding-top:8px;border-top:1px solid var(--divider);color:var(--secondary);font-size:12px}.expanded-copy[hidden]{display:none}
+    .direction-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.direction-grid>div+div{border-left:1px solid var(--divider)}.rtl-wrap{direction:rtl}.boundary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px}.boundary-panel{min-height:150px;padding:12px}.boundary-panel+.boundary-panel{border-left:1px solid var(--divider)}.empty-state{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.state-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;border:1px solid var(--info-border);border-radius:50%;color:var(--primary-text);background:var(--primary-soft)}.state-icon.danger{color:var(--danger-text);border-color:var(--danger-border);background:var(--danger-soft)}.state-icon svg,.pop-icon svg,.btn svg{width:16px;height:16px;display:block}.empty-state b{font-size:14px;color:var(--text-strong)}.empty-state p{margin-top:2px;color:var(--supporting);font-size:12px}.empty-state .btn{margin-top:8px}
+    .popconfirm{position:fixed;z-index:60;width:260px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-overlay);background:var(--module);box-shadow:var(--shadow-overlay)}.popconfirm[hidden]{display:none}.pop-title{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:22px;font-weight:600;color:var(--text-strong)}.pop-icon{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center;margin-top:2px;border-radius:50%;color:var(--module);background:var(--danger)}.pop-copy{margin:4px 0 12px 26px;color:var(--supporting);font-size:12px;line-height:18px}.pop-actions{display:flex;justify-content:flex-end;gap:8px}.live-region{position:fixed;z-index:160;top:16px;left:50%;min-width:220px;max-width:calc(100vw - 32px);padding:8px 12px;border:1px solid var(--info-border);border-radius:var(--radius-overlay);color:var(--text);background:var(--module);box-shadow:var(--shadow-float);text-align:center;font-size:14px;transform:translateX(-50%)}.live-region[hidden]{display:none}
+    @media(max-width:1050px){.page{width:calc(100% - 32px)}.page-head{align-items:flex-start}.dual,.media-grid,.dynamic-grid,.direction-grid{grid-template-columns:1fr}.dual>section+section,.media-grid>div+div,.dynamic-grid>div+div,.direction-grid>div+div{border-top:1px solid var(--divider);border-left:0}.boundary-grid{grid-template-columns:1fr}.boundary-panel+.boundary-panel{border-top:1px solid var(--divider);border-left:0}}
+    @media(max-width:700px){.page{width:100%;padding:16px 0}.page-head{display:block;padding:0 14px}.token-strip{justify-content:flex-start;margin-top:8px}.spec-block{border-right:0;border-left:0;border-radius:0}.spec-head,.toolbar{align-items:flex-start}.spec-note{max-width:45%;text-align:left}.toolbar{flex-direction:column}.toolbar-group{width:100%}.boundary-grid{padding:0}.masonry-stage{padding:10px}.card-body{padding:10px}}
+    @media(prefers-reduced-motion:reduce){.masonry-item{transition:none}.live-region{transition:none}}
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-masonry data-component="masonry" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">DATA DISPLAY · MASONRY</span>
+        <h1>瀑布流</h1>
+        <p class="lead">不等高内容按最短列稳定分布，保留原始阅读顺序与项目身份。</p>
+      </div>
+      <div class="token-strip" aria-label="当前样式规范">
+        <span class="token">正文 14px</span><span class="token">模块圆角 6px</span><span class="token">间距 12px</span><span class="token">组件局部功能渐变需显式约束</span>
+      </div>
+    </header>
+
+    <section class="spec-block" data-section="content-flow">
+      <header class="spec-head"><h2>内容瀑布流</h2><span class="spec-note">统一 itemRender，特殊内容由单项 children 覆盖</span></header>
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <div class="segmented" data-filter-group data-ant-component="Segmented" role="radiogroup" aria-label="内容分类">
+            <button type="button" role="radio" aria-checked="true" data-filter="all">全部</button>
+            <button type="button" role="radio" aria-checked="false" data-filter="insight">洞察</button>
+            <button type="button" role="radio" aria-checked="false" data-filter="task">任务</button>
+            <button type="button" role="radio" aria-checked="false" data-filter="media">媒体</button>
+          </div>
+          <span class="count" data-content-count>8 项内容</span>
+        </div>
+        <button class="btn primary" data-ant-component="Button" type="button" data-add-content><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>新增内容</button>
+      </div>
+      <div class="masonry-stage">
+        <div class="masonry" data-content-masonry data-ant-component="Masonry" data-ant-semantic="root">
+          <article class="masonry-item" data-key="content-01" data-kind="insight" data-ant-semantic="item" data-ant-component="Card">
+            <div class="masonry-card"><div class="card-body">
+              <div class="card-kicker"><span>运营洞察</span><span class="status" data-ant-component="Badge"><i class="dot"></i>已更新</span></div>
+              <h3 class="card-title">高频服务请求正在向自助渠道迁移</h3>
+              <p class="card-copy">近 30 天自助完成率持续上升，建议优先补齐知识库入口和失败后的人工转接路径。</p>
+              <div class="tag-row"><span class="tag" data-ant-component="Tag">趋势</span><span class="tag success" data-ant-component="Tag">可执行</span></div>
+              <div class="card-foot"><span>林然</span><span>今天 10:28</span></div>
+            </div></div>
+          </article>
+          <article class="masonry-item" data-key="content-02" data-kind="media" data-ant-semantic="item" data-ant-component="Card">
+            <div class="masonry-card"><img class="media-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/41hPWQAAAABJRU5ErkJggg==" data-art="0" width="420" height="250" alt="由蓝色几何区块组成的内容规划示意图"><div class="media-caption"><b>内容规划看板</b><span>6 个主题 · 18 项素材</span></div></div>
+          </article>
+          <article class="masonry-item" data-key="content-03" data-kind="insight" data-ant-semantic="item" data-ant-component="Card">
+            <div class="masonry-card"><div class="card-body">
+              <div class="card-kicker"><span>关键指标</span><span>近 7 天</span></div>
+              <h3 class="card-title">有效转化</h3><div class="metric"><strong>4,286</strong><em>+9.2%</em></div>
+              <div class="mini-bars" role="img" aria-label="最近五日转化量依次为 38、62、48、82、72"><i style="height:38%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:82%"></i><i style="height:72%"></i></div>
+            </div></div>
+          </article>
+          <article class="masonry-item" data-key="content-04" data-kind="task" data-ant-semantic="item" data-ant-component="Card">
+            <div class="masonry-card"><div class="card-body">
+              <div class="card-kicker"><span>发布清单</span><span class="tag warning">待确认</span></div>
+              <h3 class="card-title">8 月版本上线准备</h3>
+              <ul class="check-list"><li><span class="check-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 12 4 4 8-9"/></svg></span><span>功能范围已冻结</span></li><li><span class="check-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 12 4 4 8-9"/></svg></span><span>操作说明已校对</span></li><li><span class="check-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8"/></svg></span><span>灰度名单待确认</span></li></ul>
+              <div class="card-foot"><span>完成 2/3</span><span>明天截止</span></div>
+            </div></div>
+          </article>
+          <article class="masonry-item" data-key="content-05" data-kind="media" data-ant-semantic="item" data-ant-component="Card">
+            <div class="masonry-card"><img class="media-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/41hPWQAAAABJRU5ErkJggg==" data-art="1" width="420" height="330" alt="由多色数据块组成的分析报告封面"><div class="media-caption"><b>渠道分析报告</b><span>数据范围：7 月 1 日至 31 日</span></div></div>
+          </article>
+          <article class="masonry-item" data-key="content-06" data-kind="task" data-ant-semantic="item" data-ant-component="Card">
+            <div class="masonry-card"><div class="card-body">
+              <div class="card-kicker"><span>协作事项</span><span class="status"><i class="dot warning"></i>处理中</span></div>
+              <h3 class="card-title">统一搜索结果的空状态与纠错入口</h3>
+              <p class="card-copy">覆盖无结果、关键词拼写错误和筛选条件过严三种情况，并保留一键清空筛选。</p>
+              <div class="card-foot"><span>王佳 · 陈卓</span><span>周五截止</span></div>
+            </div></div>
+          </article>
+          <article class="masonry-item" data-key="content-07" data-kind="insight" data-ant-semantic="item" data-ant-component="Card">
+            <div class="masonry-card"><div class="card-body">
+              <div class="card-kicker"><span>用户反馈</span><span>46 条</span></div>
+              <h3 class="card-title">筛选条件需要保留最近一次选择</h3>
+              <p class="card-copy">高频用户在相同业务范围内反复查询，返回列表后恢复筛选可明显减少重复操作。</p>
+              <div class="tag-row"><span class="tag">体验</span><span class="tag">高频</span></div>
+            </div></div>
+          </article>
+          <article class="masonry-item" data-key="content-08" data-kind="media" data-ant-semantic="item" data-ant-component="Card">
+            <div class="masonry-card"><img class="media-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/41hPWQAAAABJRU5ErkJggg==" data-art="2" width="420" height="210" alt="绿色和橙色信息区块组成的流程概览"><div class="media-caption"><b>协作流程概览</b><span>4 个阶段 · 3 个角色</span></div></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="responsive">
+      <header class="spec-head"><h2>列数与间距</h2><span class="spec-note">columns 支持 number 与 xs / sm / md；gutter 支持标量、双值和响应式 Gap</span></header>
+      <div class="dual">
+        <section>
+          <div class="subhead"><span>响应式列数</span><div class="segmented" data-ant-component="Segmented" data-column-mode role="radiogroup" aria-label="columns 响应对象"><button type="button" role="radio" data-cols="4" data-columns-key="md" aria-checked="true">宽</button><button type="button" role="radio" data-cols="3" data-columns-key="sm" aria-checked="false">中</button><button type="button" role="radio" data-cols="2" data-columns-key="xs" aria-checked="false">窄</button></div></div>
+          <div class="compact-stage"><div class="masonry" data-responsive-masonry data-ant-component="Masonry" data-ant-semantic="root">
+            <article class="masonry-item" data-ant-semantic="item" data-key="r1"><div class="compact-card" style="height:90px"><b>客户建议</b><span>摘要与负责人</span><div class="line"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="r2"><div class="compact-card" style="height:126px"><b>增长机会</b><span>两段说明内容</span><div class="line"></div><div class="line short"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="r3"><div class="compact-card" style="height:104px"><b>版本记录</b><span>状态与时间</span><div class="line short"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="r4"><div class="compact-card" style="height:142px"><b>研究资料</b><span>内容长度不固定</span><div class="line"></div><div class="line"></div><div class="line short"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="r5"><div class="compact-card" style="height:96px"><b>活动复盘</b><span>关键结论</span><div class="line"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="r6"><div class="compact-card" style="height:118px"><b>待办事项</b><span>3 项未完成</span><div class="line short"></div><div class="line"></div></div></article>
+          </div></div>
+        </section>
+        <section>
+          <div class="subhead"><span>双轴间距</span><div class="segmented" data-ant-component="Segmented" data-gutter-mode role="radiogroup" aria-label="gutter 响应 Gap"><button type="button" role="radio" data-gutter-x="8" data-gutter-y="16" aria-checked="false">xs · 8/16</button><button type="button" role="radio" data-gutter-x="12" data-gutter-y="12" aria-checked="true">md · 12/12</button><button type="button" role="radio" data-gutter-x="16" data-gutter-y="16" aria-checked="false">xl · 16/16</button></div></div>
+          <div class="compact-stage"><div class="masonry" data-gutter-masonry data-ant-component="Masonry" data-ant-semantic="root">
+            <article class="masonry-item" data-ant-semantic="item" data-key="g1"><div class="compact-card" style="height:82px"><b>水平间距</b><span>控制列间空隙</span></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="g2"><div class="compact-card" style="height:110px"><b>垂直间距</b><span>控制同列项目节奏</span><div class="line"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="g3"><div class="compact-card" style="height:94px"><b>项目外边距</b><span>不与 gutter 叠加</span></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="g4"><div class="compact-card" style="height:124px"><b>容器底部</b><span>不保留最后一层 gutter</span><div class="line short"></div></div></article>
+          </div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="media">
+      <header class="spec-head"><h2>媒体测量与恢复</h2><span class="spec-note">图片先保留比例，load / error 后重新测量，不让内容穿插</span></header>
+      <div class="media-grid">
+        <div class="masonry-stage"><div class="masonry" data-media-masonry data-ant-component="Masonry" data-ant-semantic="root">
+          <article class="masonry-item" data-ant-semantic="item" data-key="m1"><div class="masonry-card"><img class="media-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/41hPWQAAAABJRU5ErkJggg==" data-art="3" width="420" height="280" alt="蓝色数据块组成的专题封面"><div class="media-caption"><b>专题封面</b><span>420 × 280</span></div></div></article>
+          <article class="masonry-item" data-ant-semantic="item" data-key="m2"><div class="masonry-card"><img class="media-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/41hPWQAAAABJRU5ErkJggg==" data-art="4" width="360" height="460" alt="绿色流程节点组成的竖版海报"><div class="media-caption"><b>流程海报</b><span>360 × 460</span></div></div></article>
+          <article class="masonry-item" data-key="m3" data-ant-semantic="item" data-ant-component="Card"><div class="masonry-card" data-recover-card><div class="media-error"><strong>图片加载失败</strong><span>保留原比例和替代说明</span><button class="btn" data-ant-component="Button" type="button" data-media-retry>重新加载</button></div><div class="media-caption"><b>活动物料</b><span>失败后可恢复</span></div></div></article>
+          <article class="masonry-item" data-ant-semantic="item" data-key="m4"><div class="masonry-card"><img class="media-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/41hPWQAAAABJRU5ErkJggg==" data-art="5" width="420" height="220" alt="橙色和紫色分区组成的横版摘要"><div class="media-caption"><b>横版摘要</b><span>420 × 220</span></div></div></article>
+        </div></div>
+        <div class="state-stack">
+          <div class="state-box"><h3 class="state-title">测量中</h3><p class="state-copy">首轮超过 300ms 时保留稳定占位。</p><div style="margin-top:10px"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div></div>
+          <div class="state-box"><h3 class="state-title">加载完成</h3><p class="state-copy">图片真实尺寸就绪后，仅重排受影响的瀑布流。</p><div class="state-actions"><span class="status"><i class="dot"></i>4 项已测量</span></div></div>
+          <div class="state-box"><h3 class="state-title">错误恢复</h3><p class="state-copy">失败卡仍保留标题、比例和明确重试入口。</p><div class="state-actions"><span class="status"><i class="dot danger"></i>1 项待重试</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="dynamic">
+      <header class="spec-head"><h2>动态增删</h2><span class="spec-note">稳定 key 保留项目身份；危险删除使用 260px Popconfirm</span></header>
+      <div class="dynamic-grid">
+        <div>
+          <div class="toolbar"><div class="toolbar-group"><button class="btn primary" data-ant-component="Button" type="button" data-dynamic-add><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>添加项目</button><span class="count" data-dynamic-count>5 项</span></div><span class="count">新增进入当前最短列</span></div>
+          <div class="masonry-stage"><div class="masonry" data-dynamic-masonry data-ant-component="Masonry" data-ant-semantic="root">
+            <article class="masonry-item" data-key="d1" data-ant-semantic="item" data-ant-component="Card"><div class="masonry-card"><div class="card-body"><div class="card-kicker"><span>需求评审</span><span class="status" data-ant-component="Badge"><i class="dot"></i>已通过</span></div><h3 class="card-title">搜索建议优化</h3><p class="card-copy">统一空状态和历史词入口。</p><div class="card-foot"><span>REC-021</span><button class="btn icon" data-ant-component="Button" type="button" title="移除项目" aria-label="移除搜索建议优化" data-remove-trigger><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 8 8 8m0-8-8 8"/></svg></button></div></div></div></article>
+            <article class="masonry-item" data-key="d2" data-ant-semantic="item" data-ant-component="Card"><div class="masonry-card"><div class="card-body"><div class="card-kicker"><span>设计任务</span><span class="status" data-ant-component="Badge"><i class="dot warning"></i>进行中</span></div><h3 class="card-title">详情抽屉的信息层级</h3><p class="card-copy">主信息固定在顶部，操作记录在正文区域连续展示。</p><div class="card-foot"><span>REC-034</span><button class="btn icon" data-ant-component="Button" type="button" title="移除项目" aria-label="移除详情抽屉任务" data-remove-trigger><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 8 8 8m0-8-8 8"/></svg></button></div></div></div></article>
+            <article class="masonry-item" data-key="d3" data-ant-semantic="item" data-ant-component="Card"><div class="masonry-card"><div class="card-body"><div class="card-kicker"><span>数据任务</span><span class="status" data-ant-component="Badge"><i class="dot"></i>已完成</span></div><h3 class="card-title">补齐渠道口径</h3><div class="card-foot"><span>REC-055</span><button class="btn icon" data-ant-component="Button" type="button" title="移除项目" aria-label="移除渠道口径任务" data-remove-trigger><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 8 8 8m0-8-8 8"/></svg></button></div></div></div></article>
+            <article class="masonry-item" data-key="d4" data-ant-semantic="item" data-ant-component="Card"><div class="masonry-card"><div class="card-body"><div class="card-kicker"><span>验证任务</span><span class="status" data-ant-component="Badge"><i class="dot danger"></i>有风险</span></div><h3 class="card-title">窄屏长文本适配</h3><p class="card-copy">检查两列时标题、标签和操作区是否互相挤压，并验证焦点顺序。</p><div class="card-foot"><span>REC-068</span><button class="btn icon" data-ant-component="Button" type="button" title="移除项目" aria-label="移除窄屏适配任务" data-remove-trigger><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 8 8 8m0-8-8 8"/></svg></button></div></div></div></article>
+            <article class="masonry-item" data-key="d5" data-ant-semantic="item" data-ant-component="Card"><div class="masonry-card"><div class="card-body"><div class="card-kicker"><span>内容任务</span><span class="status" data-ant-component="Badge"><i class="dot warning"></i>待确认</span></div><h3 class="card-title">更新帮助入口</h3><p class="card-copy">将常见问题和人工支持分开呈现。</p><div class="card-foot"><span>REC-074</span><button class="btn icon" data-ant-component="Button" type="button" title="移除项目" aria-label="移除帮助入口任务" data-remove-trigger><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 8 8 8m0-8-8 8"/></svg></button></div></div></div></article>
+          </div></div>
+        </div>
+        <aside class="dynamic-info"><ul class="rule-list"><li><span class="rule-index">1</span><div><b>身份稳定</b><span>业务 key 不随排序、删除或过滤改变。</span></div></li><li><span class="rule-index">2</span><div><b>阅读顺序不变</b><span>DOM 保持数据顺序，视觉分列不改变节点顺序。</span></div></li><li><span class="rule-index">3</span><div><b>删除有闭环</b><span>确认、取消、Escape、外部关闭和焦点返回完整。</span></div></li><li><span class="rule-index">4</span><div><b>布局变化不播报</b><span>只播报用户触发的新增与删除结果。</span></div></li></ul></aside>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="measurement">
+      <header class="spec-head"><h2>固定列与持续测量</h2><span class="spec-note">固定列只用于明确优先位；内容反复变化时才启用 fresh</span></header>
+      <div class="dual">
+        <section>
+          <div class="subhead"><span>指定 column</span><small>超出列数时收敛到最后一列</small></div>
+           <div class="compact-stage"><div class="masonry" data-pinned-masonry data-ant-component="Masonry" data-ant-semantic="root">
+            <article class="masonry-item" data-ant-semantic="item" data-key="p1" data-column="1"><div class="compact-card" style="height:132px;border-color:var(--warning-border)"><span class="pin-badge">固定第 2 列</span><b style="margin-top:8px">重点公告</b><span>重要内容保持在指定列</span><div class="line"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="p2"><div class="compact-card" style="height:92px"><b>普通内容 A</b><span>进入最短列</span></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="p3"><div class="compact-card" style="height:118px"><b>普通内容 B</b><span>进入最短列</span><div class="line"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="p4"><div class="compact-card" style="height:102px"><b>普通内容 C</b><span>进入最短列</span></div></article>
+          </div></div>
+        </section>
+        <section>
+          <div class="subhead"><span>fresh 持续测量</span><small>ResizeObserver 监听尺寸变化</small></div>
+           <div class="compact-stage"><div class="masonry" data-fresh-masonry data-ant-component="Masonry" data-ant-semantic="root">
+            <article class="masonry-item" data-ant-semantic="item" data-key="f1"><div class="masonry-card"><div class="card-body"><h3 class="card-title">可展开的研究结论</h3><p class="card-copy">默认只显示摘要。</p><p class="expanded-copy" hidden data-expanded-copy>展开后补充适用范围、证据口径和下一步建议，项目高度变化并触发同列内容重排。</p><div class="card-foot"><span>持续测量</span><button class="btn" data-ant-component="Button" type="button" data-expand-item aria-expanded="false">展开</button></div></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="f2"><div class="compact-card" style="height:104px"><b>相邻项目 A</b><span>位置随高度变化</span><div class="line short"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="f3"><div class="compact-card" style="height:126px"><b>相邻项目 B</b><span>保留稳定 key</span><div class="line"></div><div class="line short"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="f4"><div class="compact-card" style="height:92px"><b>相邻项目 C</b><span>不丢失焦点</span></div></article>
+          </div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="direction-states">
+      <header class="spec-head"><h2>方向与边界</h2><span class="spec-note">RTL 复用同一数据与算法；空、加载、错误由外层状态组合</span></header>
+      <div class="direction-grid">
+        <div>
+          <div class="subhead"><span>RTL 瀑布流</span><small>逻辑起点自动镜像</small></div>
+          <div class="compact-stage rtl-wrap"><div class="masonry" data-rtl-masonry data-ant-component="Masonry" data-ant-semantic="root" dir="rtl">
+            <article class="masonry-item" data-ant-semantic="item" data-key="rtl1"><div class="compact-card" style="height:96px"><b>الملخص الأول</b><span>ترتيب القراءة ثابت</span></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="rtl2"><div class="compact-card" style="height:128px"><b>المحتوى الثاني</b><span>المسافة منطقية</span><div class="line"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="rtl3"><div class="compact-card" style="height:108px"><b>المهمة الثالثة</b><span>نفس بنية البيانات</span><div class="line short"></div></div></article>
+            <article class="masonry-item" data-ant-semantic="item" data-key="rtl4"><div class="compact-card" style="height:88px"><b>التقرير الرابع</b><span>اتجاه معكوس</span></div></article>
+          </div></div>
+        </div>
+        <div class="boundary-grid">
+          <section class="boundary-panel" data-ant-component="Skeleton" aria-busy="true"><h3 class="state-title">加载中</h3><div style="margin-top:12px"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div></section>
+          <section class="boundary-panel"><div class="empty-state" data-ant-component="Empty"><span class="state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg></span><b>暂无内容</b><p>新增后将自动分列</p><button class="btn primary" data-ant-component="Button" type="button">新增内容</button></div></section>
+          <section class="boundary-panel" role="alert"><div class="empty-state" data-ant-component="Empty"><span class="state-icon danger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="m9.5 9.5 5 5m0-5-5 5"/></svg></span><b>加载失败</b><p>网络恢复后可重试</p><button class="btn" data-ant-component="Button" type="button" data-state-retry>重新加载</button></div></section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="popconfirm" data-ant-component="Popconfirm" role="dialog" aria-modal="false" aria-labelledby="remove-title" data-popconfirm hidden>
+    <div class="pop-title"><span class="pop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7v6m0 4h.01"/></svg></span><span id="remove-title">确认移除这个项目？</span></div>
+    <p class="pop-copy">移除后当前瀑布流会重新分列。</p>
+    <div class="pop-actions"><button class="btn" data-ant-component="Button" type="button" data-remove-cancel>取消</button><button class="btn danger" data-ant-component="Button" type="button" data-remove-confirm>移除</button></div>
+  </div>
+  <div class="live-region" role="status" aria-live="polite" data-live hidden></div>
+
+  <script>
+    document.querySelectorAll('.segmented[data-ant-component="Segmented"]').forEach(group=>{
+      const options=[...group.querySelectorAll('[role="radio"]')];
+      const sync=selected=>options.forEach((option,index)=>{option.tabIndex=option===selected?0:-1;if(!selected&&index===0)option.tabIndex=0;});
+      sync(options.find(option=>option.getAttribute('aria-checked')==='true')||options[0]);
+      options.forEach(option=>option.addEventListener('click',()=>sync(option)));
+      group.addEventListener('keydown',event=>{
+        if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+        event.preventDefault();
+        const current=Math.max(0,options.indexOf(document.activeElement));
+        const next=event.key==='Home'?0:event.key==='End'?options.length-1:(current+(event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1)+options.length)%options.length;
+        options[next].focus();options[next].click();
+      });
+    });
+
+    const previousLayouts=new WeakMap();
+    const layout=(root,columns,gutterX=12,gutterY=12)=>{
+      if(!root)return[];
+      const width=root.clientWidth;
+      const safeColumns=Math.max(1,Number(columns)||1);
+      const columnWidth=(width-gutterX*(safeColumns-1))/safeColumns;
+      const heights=Array(safeColumns).fill(0);
+      const result=[];
+      [...root.children].forEach(item=>{
+        if(item.hidden)return;
+        const requested=item.dataset.column===''||item.dataset.column===undefined?null:Number(item.dataset.column);
+        const column=Number.isInteger(requested)?Math.max(0,Math.min(safeColumns-1,requested)):heights.indexOf(Math.min(...heights));
+        item.style.width=columnWidth+'px';
+        item.style.insetInlineStart=column*(columnWidth+gutterX)+'px';
+        item.style.top=heights[column]+'px';
+        const height=item.getBoundingClientRect().height;
+        heights[column]+=height+gutterY;
+        result.push({key:item.dataset.key,column});
+      });
+      root.style.height=(result.length?Math.max(...heights)-gutterY:0)+'px';
+      const previous=JSON.stringify(previousLayouts.get(root)||[]);const current=JSON.stringify(result);
+      if(previous!==current){previousLayouts.set(root,result);root.dispatchEvent(new CustomEvent('layoutchange',{detail:{items:result}}));}
+      return result;
+    };
+
+    const cssToken=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const palette=[
+      ['--chart-blue','--chart-blue-soft'],['--chart-teal','--chart-teal-soft'],['--chart-orange','--chart-orange-soft'],
+      ['--chart-purple','--chart-purple-soft'],['--chart-rose','--chart-rose-soft'],['--chart-green','--chart-green-soft']
+    ].map(([stroke,fill])=>[cssToken(stroke),cssToken(fill)]);
+    const makeArt=(width,height,index,label)=>{
+      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+      const context=canvas.getContext('2d');const colors=palette[index%palette.length];const accent=palette[(index+1)%palette.length][0];
+      context.fillStyle=colors[1];context.fillRect(0,0,width,height);
+      context.fillStyle=colors[0];context.fillRect(width*.08,height*.12,width*.52,height*.14);
+      context.fillRect(width*.08,height*.34,width*.78,height*.1);
+      context.fillRect(width*.08,height*.52,width*.34,height*.25);
+      context.fillStyle=accent;context.fillRect(width*.48,height*.52,width*.38,height*.12);
+      context.fillStyle=palette[(index+2)%palette.length][0];context.fillRect(width*.48,height*.68,width*.25,height*.09);
+      context.fillStyle=cssToken('--text-strong');context.font='600 '+Math.max(18,Math.round(width/20))+'px sans-serif';context.fillText(label,width*.08,height*.92);
+      return canvas.toDataURL('image/png');
+    };
+
+    const contentRoot=document.querySelector('[data-content-masonry]');
+    const mediaRoot=document.querySelector('[data-media-masonry]');
+    const responsiveRoot=document.querySelector('[data-responsive-masonry]');
+    const gutterRoot=document.querySelector('[data-gutter-masonry]');
+    const dynamicRoot=document.querySelector('[data-dynamic-masonry]');
+    const pinnedRoot=document.querySelector('[data-pinned-masonry]');
+    const freshRoot=document.querySelector('[data-fresh-masonry]');
+    const rtlRoot=document.querySelector('[data-rtl-masonry]');
+    let responsiveColumns=4;let responsiveGutter=[12,12];
+    const contentColumns=()=>innerWidth>=1360?4:innerWidth>=760?3:2;
+    const syncAll=()=>{
+      layout(contentRoot,contentColumns(),12,12);layout(responsiveRoot,responsiveColumns,...responsiveGutter);layout(gutterRoot,2,8,16);
+      layout(mediaRoot,innerWidth>=1050?3:2,12,12);layout(dynamicRoot,innerWidth>=1050?3:2,12,12);
+      layout(pinnedRoot,2,12,12);layout(freshRoot,2,12,12);layout(rtlRoot,2,12,12);
+    };
+
+    document.querySelectorAll('[data-art]').forEach((image,index)=>{
+      const refresh=()=>{const root=image.closest('[data-content-masonry]')||image.closest('[data-media-masonry]');layout(root,root===contentRoot?contentColumns():(innerWidth>=1050?3:2),12,12)};
+      image.addEventListener('load',refresh);image.addEventListener('error',refresh);
+      image.src=makeArt(Number(image.width),Number(image.height),Number(image.dataset.art),['内容规划','渠道分析','协作流程','专题封面','流程海报','横版摘要'][index]||'内容素材');
+    });
+
+    document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+      const filter=button.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-checked',String(item===button)));
+      [...contentRoot.children].forEach(item=>item.hidden=filter!=='all'&&item.dataset.kind!==filter);
+      const visible=[...contentRoot.children].filter(item=>!item.hidden).length;
+      document.querySelector('[data-content-count]').textContent=visible+' 项内容';layout(contentRoot,contentColumns(),12,12);
+    }));
+
+    let contentCounter=8;
+    document.querySelector('[data-add-content]').addEventListener('click',()=>{
+      contentCounter+=1;const item=document.createElement('article');item.className='masonry-item';item.dataset.key='content-'+String(contentCounter).padStart(2,'0');item.dataset.kind='task';
+      item.innerHTML='<div class="masonry-card"><div class="card-body"><div class="card-kicker"><span>新增事项</span><span class="status"><i class="dot warning"></i>待处理</span></div><h3 class="card-title">待补充的内容条目</h3><p class="card-copy">新增项目进入当前高度最短的列，并保留稳定业务 key。</p><div class="card-foot"><span>REC-'+(80+contentCounter)+'</span><span>刚刚</span></div></div></div>';
+      contentRoot.appendChild(item);document.querySelector('[data-filter="all"]').click();showLive('已新增 1 项内容');
+    });
+
+    document.querySelectorAll('[data-column-mode] button').forEach(button=>button.addEventListener('click',()=>{
+      responsiveColumns=Number(button.dataset.cols);document.querySelectorAll('[data-column-mode] button').forEach(item=>item.setAttribute('aria-checked',String(item===button)));layout(responsiveRoot,responsiveColumns,...responsiveGutter);
+    }));
+    document.querySelectorAll('[data-gutter-mode] button').forEach(button=>button.addEventListener('click',()=>{
+      responsiveGutter=[Number(button.dataset.gutterX),Number(button.dataset.gutterY)];document.querySelectorAll('[data-gutter-mode] button').forEach(item=>item.setAttribute('aria-checked',String(item===button)));layout(responsiveRoot,responsiveColumns,...responsiveGutter);layout(gutterRoot,2,...responsiveGutter);
+    }));
+
+    document.querySelector('[data-media-retry]').addEventListener('click',event=>{
+      const error=event.currentTarget.closest('.media-error');event.currentTarget.disabled=true;event.currentTarget.textContent='加载中';
+      setTimeout(()=>{const image=document.createElement('img');image.className='media-img';image.width=360;image.height=300;image.alt='恢复后的活动物料示意图';image.addEventListener('load',()=>layout(mediaRoot,innerWidth>=1050?3:2,12,12));image.src=makeArt(360,300,5,'活动物料');error.replaceWith(image);showLive('图片已重新加载')},320);
+    });
+
+    let dynamicCounter=5;
+    document.querySelector('[data-dynamic-add]').addEventListener('click',()=>{
+      dynamicCounter+=1;const item=document.createElement('article');item.className='masonry-item';item.dataset.key='d'+dynamicCounter;
+      item.dataset.antSemantic='item';item.dataset.antComponent='Card';item.innerHTML='<div class="masonry-card"><div class="card-body"><div class="card-kicker"><span>新增任务</span><span class="status" data-ant-component="Badge"><i class="dot warning"></i>待处理</span></div><h3 class="card-title">动态项目 '+dynamicCounter+'</h3><p class="card-copy">该项目拥有稳定 key，并进入当前最短列。</p><div class="card-foot"><span>REC-'+(90+dynamicCounter)+'</span><button class="btn icon" data-ant-component="Button" type="button" title="移除项目" aria-label="移除动态项目 '+dynamicCounter+'" data-remove-trigger><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 8 8 8m0-8-8 8"/></svg></button></div></div></div>';
+      dynamicRoot.appendChild(item);bindRemove(item.querySelector('[data-remove-trigger]'));syncDynamic();showLive('已添加 1 个项目');
+    });
+    const syncDynamic=()=>{layout(dynamicRoot,innerWidth>=1050?3:2,12,12);document.querySelector('[data-dynamic-count]').textContent=dynamicRoot.children.length+' 项'};
+
+    const popconfirm=document.querySelector('[data-popconfirm]');let pendingTrigger=null;let pendingItem=null;
+    const positionPop=trigger=>{const rect=trigger.getBoundingClientRect();const left=Math.min(innerWidth-272,Math.max(12,rect.right-260));const top=rect.bottom+8+150<innerHeight?rect.bottom+8:Math.max(12,rect.top-132);popconfirm.style.left=left+'px';popconfirm.style.top=top+'px'};
+    const closePop=(deferFocus=false)=>{popconfirm.hidden=true;const trigger=pendingTrigger;pendingTrigger=null;pendingItem=null;if(trigger&&trigger.isConnected){if(deferFocus){requestAnimationFrame(()=>trigger.focus())}else{trigger.focus()}}};
+    const openPop=trigger=>{pendingTrigger=trigger;pendingItem=trigger.closest('.masonry-item');positionPop(trigger);popconfirm.hidden=false;document.querySelector('[data-remove-cancel]').focus()};
+    const bindRemove=trigger=>trigger.addEventListener('click',event=>{event.stopPropagation();openPop(trigger)});
+    document.querySelectorAll('[data-remove-trigger]').forEach(bindRemove);
+    document.querySelector('[data-remove-cancel]').addEventListener('click',()=>closePop(false));
+    document.querySelector('[data-remove-confirm]').addEventListener('click',()=>{
+      const item=pendingItem;const next=item?.nextElementSibling?.querySelector('[data-remove-trigger]')||item?.previousElementSibling?.querySelector('[data-remove-trigger]')||document.querySelector('[data-dynamic-add]');
+      popconfirm.hidden=true;pendingTrigger=null;pendingItem=null;
+      if(item){item.remove();syncDynamic();showLive('项目已移除');requestAnimationFrame(()=>next?.focus())}
+    });
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!popconfirm.hidden){event.preventDefault();closePop()}});
+    document.addEventListener('pointerdown',event=>{if(!popconfirm.hidden&&!popconfirm.contains(event.target)&&event.target!==pendingTrigger)closePop(true)});
+
+    document.querySelector('[data-expand-item]').addEventListener('click',event=>{
+      const expanded=event.currentTarget.getAttribute('aria-expanded')==='true';event.currentTarget.setAttribute('aria-expanded',String(!expanded));event.currentTarget.textContent=expanded?'展开':'收起';document.querySelector('[data-expanded-copy]').hidden=expanded;layout(freshRoot,2,12,12);
+    });
+
+    if('ResizeObserver' in window){const freshObserver=new ResizeObserver(()=>requestAnimationFrame(()=>layout(freshRoot,2,12,12)));[...freshRoot.children].forEach(item=>freshObserver.observe(item));}
+
+    document.querySelector('[data-state-retry]').addEventListener('click',event=>{const button=event.currentTarget;button.disabled=true;button.textContent='加载中';setTimeout(()=>{button.disabled=false;button.textContent='重新加载';showLive('内容已恢复')},420)});
+    const live=document.querySelector('[data-live]');let liveTimer;const showLive=message=>{clearTimeout(liveTimer);live.textContent=message;live.hidden=false;liveTimer=setTimeout(()=>live.hidden=true,1800)};
+    window.addEventListener('resize',syncAll);requestAnimationFrame(syncAll);
+  </script>
+</body>
+</html>

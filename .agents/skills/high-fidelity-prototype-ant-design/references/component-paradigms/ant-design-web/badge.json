@@ -1,0 +1,268 @@
+{
+  "schema_version": "6.0.0",
+  "id": "ant-design-web.badge",
+  "name": "Badge 徽标数",
+  "platform": "web",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "count",
+    "dot",
+    "status",
+    "text",
+    "show-zero",
+    "overflow-count",
+    "size",
+    "offset",
+    "color",
+    "title",
+    "processing",
+    "ribbon",
+    "standalone",
+    "accessible",
+    "reduced-motion"
+  ],
+  "library": {
+    "name": "Ant Design",
+    "version": "6.6.1",
+    "component": "Badge",
+    "compound_component": "Badge.Ribbon"
+  },
+  "purpose": "在对象附近显示待处理数量或轻量提醒，独立表达简短状态，并用 Ribbon 标记内容属性。",
+  "preview": "./badge.html",
+  "design_mapping": {
+    "profile": "web-d",
+    "family": "data-display",
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "token_source": "../../design-system-contract.json#/shared",
+    "rule": "Ant Design 只决定 Badge、ScrollNumber 和 Ribbon 的结构、状态与 API；颜色、文字、边界、圆角、动效和分类色全部读取唯一 Design System。"
+  },
+  "official_contract": {
+    "root_element": "Badge 根节点是 span；Ribbon 根节点是 div。",
+    "props": [
+      "count",
+      "showZero",
+      "overflowCount",
+      "dot",
+      "size",
+      "status",
+      "color",
+      "text",
+      "offset",
+      "title",
+      "children",
+      "classNames",
+      "styles"
+    ],
+    "size": "medium 或 small；default 已弃用并将在 v7 移除。",
+    "count": "ReactNode；普通 string/number 可形成默认 title，plain object ReactNode 走 custom indicator。",
+    "title": "6.5.0 起支持 string、null、false；null 或 false 移除自动 title，title 不代替可见文字。",
+    "status": [
+      "success",
+      "processing",
+      "default",
+      "error",
+      "warning"
+    ],
+    "motion": "显隐由 CSSMotion 管理；整数由 ScrollNumber/SingleNumber 逐位滚动。",
+    "semantic_dom": {
+      "badge": [
+        "root",
+        "indicator"
+      ],
+      "ribbon": [
+        "root",
+        "content",
+        "indicator"
+      ]
+    },
+    "ribbon": {
+      "props": [
+        "text",
+        "color",
+        "placement",
+        "children",
+        "classNames",
+        "styles"
+      ],
+      "placement": [
+        "start",
+        "end"
+      ],
+      "ref": "nativeElement"
+    }
+  },
+  "selection_boundary": {
+    "count": "对象存在明确的未读、待处理或异常数量时使用。",
+    "dot": "只需要提示存在新内容且具体数量不重要时使用。",
+    "status": "需要表达成功、处理中、未开始、异常或待确认时使用，并优先带文字。",
+    "ribbon": "内容对象需要推荐、已更新、Beta 等简短属性标记时使用。",
+    "choose_instead": [
+      "完整对象状态字段使用 Tag、Table 状态列或 Descriptions",
+      "页面级风险使用 Alert",
+      "短时反馈使用 Message 或 Notification"
+    ]
+  },
+  "anatomy": {
+    "badge": {
+      "root": "相对定位的 inline-block，包裹内容对象与 indicator。",
+      "indicator": "数字、圆点、自定义 ReactNode 或状态点。",
+      "integer_content": "整数使用 bdi 和逐位 SingleNumber 结构。",
+      "status_text": "独立 status 模式下位于状态点后的可见说明。"
+    },
+    "ribbon": {
+      "root": "相对定位 wrapper，先承载内容对象。",
+      "indicator": "绝对定位的缎带主体，包含 content 与内部 corner。",
+      "content": "单行简短属性文字。",
+      "corner": "与缎带同色的折角，不属于公开 Semantic DOM。"
+    }
+  },
+  "count_contract": {
+    "zero": "count 为 0 时默认隐藏；showZero=true 才显示 0。",
+    "overflow": "默认 overflowCount=99；严格大于上限时显示‘上限+’，title 仍保留原始 count。",
+    "integer": "非零整数逐位滚动，并用 bdi 隔离双向数字。",
+    "non_integer": "浮点、负数、文本和 overflow 文本直接显示，不伪造逐位滚动。",
+    "react_node": "ReactNode 作为 custom indicator，并继续服从 offset。",
+    "cache": "显隐离场缓存 count、displayCount 与 dot，避免动画抖动。"
+  },
+  "dot_contract": {
+    "show": "dot=true 且 count 不为 0 时显示；count 为空可直接显示 dot。",
+    "hide": "count=0 时即使 dot=true 也隐藏。",
+    "meaning": "附着对象的可访问名称必须包含提醒含义。"
+  },
+  "size_and_position": {
+    "medium_height": 20,
+    "small_height": 14,
+    "dot_size": 6,
+    "status_size": 6,
+    "offset": "[x,y] 转换为负的逻辑行尾偏移和 margin-top。",
+    "standalone": "没有 children 时 indicator 回到相对定位并参与正常行内布局。",
+    "rtl": "使用 inset-inline-end 与逻辑 placement，不手写 left/right 反转。"
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json#/shared",
+    "default_count": "使用 danger 浅色 surface、border 与 danger_text，不使用随机深红色大块。",
+    "status": "状态正文使用中性文字，语义色只进入 6px 点和必要图形。",
+    "warning_danger": "Warning 与 Danger 使用不同色相和状态词。",
+    "category": "内容分类使用 data_palette.categorical 的稳定浅填充、边界和标记色；不随机分配深色。",
+    "module_radius": "../../design-system-contract.json#/shared/radius/medium",
+    "control_height": "../../design-system-contract.json#/platforms/web/control_height_px/standard"
+  },
+  "status_contract": {
+    "presets": {
+      "success": "正常、完成或可用",
+      "processing": "正在处理或持续同步",
+      "default": "未开始、中性或未知",
+      "error": "异常、失败或阻断",
+      "warning": "待确认、临期或风险"
+    },
+    "text": "用户需要判断含义时同时显示 text；不得只靠颜色。",
+    "processing_motion": "只让状态点描边扩散；reduced motion 下停止。",
+    "mixed_priority": "count/dot 与 status/color 共存时保留 count/dot，status/color 只负责着色。"
+  },
+  "title_contract": {
+    "default": "原始 string/number count 成为 title；overflow 后仍使用原始值。",
+    "custom": "显式字符串替换默认 title。",
+    "remove": "title=null 或 false 时不生成 title。",
+    "boundary": "title 不代替可见文字或交互控件的可访问名称。"
+  },
+  "ribbon_contract": {
+    "placement": "默认 end；start/end 随 LTR/RTL 逻辑方向换边。",
+    "structure": "root 内先放业务内容，再放 indicator；indicator 内含 content 与 corner。",
+    "content": "优先 2–6 个汉字或短英文，不遮挡业务主标题。",
+    "color": "只使用唯一 Design System 的主色、语义色或稳定分类色。"
+  },
+  "interaction_contract": {
+    "count_change": "整数变化按总 count 增减方向逐位滚动，不推动业务对象。",
+    "dot_toggle": "显隐保留对象位置，开关维护 aria-checked 并就近反馈。",
+    "clickable": "导航由 a 承担，命令由 button 承担；Badge 根不伪装为控件。",
+    "motion": "仅使用 opacity/transform，并提供 reduced-motion 降级。"
+  },
+  "accessibility": {
+    "color_only_forbidden": true,
+    "interactive_name": "button/link 名称同时说明对象动作和 Badge 含义。",
+    "live_update": "异步数量变化只由一个带对象上下文的 atomic status 播报，不播报孤立数字，也不为每个 Badge 建立 live region。",
+    "focus": "可操作入口保留可见焦点，纯展示 Badge 不增加伪焦点。",
+    "compact_label": "单行显示；不可预测长值必须提供键盘、指针和触控均可访问的完整值。"
+  },
+  "prototype_coverage": [
+    "count、0 hidden、showZero、ReactNode",
+    "99+、自定义 overflow、浮点、负数、文本",
+    "dot、medium、small、offset、RTL",
+    "五种 status 与稳定分类色",
+    "count/status、dot/status、color/count",
+    "数字变化、圆点显隐、button/link 入口",
+    "Ribbon start/end、自定义色、RTL 与 Semantic DOM"
+  ],
+  "generation_rules": {
+    "html_style": "默认与常用状态直接写为成行静态组件实物；JavaScript 只负责数字变化和圆点显隐。",
+    "forbidden": [
+      "空挂载壳",
+      "随机深色",
+      "第二套主题",
+      "外部资源",
+      "API 表",
+      "Token 调试器",
+      "事件日志控制台",
+      "用颜色单独表达状态",
+      "Badge 根伪装按钮"
+    ],
+    "self_contained": true
+  },
+  "acceptance": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "required_count_boundaries": [
+      0,
+      3.5,
+      -10,
+      9,
+      10,
+      11,
+      99,
+      100,
+      111
+    ],
+    "required_sizes": [
+      20,
+      14
+    ],
+    "required_statuses": [
+      "success",
+      "processing",
+      "default",
+      "error",
+      "warning"
+    ],
+    "required_ribbon_placements": [
+      "start",
+      "end"
+    ],
+    "must_have_zero_external_runtime": true,
+    "must_have_zero_console_error": true,
+    "must_have_zero_horizontal_page_overflow": true,
+    "visible_text_min_px": 12
+  },
+  "family": "data-display",
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100
+  },
+  "design_guidance": [
+    "数量变化使用一个带对象上下文的atomic status播报。",
+    "Badge单行显示，原始count通过title保留，长值不得推动主体。",
+    "链接和按钮名称同时说明动作与Badge含义，状态不只靠颜色。",
+    "processing与count动效在prefers-reduced-motion下停止。",
+    "数量变化用一个带对象上下文的 atomic status 播报。",
+    "Badge 单行显示，原始 count 通过 title 保留，长文本不推动主体。",
+    "链接和按钮名称同时说明动作与 Badge 含义，状态文字不只靠颜色。",
+    "processing 扩散和 count 变化动效在 prefers-reduced-motion 下停止。"
+  ]
+}

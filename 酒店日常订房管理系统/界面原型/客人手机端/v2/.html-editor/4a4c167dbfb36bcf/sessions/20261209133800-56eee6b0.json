@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209133800-56eee6b0",
+  "prototypeKey": "4a4c167dbfb36bcf",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/orders.html",
+  "sourceHash": "9ecd577eb9eced0fb91f2dc8b9fe0a88fa01ce1329512c6151402a488dbef0a5",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:orders",
+      "title": "我的订单",
+      "scope": "page:orders",
+      "selector": "[data-proto-scope^=\"page:orders\"]",
+      "key": "orders",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {},
+  "status": "active",
+  "createdAt": "2026-12-09T13:38:00.978Z",
+  "updatedAt": "2026-12-09T13:38:00.985Z",
+  "server": {
+    "pid": 28702,
+    "url": "http://127.0.0.1:56516/"
+  }
+}

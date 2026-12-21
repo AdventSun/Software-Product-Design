@@ -1,0 +1,18 @@
+{
+  "format": "protoWeb-review-manifest@1",
+  "prototypeId": "athletics-groups-group-v1",
+  "prototypeKey": "athletics-groups-group-v1-a566265e32",
+  "sourceHtml": "group.html",
+  "sessions": [
+    {
+      "sessionId": "20261210060116-a96eb650",
+      "status": "draft",
+      "createdAt": "2026-12-10T06:01:16.700Z",
+      "updatedAt": "2026-12-10T06:01:16.700Z",
+      "operationCount": 0
+    }
+  ],
+  "activeSessionId": "20261210060116-a96eb650",
+  "updatedAt": "2026-12-10T06:01:16.700Z",
+  "reviewToken": "408ee7e9eb5a37cbdcc39433cf57da3d417685cacccc420a"
+}

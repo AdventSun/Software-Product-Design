@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ant Design Web - Alert 警告提示范式</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-text: #2F64D8;
+      --solid-action-text: #FFFFFF;
+      --success: #12A06A;
+      --success-bg: #F0FBF6;
+      --success-border: #B8ECD6;
+      --info: #376FE6;
+      --info-bg: #F3F7FF;
+      --info-border: #C9D8FF;
+      --warning: #F2A51A;
+      --warning-text: #A15C00;
+      --warning-bg: #FFF8E8;
+      --warning-border: #F4D995;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-bg: #FFF2F3;
+      --danger-border: #F5C2C9;
+      --text-strong: #172033;
+      --text: #2B3447;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --sunken: #F2F5F9;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --radius-control: 4px;
+      --radius-module: 6px;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; margin: 0; }
+    body {
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    h1, h2, h3, p { margin: 0; }
+    button, a { font: inherit; }
+    button { color: inherit; }
+    [hidden] { display: none !important; }
+
+    .icon-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .page { width: min(1240px, calc(100% - 40px)); margin: 24px auto 48px; }
+    .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .page-header h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { margin-top: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .version { flex: none; color: var(--text-supporting); font-size: 12px; }
+    .section { margin-top: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--surface); }
+    .section-header { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .section-header h2 { font-size: 14px; line-height: 22px; font-weight: 600; }
+    .section-header p { color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: right; }
+    .specimens { padding: 12px 14px; }
+    .specimen-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; gap: 12px; padding: 10px 0; }
+    .specimen-row + .specimen-row { border-top: 1px solid var(--divider); }
+    .row-label { padding-top: 6px; color: var(--text-secondary); font-size: 12px; }
+    .two-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .stack { display: grid; gap: 8px; min-width: 0; }
+
+    .ant-alert {
+      --status: var(--info);
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      padding: 7px 12px;
+      border: 1px solid var(--info-border);
+      border-radius: var(--radius-control);
+      background: var(--info-bg);
+      color: var(--text);
+    }
+    .ant-alert-success { --status: var(--success); border-color: var(--success-border); background: var(--success-bg); }
+    .ant-alert-info { --status: var(--info); border-color: var(--info-border); background: var(--info-bg); }
+    .ant-alert-warning { --status: var(--warning); border-color: var(--warning-border); background: var(--warning-bg); }
+    .ant-alert-error { --status: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+    .ant-alert-filled { border-color: transparent; }
+    .ant-alert-with-description { align-items: flex-start; padding: 12px 16px; }
+    .ant-alert-banner { border: 0; border-radius: 0; }
+    .ant-alert-icon { width: 16px; height: 16px; flex: none; margin-inline-end: 8px; color: var(--status); }
+    .ant-alert-with-description .ant-alert-icon { width: 20px; height: 20px; margin-top: 1px; margin-inline-end: 10px; }
+    .ant-alert-icon svg { display: block; width: 100%; height: 100%; }
+    .ant-alert-section { min-width: 0; flex: 1; }
+    .ant-alert-title { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+    .ant-alert-with-description .ant-alert-title { font-weight: 600; }
+    .ant-alert-description { margin-top: 2px; color: var(--text-secondary); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+    .ant-alert-actions { display: flex; flex: none; align-items: center; gap: 8px; margin-inline-start: 12px; }
+    .ant-alert-actions-below { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .ant-alert-close {
+      display: inline-grid;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      place-items: center;
+      margin: -1px -4px -1px 8px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: var(--text-supporting);
+      cursor: pointer;
+    }
+    .ant-alert-close:hover { color: var(--text); background: var(--sunken); }
+    .ant-alert-close svg { width: 14px; height: 14px; }
+    .ant-alert.is-leaving { max-height: 0 !important; margin: 0 !important; padding-block: 0 !important; border-width: 0 !important; opacity: 0; }
+    .closable-wrap { display: grid; min-height: 68px; align-content: start; }
+
+    .ant-btn {
+      display: inline-flex;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--text);
+      line-height: 30px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .ant-btn:hover { border-color: var(--control-border-hover); color: var(--primary-hover); }
+    .ant-btn:active { border-color: var(--primary-active); color: var(--primary-active); }
+    .ant-btn-primary { border-color: var(--primary); background: var(--primary); color: var(--solid-action-text); }
+    .ant-btn-primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); color: var(--solid-action-text); }
+    .ant-btn-primary:active { border-color: var(--primary-active); background: var(--primary-active); color: var(--solid-action-text); }
+    .ant-btn-link { min-height: 24px; display: inline-flex; align-items: center; padding: 0; border: 0; background: transparent; color: var(--primary-text); line-height: 22px; }
+    .ant-btn-link:hover { color: var(--primary-hover); }
+    .ant-btn-sm { height: 28px; padding-inline: 10px; line-height: 26px; }
+    .ant-btn, .ant-alert-close, .expand-link, .feedback { position: relative; }
+    .ant-btn:focus-visible, .ant-alert-close:focus-visible, .expand-link:focus-visible, .feedback:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    .banner-group { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); }
+    .banner-group .ant-alert + .ant-alert { box-shadow: inset 0 1px 0 var(--divider); }
+    .expand-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .expand-text.is-expanded { display: block; }
+    .expand-link { min-height: 24px; display: inline-flex; align-items: center; margin-top: 4px; padding: 0; border: 0; background: transparent; color: var(--primary-text); cursor: pointer; }
+    .error-demo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+    .feedback { min-height: 20px; margin-top: 8px; color: var(--text-secondary); font-size: 12px; }
+    .semantic-note { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .semantic-note code { padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--sunken); color: var(--text-secondary); font: 12px/18px ui-monospace, Consolas, monospace; }
+    .boundary-note { padding: 10px 14px; border-top: 1px solid var(--divider); color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .boundary-note strong { color: var(--text); }
+
+    @media (max-width: 760px) {
+      .page { width: calc(100% - 24px); margin-top: 12px; }
+      .page-header, .section-header { align-items: flex-start; }
+      .section-header { display: block; }
+      .section-header p { margin-top: 2px; text-align: left; }
+      .specimen-row { grid-template-columns: 1fr; gap: 4px; }
+      .row-label { padding-top: 0; }
+      .two-up { grid-template-columns: 1fr; }
+      .ant-alert-actions { margin-inline-start: 8px; }
+      .error-demo { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .ant-alert { transition: max-height .18s ease, opacity .18s ease, padding .18s ease, margin .18s ease, border-width .18s ease; }
+    }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+  <svg class="icon-symbols" aria-hidden="true">
+    <symbol id="icon-success" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12 2.6 2.6L16.4 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-warning" viewBox="0 0 24 24"><path d="M10.4 4.2 3.1 17a2 2 0 0 0 1.7 3h14.4a2 2 0 0 0 1.7-3L13.6 4.2a1.8 1.8 0 0 0-3.2 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <main class="page" data-ant-component="Alert" data-component="alert" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="feedback-state-board" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-alert-paradigm>
+    <header class="page-header">
+      <div>
+        <h1>Alert 警告提示</h1>
+        <p>用于页面或模块内持续可见的反馈；默认不自动消失。</p>
+      </div>
+      <span class="version">Ant Design 6.6.1 · Web D</span>
+    </header>
+
+    <section class="section" aria-labelledby="status-title">
+      <header class="section-header">
+        <h2 id="status-title">状态类型</h2>
+        <p>文字与图标共同表达状态，不只依赖颜色</p>
+      </header>
+      <div class="specimens">
+        <div class="specimen-row">
+          <span class="row-label">Success 成功</span>
+          <div data-ant-component="Alert" class="ant-alert ant-alert-success" role="status" data-alert-root data-status="success">
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-success"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">配置已保存并同步到当前项目</div></div>
+          </div>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">Info 信息</span>
+          <div data-ant-component="Alert" class="ant-alert ant-alert-info" role="status" data-alert-root data-status="info">
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-info"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">数据正在后台更新，当前页面仍可继续操作</div></div>
+          </div>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">Warning 警告</span>
+          <div data-ant-component="Alert" class="ant-alert ant-alert-warning" role="status" data-alert-root data-status="warning">
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-warning"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">有 3 项数据缺少负责人，请在提交前补充</div></div>
+          </div>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">Error 错误</span>
+          <div data-ant-component="Alert" class="ant-alert ant-alert-error" role="alert" data-alert-root data-status="error">
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-error"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">文件解析失败，请检查格式后重新上传</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="variant-title">
+      <header class="section-header">
+        <h2 id="variant-title">内容与样式</h2>
+        <p>Outlined 为默认；Filled 仅移除可见边框</p>
+      </header>
+      <div class="specimens">
+        <div class="specimen-row">
+          <span class="row-label">标题与描述</span>
+          <div class="two-up">
+            <div data-ant-component="Alert" class="ant-alert ant-alert-info ant-alert-with-description" role="status" data-alert-root data-status="info">
+              <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-info"/></svg></span>
+              <div class="ant-alert-section" data-semantic="section">
+                <div class="ant-alert-title" data-semantic="title">本次导入包含 128 条记录</div>
+                <div class="ant-alert-description" data-semantic="description">系统将自动跳过重复数据，导入完成后可查看处理明细。</div>
+              </div>
+            </div>
+            <div data-ant-component="Alert" class="ant-alert ant-alert-warning ant-alert-with-description" role="status" data-alert-root data-status="warning">
+              <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-warning"/></svg></span>
+              <div class="ant-alert-section" data-semantic="section">
+                <div class="ant-alert-title" data-semantic="title">额度接近上限</div>
+                <div class="ant-alert-description" data-semantic="description">当前已使用 92%，达到上限后新任务将进入等待队列。</div>
+              </div>
+            </div>
+            <div data-ant-component="Alert" class="ant-alert ant-alert-success ant-alert-with-description" role="status" data-alert-root data-status="success">
+              <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-success"/></svg></span>
+              <div class="ant-alert-section" data-semantic="section">
+                <div class="ant-alert-title" data-semantic="title">批量任务已创建</div>
+                <div class="ant-alert-description" data-semantic="description">共创建 24 项任务，可在执行记录中查看实时进度。</div>
+              </div>
+            </div>
+            <div data-ant-component="Alert" class="ant-alert ant-alert-error ant-alert-with-description" role="alert" data-alert-root data-status="error">
+              <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-error"/></svg></span>
+              <div class="ant-alert-section" data-semantic="section">
+                <div class="ant-alert-title" data-semantic="title">导入任务未完成</div>
+                <div class="ant-alert-description" data-semantic="description">模板中有 4 个字段无法识别，请修正后重新上传。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">Filled</span>
+          <div class="two-up">
+            <div data-ant-component="Alert" class="ant-alert ant-alert-success ant-alert-filled" role="status" data-alert-root data-status="success">
+              <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-success"/></svg></span>
+              <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">审批流程已完成</div></div>
+            </div>
+            <div data-ant-component="Alert" class="ant-alert ant-alert-error ant-alert-filled" role="alert" data-alert-root data-status="error">
+              <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-error"/></svg></span>
+              <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">服务暂时不可用</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">默认无图标</span>
+          <div data-ant-component="Alert" class="ant-alert ant-alert-info" role="status" data-alert-root data-status="info" data-no-icon>
+            <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">普通 Alert 默认不显示图标，Banner 默认显示图标。</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="interaction-title">
+      <header class="section-header">
+        <h2 id="interaction-title">操作与关闭</h2>
+        <p>单行操作放右侧；多行操作跟随内容</p>
+      </header>
+      <div class="specimens">
+        <div class="specimen-row">
+          <span class="row-label">单行操作</span>
+          <div>
+            <div data-ant-component="Alert" class="ant-alert ant-alert-success" role="status" data-alert-root data-status="success">
+              <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-success"/></svg></span>
+              <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">已从列表中移除 2 项记录</div></div>
+              <div class="ant-alert-actions" data-semantic="actions"><button data-ant-component="Button" class="ant-btn ant-btn-link" type="button" data-action="undo">撤销</button></div>
+            </div>
+            <p class="feedback" data-feedback="undo" aria-live="polite">&nbsp;</p>
+          </div>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">多行操作</span>
+          <div data-ant-component="Alert" class="ant-alert ant-alert-error ant-alert-with-description" role="alert" data-alert-root data-status="error">
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-error"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section">
+              <div class="ant-alert-title" data-semantic="title">部分数据同步失败</div>
+              <div class="ant-alert-description" data-semantic="description">共有 6 条记录未通过校验，请先查看原因，再决定是否重新同步。</div>
+              <div class="ant-alert-actions-below" data-semantic="actions">
+                <button data-ant-component="Button" class="ant-btn ant-btn-primary ant-btn-sm" type="button" data-action="retry">重新同步</button>
+                <button data-ant-component="Button" class="ant-btn ant-btn-link" type="button" data-action="detail">查看原因</button>
+              </div>
+            </div>
+          </div>
+          <p class="feedback" data-feedback="multi" aria-live="polite">&nbsp;</p>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">可关闭</span>
+          <div>
+            <div class="closable-wrap" data-close-wrap>
+              <div data-ant-component="Alert" class="ant-alert ant-alert-warning ant-alert-with-description" role="status" data-alert-root data-status="warning" data-closable>
+                <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-warning"/></svg></span>
+                <div class="ant-alert-section" data-semantic="section">
+                  <div class="ant-alert-title" data-semantic="title">库存数据可能已变化</div>
+                  <div class="ant-alert-description" data-semantic="description">关闭后仍可在操作记录中查看本次提醒。</div>
+                </div>
+                <button class="ant-alert-close" type="button" aria-label="关闭库存提醒" data-semantic="close" data-close-alert><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+              </div>
+            </div>
+            <div class="ant-alert-actions-below"><button data-ant-component="Button" class="ant-btn" type="button" data-reset-alert>重新显示</button></div>
+            <p class="feedback" data-feedback="close" aria-live="polite">&nbsp;</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="banner-title">
+      <header class="section-header">
+        <h2 id="banner-title">Banner 顶部公告</h2>
+        <p>零边框、零圆角；默认 Warning 并显示图标</p>
+      </header>
+      <div class="specimens">
+        <div class="banner-group">
+          <div data-ant-component="Alert" class="ant-alert ant-alert-warning ant-alert-banner" role="status" data-alert-root data-status="warning" data-banner>
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-warning"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">系统将于今晚 22:00 至 23:00 进行维护，请及时保存。</div></div>
+          </div>
+          <div data-ant-component="Alert" class="ant-alert ant-alert-info ant-alert-banner" role="status" data-alert-root data-status="info" data-banner>
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-info"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">新版本已发布，可在更新记录中查看本次变更。</div></div>
+          </div>
+          <div data-ant-component="Alert" class="ant-alert ant-alert-error ant-alert-banner" role="alert" data-alert-root data-status="error" data-banner>
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-error"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">实时连接已中断，部分数据可能延迟更新。</div></div>
+            <div class="ant-alert-actions" data-semantic="actions"><button data-ant-component="Button" class="ant-btn ant-btn-link" type="button" data-action="reconnect">重新连接</button></div>
+          </div>
+        </div>
+        <p class="feedback" data-feedback="banner" aria-live="polite">&nbsp;</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="edge-title">
+      <header class="section-header">
+        <h2 id="edge-title">长内容与异常兜底</h2>
+        <p>超过两行可折叠；渲染异常由 ErrorBoundary 转为 Error Alert</p>
+      </header>
+      <div class="specimens">
+        <div class="specimen-row">
+          <span class="row-label">长内容</span>
+            <div data-ant-component="Alert" class="ant-alert ant-alert-info ant-alert-with-description" role="status" data-alert-root data-status="info">
+            <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-info"/></svg></span>
+            <div class="ant-alert-section" data-semantic="section">
+              <div class="ant-alert-title" data-semantic="title">本次规则调整将影响多个流程</div>
+              <div class="ant-alert-description expand-text" data-semantic="description" data-expand-text>调整生效后，新建任务将使用最新校验规则；已有任务仍按原规则执行。涉及跨区域协作的任务需要重新确认负责人，自动触发的任务将在下一执行周期加载新配置。建议先在测试项目中验证，再应用到全部项目。</div>
+              <button data-ant-component="Button" class="expand-link" type="button" aria-expanded="false" data-expand-button>展开</button>
+            </div>
+          </div>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">ErrorBoundary</span>
+          <div class="error-demo">
+            <div data-error-host>
+              <div data-ant-component="Alert" class="ant-alert ant-alert-success" role="status" data-alert-root data-status="success">
+                <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-success"/></svg></span>
+                <div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">订单摘要组件运行正常</div></div>
+              </div>
+            </div>
+            <div class="ant-alert-actions"><button data-ant-component="Button" class="ant-btn" type="button" data-trigger-error>模拟渲染异常</button><button data-ant-component="Button" class="ant-btn" type="button" data-reset-error hidden>重置</button></div>
+          </div>
+        </div>
+        <div class="specimen-row">
+          <span class="row-label">Semantic DOM</span>
+          <div>
+            <div data-ant-component="Alert" class="ant-alert ant-alert-info ant-alert-with-description" role="status" data-alert-root data-status="info" data-semantic="root" data-semantic-example>
+              <span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-info"/></svg></span>
+              <div class="ant-alert-section" data-semantic="section">
+                <div class="ant-alert-title" data-semantic="title">结构稳定，样式按语义节点扩展</div>
+                <div class="ant-alert-description" data-semantic="description">业务样式只作用于公开节点，不依赖临时内部结构。</div>
+              </div>
+              <div class="ant-alert-actions" data-semantic="actions"><a data-ant-component="Button" class="ant-btn ant-btn-link" href="#usage-boundary">了解边界</a></div>
+              <button class="ant-alert-close" type="button" aria-label="关闭结构示例" data-semantic="close" data-close-semantic><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+            </div>
+            <div class="semantic-note" aria-label="Alert 七个语义节点"><code>root</code><code>icon</code><code>section</code><code>title</code><code>description</code><code>actions</code><code>close</code></div>
+            <p class="feedback" data-feedback="semantic" tabindex="-1" aria-live="polite">&nbsp;</p>
+          </div>
+        </div>
+      </div>
+      <p class="boundary-note" id="usage-boundary"><strong>选用边界：</strong>持续展示使用 Alert；短暂操作反馈使用 Message；需要保留在页面外的异步通知使用 Notification；需要用户确认时使用 Modal 或 Popconfirm。</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var feedback = function (name, text) {
+        var node = document.querySelector('[data-feedback="' + name + '"]');
+        if (node) node.textContent = text;
+      };
+
+      document.querySelectorAll('[data-action]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var action = button.getAttribute('data-action');
+          var labels = {
+            undo: '已撤销移除操作',
+            retry: '已开始重新同步',
+            detail: '已打开失败原因',
+            reconnect: '正在重新连接'
+          };
+          var target = action === 'undo' ? 'undo' : (action === 'reconnect' ? 'banner' : 'multi');
+          feedback(target, labels[action] || '操作已执行');
+          button.setAttribute('data-activated', 'true');
+        });
+      });
+
+      var closeWrap = document.querySelector('[data-close-wrap]');
+      var closeTimer = null;
+      var closeTemplate = closeWrap.innerHTML;
+      var bindClose = function () {
+        var button = closeWrap.querySelector('[data-close-alert]');
+        if (!button) return;
+        button.addEventListener('click', function () {
+          var alert = button.closest('[data-closable]');
+          feedback('close', '正在关闭库存提醒…');
+          button.disabled = true;
+          alert.classList.add('is-leaving');
+          var finishClose = function () {
+            closeTimer = null;
+            alert.remove();
+            feedback('close', '库存提醒已关闭，可重新显示。');
+            document.querySelector('[data-reset-alert]').focus();
+          };
+          var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reducedMotion) {
+            finishClose();
+          } else {
+            closeTimer = window.setTimeout(finishClose, 180);
+          }
+        });
+      };
+      bindClose();
+      document.querySelector('[data-reset-alert]').addEventListener('click', function () {
+        if (closeTimer) {
+          window.clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+        closeWrap.innerHTML = closeTemplate;
+        feedback('close', '\u00a0');
+        bindClose();
+        requestAnimationFrame(function () { closeWrap.querySelector('[data-close-alert]')?.focus(); });
+      });
+
+      var expandButton = document.querySelector('[data-expand-button]');
+      var expandText = document.querySelector('[data-expand-text]');
+      expandButton.addEventListener('click', function () {
+        var expanded = expandButton.getAttribute('aria-expanded') === 'true';
+        expandButton.setAttribute('aria-expanded', String(!expanded));
+        expandButton.textContent = expanded ? '展开' : '收起';
+        expandText.classList.toggle('is-expanded', !expanded);
+      });
+
+      var errorHost = document.querySelector('[data-error-host]');
+      var healthy = errorHost.innerHTML;
+      var trigger = document.querySelector('[data-trigger-error]');
+      var reset = document.querySelector('[data-reset-error]');
+      trigger.addEventListener('click', function () {
+        errorHost.innerHTML = '<div data-ant-component="Alert" class="ant-alert ant-alert-error ant-alert-with-description" role="alert" data-alert-root data-status="error"><span class="ant-alert-icon" data-semantic="icon" aria-hidden="true"><svg><use href="#icon-error"></use></svg></span><div class="ant-alert-section" data-semantic="section"><div class="ant-alert-title" data-semantic="title">摘要区域渲染失败</div><div class="ant-alert-description" data-semantic="description">局部内容已隔离，选择重置后可再次尝试。</div></div></div>';
+        trigger.hidden = true;
+        reset.hidden = false;
+        reset.focus();
+      });
+      reset.addEventListener('click', function () {
+        errorHost.innerHTML = healthy;
+        trigger.hidden = false;
+        reset.hidden = true;
+        trigger.focus();
+      });
+
+      if (window.location.hash === '#error') trigger.click();
+
+      document.querySelectorAll('[data-close-semantic]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var root = button.closest('[data-semantic-example]');
+          if (root) {
+            root.remove();
+            feedback('semantic', '结构示例已关闭；七个语义节点名称仍保留在下方。');
+            document.querySelector('[data-feedback="semantic"]').focus();
+          }
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>

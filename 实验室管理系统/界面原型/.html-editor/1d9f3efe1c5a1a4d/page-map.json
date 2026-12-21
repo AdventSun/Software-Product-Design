@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "3ba668d90d555c493ff8443664b56837bba92cecdeafee0a0fe0251e01864052",
+  "platform": "web",
+  "source": "agent",
+  "createdAt": "2026-12-09T14:26:36.060Z",
+  "pages": [
+    {
+      "id": "page:tasks",
+      "key": "tasks",
+      "title": "我的任务",
+      "scope": "page:tasks",
+      "selector": "[data-page-scope=\"tasks\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "研发协作",
+      "rootSelector": "[data-page-scope=\"tasks\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:tasks-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:tasks",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:tasks-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:tasks",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    }
+  ]
+}

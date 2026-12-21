@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.infinite-scroll",
+  "canonical_id": "infinite-scroll",
+  "name": "InfiniteScroll 无限滚动",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./infinite-scroll.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["idle", "loading", "failed", "retrying", "complete", "hidden"],
+  "purpose": "在列表接近滚动底部时异步加载下一批，并处理并发锁、失败重试和无更多数据。",
+  "choose_when": ["连续内容适合上滑逐批加载。"],
+  "avoid_when": ["需要明确页码时使用分页页面组合。", "下拉更新当前数据时使用PullToRefresh。"],
+  "ownership": {
+    "observer": "负责滚动父级、可见性、threshold和触发检查。",
+    "loader": "负责loadMore锁、失败与retry。",
+    "host": "负责列表数据、hasMore和真实Promise。"
+  },
+  "anatomy": {
+    "root": "列表底部触发器。",
+    "content": "加载、失败或完成提示。",
+    "loading": "DotLoading与文字。",
+    "retry": "失败重试操作。"
+  },
+  "props": {
+    "hasMore": {"type": "boolean", "required": true},
+    "loadMore": {"type": "(isRetry: boolean) => Promise<void>", "required": true},
+    "threshold": {"type": "number", "default": 250},
+    "children": {"type": "ReactNode | ((hasMore, failed, retry) => ReactNode)", "default": "status content"}
+  },
+  "value_model": {
+    "trigger": "组件可见且进入threshold范围时调用。",
+    "lock": "Promise未结束前不重复触发。",
+    "retry": "失败后retry以isRetry=true再次调用。",
+    "visibility": "offsetParent为空时不请求，重新显示后需要重新检查。",
+    "search": "条件变化后重置列表、hasMore和错误状态。"
+  },
+  "states": {
+    "idle": "未进入阈值。",
+    "loading": "正在等待Promise。",
+    "failed": "显示失败和重试。",
+    "retrying": "重试中。",
+    "complete": "hasMore为false。",
+    "hidden": "不可见时不调用。"
+  },
+  "interaction": {
+    "automatic": "滚动触底自动加载。",
+    "retry": "44px按钮重试。",
+    "demo": "展板命令模拟触底并验证Promise锁。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "提示位于列表底部，复用宿主滚动区，不创建第二个页面滚动区。"
+  },
+  "accessibility": {
+    "status": "加载和结果使用live region。",
+    "retry": "重试按钮具有明确名称和44px热区。",
+    "busy": "列表容器同步aria-busy。",
+    "motion": "DotLoading遵循reduced-motion。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "primary": "#376FE6",
+    "danger": "#B42318",
+    "surface": "#FFFFFF",
+    "padding_px": 18
+  },
+  "specimen_groups": [
+    {"id": "state", "purpose": "idle、loading、failed、retrying和complete"},
+    {"id": "promise", "purpose": "真实Promise与并发锁"},
+    {"id": "visibility", "purpose": "隐藏与重新显示检查"},
+    {"id": "boundary", "purpose": "搜索重置、threshold和自定义内容"}
+  ],
+  "required_variants": ["retry", "promise-lock", "hidden-panel", "visible-again", "search-reset", "threshold", "custom-content"],
+  "required_states": ["idle", "loading", "failed", "retrying", "complete", "hidden"],
+  "interaction_entry_points": [
+    {"id": "load", "selector": "button[data-interaction=infinite-load]", "result": "模拟触底并锁定请求"},
+    {"id": "retry", "selector": "button[data-interaction=infinite-retry]", "result": "失败后以isRetry=true重试"},
+    {"id": "show", "selector": "button[data-interaction=infinite-show]", "result": "重新显示后执行可见性检查"},
+    {"id": "search", "selector": "button[data-interaction=infinite-search]", "result": "条件变化后重置并加载"}
+  ],
+  "boundary_cases": ["loadMore必须返回并等待Promise", "加载中不重复", "hidden不触发", "hasMore=false不触发", "失败保留重试", "Tabs隐藏转显示后重新检查"],
+  "json_to_html_coverage": [
+    {"capability_id": "idle", "json_path": "$.states.idle", "specimen_id": "idle", "dom_selector": "[data-state=idle]", "browser_assertion": "阈值外保持空闲"},
+    {"capability_id": "loading", "json_path": "$.states.loading", "specimen_id": "loading", "dom_selector": "[data-state=loading]", "browser_assertion": "加载文字和DotLoading可见"},
+    {"capability_id": "retry", "json_path": "$.value_model.retry", "specimen_id": "failed", "dom_selector": "button[data-interaction=infinite-retry]", "browser_assertion": "失败后可重试"},
+    {"capability_id": "retrying", "json_path": "$.states.retrying", "specimen_id": "retrying", "dom_selector": "[data-state=retrying]", "browser_assertion": "重试中锁定按钮"},
+    {"capability_id": "complete", "json_path": "$.states.complete", "specimen_id": "complete", "dom_selector": "[data-state=complete]", "browser_assertion": "hasMore=false显示结束"},
+    {"capability_id": "promise-lock", "json_path": "$.value_model.lock", "specimen_id": "promise-lock", "dom_selector": "[data-variant=promise-lock]", "browser_assertion": "连续触发只执行一次请求"},
+    {"capability_id": "hidden-panel", "json_path": "$.value_model.visibility", "specimen_id": "hidden", "dom_selector": "[data-state=hidden]", "browser_assertion": "隐藏组件不请求"},
+    {"capability_id": "visible-again", "json_path": "$.value_model.visibility", "specimen_id": "visible-again", "dom_selector": "[data-variant=visible-again]", "browser_assertion": "重新显示后执行检查"},
+    {"capability_id": "search-reset", "json_path": "$.value_model.search", "specimen_id": "search-reset", "dom_selector": "[data-variant=search-reset]", "browser_assertion": "条件变化重置列表并加载"},
+    {"capability_id": "threshold", "json_path": "$.props.threshold", "specimen_id": "threshold", "dom_selector": "[data-variant=threshold]", "browser_assertion": "进入250px阈值触发"},
+    {"capability_id": "custom-content", "json_path": "$.props.children", "specimen_id": "custom-content", "dom_selector": "[data-variant=custom-content]", "browser_assertion": "自定义内容仍表达加载与完成"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=infinite-scroll]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=infinite-root]", "[data-component-anatomy=content]", "[data-component-anatomy=loading]", "[data-component-anatomy=retry]"],
+    "state_selectors": ["[data-state=idle]", "[data-state=loading]", "[data-state=failed]", "[data-state=retrying]", "[data-state=complete]", "[data-state=hidden]"],
+    "interaction_selectors": ["button[data-interaction=infinite-load]", "button[data-interaction=infinite-retry]", "button[data-interaction=infinite-show]", "button[data-interaction=infinite-search]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.load-command"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 11,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 2, "844x390": 3, "1440x900": 5},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=infinite-root]", "minimum": 11},
+      {"selector": "[data-component-anatomy=content]", "minimum": 11}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.infinite-scroll", "mobile.dot-loading", "mobile.button", "mobile.list", "mobile.search-bar", "mobile.tabs"],
+  "audit_components": ["infinite-scroll", "dot-loading", "button", "list", "search-bar", "tabs"],
+  "acceptance": [
+    "加载、失败、重试、完成、隐藏和重新显示均由真实InfiniteScroll实物呈现。",
+    "真实Promise锁避免并发请求。",
+    "组件复用宿主滚动父级，不创建第二个页面滚动区。",
+    "live、aria-busy和恢复路径完整。"
+  ]
+}

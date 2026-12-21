@@ -1,0 +1,518 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.form",
+  "canonical_id": "form",
+  "name": "Form 表单",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./form.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "purpose": "组织移动端字段值域、分组、验证、重置与提交流程，并把字段状态和可访问反馈交给 Form.Item 宿主呈现。",
+  "choose_when": [
+    "需要把多个输入字段注册到同一个值域并统一验证、提交或重置时",
+    "需要按 Header 分组组织连续字段，并在失败时保留字段错误和定位入口时"
+  ],
+  "avoid_when": [
+    "只有单个不需要校验或提交关系的输入时直接使用 Input",
+    "需要选择器、日期、开关或多行文本时，不把未验证控件伪装成 Form 能力",
+    "需要页面级导航或确认浮层时，不用 Form 代替 NavBar、Dialog 等组件"
+  ],
+  "ownership": {
+    "form_owns": [
+      "字段注册、值域读取和更新",
+      "Form.Item 的规则校验、错误状态、touched 状态和依赖关系",
+      "initialValues、onValuesChange、onFieldsChange、onFinish、onFinishFailed",
+      "resetFields、validateFields、submit 等 FormInstance 操作"
+    ],
+    "item_owns": [
+      "永久 label、required 外观、help/error 关系和字段布局",
+      "name、rules、initialValue、hidden、disabled、preserve、normalize、trigger 等字段配置",
+      "通过 valuePropName、getValueProps、getValueFromEvent 适配子控件值绑定"
+    ],
+    "child_owns": [
+      "Input 负责原生单行输入、焦点、清除、输入法和数字失焦夹取",
+      "Button 负责原生操作语义、disabled、loading 和异步防重复"
+    ]
+  },
+  "anatomy": {
+    "form_root": "Form 根节点，承载 name、layout、mode、validateTrigger、onFinish 和 footer 等表单级语义。",
+    "header_group": "Header 分组标题；Form 按 Header 将连续 Form.Item 组织为字段组。",
+    "form_item": "Form.Item 字段宿主，连接 name、label、rules、help/error 与唯一有效控件子节点。",
+    "field_control": "带 name 的 Item 向单个子控件注入 value 与 onChange；子控件不再设置 defaultValue。",
+    "footer": "独立于字段组的操作区，承载 reset 与 submit Button 及提交结果。"
+  },
+  "props": {
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "hasFeedback": {
+      "type": "boolean",
+      "default": true
+    },
+    "layout": {
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical"
+    },
+    "mode": {
+      "type": "enum",
+      "values": [
+        "default",
+        "card"
+      ],
+      "default": "default"
+    },
+    "preserve": {
+      "type": "boolean",
+      "default": true
+    },
+    "requiredMarkStyle": {
+      "type": "enum",
+      "values": [
+        "asterisk",
+        "text-required",
+        "text-optional",
+        "none"
+      ],
+      "default": "asterisk"
+    },
+    "validateTrigger": {
+      "type": "string_or_array",
+      "default": "onChange"
+    },
+    "footer": {
+      "type": "node",
+      "default": null
+    },
+    "form": {
+      "type": "FormInstance",
+      "default": "内部实例"
+    },
+    "initialValues": {
+      "type": "record",
+      "default": {}
+    },
+    "name": {
+      "type": "string",
+      "default": null
+    },
+    "onFieldsChange": {
+      "type": "function",
+      "default": null
+    },
+    "onValuesChange": {
+      "type": "function",
+      "default": null
+    },
+    "onFinish": {
+      "type": "function",
+      "default": null
+    },
+    "onFinishFailed": {
+      "type": "function",
+      "default": null
+    },
+    "validateMessages": {
+      "type": "record",
+      "default": null
+    }
+  },
+  "form_item_props": {
+    "name": "NamePath",
+    "label": "ReactNode",
+    "rules": "Rule[]",
+    "required": "boolean，仅控制视觉必填标记",
+    "help": "ReactNode",
+    "hidden": "boolean",
+    "disabled": "boolean",
+    "initialValue": "unknown",
+    "layout": "vertical | horizontal",
+    "normalize": "(value, prevValue, allValues) => value，同步函数",
+    "noStyle": "boolean",
+    "preserve": "boolean",
+    "dependencies": "NamePath[]",
+    "shouldUpdate": "boolean | (prev, current) => boolean，不与 dependencies 同时使用",
+    "trigger": "string",
+    "validateFirst": "boolean | parallel",
+    "validateTrigger": "string | string[]",
+    "valuePropName": "string",
+    "getValueProps": "(value) => object",
+    "getValueFromEvent": "(...args) => value"
+  },
+  "form_instance": [
+    "getFieldValue(name)",
+    "getFieldsValue(nameList?)",
+    "setFieldValue(name, value)",
+    "setFieldsValue(values)",
+    "setFields(fields)",
+    "getFieldError(name)",
+    "getFieldsError(nameList?)",
+    "isFieldTouched(name)",
+    "isFieldsTouched(nameList?, allTouched?)",
+    "resetFields(nameList?)",
+    "validateFields(nameList?, options?)",
+    "submit()"
+  ],
+  "value_binding_priority": [
+    "Form.initialValues 优先于 Form.Item.initialValue；同一字段不重复定义初始值",
+    "带 name 的 Form.Item 由 Form 注入 value 与 onChange；子控件不得再使用 defaultValue",
+    "需要非 value/onChange 协议时，使用 valuePropName、getValueProps 或 getValueFromEvent",
+    "normalize 只接受同步转换；异步转换不属于 Form.Item normalize"
+  ],
+  "value_model": {
+    "store": "以NamePath为键的字段值对象",
+    "initialization": "Form.initialValues优先于Item.initialValue",
+    "controlled_item": "带name的Item注入value与trigger，defaultValue不参与该字段取值",
+    "preserve": {
+      "type": "boolean",
+      "default": true
+    },
+    "normalize": "同步执行control到store转换",
+    "submit_payload": "onFinish接收当前校验通过的values"
+  },
+  "validation_submission": {
+    "required": "required 只控制外观，真实必填必须在 rules 中声明",
+    "triggers": "默认 validateTrigger=onChange；Item 可覆盖为单个或多个触发事件",
+    "success": "校验通过后调用 onFinish(values)，保留可再次提交能力并由宿主播报结果",
+    "failure": "校验失败调用 onFinishFailed({values, errorFields, outOfDate})；字段保留错误，宿主提供可聚焦摘要和定位入口",
+    "summary": "多字段错误时摘要本身可聚焦，并为每个错误字段提供定位链接；不以 Toast 替代字段错误",
+    "reset": "resetFields 恢复 Form.initialValues，并清除错误和 touched 状态"
+  },
+  "states": {
+    "default": "垂直连续字段组，无单项卡片化容器。",
+    "focused": "当前 Input 使用主色边界和唯一柔和焦点环。",
+    "filled": "字段值由 Form 值域保持，提交和 onValuesChange 可读取。",
+    "touched": "触发过编辑或验证的字段保留其状态，不因摘要出现而丢失。",
+    "read_only": "字段保留原生readOnly，可聚焦复制但不可编辑，并与disabled外观和语义区分。",
+    "disabled": "Form 或 Item disabled 时使用原生 disabled，字段不可聚焦、不可操作。",
+    "loading": "提交 Button 显示短暂 loading，Form 忽略重复提交并保持按钮宽度稳定。",
+    "success": "提交成功后在同一操作区通过 aria-live 呈现成功结果。",
+    "error": "字段呈现错误文本和 aria-invalid，摘要可聚焦并可定位首个错误字段。",
+    "empty": "值为空时根据 rules 生成字段错误；不以 placeholder 代替 label。"
+  },
+  "interaction": {
+    "change": "每次字段值变更更新 Form 值域并触发 onValuesChange(changedValues, allValues)。",
+    "submit": "原生 submit 或 form.submit() 先验证，成功进入 onFinish，失败进入 onFinishFailed。",
+    "reset": "原生 reset 或 form.resetFields() 恢复 initialValues、清除错误和 touched，并播报已重置。",
+    "focus": "初次进入不抢焦点；提交失败只将焦点移到可聚焦错误摘要，普通 blur 不抢焦点。",
+    "preserve": "字段卸载时默认保留值；preserve=false 时按 Item 配置移除。"
+  },
+  "conditional_capabilities": {
+    "childElementPosition": {
+      "status": "experimental",
+      "condition": "仅在官方版本明确支持且有兼容验证时使用",
+      "default_route": false,
+      "html_default": false
+    },
+    "Form.Array": {
+      "status": "experimental",
+      "condition": "动态字段数组场景另行验证后使用",
+      "default_route": false,
+      "html_default": false
+    }
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "Mobile C 使用16px水平内边距、连续白色字段组和唯一 screen-content 纵向滚动区；字段宽度可收缩。",
+    "touch_target_min_px": 44,
+    "adjacent_gap_min_px": 8,
+    "editable_input_px": 16,
+    "safe_area": "页面底部操作区保留 env(safe-area-inset-bottom)，不创建第二滚动容器。",
+    "landscape": "横屏压缩字段间距但保持标签、输入和操作区可读可触达。"
+  },
+  "accessibility": {
+    "labels": "每个 Form.Item 控件都有永久可见 label，并通过 for/id 关联唯一 input。",
+    "errors": "字段错误通过 aria-describedby 关联，aria-invalid=true，并提供恢复建议。",
+    "summary": "错误摘要 role=alert、tabindex=-1，可由键盘聚焦；每个摘要入口定位对应字段。",
+    "status": "提交成功/失败结果使用 aria-live=polite；loading 使用 aria-busy=true。",
+    "keyboard": "原生 form、input、button 支持 Tab、Enter、Space；focus-visible 始终可见。",
+    "color_only_forbidden": "错误、成功和禁用同时通过文本、原生属性和状态区域表达，不只依赖颜色。"
+  },
+  "design_system_mapping": {
+    "style_id": "mobile-c",
+    "token_sources": {
+      "colors": "../../design-system-contract.json#/shared",
+      "platform": "../../design-system-contract.json#/platforms/mobile",
+      "typography": "../../design-system-contract.json#/shared/typography/mobile_c",
+      "spacing": "../../design-system-contract.json#/shared/spacing",
+      "radius": "../../design-system-contract.json#/shared/radius",
+      "motion": "../../design-system-contract.json#/shared/motion",
+      "component_states": "../../design-system-contract.json#/shared/component_states"
+    },
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "rules": [
+      "Form 不创建第二套色板；字段组使用 module 白色表面与轻边界。",
+      "错误使用 danger 边界、错误文字和 aria 语义；成功使用 success 反馈区域。",
+      "动效只使用 opacity/transform，并响应 prefers-reduced-motion。"
+    ]
+  },
+  "required_component_ids": [
+    "mobile.form",
+    "mobile.input",
+    "mobile.button"
+  ],
+  "audit_components": [
+    "form",
+    "input",
+    "button"
+  ],
+  "specimen_groups": [
+    {
+      "id": "fields",
+      "purpose": "常规、必填、帮助、Disabled、ReadOnly和Error字段"
+    },
+    {
+      "id": "errors",
+      "purpose": "单错误、多错误摘要和字段跳转"
+    },
+    {
+      "id": "submission",
+      "purpose": "提交Loading、成功、失败和Reset"
+    },
+    {
+      "id": "binding",
+      "purpose": "初始值、值变化和连续字段组"
+    }
+  ],
+  "required_variants": [
+    "vertical",
+    "default",
+    "required",
+    "help",
+    "disabled",
+    "read-only",
+    "error"
+  ],
+  "required_states": [
+    "default",
+    "focused",
+    "filled",
+    "disabled",
+    "read-only",
+    "single-error",
+    "multi-error",
+    "loading",
+    "success",
+    "failure",
+    "reset"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "validate-single",
+      "selector": "button[data-interaction=validate-single]",
+      "result": "一个内联错误和一项摘要"
+    },
+    {
+      "id": "validate-multiple",
+      "selector": "button[data-interaction=validate-multiple]",
+      "result": "多个内联错误和可聚焦摘要"
+    },
+    {
+      "id": "submit-success",
+      "selector": "button[data-interaction=submit-success]",
+      "result": "loading后成功恢复"
+    },
+    {
+      "id": "submit-failure",
+      "selector": "button[data-interaction=submit-failure]",
+      "result": "loading后失败恢复"
+    },
+    {
+      "id": "reset",
+      "selector": "button[data-interaction=reset]",
+      "result": "恢复initialValues、错误和touched"
+    }
+  ],
+  "boundary_cases": [
+    "必填视觉不替代rules",
+    "单错误和多错误摘要都可定位字段",
+    "ReadOnly与Disabled语义不同",
+    "提交期间防重复且按钮宽度稳定"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "vertical",
+      "json_path": "$.props.layout",
+      "specimen_id": "form-root",
+      "dom_selector": "[data-layout=vertical]",
+      "browser_assertion": "Form根使用纵向布局"
+    },
+    {
+      "capability_id": "regular",
+      "json_path": "$.states.default",
+      "specimen_id": "regular",
+      "dom_selector": "[data-specimen-id=regular]",
+      "browser_assertion": "常规字段label与input关联"
+    },
+    {
+      "capability_id": "filled",
+      "json_path": "$.states.filled",
+      "specimen_id": "regular",
+      "dom_selector": "[data-state=filled]",
+      "browser_assertion": "已填写状态与Form值域一致"
+    },
+    {
+      "capability_id": "focused",
+      "json_path": "$.states.focused",
+      "specimen_id": "focused",
+      "dom_selector": "[data-state=focused]",
+      "browser_assertion": "固定Focus实物使用1px主色边界和唯一2px柔和环且不接收真实交互"
+    },
+    {
+      "capability_id": "required",
+      "json_path": "$.validation_submission.required",
+      "specimen_id": "required",
+      "dom_selector": "[data-state=required]",
+      "browser_assertion": "aria-required和rule同时存在"
+    },
+    {
+      "capability_id": "help",
+      "json_path": "$.form_item_props.help",
+      "specimen_id": "help",
+      "dom_selector": "[data-state=help]",
+      "browser_assertion": "帮助按钮位于label外且输入通过aria-describedby关联帮助文字"
+    },
+    {
+      "capability_id": "disabled",
+      "json_path": "$.states.disabled",
+      "specimen_id": "disabled",
+      "dom_selector": "input[data-state=disabled]",
+      "browser_assertion": "原生disabled"
+    },
+    {
+      "capability_id": "readonly",
+      "json_path": "$.states.read_only",
+      "specimen_id": "readonly",
+      "dom_selector": "input[data-state=read-only]",
+      "browser_assertion": "原生readOnly且可聚焦"
+    },
+    {
+      "capability_id": "error",
+      "json_path": "$.states.error",
+      "specimen_id": "error",
+      "dom_selector": "[data-state=error]",
+      "browser_assertion": "aria-invalid与错误文字关联"
+    },
+    {
+      "capability_id": "single-error",
+      "json_path": "$.validation_submission.failure",
+      "specimen_id": "single-error",
+      "dom_selector": "button[data-interaction=validate-single]",
+      "browser_assertion": "摘要一项并聚焦"
+    },
+    {
+      "capability_id": "multi-error",
+      "json_path": "$.validation_submission.summary",
+      "specimen_id": "multi-error",
+      "dom_selector": "button[data-interaction=validate-multiple]",
+      "browser_assertion": "摘要多项并可逐项跳转"
+    },
+    {
+      "capability_id": "submit-loading",
+      "json_path": "$.states.loading",
+      "specimen_id": "submit-loading",
+      "dom_selector": "[data-state=loading]",
+      "browser_assertion": "aria-busy、disabled和宽度稳定"
+    },
+    {
+      "capability_id": "success",
+      "json_path": "$.validation_submission.success",
+      "specimen_id": "submit-success",
+      "dom_selector": "button[data-interaction=submit-success]",
+      "browser_assertion": "成功结果可读且按钮恢复"
+    },
+    {
+      "capability_id": "failure",
+      "json_path": "$.states.error",
+      "specimen_id": "submit-failure",
+      "dom_selector": "button[data-interaction=submit-failure]",
+      "browser_assertion": "失败被捕获且按钮恢复"
+    },
+    {
+      "capability_id": "reset",
+      "json_path": "$.validation_submission.reset",
+      "specimen_id": "reset",
+      "dom_selector": "button[data-interaction=reset]",
+      "browser_assertion": "初始值和状态恢复"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=form]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "form[data-component-anatomy=form-root]",
+      "[data-component-anatomy=form-item]",
+      "label[data-component-anatomy=label]",
+      "[data-component-anatomy=error-summary]",
+      "[data-ant-mobile-component=input]",
+      "button[data-ant-mobile-component=button]"
+    ],
+    "state_selectors": [
+      "[data-state=filled]",
+      "[data-state=focused]",
+      "[data-state=required]",
+      "[data-state=help]",
+      "input[data-state=disabled]",
+      "input[data-state=read-only]",
+      "[data-state=error]",
+      "[data-state=loading]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=validate-single]",
+      "button[data-interaction=validate-multiple]",
+      "button[data-interaction=submit-success]",
+      "button[data-interaction=submit-failure]",
+      "button[data-interaction=reset]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [
+        "[data-component-anatomy=input-root]"
+      ],
+      "other_control_selectors": [
+        "button[data-component-anatomy=button-control]",
+        "button.help-control"
+      ],
+      "static_state_selectors": [
+        "[data-static-state]"
+      ]
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".form-item",
+        "foreground": "#2B3447",
+        "background": "#FFFFFF",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 13,
+    "first_view_min_specimens": 6
+  },
+  "local_functional_colors": [],
+  "acceptance": [
+    "JSON 可解析，id=ant-design-mobile.form，family=data-entry，preview=./form.html。",
+    "required_component_ids 严格等于 [mobile.form, mobile.input, mobile.button]，audit_components 严格等于 [form, input, button]。",
+    "HTML 自包含，无外部资源、字体、框架、图片、网络请求或 Console 错误/警告。",
+    "HTML 是可填写、可验证、可重置、可提交的真实表单，包含文本、numeric 和原生 disabled 字段。",
+    "空值提交生成顶部可聚焦错误摘要、内联错误和字段定位；成功提交有 aria-live 结果与短暂 loading 防重复。",
+    "375x812、390x844、414x896 和 844x390 横屏无横向溢出、遮挡、小目标或双滚动。",
+    "Experimental childElementPosition 与 Form.Array 单独列为条件能力，默认路由和 HTML 均不实现。"
+  ]
+}

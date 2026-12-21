@@ -1,0 +1,423 @@
+{
+  "schema_version": "7.0.0",
+  "id": "ant-design-web.collapse",
+  "name": "Collapse 折叠面板",
+  "platform": "web",
+  "family": "data-display",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "items",
+    "default-active",
+    "controlled-active",
+    "multiple",
+    "accordion",
+    "disabled",
+    "collapsible-header",
+    "collapsible-icon",
+    "collapsible-disabled",
+    "ghost",
+    "borderless",
+    "size",
+    "extra",
+    "custom-expand-icon",
+    "expand-icon-placement",
+    "nested",
+    "force-render",
+    "destroy-on-hidden",
+    "keyboard"
+  ],
+  "category": "数据展示",
+  "preview": "./collapse.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "Collapse 折叠面板 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-display 组件族规则派生。"
+  },
+  "design_system": {
+    "component": "Ant Design Collapse",
+    "official_version": "6.6.1",
+    "style_id": "web-d",
+    "canonical_tokens": "../../design-system-contract.json",
+    "platform_profile": "../../design-systems/profiles/ant-design.md"
+  },
+  "official_contract": {
+    "component": "Collapse",
+    "current_apis": [
+      "accordion",
+      "activeKey",
+      "bordered",
+      "className",
+      "classNames",
+      "collapsible",
+      "defaultActiveKey",
+      "destroyOnHidden",
+      "expandIcon",
+      "expandIconPlacement",
+      "ghost",
+      "items",
+      "onChange",
+      "prefixCls",
+      "rootClassName",
+      "size",
+      "style",
+      "styles"
+    ],
+    "item_fields": [
+      "key",
+      "label",
+      "children",
+      "destroyOnHidden",
+      "extra",
+      "collapsible",
+      "forceRender",
+      "showArrow",
+      "classNames",
+      "styles"
+    ],
+    "deprecated_replacements": {
+      "destroyInactivePanel": "destroyOnHidden",
+      "expandIconPosition": "expandIconPlacement",
+      "Collapse.Panel.disabled": "ItemType.collapsible=disabled",
+      "Collapse.Panel node composition": "items"
+    },
+    "semantic_customization": "classNames 与 styles 只作用于 Collapse 公开的 Semantic DOM，不创建第二套组件结构。"
+  },
+  "official_semantics": {
+    "source_version": "Ant Design Web 6.6.1",
+    "preferred_api": "使用 items 描述面板；Collapse.Panel 仅作迁移兼容，不作为新原型默认写法。",
+    "semantic_dom": [
+      "root",
+      "header",
+      "title",
+      "body",
+      "icon"
+    ],
+    "rules": [
+      "header 负责触发区域与焦点状态，title 允许长文本自然换行，body 只承载 children。",
+      "icon 是装饰箭头；icon-only 触发场景使用独立按钮并提供动态 aria-label。",
+      "extra 与 header trigger 同级，不能嵌套 button；classNames/styles 只映射公开语义节点。"
+    ],
+    "official_tokens_mapped": {
+      "headerPadding": "#/shared/spacing",
+      "contentPadding": "#/shared/spacing",
+      "headerBg": "#/shared/surfaces/module_subtle",
+      "contentBg": "#/shared/surfaces/module",
+      "borderRadius": "#/shared/radius/medium",
+      "motion": "#/shared/motion"
+    }
+  },
+  "purpose": "对复杂内容分组并按需展开，降低页面初始信息密度，同时保留清楚的主题、层级和操作边界。",
+  "decision": {
+    "use_when": [
+      "FAQ、设置、详情补充信息或筛选条件可按主题分组",
+      "用户不需要同时阅读全部内容，收起后仍能凭标题判断内容",
+      "复杂区域需要延后展示，但不适合跳转到新页面或打开弹层"
+    ],
+    "do_not_use_when": [
+      "内容是完成任务所必需且需要同时比较，此时直接展开",
+      "用于页面主导航、系统页签或流程步骤",
+      "面板标题无法独立说明内部内容",
+      "嵌套会超过两层或形成连续的层级迷宫"
+    ],
+    "default_choice": "默认使用 bordered、middle、start icon、允许多开的 multi；只有一次聚焦一个分组时才使用 accordion。"
+  },
+  "recipes": {
+    "multi": {
+      "label": "标准多开",
+      "active_value": [
+        "panel_a",
+        "panel_c"
+      ],
+      "rule": "每个面板独立切换，可同时保留多个 active key。",
+      "default": true,
+      "required_states": [
+        "collapsed",
+        "expanded",
+        "multi_open",
+        "focus",
+        "disabled"
+      ]
+    },
+    "accordion": {
+      "label": "单开手风琴",
+      "active_value": "panel_a | null",
+      "rule": "打开新面板前收起其他面板；再次点击当前面板允许全部收起。",
+      "use_limit": "只用于用户一次处理一个步骤、问题或配置组的场景。"
+    },
+    "borderless": {
+      "label": "无外框",
+      "rule": "移除 root 边框与 panel 顶边框，但保留 item 间分隔。",
+      "use_limit": "用于已有模块边界的连续设置或详情区域。"
+    },
+    "ghost": {
+      "label": "透明无边界",
+      "rule": "移除 root、item、panel 的边框与背景。",
+      "use_limit": "只用于父容器已提供明确边界的轻量辅助信息。"
+    },
+    "sizes": {
+      "label": "三档尺寸",
+      "default": "middle",
+      "small": "密集辅助区",
+      "middle": "常规业务分组",
+      "large": "少量重点内容；正文仍为 14px"
+    },
+    "trigger_scope": {
+      "label": "触发范围",
+      "header": "标题与箭头共同触发，作为默认。",
+      "icon": "只有箭头触发，用于标题行同时存在其他可交互内容的少数场景。",
+      "disabled": "整个面板不可切换，并说明解锁条件。"
+    },
+    "extra": {
+      "label": "标题行额外操作",
+      "rule": "使用真实按钮、明确名称和独立事件；点击不改变 active key。",
+      "use_limit": "只放低风险次级命令，不把主要提交操作隐藏在收起标题中。"
+    },
+    "nested": {
+      "label": "两层嵌套",
+      "rule": "内层 Collapse 位于父 body 内，切换不影响父级；最多两层。"
+    },
+    "lifecycle": {
+      "label": "内容保留与销毁",
+      "retain": "默认保留已渲染 DOM 和局部输入状态。",
+      "destroy": "仅在内容昂贵且允许丢失局部状态时，收起后销毁并在重开时重建。",
+      "force_render": "只用于必须预加载的少量内容，不代表面板处于展开状态。"
+    }
+  },
+  "anatomy": {
+    "root": {
+      "required": true,
+      "parts": [
+        "item"
+      ],
+      "rule": "管理 active key、accordion、size、bordered、ghost 和图标位置。"
+    },
+    "item": {
+      "required": true,
+      "parts": [
+        "header",
+        "panel_optional"
+      ],
+      "rule": "key 在同一 root 内唯一，并与 active value 对应。"
+    },
+    "header": {
+      "required": true,
+      "parts": [
+        "trigger",
+        "extra_optional"
+      ],
+      "rule": "使用 flex 顶部对齐；extra 不嵌套在 trigger button 内。"
+    },
+    "icon": {
+      "required": "默认需要",
+      "rule": "起始侧默认，展开时旋转；隐藏后不得再使用 icon-only。"
+    },
+    "title": {
+      "required": true,
+      "rule": "占据剩余宽度，可换行，并直接说明展开后可见内容。"
+    },
+    "extra": {
+      "required": false,
+      "rule": "独立 button，有可访问名称，事件不触发父级切换。"
+    },
+    "body": {
+      "required": "有 children 时",
+      "rule": "展开后显示；隐藏、保留或销毁由生命周期配方决定。"
+    }
+  },
+  "value_contracts": {
+    "multi": {
+      "active_key": "Array<string | number>",
+      "on_change": "返回按 items 顺序排列的当前 active keys。"
+    },
+    "accordion": {
+      "active_key": "string | number | null",
+      "on_change": "返回当前单个 key；全部收起时返回空值。"
+    },
+    "controlled": {
+      "rule": "点击只发出下一 active value，实际展开状态必须等待外部值同步。"
+    },
+    "item": {
+      "required": [
+        "key",
+        "label"
+      ],
+      "optional": [
+        "children",
+        "extra",
+        "collapsible",
+        "forceRender",
+        "showArrow",
+        "classNames",
+        "styles"
+      ]
+    }
+  },
+  "dimensions": {
+    "root_radius": 4,
+    "border_width": 1,
+    "icon_box": 14,
+    "icon_title_gap": 8,
+    "font_size": 14,
+    "line_height": 22,
+    "small": {
+      "header_min_height": 30,
+      "header_padding": "3px 8px",
+      "body_padding": "8px 12px"
+    },
+    "middle": {
+      "header_min_height": 38,
+      "header_padding": "7px 12px",
+      "body_padding": "12px 16px"
+    },
+    "large": {
+      "header_min_height": 42,
+      "header_padding": "9px 16px",
+      "body_padding": "16px"
+    },
+    "extra_button": 30,
+    "max_nested_levels": 2
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json",
+    "surface_roles": "../../design-system-contract.json#/shared/surfaces",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "radius": "../../design-system-contract.json#/shared/radius",
+    "motion": "../../design-system-contract.json#/shared/motion",
+    "family_rule": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "rule": "HTML只使用唯一合同派生角色，不保存第二套色卡或临时Token。"
+  },
+  "variants": {
+    "bordered": "默认根边框、item 分隔和 panel 顶边框。",
+    "borderless": "无根边框，保留 item 分隔，body 使用缩进间距。",
+    "ghost": "透明无边界，只用于父容器层级已清楚的轻量区域。",
+    "icon_start": "默认箭头位于标题起始侧。",
+    "icon_end": "箭头位于标题末端，不改变 key 和 extra 事件。",
+    "no_arrow": "只在标题语义足够明确时使用，且禁止 icon-only。"
+  },
+  "states": {
+    "collapsed": "aria-expanded=false，panel hidden；箭头指向内容推进方向。",
+    "expanded": "aria-expanded=true，panel 可见；LTR 箭头顺时针旋转 90°。",
+    "multi_open": "普通模式可同时存在多个 expanded item。",
+    "accordion": "最多一个 expanded item，也允许全部 collapsed。",
+    "disabled": "文字与图标弱化，button disabled/aria-disabled=true，不响应指针或键盘。",
+    "focus": "当前 trigger 或 extra 显示完整可见的 2px focus 轮廓。",
+    "retained": "收起后 panel 隐藏，已渲染 body 和局部状态仍保留。",
+    "destroyed": "收起后移除 body 内容，重新展开时按初始模板重建。"
+  },
+  "trigger_rules": {
+    "default": "header trigger 包含 icon 与 title；extra 位于同级而非 trigger 内。",
+    "header": "点击 title 或 icon 均切换一次。",
+    "icon": "只有独立 icon button 切换；title 为静态文本，光标不暗示可点击。",
+    "disabled": "button 原生 disabled，并提供禁用原因。",
+    "show_arrow_false": "不生成 icon；仍以明确 title 触发，禁止 icon-only。",
+    "placement": "start 为默认；end 只调换 icon 与 title 的视觉顺序。"
+  },
+  "extra_rules": {
+    "element": "button[type=button]",
+    "accessible_name": "名称包含所属面板与命令，例如“打开资料归档更多操作”。",
+    "event_boundary": "点击、Enter 或 Space 只执行 extra 命令，不切换父 item。",
+    "priority": "只放次级、低风险、可恢复操作。",
+    "forbidden": "不得把 extra 写入 trigger button，避免嵌套 button。"
+  },
+  "lifecycle_rules": {
+    "default": "首次展开后保留 body DOM；收起只 hidden。",
+    "destroy_on_hidden": "收起移除 body 内容，局部输入、滚动与临时状态会重置。",
+    "force_render": "初始 collapsed 时也创建 body DOM，但保持 hidden。",
+    "selection": "优先 retain；只有性能收益明确且业务允许状态丢失时选择 destroy。",
+    "motion": "箭头和高度过渡简短；reduced-motion 下关闭动画。"
+  },
+  "nested_rules": {
+    "max_levels": 2,
+    "event_boundary": "内层 trigger 与 extra 不冒泡切换外层。",
+    "visual_rule": "内层默认使用 borderless 或明确的轻边界，不叠加浮动阴影。",
+    "content_rule": "标题必须体现父子语义，不能重复同名层级。"
+  },
+  "content_rules": {
+    "title": "使用名词或短动作对象，直接说明内部内容；避免“更多”“详情”等空泛词。",
+    "description": "需要解释范围时可增加一行 12px 辅助说明，不堆叠长段落。",
+    "body": "内容参与页面唯一主滚动；表格等复杂组件只在自身产生必要横向滚动。",
+    "initial_open": "优先展开最常用或当前有错误的面板；不要默认全部展开。",
+    "quantity": "同一组建议 2–8 项；更多时先重构信息架构。"
+  },
+  "interaction": {
+    "mouse": [
+      "点击允许的 header/title/icon 切换一次展开状态",
+      "Accordion 打开新项时收起旧项",
+      "点击 extra 不改变父项状态",
+      "点击内层 Collapse 不改变外层状态"
+    ],
+    "keyboard": [
+      "Tab 聚焦 trigger 或 extra",
+      "Enter 与 Space 激活当前 button",
+      "焦点在 extra 时只执行 extra 命令",
+      "disabled trigger 不进入操作序列"
+    ],
+    "outside_click": "不影响展开状态。",
+    "controlled": "外部 active value 更新后同步 icon、aria 和 panel。"
+  },
+  "accessibility": {
+    "trigger": "使用真实 button，具有 aria-expanded 和 aria-controls。",
+    "panel": "panel 使用唯一 id 与 trigger 关联；隐藏时使用 hidden 或等价机制。",
+    "icon": "作为装饰时 aria-hidden；icon-only button 由按钮 aria-label 描述状态与对象。",
+    "disabled": "原生 disabled 与可读原因并存。",
+    "extra": "独立 button、有对象化名称，不嵌套于 trigger。",
+    "focus": "键盘焦点必须清晰，不能只靠箭头旋转表示当前状态。",
+    "long_title": "标题换行时完整文字不被裁切，箭头在整个标题内容块内保持垂直居中。"
+  },
+  "generation_rules": [
+    "先判断内容是否可以隐藏；完成任务必需或需要比较的内容直接展开。",
+    "默认生成 bordered、middle、start icon、允许多开的 Collapse。",
+    "Accordion、Borderless、Ghost、icon-only、no-arrow 和 destroyOnHidden 只能由明确场景触发。",
+    "使用 items 数据合同，不生成旧式 Collapse.Panel 节点、expandIconPosition 或 destroyInactivePanel。",
+    "每个 HTML 直接静态写出 root、item、header、trigger、icon、title、panel 和代表性 body，禁止只留空容器等待 JavaScript 生成。",
+    "extra 与 trigger 必须是同级按钮，点击路径互不影响；嵌套最多两层。",
+    "说明只保留场景、触发范围、生命周期和边界，不展示接口清单、调试信息或运行记录。",
+    "所有颜色、字体、间距、圆角、边框和滚动规则读取 Web D 唯一规范源。"
+  ],
+  "verification_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_viewports": "仅在组件真实涉及窄容器、长标题或局部重排时增加对应容器边界，不按完整系统页面执行三视口验收。",
+    "visual": [
+      "所有起始、末端和icon-only箭头在各自标题或按钮中垂直居中，收起/展开方向清楚",
+      "正文14px、可见辅助文字不小于12px，模块6px与Collapse控件4px圆角",
+      "输入默认、hover、focus边界分别命中control/default、control/hover与focus角色",
+      "Bordered、Borderless、Ghost和disabled视觉可区分，页面无大面积装饰性渐变"
+    ],
+    "interaction": [
+      "multi独立展开与accordion单开/全收起",
+      "header、icon、disabled三种触发范围",
+      "extra不切换父面板，末端与无箭头正常切换",
+      "内层Collapse不影响外层，retain保留输入且destroy重置输入",
+      "Enter/Space键盘激活、焦点可见和icon-only动态名称"
+    ]
+  },
+  "anti_patterns": [
+    "默认生成 Accordion 导致用户无法同时比较内容",
+    "标题写成“更多”或“详情”而无法判断内部信息",
+    "把 extra button 嵌套进 trigger button",
+    "点击 extra 或内层 Collapse 同时切换父面板",
+    "showArrow=false 仍使用 icon-only",
+    "把 Borderless 与 Ghost 做成相同视觉",
+    "所有尺寸使用相同 header/body padding",
+    "没有性能依据就销毁隐藏内容，导致输入状态丢失",
+    "嵌套超过两层",
+    "用第二套主题、浮动卡片阴影或运行时 Token 控制器覆盖 Web D",
+    "在范式页展示完整接口、实现映射、事件日志或验收记录"
+  ],
+  "html_mapping": {
+    "preview": "./collapse.html",
+    "sections": [
+      "标准多开",
+      "Accordion 与尺寸",
+      "边框与背景",
+      "触发范围与额外操作",
+      "嵌套与内容生命周期"
+    ],
+    "self_contained": true,
+    "external_runtime_dependencies": []
+  }
+}

@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Input 输入框</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-text: #2F64D8;
+      --primary-soft: #F3F7FF;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --supporting: #667085;
+      --disabled-text: #9AA7B8;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --disabled: #F2F4F7;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-bg: #FFF2F3;
+      --danger-border: #F5C2C9;
+      --warning: #F2A51A;
+      --warning-text: #A15C00;
+      --warning-bg: #FFF8E8;
+      --warning-border: #F4D995;
+      --info-border: #C9D8FF;
+      --shadow-floating: 0 6px 20px rgba(16, 24, 40, .10);
+      --radius: 6px;
+      --control-radius: 4px;
+      --control-height: 32px;
+      --font-size: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      font-size: var(--font-size);
+      letter-spacing: 0;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; }
+    body { margin: 0; background: var(--canvas); color: var(--text); line-height: 22px; }
+    button, input, textarea, select { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    .page { width: min(1180px, calc(100% - 40px)); margin: 24px auto 48px; }
+    .page-header { margin-bottom: 16px; }
+    .breadcrumb { margin-bottom: 8px; color: var(--supporting); font-size: 12px; line-height: 18px; }
+    h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-intro { margin: 4px 0 0; color: var(--text-secondary); }
+
+    .spec-panel { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .spec-panel:last-child { margin-bottom: 0; }
+    .spec-head { display: flex; min-height: 44px; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .spec-title { margin: 0; color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .spec-note { max-width: 660px; margin: 1px 0 0; color: var(--supporting); font-size: 12px; line-height: 18px; text-align: right; }
+    .spec-body { padding: 16px; }
+    .component-row { display: flex; min-width: 0; align-items: flex-start; gap: 20px; }
+    .component-row + .component-row { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider); }
+    .component-row.wrap { flex-wrap: wrap; }
+    .size-row { align-items: center; gap: 12px; }
+    .size-row .ant-input { width: 180px; }
+    .component-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .component-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .focus-demo { display: flex; min-width: 0; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .focus-demo .ant-input { min-width: 220px; flex: 1 1 220px; }
+    .component-item { min-width: 0; flex: 1 1 0; }
+    .component-label { display: flex; min-height: 22px; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: var(--text); font-size: 14px; }
+    .component-label small { color: var(--supporting); font-size: 12px; }
+    .component-meta { margin: 5px 0 0; color: var(--supporting); font-size: 12px; line-height: 18px; }
+    .component-meta.error { color: var(--danger-text); }
+    .component-meta.warning { color: var(--warning-text); }
+    .status-icon { width: 14px; height: 14px; margin-inline-end: 4px; vertical-align: -2px; fill: currentColor; }
+    .status-line { min-height: 32px; margin-top: 12px; padding: 5px 10px; border: 1px solid var(--info-border); border-radius: var(--radius); color: var(--primary-text); background: var(--primary-soft); font-size: 14px; }
+
+    .ant-input,
+    .ant-input-affix-wrapper,
+    .ant-space-addon,
+    .ant-select,
+    .ant-btn {
+      min-width: 0;
+      height: var(--control-height);
+      border: 1px solid var(--control-border);
+      border-radius: var(--control-radius);
+      background: var(--surface);
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, color 0.2s;
+    }
+
+    .ant-input {
+      display: block;
+      width: 100%;
+      padding: 4px 11px;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 22px;
+      outline: 0;
+    }
+    .ant-input::placeholder, textarea::placeholder { color: var(--supporting); }
+    .ant-input:hover, .ant-input-affix-wrapper:hover, .ant-select:hover { border-color: var(--control-border-hover); }
+    .ant-input:focus, .ant-input-affix-wrapper:focus-within, .ant-select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(55, 111, 230, .14); outline: 0; }
+    .ant-input:focus-visible, .ant-input-affix-wrapper:has(input:focus-visible), .ant-input-affix-wrapper:has(textarea:focus-visible), .ant-select:focus-visible { outline: 0; }
+    .ant-btn:focus-visible, .ant-input-password-icon:focus-visible, .ant-input-clear-icon:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .ant-input[disabled], .ant-input-affix-wrapper.is-disabled, .ant-select[disabled] { border-color: var(--border); color: var(--disabled-text); background: var(--disabled); cursor: not-allowed; box-shadow: none; }
+    .ant-input[readonly] { color: var(--text); background: var(--surface-subtle); }
+    .ant-input-sm { height: 24px; padding: 1px 7px; }
+    .ant-input-lg { height: 40px; padding: 8px 11px; font-size: 14px; }
+    .ant-input-filled, .ant-input-affix-wrapper.ant-input-filled { border-color: transparent; background: var(--sunken); }
+    .ant-input-filled:hover, .ant-input-affix-wrapper.ant-input-filled:hover { background: var(--divider); }
+    .ant-input-borderless, .ant-input-affix-wrapper.ant-input-borderless { border-color: transparent; background: transparent; box-shadow: none; }
+    .ant-input-borderless:focus-visible, .ant-input-affix-wrapper.ant-input-borderless:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 0; }
+    .ant-input-underlined, .ant-input-affix-wrapper.ant-input-underlined { border-width: 0 0 1px; border-radius: 0; }
+    .ant-input-status-error, .ant-input-affix-wrapper.ant-input-status-error { border-color: var(--danger); }
+    .ant-input-status-error:focus, .ant-input-affix-wrapper.ant-input-status-error:focus-within { box-shadow: 0 0 0 2px rgba(240, 68, 85, .12); }
+    .ant-input-status-warning, .ant-input-affix-wrapper.ant-input-status-warning { border-color: var(--warning); }
+    .ant-input-status-warning:focus, .ant-input-affix-wrapper.ant-input-status-warning:focus-within { box-shadow: 0 0 0 2px rgba(242, 165, 26, .14); }
+    .ant-input-static-hover { border-color: var(--control-border-hover); }
+    .ant-input-static-focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(55, 111, 230, .14); }
+    .ant-input-static-state { pointer-events: none; }
+    .ant-input-static-state:not(.ant-input-static-readonly) { background: var(--surface); }
+    .ant-input-static-readonly { background: var(--surface-subtle); }
+
+    .ant-input-affix-wrapper { display: flex; width: 100%; align-items: center; gap: 6px; padding: 0 10px; border-radius: var(--control-radius); }
+    .ant-input-affix-wrapper > .ant-input { height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: 0; }
+    .ant-input-prefix, .ant-input-suffix { display: inline-flex; flex: none; align-items: center; color: var(--supporting); }
+    .ant-input-suffix { gap: 5px; }
+    .ant-input-clear-icon, .ant-input-password-icon { display: inline-grid; width: 24px; height: 24px; flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--control-radius); color: var(--supporting); background: transparent; line-height: 1; }
+    .ant-input-clear-icon:hover, .ant-input-password-icon:hover { color: var(--text); background: var(--sunken); }
+    .ant-input-clear-icon:disabled, .ant-input-password-icon[aria-disabled="true"] { color: var(--disabled-text); cursor: not-allowed; background: transparent; }
+    .ant-input-show-count-suffix { color: var(--supporting); font-size: 12px; white-space: nowrap; }
+    .ant-input-show-count-suffix.is-over { color: var(--danger-text); }
+
+    .ant-btn { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; padding: 0 13px; color: var(--text); font-size: 14px; line-height: 22px; }
+    .ant-btn:hover { color: var(--primary-hover); border-color: var(--control-border-hover); }
+    .ant-btn:active { color: var(--primary-active); border-color: var(--primary-active); }
+    .ant-btn-primary { color: #FFFFFF; border-color: var(--primary); background: var(--primary); }
+    .ant-btn-primary:hover { color: #FFFFFF; border-color: var(--primary-hover); background: var(--primary-hover); }
+    .ant-btn:disabled { color: var(--disabled-text); border-color: var(--border); background: var(--disabled); cursor: not-allowed; }
+    .ant-btn-icon-only { width: var(--control-height); padding: 0; }
+
+    .ant-input-search { display: flex; width: 100%; min-width: 0; }
+    .ant-input-search > .ant-input,
+    .ant-input-search > .ant-input-affix-wrapper { flex: 1 1 auto; border-start-end-radius: 0; border-end-end-radius: 0; }
+    .ant-input-search > .ant-btn { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+    .ant-input-search .ant-btn:focus-visible { position: relative; z-index: 2; }
+    .anticon { display: inline-block; width: 1em; height: 1em; fill: currentColor; vertical-align: -0.125em; }
+    .ant-spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ant-spin 0.8s linear infinite; }
+    @keyframes ant-spin { to { transform: rotate(360deg); } }
+
+    .textarea-shell { display: block; position: relative; }
+    textarea.ant-input { min-height: 76px; height: auto; resize: vertical; line-height: 22px; }
+    textarea.ant-input.auto-size { min-height: 76px; max-height: 142px; resize: none; overflow-y: auto; }
+    .textarea-shell .ant-input-clear-icon { position: absolute; top: 6px; right: 7px; }
+    .textarea-shell.has-clear textarea { padding-right: 32px; }
+    .textarea-count { min-height: 18px; margin-top: 3px; color: var(--supporting); font-size: 12px; text-align: right; }
+    .textarea-count.is-over { color: var(--danger-text); }
+
+    .ant-otp-wrap { max-width: 100%; overflow-x: auto; padding: 2px 2px 5px; }
+    .ant-otp { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .ant-otp-input { width: 38px; height: var(--control-height); flex: 0 0 38px; padding: 0; text-align: center; font-size: 14px; }
+    .ant-otp-separator { color: var(--supporting); }
+    .ant-otp.ant-input-status-error .ant-otp-input { border-color: var(--danger); }
+    .ant-otp.ant-input-filled .ant-otp-input { border-color: transparent; background: var(--sunken); }
+
+    .ant-space-compact { display: flex; width: 100%; min-width: 0; }
+    .ant-space-compact > * { min-width: 0; border-radius: 0; }
+    .ant-space-compact > * + * { margin-inline-start: -1px; }
+    .ant-space-compact > *:first-child { border-start-start-radius: var(--control-radius); border-end-start-radius: var(--control-radius); }
+    .ant-space-compact > *:last-child { border-start-end-radius: var(--control-radius); border-end-end-radius: var(--control-radius); }
+    .ant-space-compact > .ant-input { flex: 1 1 auto; }
+    .ant-space-addon { display: inline-flex; height: var(--control-height); flex: none; align-items: center; padding: 0 10px; color: var(--text-secondary); background: var(--surface-subtle); font-size: 14px; white-space: nowrap; }
+    .compact-select-root { position: relative; width: 112px; flex: none; }
+    .ant-select { display: flex; width: 100%; height: 32px; align-items: center; justify-content: space-between; padding: 0 8px 0 10px; border: 1px solid var(--control-border); background: var(--surface); color: var(--text); font-size: 14px; text-align: left; outline: 0; }
+    .ant-select svg { width: 16px; height: 16px; flex: none; }
+    .compact-select-root:first-child .ant-select { border-start-start-radius: var(--control-radius); border-end-start-radius: var(--control-radius); }
+    .compact-select-popup { position: absolute; top: 36px; left: 0; z-index: 60; width: 160px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-floating); }
+    .compact-select-option { display: flex; width: 100%; height: 32px; align-items: center; padding: 0 8px; border: 0; border-radius: var(--control-radius); background: transparent; color: var(--text); text-align: left; }
+    .compact-select-option:hover, .compact-select-option[aria-selected="true"] { background: var(--primary-soft); color: var(--primary-text); }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 760px) {
+      .page { width: 100%; margin: 0; }
+      .page-header { padding: 20px 16px 4px; }
+      .spec-panel { margin-bottom: 12px; border-right: 0; border-left: 0; border-radius: 0; }
+      .spec-head { display: block; padding: 12px 16px; }
+      .spec-note { margin-top: 2px; text-align: left; }
+      .spec-body { padding: 16px; }
+      .component-grid, .component-grid.two { grid-template-columns: 1fr; gap: 16px; }
+      .component-row { flex-direction: column; gap: 16px; }
+      .size-row { align-items: stretch; gap: 10px; }
+      .size-row .ant-input { width: 100%; }
+      .component-item { width: 100%; }
+      .ant-otp { gap: 6px; }
+      .ant-otp-input { width: 34px; flex-basis: 34px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="icon-user" viewBox="64 64 896 896"><path d="M858.5 763.6a374 374 0 00-80.6-119.5 375.6 375.6 0 00-119.5-80.6 173.9 173.9 0 00101-157.5c0-96.9-78.6-175.5-175.5-175.5S408.4 309.1 408.4 406a173.9 173.9 0 00101 157.5 375.6 375.6 0 00-119.5 80.6 374 374 0 00-80.6 119.5 8 8 0 007.2 11.4h59.4a8 8 0 007.6-5.5c29.4-89.7 112.9-150 207.4-150s178 60.3 207.4 150a8 8 0 007.6 5.5h59.4a8 8 0 007.2-11.4zM584 509c-56.8 0-103-46.2-103-103s46.2-103 103-103 103 46.2 103 103-46.2 103-103 103z"/></symbol>
+    <symbol id="icon-search" viewBox="64 64 896 896"><path d="M909.6 854.5L649.9 594.8a302.7 302.7 0 10-55.1 55.1l259.7 259.7a8 8 0 0011.3 0l43.8-43.8a8 8 0 000-11.3zM173 430a257 257 0 11514 0 257 257 0 01-514 0z"/></symbol>
+    <symbol id="icon-close" viewBox="64 64 896 896"><path d="M563.8 512l262.5-262.5-51.8-51.8L512 460.2 249.5 197.7l-51.8 51.8L460.2 512 197.7 774.5l51.8 51.8L512 563.8l262.5 262.5 51.8-51.8z"/></symbol>
+    <symbol id="icon-warning" viewBox="64 64 896 896"><path d="M480 128h64l352 640-32 56H96l-32-56zm32 176a36 36 0 100 72 36 36 0 000-72zm-36 136v224h72V440z"/></symbol>
+    <symbol id="icon-error" viewBox="64 64 896 896"><path d="M512 64a448 448 0 110 896 448 448 0 010-896zm0 232a40 40 0 00-40 40v224a40 40 0 0080 0V336a40 40 0 00-40-40zm0 384a48 48 0 100 96 48 48 0 000-96z"/></symbol>
+    <symbol id="icon-eye" viewBox="64 64 896 896"><path d="M942.2 486.4C847.4 286.7 703.8 186 512 186S176.6 286.7 81.8 486.4a60.2 60.2 0 000 51.2C176.6 737.3 320.2 838 512 838s335.4-100.7 430.2-300.4a60.2 60.2 0 000-51.2zM512 766c-162.4 0-280.9-84.2-363.8-254C231.1 342.2 349.6 258 512 258s280.9 84.2 363.8 254C792.9 681.8 674.4 766 512 766zm0-400a146 146 0 100 292 146 146 0 000-292zm0 220a74 74 0 110-148 74 74 0 010 148z"/></symbol>
+    <symbol id="icon-eye-off" viewBox="64 64 896 896"><path d="M942.2 486.4C847.4 286.7 703.8 186 512 186a397 397 0 00-123.2 19.2l54.7 54.7A333.7 333.7 0 01512 258c162.4 0 280.9 84.2 363.8 254a550.5 550.5 0 01-94.1 133.2l50.9 50.9a617.7 617.7 0 00109.6-158.5 60.2 60.2 0 000-51.2zM145.4 141.4l-44 44 109.4 109.4A600.8 600.8 0 0081.8 486.4a60.2 60.2 0 000 51.2C176.6 737.3 320.2 838 512 838a404 404 0 00157.7-31.7l168.9 168.9 44-44L145.4 141.4zM512 766c-162.4 0-280.9-84.2-363.8-254a536.6 536.6 0 01113.5-166.3l80.9 80.9A146 146 0 00597.4 681.4l20.7 20.7A335.1 335.1 0 01512 766zm74-184.6A74 74 0 01442.6 438L586 581.4z"/></symbol>
+  </svg>
+
+  <main class="page" data-ant-component="Input" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="input" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-header">
+      <div class="breadcrumb">数据录入 / Input</div>
+      <h1>Input 输入框</h1>
+      <p class="page-intro">用于文本、搜索、密码、多行内容与一次性验证码输入；示例均可直接操作。</p>
+    </header>
+
+    <section class="spec-panel" id="input-basics">
+      <div class="spec-head">
+        <h2 class="spec-title">基础输入</h2>
+        <p class="spec-note">业务表单默认使用 32px Outlined；字段始终保留可见标签</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid">
+          <div class="component-item">
+            <label class="component-label" for="project-name">项目名称 <small>默认</small></label>
+            <span class="ant-input-affix-wrapper">
+              <svg class="anticon ant-input-prefix"><use href="#icon-user"></use></svg>
+              <input id="project-name" class="ant-input" value="增长分析工作台" autocomplete="organization" aria-label="项目名称" data-clearable>
+              <button class="ant-input-clear-icon" type="button" aria-label="清除项目名称" data-clear-for="project-name"><svg class="anticon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+            </span>
+            <span class="component-meta">输入后可清除，清除后焦点仍留在字段中</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="budget-amount">预算金额 <small>前后缀</small></label>
+            <span class="ant-input-affix-wrapper">
+              <span class="ant-input-prefix">¥</span>
+              <input id="budget-amount" class="ant-input" inputmode="decimal" value="128000" aria-label="预算金额">
+              <span class="ant-input-suffix">CNY</span>
+            </span>
+            <span class="component-meta">前后缀只补充上下文，不替代标签</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="team-name">所属团队 <small>禁用</small></label>
+            <input id="team-name" class="ant-input" value="平台产品组" aria-label="所属团队" disabled>
+            <span class="component-meta">禁用字段不可编辑；只读字段仍可复制</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="archive-code">归档编号 <small>只读</small></label>
+            <input id="archive-code" class="ant-input" value="ARC-2026-018" aria-label="归档编号" readonly>
+            <span class="component-meta">保持可聚焦、选择和复制，不显示清除操作</span>
+          </div>
+        </div>
+        <div class="component-row">
+          <div class="component-item">
+            <div class="component-label">状态总览 <small>无需操作即可比较</small></div>
+              <div class="component-grid">
+              <div><input class="ant-input ant-input-static-state" aria-label="默认状态输入框示例" placeholder="Default" readonly tabindex="-1"><p class="component-meta">默认 · 轻量中性边界</p></div>
+              <div><input class="ant-input ant-input-static-hover ant-input-static-state" aria-label="悬停状态输入框示例" value="Hover" readonly tabindex="-1"><p class="component-meta">悬停 · 中性边界增强</p></div>
+              <div><input class="ant-input ant-input-static-focus ant-input-static-state" aria-label="聚焦状态输入框示例" value="Focus" readonly tabindex="-1"><p class="component-meta">聚焦 · 主色边界与唯一 2px 柔和外环</p></div>
+              <div><input class="ant-input ant-input-static-state ant-input-static-readonly" aria-label="只读状态输入框示例" value="Read only" readonly tabindex="-1"><p class="component-meta">只读 · 可选择复制</p></div>
+              <div><input class="ant-input" aria-label="禁用状态输入框" value="Disabled" disabled><p class="component-meta">禁用 · 不可交互</p></div>
+              <div><input class="ant-input ant-input-status-error ant-input-static-state" aria-label="错误状态输入框示例" value="Invalid" aria-invalid="true" aria-describedby="state-error" readonly tabindex="-1"><p class="component-meta error" id="state-error"><svg class="status-icon" aria-hidden="true"><use href="#icon-error"></use></svg>错误 · 修正后重新提交</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="component-row">
+          <div class="component-item">
+            <div class="component-label">尺寸</div>
+            <div class="component-row wrap size-row">
+              <input class="ant-input ant-input-lg" aria-label="大号输入框" placeholder="Large · 40px">
+              <input class="ant-input" aria-label="标准输入框" placeholder="Medium · 32px">
+              <input class="ant-input ant-input-sm" aria-label="小号输入框" placeholder="Small · 24px">
+            </div>
+          </div>
+        </div>
+        <div class="component-row">
+          <div class="component-item">
+            <div class="component-label">形态</div>
+            <div class="component-grid">
+              <input class="ant-input" aria-label="Outlined 输入框" placeholder="Outlined · 默认">
+              <input class="ant-input ant-input-filled" aria-label="Filled 输入框" placeholder="Filled · 轻量区域">
+              <input class="ant-input ant-input-underlined" aria-label="Underlined 输入框" placeholder="Underlined · 行内编辑">
+              <input class="ant-input ant-input-borderless" aria-label="Borderless 输入框" placeholder="Borderless · 嵌入编辑">
+            </div>
+            <p class="component-meta">Borderless 仅用于已有明确容器边界的嵌入式编辑，不能作为普通表单默认样式。</p>
+          </div>
+        </div>
+        <div class="component-row">
+          <div class="component-item">
+            <div class="component-label" for="focus-cursor">Focus cursor <small>原生 ref 等价行为</small></div>
+            <div class="focus-demo">
+              <input id="focus-cursor" class="ant-input" value="可定位文本" aria-label="焦点定位示例">
+              <button class="ant-btn" type="button" data-focus-cursor="start">Start</button>
+              <button class="ant-btn" type="button" data-focus-cursor="end">End</button>
+              <button class="ant-btn" type="button" data-focus-cursor="all">All</button>
+            </div>
+            <p class="component-meta">按钮将焦点保持在字段，并将选区定位到开始、结尾或全部内容。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="input-validation">
+      <div class="spec-head">
+        <h2 class="spec-title">校验、计数与清除</h2>
+        <p class="spec-note">错误和警告必须同时提供文字反馈；计数按用户可见字符处理</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid">
+          <div class="component-item">
+            <label class="component-label" for="contact-email">联系邮箱 <small>错误</small></label>
+            <input id="contact-email" class="ant-input ant-input-status-error" value="reader@example" type="email" aria-label="联系邮箱" aria-invalid="true" aria-describedby="email-error">
+            <span id="email-error" class="component-meta error"><svg class="status-icon" aria-hidden="true"><use href="#icon-error"></use></svg>邮箱格式不完整；补全地址后重试</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="release-note">发布说明 <small>警告</small></label>
+            <input id="release-note" class="ant-input ant-input-status-warning" value="更新功能" aria-label="发布说明" aria-describedby="release-warning">
+            <span id="release-warning" class="component-meta warning"><svg class="status-icon" aria-hidden="true"><use href="#icon-warning"></use></svg>内容可能不完整；补充范围后再提交</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="title-count">页面标题 <small>20 字以内</small></label>
+            <span class="ant-input-affix-wrapper">
+              <input id="title-count" class="ant-input" value="客户增长趋势" maxlength="20" aria-label="页面标题" data-count-max="20">
+              <span class="ant-input-show-count-suffix" data-count-for="title-count">6 / 20</span>
+            </span>
+            <span class="component-meta">达到上限后继续输入会由原生 maxLength 阻止</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="input-search">
+      <div class="spec-head">
+        <h2 class="spec-title">Search 搜索框</h2>
+        <p class="spec-note">按钮与 Enter 提交；中文输入法组词期间不提交；loading 阻止重复操作</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid">
+          <div class="component-item">
+            <label class="component-label" for="quick-search">快速搜索 <small>图标按钮</small></label>
+            <span class="ant-input-search" data-search-root>
+              <span class="ant-input-affix-wrapper">
+                <input id="quick-search" class="ant-input" value="客户反馈" aria-label="快速搜索关键词">
+                <button class="ant-input-clear-icon" type="button" aria-label="清除搜索关键词" data-search-clear><svg class="anticon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+              </span>
+              <button class="ant-btn ant-btn-icon-only" type="button" aria-label="搜索" data-search-button><svg class="anticon"><use href="#icon-search"></use></svg></button>
+            </span>
+            <span class="component-meta">适合列表工具栏与紧凑筛选区</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="order-search">订单搜索 <small>主按钮</small></label>
+            <span class="ant-input-search" data-search-root>
+              <input id="order-search" class="ant-input" placeholder="输入订单号或客户名称" aria-label="订单搜索关键词">
+              <button class="ant-btn ant-btn-primary" type="button" data-search-button>搜索</button>
+            </span>
+            <span class="component-meta">明确的独立检索任务使用文字按钮</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="loading-search">正在查询 <small>Loading</small></label>
+            <span class="ant-input-search" aria-busy="true">
+              <input id="loading-search" class="ant-input" value="示例查询" aria-label="正在查询示例查询">
+              <button class="ant-btn ant-btn-primary" type="button" disabled aria-label="查询中"><span class="ant-spin" aria-hidden="true"></span>查询中</button>
+            </span>
+            <span class="component-meta">保留查询词，结果返回前不重复提交</span>
+          </div>
+        </div>
+        <div class="status-line" data-search-status>等待搜索</div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="input-password-textarea">
+      <div class="spec-head">
+        <h2 class="spec-title">Password 与 TextArea</h2>
+        <p class="spec-note">密码显隐支持键盘且不丢焦点；自动高度必须设置最大行数</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid">
+          <div class="component-item">
+            <label class="component-label" for="login-password">登录密码 <small>可见性切换</small></label>
+            <span class="ant-input-affix-wrapper">
+              <input id="login-password" class="ant-input" type="password" value="AntDesign2026" autocomplete="current-password" aria-label="登录密码">
+              <button class="ant-input-password-icon" type="button" aria-label="显示密码" aria-pressed="false" data-password-for="login-password">
+                <svg class="anticon"><use href="#icon-eye"></use></svg>
+              </button>
+            </span>
+            <span class="component-meta" data-password-state>当前隐藏；Enter 或 Space 可切换</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="requirement-text">需求说明 <small>固定高度</small></label>
+            <span class="textarea-shell has-clear">
+              <textarea id="requirement-text" class="ant-input" rows="3" aria-label="需求说明" data-clearable>说明目标用户、核心场景和验收标准。</textarea>
+              <button class="ant-input-clear-icon" type="button" aria-label="清除需求说明" data-clear-for="requirement-text"><svg class="anticon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+            </span>
+            <span class="component-meta">内容长度可预期时使用固定行数并允许垂直调整</span>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="meeting-note">会议结论 <small>AutoSize 3-6 行</small></label>
+            <span class="textarea-shell">
+              <textarea id="meeting-note" class="ant-input auto-size" rows="3" aria-label="会议结论" aria-describedby="meeting-note-count" data-auto-size data-min-rows="3" data-max-rows="6" data-count-max="100" placeholder="输入多行内容">内容较长时仍在最大行数内滚动，保留字段边界。</textarea>
+            </span>
+              <span id="meeting-note-count" class="textarea-count" data-count-for="meeting-note">24 / 100</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="input-otp">
+      <div class="spec-head">
+        <h2 class="spec-title">OTP 一次性验证码</h2>
+        <p class="spec-note">支持整段粘贴、自动跳格、方向键、退格回退和完成反馈</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid two">
+          <div class="component-item">
+            <div class="component-label" id="otp-default-label">六位验证码 <small>默认</small></div>
+            <div class="ant-otp-wrap">
+              <div class="ant-otp" role="group" aria-labelledby="otp-default-label" data-otp data-length="6" data-formatter="uppercase-alphanumeric">
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 1 位">
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 2 位">
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 3 位">
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 4 位">
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 5 位">
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 6 位">
+              </div>
+            </div>
+            <p class="component-meta">任一格粘贴完整验证码，将从当前格开始连续填充</p>
+          </div>
+          <div class="component-item">
+            <div class="component-label" id="otp-mask-label">遮罩与分隔 <small>敏感验证码</small></div>
+            <div class="ant-otp-wrap">
+              <div class="ant-otp ant-input-filled" role="group" aria-labelledby="otp-mask-label" data-otp data-length="6" data-mask="•" data-formatter="uppercase-alphanumeric">
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 1 位" value="1"><span class="ant-otp-separator" aria-hidden="true">-</span>
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 2 位" value="2"><span class="ant-otp-separator" aria-hidden="true">-</span>
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 3 位" value="3"><span class="ant-otp-separator" aria-hidden="true">-</span>
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 4 位" value="4"><span class="ant-otp-separator" aria-hidden="true">-</span>
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 5 位" value="5"><span class="ant-otp-separator" aria-hidden="true">-</span>
+                <input class="ant-input ant-otp-input" autocomplete="one-time-code" aria-label="验证码第 6 位" value="6">
+              </div>
+            </div>
+            <p class="component-meta">遮罩只改变显示，不修改真实值</p>
+          </div>
+        </div>
+        <div class="status-line" data-otp-status>等待输入验证码</div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="input-compact">
+      <div class="spec-head">
+        <h2 class="spec-title">Space.Compact 组合输入</h2>
+        <p class="spec-note">相关控件共享边界；成组字段使用 Space.Compact，前后附加内容按 Input 合同组合</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid">
+          <div class="component-item">
+            <label class="component-label" for="service-address">服务地址 <small>前缀 + Input</small></label>
+            <span class="ant-space-compact">
+              <span class="ant-space-addon">https://</span>
+              <input id="service-address" class="ant-input" value="portal.example.com" aria-label="服务地址">
+            </span>
+          </div>
+          <div class="component-item">
+            <span class="component-label" id="phone-group-label">联系电话 <small>区号 + 号码</small></span>
+            <span class="ant-space-compact" role="group" aria-labelledby="phone-group-label">
+              <input class="ant-input" style="flex:0 0 78px" value="010" aria-label="区号">
+              <input class="ant-input" value="55668899" aria-label="电话号码">
+            </span>
+          </div>
+            <div class="component-item">
+              <span class="component-label" id="invite-group-label">成员邀请 <small>Select + Input + Button</small></span>
+            <span class="ant-space-compact" role="group" aria-labelledby="invite-group-label">
+              <span class="compact-select-root" data-ant-component="Select"><button class="ant-select" type="button" role="combobox" aria-label="邀请方式" aria-haspopup="listbox" aria-controls="invite-method-options" aria-expanded="false" data-compact-select-trigger><span data-compact-select-value>邮箱</span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="compact-select-popup" id="invite-method-options" role="listbox" hidden><button class="compact-select-option" type="button" role="option" aria-selected="true">邮箱</button><button class="compact-select-option" type="button" role="option" aria-selected="false">手机号</button></span></span>
+              <input class="ant-input" type="email" placeholder="name@example.com" aria-label="成员账号">
+              <button class="ant-btn ant-btn-primary" type="button">邀请</button>
+              </span>
+            </div>
+            <div class="component-item" dir="rtl">
+              <label class="component-label" for="rtl-input">RTL 输入 <small>方向边界</small></label>
+              <input id="rtl-input" class="ant-input" value="نص تجريبي" dir="rtl" aria-label="RTL 输入示例">
+              <span class="component-meta">前后缀与清除按钮按阅读方向排列</span>
+            </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="sr-only" data-input-live role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const visibleLength = (value) => {
+      if (typeof Intl.Segmenter === 'function') {
+        return Array.from(new Intl.Segmenter('zh-CN', { granularity: 'grapheme' }).segment(value)).length;
+      }
+      return Array.from(value).length;
+    };
+
+    document.querySelectorAll('[data-clear-for]').forEach((button) => {
+      const field = document.getElementById(button.dataset.clearFor);
+      const sync = () => { button.hidden = !field.value || field.disabled || field.readOnly; };
+      button.addEventListener('mousedown', (event) => event.preventDefault());
+      button.addEventListener('click', () => {
+        if (button.hidden) return;
+        field.value = '';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+        field.focus();
+      });
+      field.addEventListener('input', sync);
+      sync();
+    });
+
+    document.querySelectorAll('[data-count-for]').forEach((counter) => {
+      const field = document.getElementById(counter.dataset.countFor);
+      const max = Number(field.dataset.countMax || field.maxLength || 0);
+      const sync = () => {
+        const count = visibleLength(field.value);
+        counter.textContent = max ? `${count} / ${max}` : String(count);
+        counter.classList.toggle('is-over', Boolean(max && count > max));
+        field.setAttribute('aria-invalid', String(Boolean(max && count > max)));
+      };
+      field.addEventListener('input', sync);
+      sync();
+    });
+
+    const cursorField = document.getElementById('focus-cursor');
+    document.querySelectorAll('[data-focus-cursor]').forEach((button) => {
+      button.addEventListener('mousedown', (event) => event.preventDefault());
+      button.addEventListener('click', () => {
+        cursorField.focus({ preventScroll: true });
+        const valueLength = cursorField.value.length;
+        const mode = button.dataset.focusCursor;
+        const start = mode === 'end' ? valueLength : 0;
+        const end = mode === 'all' ? valueLength : start;
+        cursorField.setSelectionRange(start, end);
+      });
+    });
+
+    const inputLive = document.querySelector('[data-input-live]');
+    document.querySelectorAll('[data-search-root]').forEach((root) => {
+      const field = root.querySelector('input');
+      const button = root.querySelector('[data-search-button]');
+      const clear = root.querySelector('[data-search-clear]');
+      const status = document.querySelector('[data-search-status]');
+      let composing = false;
+       const submit = (source) => {
+         if (button.disabled) return;
+         status.textContent = source === 'clear' ? '已清除搜索条件' : `正在搜索：${field.value || '全部内容'}`;
+         inputLive.textContent = status.textContent;
+       };
+      field.addEventListener('compositionstart', () => { composing = true; });
+      field.addEventListener('compositionend', () => { composing = false; });
+      field.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !composing) submit('input');
+      });
+      button.addEventListener('mousedown', (event) => {
+        if (document.activeElement === field) event.preventDefault();
+      });
+      button.addEventListener('click', () => submit('input'));
+      if (clear) {
+        const syncClear = () => { clear.hidden = !field.value; };
+        clear.addEventListener('mousedown', (event) => event.preventDefault());
+        clear.addEventListener('click', () => {
+          field.value = '';
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+          syncClear();
+          field.focus();
+          submit('clear');
+        });
+        field.addEventListener('input', syncClear);
+        syncClear();
+      }
+    });
+
+    document.querySelectorAll('[data-password-for]').forEach((button) => {
+      const field = document.getElementById(button.dataset.passwordFor);
+      const state = button.closest('.component-item').querySelector('[data-password-state]');
+      const use = button.querySelector('use');
+      let lastSelection = { start: field.selectionStart || 0, end: field.selectionEnd || 0 };
+      const rememberSelection = () => {
+        if (field.selectionStart !== null && field.selectionEnd !== null) {
+          lastSelection = { start: field.selectionStart, end: field.selectionEnd };
+        }
+      };
+      const toggle = () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        const show = field.type === 'password';
+        const { start, end } = lastSelection;
+        field.type = show ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(show));
+        button.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+        use.setAttribute('href', show ? '#icon-eye-off' : '#icon-eye');
+        state.textContent = show ? '当前显示；Enter 或 Space 可切换' : '当前隐藏；Enter 或 Space 可切换';
+        setTimeout(() => {
+          field.focus({ preventScroll: true });
+          field.setSelectionRange(start, end);
+        }, 0);
+      };
+      field.addEventListener('select', rememberSelection);
+      field.addEventListener('input', rememberSelection);
+      button.addEventListener('pointerdown', (event) => {
+        rememberSelection();
+        event.preventDefault();
+      });
+      button.addEventListener('mousedown', (event) => event.preventDefault());
+      button.addEventListener('click', toggle);
+    });
+
+    document.querySelectorAll('[data-auto-size]').forEach((field) => {
+      const minRows = Number(field.dataset.minRows || 2);
+      const maxRows = Number(field.dataset.maxRows || 6);
+      const lineHeight = 22;
+      const verticalPadding = 10;
+      const sync = () => {
+        field.style.height = 'auto';
+        const next = Math.max(minRows * lineHeight + verticalPadding, Math.min(maxRows * lineHeight + verticalPadding, field.scrollHeight));
+        field.style.height = `${next}px`;
+        field.style.overflowY = field.scrollHeight > next ? 'auto' : 'hidden';
+      };
+      field.addEventListener('input', sync);
+      sync();
+    });
+
+    const otpStatus = document.querySelector('[data-otp-status]');
+    document.querySelectorAll('[data-otp]').forEach((root) => {
+      const inputs = Array.from(root.querySelectorAll('input'));
+      const mask = root.dataset.mask || '';
+      const render = (field) => { field.value = mask && field.dataset.raw ? mask : (field.dataset.raw || ''); };
+      const report = () => {
+        const cells = inputs.map((field) => field.dataset.raw || '');
+        otpStatus.textContent = cells.every(Boolean) ? `验证码输入完成：${cells.join('')}` : `已输入 ${cells.filter(Boolean).length} / ${inputs.length} 位`;
+        inputLive.textContent = otpStatus.textContent;
+      };
+       const format = (text) => Array.from(text).filter((char) => /[0-9A-Za-z]/.test(char)).map((char) => char.toUpperCase());
+       const firstEmpty = () => {
+         const index = inputs.findIndex((field) => !field.dataset.raw);
+         return index < 0 ? inputs.length - 1 : index;
+       };
+       const patch = (start, text) => {
+         const chars = format(text).slice(0, inputs.length - start);
+        chars.forEach((char, offset) => {
+          const target = inputs[start + offset];
+          target.dataset.raw = char.toUpperCase();
+          render(target);
+        });
+         report();
+         inputs[Math.min(inputs.length - 1, Math.max(start + Math.max(chars.length, 1), firstEmpty()))].focus();
+      };
+      inputs.forEach((field, index) => {
+         field.dataset.raw = format(field.value)[0] || '';
+         render(field);
+        field.addEventListener('focus', () => field.select());
+        field.addEventListener('input', () => patch(index, field.value));
+        field.addEventListener('paste', (event) => {
+          event.preventDefault();
+          patch(index, event.clipboardData.getData('text'));
+        });
+        field.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowLeft' && index > 0) { event.preventDefault(); inputs[index - 1].focus(); }
+           if (event.key === 'ArrowRight' && index < inputs.length - 1) { event.preventDefault(); inputs[Math.min(index + 1, firstEmpty())].focus(); }
+          if (event.key === 'Backspace') {
+            if (field.dataset.raw) {
+              field.dataset.raw = '';
+              render(field);
+              report();
+            } else if (index > 0) {
+              inputs[index - 1].focus();
+            }
+          }
+        });
+      });
+    });
+
+    document.querySelectorAll('.compact-select-root').forEach((root) => {
+      const trigger = root.querySelector('[data-compact-select-trigger]');
+      const popup = root.querySelector('[role="listbox"]');
+      const options = [...popup.querySelectorAll('[role="option"]')];
+      const close = (restoreFocus = false) => { popup.hidden = true; trigger.setAttribute('aria-expanded', 'false'); if (restoreFocus) trigger.focus(); };
+      const open = () => { popup.hidden = false; trigger.setAttribute('aria-expanded', 'true'); (options.find(option => option.getAttribute('aria-selected') === 'true') || options[0])?.focus(); };
+      trigger.addEventListener('click', (event) => { event.stopPropagation(); popup.hidden ? open() : close(); });
+      trigger.addEventListener('keydown', (event) => { if (event.key === 'ArrowDown') { event.preventDefault(); open(); } });
+      popup.addEventListener('click', (event) => { const option = event.target.closest('[role="option"]'); if (!option) return; options.forEach(item => item.setAttribute('aria-selected', String(item === option))); trigger.querySelector('[data-compact-select-value]').textContent = option.textContent.trim(); close(true); });
+      popup.addEventListener('keydown', (event) => { const index = options.indexOf(event.target); if (index < 0) return; if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); options[(index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length].focus(); } if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.target.click(); } if (event.key === 'Escape') { event.preventDefault(); close(true); } });
+      document.addEventListener('click', (event) => { if (!root.contains(event.target)) close(); });
+    });
+  </script>
+</body>
+</html>

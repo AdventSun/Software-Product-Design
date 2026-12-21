@@ -1,0 +1,436 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.typography-system",
+  "name": "Web D 排版角色体系",
+  "title": "Web D Typography System",
+  "platform": "web",
+  "family": "foundations",
+  "presentation_archetype": "foundation-board",
+  "artifact_role": "foundation-specimen",
+  "validation_profile": "foundation-reference",
+  "applicable_states": [
+    "font-family",
+    "numeric-family",
+    "page-title",
+    "section-title",
+    "subsection-title",
+    "body",
+    "control",
+    "button",
+    "navigation",
+    "system-tab",
+    "table",
+    "form-label",
+    "helper",
+    "metrics",
+    "chart",
+    "overlay",
+    "semantic-text",
+    "long-token",
+    "ellipsis-disclosure",
+    "focus-visible"
+  ],
+  "kind": "foundation-extension",
+  "runtime_default": false,
+  "preview": "./typography-system.html",
+  "authority": {
+    "master": "../../design-system-contract.json",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "font_family": "../../design-system-contract.json#/shared/font_family",
+    "numeric_font_family": "../../design-system-contract.json#/shared/numeric_font_family",
+    "text_roles": "../../design-system-contract.json#/shared/surfaces",
+    "rule": "本文件只描述 Web D 排版角色如何进入组件，不复制字号、颜色或第二套全局 Token。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+    "profile": "web-d",
+    "family": "foundations",
+    "rule": "字体、字号、行高、字重与文字颜色只从唯一 Design System 派生；Typography 组件交互读取独立原子范式。"
+  },
+  "responsibility": {
+    "owns": [
+      "Web D 字体家族与数字家族的使用边界",
+      "固定字体角色到页面和组件职责的映射",
+      "字重分工、长内容韧性与标题语义规则"
+    ],
+    "does_not_own": [
+      "Typography 组件 editable、copyable、ellipsis 的状态机",
+      "颜色 Hex、全局间距、组件尺寸或应用壳层",
+      "文章或营销页面的自由 Display 字阶"
+    ],
+    "read_with": {
+      "always": [
+        "../../design-system-contract.json",
+        "../../design-system-component-derivation.json"
+      ],
+      "when_using_typography_component": [
+        "./typography.json",
+        "./typography.html"
+      ]
+    }
+  },
+  "font_policy": {
+    "ui": {
+      "source": "../../design-system-contract.json#/shared/font_family",
+      "use_for": [
+        "标题",
+        "正文",
+        "导航",
+        "系统页签",
+        "表单",
+        "表格",
+        "按钮",
+        "浮层"
+      ],
+      "external_font": false
+    },
+    "numeric": {
+      "source": "../../design-system-contract.json#/shared/numeric_font_family",
+      "use_for": [
+        "关键指标",
+        "纵向比较数字"
+      ],
+      "requirements": [
+        "font-variant-numeric:tabular-nums",
+        "不得把整张数据表改成等宽字体"
+      ]
+    },
+    "identifier": {
+      "source": "../../design-system-contract.json#/shared/numeric_font_family",
+      "use_for": [
+        "技术编号",
+        "代码片段",
+        "长标识预览"
+      ],
+      "requirements": [
+        "只复用等宽字族",
+        "不得启用 tabular-nums 冒充数值比较角色",
+        "长标识使用 overflow-wrap:anywhere"
+      ]
+    },
+    "letter_spacing": "../../design-system-contract.json#/shared/letter_spacing"
+  },
+  "role_groups": {
+    "page_and_structure": {
+      "source": "../../design-system-contract.json#/shared/typography/web_d/roles",
+      "roles": [
+        "page_title",
+        "section_title",
+        "subsection_title",
+        "body"
+      ]
+    },
+    "application_chrome": {
+      "source": "../../design-system-contract.json#/shared/typography/web_d/roles",
+      "roles": [
+        "navigation",
+        "system_tab",
+        "control",
+        "button"
+      ]
+    },
+    "forms_and_tables": {
+      "source": "../../design-system-contract.json#/shared/typography/web_d/roles",
+      "roles": [
+        "form_label",
+        "table_header",
+        "table_cell",
+        "helper"
+      ]
+    },
+    "data_visualization": {
+      "source": "../../design-system-contract.json#/shared/typography/web_d/roles",
+      "roles": [
+        "metric_primary",
+        "metric_secondary",
+        "chart_axis",
+        "chart_legend"
+      ]
+    },
+    "overlays": {
+      "source": "../../design-system-contract.json#/shared/typography/web_d/roles",
+      "roles": [
+        "overlay_title",
+        "overlay_body"
+      ]
+    }
+  },
+  "weight_policy": [
+    {
+      "weight": 400,
+      "roles": [
+        "body",
+        "control",
+        "navigation",
+        "system_tab",
+        "table_cell",
+        "helper",
+        "chart_axis",
+        "chart_legend",
+        "overlay_body"
+      ]
+    },
+    {
+      "weight": 500,
+      "roles": [
+        "button",
+        "table_header",
+        "form_label"
+      ]
+    },
+    {
+      "weight": 600,
+      "roles": [
+        "page_title",
+        "section_title",
+        "subsection_title",
+        "metric_primary",
+        "metric_secondary",
+        "overlay_title"
+      ]
+    }
+  ],
+  "text_role_usage": {
+    "strong": {
+      "source": "../../design-system-contract.json#/shared/surfaces/text_strong",
+      "use_for": [
+        "页面标题",
+        "分区标题",
+        "浮层标题",
+        "关键指标"
+      ]
+    },
+    "default": {
+      "source": "../../design-system-contract.json#/shared/surfaces/text",
+      "use_for": [
+        "正文",
+        "字段值",
+        "表格内容"
+      ]
+    },
+    "secondary": {
+      "source": "../../design-system-contract.json#/shared/surfaces/secondary_text",
+      "use_for": [
+        "次要信息",
+        "字段补充"
+      ]
+    },
+    "supporting": {
+      "source": "../../design-system-contract.json#/shared/surfaces/supporting_text",
+      "use_for": [
+        "帮助",
+        "时间",
+        "图表轴标签和图例"
+      ]
+    },
+    "disabled": {
+      "source": "../../design-system-contract.json#/shared/surfaces/disabled_text",
+      "use_for": [
+        "禁用说明"
+      ],
+      "restriction": "不得承载关键规则、错误或可点击操作"
+    },
+    "link": {
+      "source": "../../design-system-contract.json#/shared/interaction_roles/link",
+      "use_for": [
+        "超链接",
+        "文字命令"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus-visible",
+        "disabled"
+      ]
+    },
+    "semantic_inline_status": {
+      "marker_source": "../../design-system-contract.json#/shared/semantic_colors",
+      "text_source": "../../design-system-contract.json#/shared/semantic_text_colors",
+      "roles": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "rule": "状态点使用 marker，必要的短状态词使用 text；业务说明保持中性文字，禁止用一个裸语义变量同时承担标记、文字、边界和背景。"
+    }
+  },
+  "component_placement": {
+    "page_header": [
+      "page_title",
+      "body"
+    ],
+    "section_header": [
+      "section_title",
+      "helper"
+    ],
+    "module_header": [
+      "subsection_title",
+      "helper"
+    ],
+    "form": [
+      "form_label",
+      "control",
+      "helper",
+      "button"
+    ],
+    "table": [
+      "table_header",
+      "table_cell",
+      "helper"
+    ],
+    "navigation": [
+      "navigation"
+    ],
+    "system_tabs": [
+      "system_tab"
+    ],
+    "metric_card": [
+      "metric_primary",
+      "metric_secondary",
+      "helper"
+    ],
+    "chart": [
+      "chart_axis",
+      "chart_legend",
+      "helper"
+    ],
+    "modal_drawer": [
+      "overlay_title",
+      "overlay_body",
+      "button"
+    ]
+  },
+  "component_identity_boundary": {
+    "typography_component_roles": [
+      "page_title",
+      "section_title",
+      "subsection_title",
+      "body",
+      "helper",
+      "overlay_title",
+      "overlay_body"
+    ],
+    "token_only_roles": [
+      "control",
+      "button",
+      "navigation",
+      "system_tab",
+      "table_header",
+      "table_cell",
+      "form_label",
+      "metric_primary",
+      "metric_secondary",
+      "chart_axis",
+      "chart_legend"
+    ],
+    "rule": "全部角色继承同一字体合同，但 token_only_roles 由各自 Ant 组件承载，不应为了字体一致性再包一层 Typography。"
+  },
+  "content_resilience": {
+    "essential_text": {
+      "includes": [
+        "标题",
+        "操作",
+        "错误",
+        "安全提示",
+        "区分对象的名称"
+      ],
+      "rule": "完整展示、换行或提供清晰可见且可键盘访问的完整披露路径。"
+    },
+    "long_tokens": {
+      "targets": [
+        "URL",
+        "订单号",
+        "流水号",
+        "用户输入的长英文"
+      ],
+      "css": [
+        "min-inline-size:0",
+        "overflow-wrap:anywhere"
+      ],
+      "forbid": [
+        "对全部正文使用 word-break:break-all"
+      ]
+    },
+    "compact_cells": {
+      "allowed": "在表格等真实紧凑区域使用单行省略",
+      "required": "Tooltip 或详情入口必须可聚焦并提供完整内容"
+    },
+    "responsive": "改变网格、换行、列宽和披露方式；不使用 vw、clamp 或连续比例缩放字号。"
+  },
+  "ant_design_semantics": {
+    "component": "Typography",
+    "official_version": "6.6.1",
+    "base_types": [
+      "secondary",
+      "success",
+      "warning",
+      "danger"
+    ],
+    "semantic_dom": [
+      "root",
+      "actions",
+      "action",
+      "textarea"
+    ],
+    "current_capabilities": [
+      "actions",
+      "classNames",
+      "styles",
+      "editable",
+      "copyable",
+      "ellipsis",
+      "type",
+      "decorations"
+    ],
+    "capabilities_owned_by_atomic_typography": [
+      "editable",
+      "copyable",
+      "ellipsis",
+      "strong",
+      "code",
+      "mark",
+      "underline",
+      "delete",
+      "keyboard",
+      "italic"
+    ],
+    "integration_rule": "基础排版角色决定字体和文字颜色；具体 Typography 交互状态由 typography.json/html 负责。"
+  },
+  "generation_rules": [
+    "Web 页面正文、表单、表格、按钮、导航和系统页签默认均为 14px。",
+    "所有真实说明、状态、图表轴标签和图例不得低于 12px。",
+    "每页只有一个 H1；后续标题按语义顺序递进，不用视觉字号伪造标题层级。",
+    "状态必须包含文字或图形线索，不把 Success、Warning、Danger 颜色用于大段正文。",
+    "数字角色只用于需要比较的数值；技术编号只复用等宽字族与安全换行，不继承 tabular-nums；不得把整页正文改成等宽字体。",
+    "组件不得自行创建字号、行高、字重、文字色或外部字体。"
+  ],
+  "pitfalls": [
+    "不要把 13px 用于按钮、菜单、系统页签或输入控件。",
+    "不要把 30px 当作 Web D 标准控件高度。",
+    "不要保存重复 Hex 文字色或第二套字体阶梯。",
+    "不要通过降低字号解决长标题、长编号或窄列问题。",
+    "不要把 Typography 的全部 API 复制进基础排版合同。",
+    "不要让省略号成为访问完整标题、操作、错误或对象名称的唯一结果。"
+  ],
+  "acceptance": [
+    "HTML 直接展示全部 18 个 Web D 字体角色。",
+    "HTML 直接展示 Info、Success、Warning、Danger 的 marker 与 text 分层，并保持说明正文为中性色。",
+    "正文与全部常规控件的 computed font-size 为 14px。",
+    "所有可见文字不低于 12px。",
+    "页面无根级横向溢出，角色账本各列无重叠或裁切。",
+    "长编号换行、紧凑单元格省略和完整披露入口均可见。",
+    "JSON 不包含重复 Hex 色值或外部字体 URL。",
+    "输入 Focus 只出现唯一合同的 2px 柔和外环，浮层使用唯一 floating shadow。",
+    "foundation-specimen在1280×720标准视口无Console错误、外部请求、根横溢、文字裁切和角色错位，不承担application-shell三视口验收。"
+  ],
+  "design_guidance": [
+    "normal text contrast >= 4.5:1",
+    "14px Web body with stable 22px line height for data-dense product interfaces",
+    "long identifiers use min-inline-size:0 and overflow-wrap:anywhere",
+    "essential text is not available only through clipping",
+    "interactive disclosure uses native button and visible focus",
+    "single-family hierarchy uses weight and fixed roles"
+  ]
+}

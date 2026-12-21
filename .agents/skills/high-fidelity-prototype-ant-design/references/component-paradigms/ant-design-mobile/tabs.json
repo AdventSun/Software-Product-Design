@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.tabs",
+  "canonical_id": "tabs",
+  "name": "Tabs 标签页",
+  "platform": "mobile",
+  "family": "navigation",
+  "official_version": "5.42.3",
+  "library": "Ant Design Mobile 5.42.3",
+  "stability": "stable",
+  "preview": "./tabs.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "required_component_ids": ["mobile.tabs"],
+  "audit_components": ["tabs"],
+  "purpose": "在同一页面内切换同级事项分类面板，保持页面上下文并让当前分类、面板内容和键盘状态同步。",
+  "choose_when": [
+    "多个同级内容面板需要在同一页面上下文中快速切换时",
+    "用户需要持续比较或返回不同分类且不应发生页面层级跳转时",
+    "标签数量可能超出屏幕宽度，需要组件内部横向滚动时"
+  ],
+  "avoid_when": [
+    "需要进入不同顶层目的地时使用 TabBar",
+    "需要层级返回或进入新页面时使用 NavBar 与页面栈",
+    "内容需要锚点定位或跨页面导航时使用对应链接或 Anchor"
+  ],
+  "ownership": {
+    "component_owns": [
+      "tablist、tab 和 tabpanel 的结构与关联语义",
+      "activeKey、默认激活项、激活线、标题横向滚动和 roving tabindex",
+      "点击、左右方向键、RTL 方向映射以及 disabled 项跳过规则"
+    ],
+    "consumer_owns": [
+      "同级面板的业务数据、标题和排序",
+      "面板内表单或异步业务状态的持久化策略",
+      "是否需要 forceRender 或 destroyOnClose，以及与路由或页面栈的整合"
+    ]
+  },
+  "anatomy": {
+    "root": "Tabs 根区域，承载方向与激活线计算上下文",
+    "header": "可横向滚动的标题容器，内部承载 tablist",
+    "tablist": "role=tablist 的同级标签集合",
+    "tab": "role=tab 的标题按钮，使用 aria-controls、aria-selected 和 roving tabindex",
+    "active_indicator": "随激活 tab 真实移动的激活线，宽度依 activeLineMode 计算",
+    "panel": "role=tabpanel 的当前面板，使用 aria-labelledby 与 hidden 控制可见性"
+  },
+  "props": {
+    "activeKey": {"type": "string_or_null", "default": "undefined", "description": "受控激活项；显式null或不存在的key时不显示激活线"},
+    "defaultActiveKey": {"type": "string", "default": "第一个有效字符串 key", "description": "非受控模式的初始激活项"},
+    "onChange": {"type": "function", "default": null, "description": "激活项变化时回调，唯一参数为字符串 key"},
+    "activeLineMode": {"type": "enum", "values": ["auto", "full", "fixed"], "default": "auto", "description": "激活线按标题、wrapper 或固定宽度计算"},
+    "stretch": {"type": "boolean", "default": true, "description": "标题区域是否均分可用宽度；标题溢出时仍由 header 负责滚动"},
+    "direction": {"type": "enum", "values": ["ltr", "rtl"], "default": "ltr", "description": "标题和键盘方向"}
+  },
+  "tab_item_props": {
+    "key": {"type": "string", "required": true},
+    "title": {"type": "node", "required": true},
+    "disabled": {"type": "boolean", "default": false},
+    "forceRender": {"type": "boolean", "default": false},
+    "destroyOnClose": {"type": "boolean", "default": false},
+    "children": {"type": "node", "required": true}
+  },
+  "value_model": {
+    "key": "每个 Tab 必须是唯一字符串；默认取 defaultActiveKey，否则取第一个有效字符串 key",
+    "activeKey": "受控值为字符串；为 null 或不匹配时没有激活项和激活线",
+    "change_payload": "onChange 只返回新激活项的字符串 key，不返回 Tab 对象"
+  },
+  "states": {
+    "default": "标题和对应面板按默认激活项呈现",
+    "hover_when_pointer": "指针设备下增强标题文字对比，不改变标题几何",
+    "pressed": "按下时使用轻主色选择面，不产生位移",
+    "focus_visible": "当前可聚焦标题显示 2px 主色 outline 与 2px offset",
+    "selected": "aria-selected=true，激活线与对应 tabpanel 同步",
+    "disabled": "disabled 项降低文字强调，设置 aria-disabled=true，不响应点击或键盘选择",
+    "panel_hidden": "非激活面板保留在 DOM 中并设置 hidden，面板状态默认由消费者保存",
+    "empty": "空面板由消费者提供可读空状态；Tabs 不替代 Empty"
+  },
+  "interaction": {
+    "click": "点击未禁用标题后切换 activeKey、aria-selected、tabindex、激活线和面板，并调用 onChange",
+    "keyboard": "tablist 内使用 roving tabindex；LTR 右箭头前进、左箭头后退，RTL 相反；循环并跳过 disabled，切换后焦点迁移",
+    "direction": "direction=ltr|rtl 只改变标题方向和方向键语义，不改变 key 值",
+    "scroll": "header 自身 overflow-auto；激活后将当前标题滚动到可视区，不产生页面横向滚动",
+    "activation_line": "activeLineMode=auto 按标题内容，full 按 wrapper，fixed 按固定宽度；激活线只使用 transform 和 width",
+    "panel_lifecycle": "默认面板可保留；forceRender 使面板提前渲染，destroyOnClose 在离开时销毁，二者由消费者按业务状态选择",
+    "focus": "键盘切换把焦点迁移到新激活 tab；点击切换不强制抢夺焦点"
+  },
+  "responsive": {
+    "required_viewports": [
+      {"width": 375, "height": 812},
+      {"width": 390, "height": 844},
+      {"width": 414, "height": 896},
+      {"width": 844, "height": 390, "orientation": "landscape"}
+    ],
+    "touch_target_min_px": 44,
+    "adjacent_spacing": "连续tab不强制8px间隔，由44px触控区和标题内距分隔",
+    "header_overflow": "仅标题 header 横向滚动，页面本身 overflow-x hidden",
+    "stretch": "stretch=true 时在可用宽度内均分；标题总宽度超出时保持标题可读并允许 header 滚动",
+    "long_title": "长标题不使用 clip；可在标题区域横向查看，激活项自动进入可视区",
+    "safe_area": "Tabs 不创建页面级安全区，由 Mobile C 页面外层负责安全区与固定导航偏移"
+  },
+  "accessibility": {
+    "roles": "header 使用 role=tablist；标题使用 role=tab；面板使用 role=tabpanel",
+    "relationships": "每个 tab 通过 aria-controls 指向对应 tabpanel；面板通过 aria-labelledby 指回 tab",
+    "selection": "aria-selected 与 visible panel 使用同一 activeKey 数据源",
+    "roving_tabindex": "仅当前激活且可用的 tab 为 tabindex=0，其余可用 tab 为 -1，disabled tab 不可聚焦",
+    "disabled": "disabled tab 设置 aria-disabled=true 并阻止点击、焦点切换和键盘激活",
+    "keyboard": "支持 Enter/Space 激活当前聚焦标题及左右方向键循环切换；方向映射遵循 direction",
+    "focus_visible": "focus-visible 指示器对比度和可见面积符合 Mobile C 合同，且不被滚动容器裁切",
+    "color_only_forbidden": "选中状态同时由文字强调、aria-selected、激活线和面板变化表达"
+  },
+  "design_system_mapping": {
+    "style_id": "mobile-c",
+    "token_sources": {
+      "colors": "../../design-system-contract.json#/shared",
+      "mobile_primary": "../../design-system-contract.json#/platforms/mobile/primary",
+      "typography": "../../design-system-contract.json#/shared/typography/mobile_c/roles/navigation",
+      "spacing": "../../design-system-contract.json#/shared/spacing",
+      "radius": "../../design-system-contract.json#/shared/radius",
+      "motion": "../../design-system-contract.json#/shared/motion",
+      "component_states": "../../design-system-contract.json#/shared/component_states"
+    },
+    "roles": {
+      "canvas": "#/shared/surfaces/canvas",
+      "module": "#/shared/surfaces/module",
+      "text": "#/shared/surfaces/text",
+      "supporting_text": "#/shared/surfaces/supporting_text",
+      "selected_text": "#/shared/interaction_roles/link",
+      "selected_surface": "#/shared/interaction_roles/selection_surface",
+      "indicator": "#/shared/interaction_roles/action_default",
+      "disabled_text": "#/shared/surfaces/disabled_text",
+      "divider": "#/shared/surfaces/divider",
+      "focus_ring": "#/shared/interaction_roles/focus_ring"
+    },
+    "rules": [
+      "内容 Tabs 只负责同级面板切换，不替代 Mobile C 顶层 TabBar",
+      "不为内容 Tabs 引入渐变；边缘溢出提示使用阴影或实色遮罩",
+      "动效只使用 opacity 或 transform，并响应 prefers-reduced-motion"
+    ]
+  },
+  "conditional_capabilities": {
+    "autoScroll": {
+      "status": "experimental",
+      "default_route": false,
+      "description": "源码标记为 Experimental；只有明确需求和兼容性验证通过时才启用，不作为默认生成能力"
+    },
+    "not_included": ["sticky", "Swiper", "PullToRefresh", "InfiniteScroll"]
+  },
+  "specimen_groups": [
+    {"id": "counts", "purpose": "2项、3项、4项和disabled"},
+    {"id": "line-modes", "purpose": "auto、full、fixed激活线"},
+    {"id": "overflow-direction", "purpose": "长标题横向滚动与LTR/RTL键盘"},
+    {"id": "lifecycle", "purpose": "默认保持、forceRender、destroyOnClose和空面板"}
+  ],
+  "required_variants": ["2-items", "3-items", "4-items", "activeLine-auto", "activeLine-full", "activeLine-fixed", "stretch-true", "stretch-false", "ltr", "rtl"],
+  "required_states": ["active", "pressed", "focus-visible", "disabled", "long-title-scroll", "panel-retained", "force-render", "destroy-on-close", "empty-panel"],
+  "interaction_entry_points": [
+    {"id": "long-scroll", "selector": "button[data-interaction=tabs-long]", "result": "激活长标题并滚入可视区"},
+    {"id": "rtl", "selector": "button[data-interaction=tabs-rtl]", "result": "RTL方向键语义反转"},
+    {"id": "lifecycle", "selector": "button[data-interaction=tabs-lifecycle]", "result": "切换后保持、预渲染和销毁状态可测"}
+  ],
+  "boundary_cases": ["长标题只在tablist横向滚动", "disabled被键盘跳过", "空面板保持可读最小边界", "forceRender与destroyOnClose不同时滥用"],
+  "json_to_html_coverage": [
+    {"capability_id": "2-items", "json_path": "$.tab_item_props", "specimen_id": "two-tabs", "dom_selector": "[data-specimen-id=two-tabs]", "browser_assertion": "两个tab等分且切换"},
+    {"capability_id": "3-items", "json_path": "$.props.stretch", "specimen_id": "three-tabs", "dom_selector": "[data-specimen-id=three-tabs]", "browser_assertion": "三个tab stretch"},
+    {"capability_id": "4-items", "json_path": "$.states.disabled", "specimen_id": "four-tabs", "dom_selector": "[data-specimen-id=four-tabs]", "browser_assertion": "四项含disabled且跳过"},
+    {"capability_id": "line-auto", "json_path": "$.props.activeLineMode", "specimen_id": "line-auto", "dom_selector": "[data-line-mode=auto]", "browser_assertion": "激活线与标题同宽"},
+    {"capability_id": "line-full", "json_path": "$.props.activeLineMode", "specimen_id": "line-full", "dom_selector": "[data-line-mode=full]", "browser_assertion": "激活线与wrapper同宽"},
+    {"capability_id": "line-fixed", "json_path": "$.props.activeLineMode", "specimen_id": "line-fixed", "dom_selector": "[data-line-mode=fixed]", "browser_assertion": "激活线固定30px"},
+    {"capability_id": "long-scroll", "json_path": "$.interaction.scroll", "specimen_id": "long-scroll", "dom_selector": "button[data-interaction=tabs-long]", "browser_assertion": "当前长标题完整进入tablist可视区"},
+    {"capability_id": "rtl", "json_path": "$.interaction.direction", "specimen_id": "rtl", "dom_selector": "button[data-interaction=tabs-rtl]", "browser_assertion": "ArrowLeft前进、ArrowRight后退"},
+    {"capability_id": "ltr", "json_path": "$.interaction.direction", "specimen_id": "two-tabs", "dom_selector": "[data-specimen-id=two-tabs]", "browser_assertion": "默认LTR ArrowRight前进"},
+    {"capability_id": "retained", "json_path": "$.interaction.panel_lifecycle", "specimen_id": "retained", "dom_selector": "[data-lifecycle=retained]", "browser_assertion": "离开后面板节点保留"},
+    {"capability_id": "force-render", "json_path": "$.tab_item_props.forceRender", "specimen_id": "force-render", "dom_selector": "[data-lifecycle=force-render]", "browser_assertion": "未激活面板已挂载"},
+    {"capability_id": "destroy", "json_path": "$.tab_item_props.destroyOnClose", "specimen_id": "destroy", "dom_selector": "[data-lifecycle=destroy]", "browser_assertion": "离开后面板节点移除"},
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty-panel", "dom_selector": "[data-state=empty-panel]", "browser_assertion": "空面板边界可读且无额外组件"}
+    ,{"capability_id": "pressed", "json_path": "$.states.pressed", "specimen_id": "two-tabs", "dom_selector": "button[data-state=pressed]", "browser_assertion": "固定按压实物与pointerdown样式一致且不位移"}
+    ,{"capability_id": "focus", "json_path": "$.states.focus_visible", "specimen_id": "three-tabs", "dom_selector": "button[data-state=focus-visible]", "browser_assertion": "固定焦点环与真实键盘焦点一致"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=tabs]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=tabs-root]", "[data-component-anatomy=tablist]", "button[data-component-anatomy=tab]", "[data-component-anatomy=active-line]", "[data-component-anatomy=tabpanel]"],
+    "state_selectors": ["[data-state=active]", "button[data-state=pressed]", "button[data-state=focus-visible]", "button[data-state=disabled]", "[data-line-mode=auto]", "[data-line-mode=full]", "[data-line-mode=fixed]", "[data-state=empty-panel]"],
+    "interaction_selectors": ["button[data-interaction=tabs-long]", "button[data-interaction=tabs-rtl]", "button[data-interaction=tabs-lifecycle]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button[data-component-anatomy=tab]"], "static_state_selectors": ["button[data-static-state]"]},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".tabs-specimen", "foreground": "#2B3447", "background": "#FFFFFF", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 12,
+    "first_view_min_specimens": 6
+  },
+  "local_functional_colors": [],
+  "acceptance": [
+    "JSON 可解析且 required_component_ids 严格等于 [mobile.tabs]",
+    "preview 为同目录自包含 HTML，HTML 与 JSON 的平台、组件身份和状态一致",
+    "至少四个 Tab，包含 active、enabled 和 disabled；disabled 不可点击且被键盘跳过",
+    "激活线随 active tab 真实移动，tabpanel 与 aria 状态同步",
+    "四个规定视口无页面横向溢出、遮挡、裁切或小于 44px 的可操作热区",
+    "无外部资源请求、无 Console Error 或 Warning"
+  ]
+}

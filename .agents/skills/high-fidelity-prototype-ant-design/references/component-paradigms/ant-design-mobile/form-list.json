@@ -1,0 +1,289 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.form-list",
+  "canonical_id": "form-list",
+  "name": "移动连续表单",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./form-list.html",
+  "artifact_role": "composition-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "editing",
+    "added",
+    "removed",
+    "invalid",
+    "submitting",
+    "submitted"
+  ],
+  "purpose": "把Form、List和Input组合为移动端连续字段与动态数组表单，支持稳定字段ID、校验、提交和恢复。",
+  "choose_when": [
+    "移动表单包含连续字段或可增删的重复行。"
+  ],
+  "avoid_when": [
+    "只读信息使用DetailsList。",
+    "复杂分步任务使用QuantityStepWorkflow。"
+  ],
+  "ownership": {
+    "form": "负责字段值、校验、错误摘要和提交。",
+    "list": "负责移动字段行与动态数组。",
+    "input": "负责16px编辑和清除。",
+    "host": "负责持久化与提交结果。"
+  },
+  "anatomy": {
+    "root": "表单容器。",
+    "field": "标签、控件和错误。",
+    "input": "16px输入。",
+    "list": "动态数组。",
+    "row": "稳定key重复项。",
+    "row_actions": "添加与删除。",
+    "summary": "可聚焦错误摘要。",
+    "submit": "提交操作。"
+  },
+  "props": {
+    "initialValues": {
+      "type": "object",
+      "default": {}
+    },
+    "rows": {
+      "type": "Row[]",
+      "default": []
+    }
+  },
+  "value_model": {
+    "identity": "动态行使用稳定ID，不以数组位置作为业务标识。",
+    "validation": "字段错误就近显示，摘要链接到首个错误。",
+    "remove": "删除后保留其他行值与焦点。",
+    "submit": "等待真实Promise；失败保留输入，成功给出恢复路径。"
+  },
+  "states": {
+    "default": "初始。",
+    "editing": "输入中。",
+    "added": "新增行。",
+    "removed": "删除行。",
+    "invalid": "就近错误和摘要。",
+    "submitting": "按钮loading且防重复。",
+    "submitted": "成功结果。"
+  },
+  "interaction": {
+    "input": "编辑并清除对应错误。",
+    "add": "新增稳定ID行并聚焦。",
+    "remove": "删除当前行并聚焦邻近控制。",
+    "summary": "跳到首错。",
+    "submit": "校验后异步提交。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "单列字段，操作44px；键盘弹出时错误和提交可滚入正文。"
+  },
+  "accessibility": {
+    "label": "for/id关联。",
+    "input": "16px防iOS缩放。",
+    "error": "aria-invalid和describedby。",
+    "summary": "tabindex=-1且提交失败后聚焦。",
+    "dynamic": "增删结果live通知。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "border": "#C9D2DE",
+    "focus": "#376FE6",
+    "focus_ring": "rgba(55, 111, 230, 0.14)",
+    "danger": "#B42318",
+    "input_px": 16,
+    "radius_px": 4
+  },
+  "specimen_groups": [
+    {
+      "id": "form",
+      "purpose": "连续字段与状态"
+    },
+    {
+      "id": "dynamic",
+      "purpose": "新增、删除和稳定ID"
+    },
+    {
+      "id": "validation",
+      "purpose": "就近错误、摘要和跳转"
+    },
+    {
+      "id": "submit",
+      "purpose": "loading、失败保留和成功"
+    }
+  ],
+  "required_variants": [
+    "continuous-fields",
+    "dynamic-rows",
+    "error-summary",
+    "async-submit"
+  ],
+  "required_states": [
+    "default",
+    "editing",
+    "added",
+    "removed",
+    "invalid",
+    "submitting",
+    "submitted"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "input",
+      "selector": "input[data-interaction=form-input]",
+      "result": "编辑字段"
+    },
+    {
+      "id": "add",
+      "selector": "button[data-interaction=form-add]",
+      "result": "新增稳定行"
+    },
+    {
+      "id": "remove",
+      "selector": "button[data-interaction=form-remove]",
+      "result": "删除当前行"
+    },
+    {
+      "id": "summary",
+      "selector": "button[data-interaction=form-summary]",
+      "result": "聚焦首错"
+    },
+    {
+      "id": "submit",
+      "selector": "button[data-interaction=form-submit]",
+      "result": "校验并提交"
+    }
+  ],
+  "boundary_cases": [
+    "动态行稳定ID",
+    "删除不串值",
+    "最后一行可保留规则",
+    "字段错误就近",
+    "摘要可跳首错",
+    "失败保留输入",
+    "防重复提交"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "form",
+      "json_path": "$.ownership.form",
+      "specimen_id": "form",
+      "dom_selector": "[data-component-anatomy=root]",
+      "browser_assertion": "连续字段"
+    },
+    {
+      "capability_id": "dynamic",
+      "json_path": "$.value_model.identity",
+      "specimen_id": "dynamic",
+      "dom_selector": "[data-variant=dynamic-rows]",
+      "browser_assertion": "增删稳定"
+    },
+    {
+      "capability_id": "validation",
+      "json_path": "$.value_model.validation",
+      "specimen_id": "validation",
+      "dom_selector": "[data-variant=error-summary]",
+      "browser_assertion": "错误跳转"
+    },
+    {
+      "capability_id": "submit",
+      "json_path": "$.value_model.submit",
+      "specimen_id": "submit",
+      "dom_selector": "[data-variant=async-submit]",
+      "browser_assertion": "异步提交"
+    },
+    {
+      "capability_id": "removed",
+      "json_path": "$.states.removed",
+      "specimen_id": "removed",
+      "dom_selector": "[data-state=removed]",
+      "browser_assertion": "删除恢复"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=form-list]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=root]",
+      "[data-component-anatomy=field]",
+      "[data-component-anatomy=input]",
+      "[data-component-anatomy=list]",
+      "[data-component-anatomy=row]",
+      "[data-component-anatomy=row-actions]",
+      "[data-component-anatomy=summary]",
+      "[data-component-anatomy=submit]"
+    ],
+    "state_selectors": [
+      "[data-state=default]",
+      "[data-state=editing]",
+      "[data-state=added]",
+      "[data-state=removed]",
+      "[data-state=invalid]",
+      "[data-state=submitting]",
+      "[data-state=submitted]"
+    ],
+    "interaction_selectors": [
+      "input[data-interaction=form-input]",
+      "button[data-interaction=form-add]",
+      "button[data-interaction=form-summary]",
+      "button[data-interaction=form-submit]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [
+        ".input-shell"
+      ],
+      "other_control_selectors": [
+        "button.form-control"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 1,
+    "first_view_min_specimens_by_viewport": {
+      "844x390": 1
+    }
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.form-list",
+    "mobile.form",
+    "mobile.list",
+    "mobile.input"
+  ],
+  "audit_components": [
+    "form-list",
+    "form",
+    "list",
+    "input"
+  ],
+  "acceptance": [
+    "连续字段、动态行、校验和提交均有实物。",
+    "输入16px、错误就近且摘要可跳转。",
+    "增删不串值。",
+    "异步失败保留输入并防重复。"
+  ]
+}

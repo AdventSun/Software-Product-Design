@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "3bf1d9c1420db9e4e63f140497209769057187df50d969b19e824994f17e0e47",
+  "platform": "web",
+  "source": "agent",
+  "createdAt": "2026-12-10T06:00:55.211Z",
+  "pages": [
+    {
+      "id": "page:summary",
+      "key": "summary",
+      "title": "活动汇总",
+      "scope": "page:summary",
+      "selector": "[data-proto-scope^=\"page:summary\"]",
+      "source": "agent-map",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:identity",
+      "title": "切换演示身份",
+      "kind": "modal",
+      "pageId": "page:summary",
+      "rootSelector": "#layer-identity",
+      "contentSelector": "#layer-identity .modal",
+      "openSelector": "[data-op=\"identity\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "identity"
+      ],
+      "activeSelector": "#layer-identity:not([hidden])"
+    },
+    {
+      "id": "surface:events",
+      "title": "选择活动",
+      "kind": "modal",
+      "pageId": "page:summary",
+      "rootSelector": "#layer-events",
+      "contentSelector": "#layer-events .modal",
+      "openSelector": "[data-op=\"events\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "events"
+      ],
+      "activeSelector": "#layer-events:not([hidden])"
+    },
+    {
+      "id": "surface:notice",
+      "title": "我的通知",
+      "kind": "modal",
+      "pageId": "page:summary",
+      "rootSelector": "#layer-notice",
+      "contentSelector": "#layer-notice .modal",
+      "openSelector": "[data-op=\"notice\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "notice"
+      ],
+      "activeSelector": "#layer-notice:not([hidden])"
+    }
+  ]
+}

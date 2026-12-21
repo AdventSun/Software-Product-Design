@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.page-indicator",
+  "canonical_id": "page-indicator",
+  "name": "PageIndicator 分页符",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./page-indicator.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "primary",
+    "white",
+    "horizontal",
+    "vertical",
+    "first",
+    "middle",
+    "last",
+    "out_of_range"
+  ],
+  "purpose": "以点和伸长激活点指示多页视图的当前位置。",
+  "choose_when": [
+    "Swiper或媒体区域需要显示当前页。",
+    "页数较少且无需直接跳页。"
+  ],
+  "avoid_when": [
+    "数据列表分页使用Pagination组合。",
+    "需要点击页码时另设控制。",
+    "总页数很大时使用数字计数。"
+  ],
+  "ownership": {
+    "indicator": "负责total、current、direction、color和点尺寸。",
+    "host": "负责实际翻页、可访问页码文本和控制按钮。"
+  },
+  "anatomy": {
+    "root": "方向与颜色容器。",
+    "dot": "非当前页点。",
+    "active_dot": "当前页伸长点。",
+    "host": "承载媒体或分页内容。"
+  },
+  "props": {
+    "total": {
+      "type": "number",
+      "required": true
+    },
+    "current": {
+      "type": "number",
+      "required": true
+    },
+    "direction": {
+      "type": "horizontal | vertical",
+      "default": "horizontal"
+    },
+    "color": {
+      "type": "primary | white",
+      "default": "primary"
+    }
+  },
+  "value_model": {
+    "index": "current从0开始。",
+    "render": "按total生成点；current不在范围内时没有激活点。",
+    "display": "PageIndicator不提供点击或滑动。"
+  },
+  "states": {
+    "primary": "浅色表面使用主色。",
+    "white": "深色媒体上使用白色。",
+    "horizontal": "当前点横向伸长。",
+    "vertical": "当前点纵向伸长。",
+    "first": "首项。",
+    "middle": "中间项。",
+    "last": "末项。",
+    "out_of_range": "无激活点。"
+  },
+  "interaction": {
+    "none": "指示器不可点击。",
+    "host": "前后切换由Swiper或独立44px按钮负责。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "自身按内容尺寸，不占满容器；媒体宿主负责定位。"
+  },
+  "accessibility": {
+    "status": "宿主提供“第x页，共y页”文本。",
+    "decorative": "点阵本身aria-hidden。",
+    "control": "不能用小圆点冒充触控按钮。",
+    "contrast": "white仅用于深色表面。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "primary": "#376FE6",
+    "inactive": "#B6C0CF",
+    "white": "#FFFFFF",
+    "white_inactive": "rgba(255, 255, 255, 0.72)",
+    "dot_px": 4,
+    "active_px": 14,
+    "gap_px": 4
+  },
+  "specimen_groups": [
+    {
+      "id": "position",
+      "purpose": "first、middle和last"
+    },
+    {
+      "id": "direction",
+      "purpose": "horizontal与vertical"
+    },
+    {
+      "id": "surface",
+      "purpose": "primary与white"
+    },
+    {
+      "id": "boundary",
+      "purpose": "单页、越界和数字替代"
+    }
+  ],
+  "required_variants": [
+    "primary",
+    "white",
+    "horizontal",
+    "vertical",
+    "single"
+  ],
+  "required_states": [
+    "primary",
+    "white",
+    "horizontal",
+    "vertical",
+    "first",
+    "middle",
+    "last",
+    "out_of_range"
+  ],
+  "interaction_entry_points": [],
+  "boundary_cases": [
+    "current从0开始",
+    "越界无激活点",
+    "total=1仍显示当前",
+    "total过大改数字",
+    "点阵不可点击",
+    "white需深色宿主"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "position",
+      "json_path": "$.value_model.index",
+      "specimen_id": "middle",
+      "dom_selector": "[data-state=middle]",
+      "browser_assertion": "首中末"
+    },
+    {
+      "capability_id": "direction",
+      "json_path": "$.props.direction",
+      "specimen_id": "direction",
+      "dom_selector": "[data-variant=vertical]",
+      "browser_assertion": "两方向"
+    },
+    {
+      "capability_id": "white",
+      "json_path": "$.props.color",
+      "specimen_id": "white",
+      "dom_selector": "[data-state=white]",
+      "browser_assertion": "深色表面"
+    },
+    {
+      "capability_id": "single",
+      "json_path": "$.boundary_cases[2]",
+      "specimen_id": "single",
+      "dom_selector": "[data-variant=single]",
+      "browser_assertion": "单页"
+    },
+    {
+      "capability_id": "range",
+      "json_path": "$.value_model.render",
+      "specimen_id": "out-of-range",
+      "dom_selector": "[data-state=out_of_range]",
+      "browser_assertion": "无激活点"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=page-indicator]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=indicator-root]",
+      "[data-component-anatomy=dot]",
+      "[data-component-anatomy=active-dot]",
+      "[data-component-anatomy=host]"
+    ],
+    "state_selectors": [
+      "[data-state=primary]",
+      "[data-state=white]",
+      "[data-state=horizontal]",
+      "[data-state=vertical]",
+      "[data-state=first]",
+      "[data-state=middle]",
+      "[data-state=last]",
+      "[data-state=out_of_range]"
+    ],
+    "interaction_selectors": [],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 9,
+    "first_view_min_specimens": 3
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.page-indicator"
+  ],
+  "audit_components": [
+    "page-indicator"
+  ],
+  "acceptance": [
+    "首中末、两方向、两表面和越界均有实物。",
+    "点阵只作指示，不承担点击。",
+    "页码另有可访问文本。",
+    "横竖屏无溢出。"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0", "id": "ant-design-mobile.calendar-picker", "canonical_id": "calendar-picker", "name": "CalendarPicker 日历选择器", "platform": "mobile", "family": "data-entry", "library": "Ant Design Mobile 5.42.3", "official_version": "5.42.3", "stability": "experimental", "preview": "./calendar-picker.html", "artifact_role": "component-reference", "validation_profile": "component-reference",
+  "applicable_states": ["hidden", "shown", "selecting", "confirmed", "closed", "forced", "bounded", "range"],
+  "purpose": "在高占比底部Popup中展示CalendarPickerView，日期点击即时onChange，确认时读取当前DateRange并onConfirm。",
+  "choose_when": ["需要Popup月历选择单日或日期范围。", "需要连续月份、确认按钮、关闭路径和Ref跳转。"],
+  "avoid_when": ["轮盘日期时间使用DatePicker。", "内嵌月历使用CalendarPickerView。", "不要误认为取消会自动回滚未受控值。"],
+  "ownership": {"picker": "负责Popup、关闭按钮、Mask策略、Footer确认和可见性。", "view": "CalendarPickerView负责日期值、onChange、滚动和Ref。", "host": "需要取消回滚时必须使用受控value并在关闭时恢复快照。"},
+  "anatomy": {"root": "CalendarPicker组件根。", "popup": "高占比底部浮层和Mask。", "close_control": "44px关闭按钮。", "view": "连续月份CalendarPickerView。", "divider": "内容与Footer分隔。", "footer": "固定宽度确认按钮。"},
+  "props": {
+    "visible": {"type": "boolean", "default": true}, "confirmText": {"type": "string", "default": "确认"}, "closeOnMaskClick": {"type": "boolean", "default": false, "note": "5.42.3源码未覆盖Popup默认false"},
+    "forceRender": {"type": "boolean", "default": false, "note": "传递ref时强制true"}, "selectionMode": {"type": "undefined | single | range", "default": "single"},
+    "value": {"type": "Date | [Date,Date] | null", "default": "undefined"}, "defaultValue": {"type": "同value", "default": null}, "allowClear": {"type": "boolean", "default": true},
+    "min": {"type": "Date", "default": null}, "max": {"type": "Date", "default": null}, "shouldDisableDate": {"type": "date=>boolean", "default": null},
+    "title": {"type": "ReactNode | false", "default": "日期选择"}, "weekStartsOn": {"type": "Monday | Sunday", "default": "Sunday"},
+    "onChange": {"type": "value=>void", "default": null}, "onConfirm": {"type": "value=>void", "default": null}, "onClose": {"type": "() => void", "default": null}, "onMaskClick": {"type": "() => void", "default": null}
+  },
+  "value_model": {"change": "日期选择即时更新CalendarPickerView值并onChange。", "confirm": "Footer读取getDateRange；single取range[0]，range返回完整范围，然后onClose。", "close": "关闭按钮只请求onClose，不自动恢复CalendarPickerView内部值。", "controlled_rollback": "若业务要求取消回滚，宿主在打开前保存value快照并在取消后回写。", "ref": "传ref时forceRender=true，以便隐藏状态仍能jumpTo/getDateRange。", "ref_methods": ["jumpTo", "jumpToToday", "getDateRange"]},
+  "states": {"hidden": "Popup不可见。", "shown": "Popup与View显示。", "selecting": "点击日期即时onChange。", "confirmed": "读取当前值、onConfirm并onClose。", "closed": "关闭后按forceRender决定保留。", "forced": "传ref时隐藏仍保留View。", "bounded": "min/max或shouldDisableDate限制日期。", "range": "两次选择形成范围。"},
+  "interaction": {"select": "即时更新并反馈。", "confirm": "读取当前DateRange后确认关闭。", "close": "按钮关闭，回焦触发器。", "mask": "先onMaskClick；仅closeOnMaskClick=true时onClose。", "escape": "关闭最上层Popup并回焦。", "ref": "隐藏时仍可跳转和读取。"},
+  "responsive": {"required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"], "layout": "Popup最小80vh，View正文64vh滚动，Footer不被正文遮挡。", "landscape": "Popup限高并右侧窄面板呈现，正文与Footer均可触达。"},
+  "accessibility": {"dialog": "Popup有标题、关闭按钮、Escape和回焦。", "confirm": "全宽44px以上按钮，名称使用confirmText。", "calendar": "继承CalendarPickerView日期网格和范围语义。", "mask": "Mask不是唯一关闭路径。", "controlled": "取消回滚策略对用户结果明确，不静默丢失或意外保留。"},
+  "design_system_mapping": {"source": "../../design-system-contract.json#/shared", "platform_source": "../../design-system-contract.json#/platforms/mobile", "colors": {"surface": "#FFFFFF", "text": "#2B3447", "secondary": "#5F697C", "divider": "#E9EDF3", "primary": "#376FE6", "selection": "#F3F7FF", "scrim": "rgba(16, 24, 40, 0.42)"}, "overlay_radius_px": 10, "overlay_shadow": "0 12px 32px rgba(16, 24, 40, 0.14)", "touch_target_min_px": 44},
+  "specimen_groups": [{"id": "triggers", "purpose": "单日、范围、受控回滚和Ref"}, {"id": "view", "purpose": "标题、周起始、禁用和渲染"}, {"id": "popup", "purpose": "Mask、关闭、forceRender和高占比正文"}, {"id": "interaction", "purpose": "即时onChange、确认读取、关闭和回焦"}],
+  "required_variants": ["single", "range", "controlled-rollback", "custom-title", "mask-close", "ref-forced"],
+  "required_states": ["hidden", "shown", "selecting", "confirmed", "closed", "forced", "bounded", "range"],
+  "interaction_entry_points": [
+    {"id": "open", "selector": "button[data-interaction=calendar-picker-open]", "result": "打开Popup"},
+    {"id": "select", "selector": "button[data-interaction=calendar-picker-day]", "result": "即时onChange"},
+    {"id": "confirm", "selector": "button[data-interaction=calendar-picker-confirm]", "result": "读取范围并确认关闭"},
+    {"id": "close", "selector": "button[data-interaction=calendar-picker-close]", "result": "关闭并回焦"},
+    {"id": "mask", "selector": "[data-interaction=calendar-picker-mask]", "result": "按配置关闭"},
+    {"id": "jump", "selector": "button[data-interaction=calendar-picker-jump]", "result": "Ref跳转"}
+  ],
+  "boundary_cases": ["选择即时onChange", "取消不自动回滚非受控值", "受控宿主可回写快照", "ref强制渲染", "Mask默认不关闭", "single确认取range[0]", "范围未完成也可读取同日起止"],
+  "json_to_html_coverage": [
+    {"capability_id": "single", "json_path": "$.props.selectionMode", "specimen_id": "single", "dom_selector": "[data-variant=single]", "browser_assertion": "单日触发"},
+    {"capability_id": "range", "json_path": "$.states.range", "specimen_id": "range", "dom_selector": "[data-variant=range]", "browser_assertion": "范围触发"},
+    {"capability_id": "rollback", "json_path": "$.value_model.controlled_rollback", "specimen_id": "controlled-rollback", "dom_selector": "[data-variant=controlled-rollback]", "browser_assertion": "宿主快照说明"},
+    {"capability_id": "ref", "json_path": "$.value_model.ref", "specimen_id": "ref-forced", "dom_selector": "[data-state=forced]", "browser_assertion": "隐藏保留View"},
+    {"capability_id": "title", "json_path": "$.props.title", "specimen_id": "custom-title", "dom_selector": "[data-variant=custom-title]", "browser_assertion": "标题自定义"},
+    {"capability_id": "bounded", "json_path": "$.states.bounded", "specimen_id": "bounded", "dom_selector": "[data-state=bounded]", "browser_assertion": "禁用日期"},
+    {"capability_id": "mask", "json_path": "$.interaction.mask", "specimen_id": "mask-close", "dom_selector": "[data-variant=mask-close]", "browser_assertion": "配置后Mask关闭"},
+    {"capability_id": "popup", "json_path": "$.responsive.layout", "specimen_id": "popup-layout", "dom_selector": "[data-component-anatomy=popup]", "browser_assertion": "正文滚动与Footer分离"},
+    {"capability_id": "select", "json_path": "$.value_model.change", "specimen_id": "interactive", "dom_selector": "button[data-interaction=calendar-picker-day]", "browser_assertion": "onChange先于确认"},
+    {"capability_id": "confirm", "json_path": "$.value_model.confirm", "specimen_id": "interactive", "dom_selector": "button[data-interaction=calendar-picker-confirm]", "browser_assertion": "确认值并回焦"},
+    {"capability_id": "close", "json_path": "$.value_model.close", "specimen_id": "interactive", "dom_selector": "button[data-interaction=calendar-picker-close]", "browser_assertion": "关闭保留非受控值"}
+  ],
+  "html_audit_profile": {"board_selector": "[data-specimen-board=calendar-picker]", "group_selector": "[data-specimen-group]", "specimen_selector": "[data-specimen-id]", "anatomy_selectors": ["[data-component-anatomy=calendar-picker-root]", "[data-component-anatomy=popup]", "button[data-component-anatomy=close-control]", "[data-component-anatomy=view]", "[data-component-anatomy=divider]", "[data-component-anatomy=footer]"], "state_selectors": ["[data-state=hidden]", "[data-state=shown]", "[data-state=selecting]", "[data-state=confirmed]", "[data-state=closed]", "[data-state=forced]", "[data-state=bounded]", "[data-state=range]"], "interaction_selectors": ["button[data-interaction=calendar-picker-open]", "button[data-interaction=calendar-picker-day]", "button[data-interaction=calendar-picker-confirm]", "button[data-interaction=calendar-picker-close]", "[data-interaction=calendar-picker-mask]", "button[data-interaction=calendar-picker-jump]"], "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.launcher", "button.close-control", "button.calendar-day", "button.confirm-button", "button.ref-action"], "static_state_selectors": []}, "minimum_font_px": 12, "contrast_pairs": [{"selector": ".calendar-panel", "foreground": "#2B3447", "background": "#FFFFFF", "minimum": 4.5}], "size_progression": null, "minimum_groups": 4, "minimum_specimens": 11, "first_view_min_specimens": 4},
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.calendar-picker", "mobile.calendar-picker-view", "mobile.popup", "mobile.button", "mobile.divider"],
+  "audit_components": ["calendar-picker", "calendar-picker-view", "popup", "button", "divider"],
+  "acceptance": ["即时onChange与确认读取边界正确，不误写自动回滚。", "单日、范围、Mask、关闭、forceRender、Ref和Footer均有实物。", "正文局部滚动，Footer可达，关闭回焦。", "横竖屏无页面溢出、外部请求或Console错误。"]
+}

@@ -1,0 +1,237 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.icon",
+  "name": "Icon 图标",
+  "component": "Icon",
+  "platform": "web",
+  "family": "foundations",
+  "presentation_archetype": "foundation-board",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "outlined",
+    "filled",
+    "two-tone",
+    "size",
+    "color-role",
+    "rotate",
+    "spin",
+    "loading",
+    "decorative",
+    "meaningful",
+    "icon-button",
+    "disabled",
+    "custom-svg",
+    "iconfont-boundary",
+    "rtl"
+  ],
+  "design_system": "Web D V3 自定义视觉体系；Ant Design 仅提供组件与图标语义",
+  "versions": {
+    "ant_design": "6.6.1",
+    "icons": "6.3.2",
+    "icons_svg": "4.5.0"
+  },
+  "official_sources": [
+    "Ant Design Icon official documentation",
+    "@ant-design/icons 6.3.2 package types and SVG exports"
+  ],
+  "purpose": "使用统一图形语义辅助导航、操作、数据识别与状态反馈，不以图标替代必要文字。",
+  "anatomy": {
+    "wrapper": "标准图标由 span.anticon 承载语义和布局。",
+    "graphic": "内部 SVG 使用 width/height 1em、fill currentColor，并对读屏隐藏。",
+    "accessible_name": "独立表达信息的图标在外层提供 role=img 与 aria-label；装饰图标使用 aria-hidden=true。"
+  },
+  "themes": [
+    {
+      "name": "Outlined",
+      "use_when": "默认界面、导航、工具栏和高密度操作。"
+    },
+    {
+      "name": "Filled",
+      "use_when": "选中、收藏、当前项或需要更强视觉强调。"
+    },
+    {
+      "name": "TwoTone",
+      "use_when": "需要表达对象层级、状态层次或主次结构。",
+      "color_rule": "允许传入主色，或显式传入主色与次色；不能用滤镜模拟。"
+    }
+  ],
+  "catalog_boundary": {
+    "official_exports": 846,
+    "outlined": 447,
+    "filled": 249,
+    "two_tone": 150,
+    "families": 496,
+    "rule": "不是每个名称族都具有三种主题；生成时只选择官方真实存在的导出。"
+  },
+  "semantic_selection": [
+    {
+      "category": "导航与层级",
+      "examples": [
+        "HomeOutlined",
+        "AppstoreOutlined",
+        "RightOutlined"
+      ],
+      "rule": "方向图标与当前语言阅读方向一致。"
+    },
+    {
+      "category": "操作",
+      "examples": [
+        "SearchOutlined",
+        "PlusOutlined",
+        "EditOutlined",
+        "DeleteOutlined",
+        "DownloadOutlined",
+        "ReloadOutlined",
+        "FilterOutlined"
+      ],
+      "rule": "优先按动作语义选择，不按图形相似度替代。"
+    },
+    {
+      "category": "反馈与状态",
+      "examples": [
+        "CheckCircleOutlined",
+        "CloseCircleOutlined",
+        "InfoCircleOutlined",
+        "WarningOutlined"
+      ],
+      "rule": "状态同时使用文字，不能只依赖颜色或图标。"
+    },
+    {
+      "category": "数据与内容",
+      "examples": [
+        "LineChartOutlined",
+        "BarChartOutlined",
+        "TableOutlined",
+        "FileTextOutlined"
+      ],
+      "rule": "图标只提示内容类型，不代替标题或字段名。"
+    }
+  ],
+  "appearance": {
+    "default_size": "跟随所在控件字号",
+    "recommended_sizes": [
+      14,
+      16,
+      20,
+      24,
+      32
+    ],
+    "svg_box": "1em × 1em",
+    "color": "currentColor",
+    "baseline": "vertical-align: -0.125em",
+    "rotate": "旋转内部 SVG，不改变外层布局盒。",
+    "spin": "仅用于加载、同步等过程状态；LoadingOutlined 自动旋转。"
+  },
+  "control_combinations": [
+    {
+      "pattern": "文字按钮",
+      "rule": "高频或不熟悉的动作使用 Icon + 文本。"
+    },
+    {
+      "pattern": "纯图标按钮",
+      "rule": "使用真实 Button，提供 aria-label 或 Tooltip，命中区至少 24×24px；Web D 控件示例采用 32×32px。"
+    },
+    {
+      "pattern": "输入框前缀",
+      "rule": "图标辅助识别输入目的，不代替 label 或 placeholder。"
+    },
+    {
+      "pattern": "状态文字",
+      "rule": "图标与文字保持 8px 左右间距，并使用一致语义色。"
+    }
+  ],
+  "states": {
+    "default": "继承所在控件的文字色。",
+    "hover": "由 Button、Link 等交互容器控制，不给裸 Icon 单独制造 hover。",
+    "selected": "可切换 Outlined/Filled，并同步文字、背景或 aria-pressed。",
+    "disabled": "跟随父控件禁用色和 disabled 属性。",
+    "loading": "动作执行期间显示 LoadingOutlined 或 spin，同时设置 disabled 与 aria-busy=true；完成后恢复图标、文字和 aria-busy=false。"
+  },
+  "custom_svg": {
+    "required": [
+      "有效 viewBox",
+      "width/height 1em",
+      "单色使用 currentColor"
+    ],
+    "multi_color": "多色路径可以保留各自 fill，但要验证深浅背景和高对比模式。",
+    "children_rule": "component 与 children 同时提供时 component 优先；children 需要完整 viewBox。"
+  },
+  "iconfont": {
+    "official_api": "createFromIconfontCN",
+    "use_when": "只有在项目已经维护受控图标字体资源且能满足离线发布要求时使用；优先使用按需导入的官方 SVG 图标。",
+    "script_url": "string 或 string[]，指向项目自有的 SVG symbol 资源；本范式页不加载远程 scriptUrl。",
+    "offline_boundary": "不得把 iconfont.cn、任意 CDN 或外部字体作为单 HTML 运行依赖；无法内嵌资源时应退回官方内联 SVG，并保留文字操作名称。",
+    "security": [
+      "只允许受信任来源的 SVG symbol，发布前检查 viewBox、脚本、外链和事件属性。",
+      "图标字体或 symbol 的 type/name 不能未经校验直接拼接用户输入。",
+      "IconFont 仅提供图形，不改变 Button、Link、Tooltip 或可访问名称的责任。"
+    ]
+  },
+  "accessibility": [
+    "裸 Icon 不是完整按钮，业务动作必须由 Button 或 Link 承载。",
+    "纯图标按钮必须提供可访问名称，必要时提供 Tooltip；按钮命中区不小于 24×24px。",
+    "相邻文字已表达含义时，图标设置 aria-hidden=true，避免重复朗读。",
+    "状态不可只依赖颜色，必须有文字或其他可识别差异。",
+    "持续旋转只用于真实过程反馈，并尊重 prefers-reduced-motion；减少动态时停止旋转而不是放慢动画。"
+  ],
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json",
+    "canvas": "../../design-system-contract.json#/shared/surfaces/canvas",
+    "surface": "../../design-system-contract.json#/shared/surfaces/module",
+    "text": "../../design-system-contract.json#/shared/surfaces/text",
+    "primary_text": "../../design-system-contract.json#/shared/interaction_roles/link",
+    "two_tone_primary": "../../design-system-contract.json#/shared/interaction_roles/link",
+    "two_tone_secondary": "../../design-system-contract.json#/shared/interaction_roles/selection_surface",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "semantic_text": "../../design-system-contract.json#/shared/semantic_text_colors",
+    "control_radius": "../../design-system-contract.json#/shared/radius/small",
+    "module_radius": "../../design-system-contract.json#/shared/radius/medium",
+    "overlay_radius": "../../design-system-contract.json#/shared/radius/overlay",
+    "rule": "页面与图标示例不得保存第二套颜色、边框、焦点、圆角或状态 Token；单色 Icon 使用 currentColor，TwoTone 的主次色也必须映射唯一合同。"
+  },
+  "offline_delivery": {
+    "allowed": [
+      "内联官方 SVG",
+      "内联 SVG symbol",
+      "本地转换后的自定义 SVG"
+    ],
+    "forbidden": [
+      "外部资源",
+      "远程加载器",
+      "外部字体"
+    ],
+    "offline_rule": "所需 symbol 预先转为本地内联 SVG；资源失败时关键操作仍保留文字。"
+  },
+  "generation_sequence": [
+    "确认图标承担的语义类别。",
+    "从官方真实导出中选择名称与主题。",
+    "确定是否需要文字、Button、Link、Input 或状态容器。",
+    "继承控件字号与 currentColor，仅在语义状态下使用状态色。",
+    "补齐 aria-label、aria-hidden、Tooltip 与键盘路径。",
+    "将 SVG 内联并验证离线、缩放、基线和禁用状态。",
+    "若采用 createFromIconfontCN，先校验受信任 symbol 资源和 type，再确认不引入远程运行依赖。"
+  ],
+  "avoid": [
+    "用文字字符或手绘 CSS 图形冒充 Ant Design Icon。",
+    "给裸 SVG 绑定点击事件充当按钮。",
+    "同一层级随意混用 Outlined、Filled 和 TwoTone。",
+    "假设每个图标都存在三种主题。",
+    "使用固定 fill 破坏主题继承，或用滤镜模拟 TwoTone。",
+    "在最终 HTML 中嵌入完整图标仓库、源码索引或远程加载器。"
+  ],
+  "preview": "./icon.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+    "profile": "web-d",
+    "family": "foundations",
+    "rule": "Icon 图标的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 foundations 组件族规则派生；页面框架不得使用大面积渐变，组件内也不为装饰目的引入渐变。"
+  },
+  "design_guidance": [
+    "纯图标按钮同时提供可访问名称与可见 Tooltip。",
+    "装饰图标在相邻文字已表达含义时使用 aria-hidden，避免重复朗读。",
+    "异步刷新同步 disabled、aria-busy、图标、按钮文字和 live region。",
+    "同一页面保持统一图标家族、线宽语义与控件命中区。"
+  ]
+}

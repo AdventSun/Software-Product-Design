@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Switch 开关 · Ant Design Web</title>
+  <style>
+    :root {
+      --primary-default:#376FE6;--primary:#376FE6;
+      --primary-hover:#2F64D8;--primary-active:#2859C5;
+      --primary-text:#2F64D8;--primary-bg:#F3F7FF;
+      --canvas:#F6F8FB;--canvas-quiet:#F9FAFC;
+      --surface:#FFFFFF;--border:#E3E8EF;--divider:#E9EDF3;
+      --control-border:#C9D2DE;--control-border-hover:#AAB5C4;
+      --text:#2B3447;--text-strong:#172033;--secondary:#5F697C;--weak:#667085;
+      --track:#8490A3;--track-hover:#667085;
+      --success:#12A06A;--warning-text:#A15C00;--danger-text:#B42318;--danger-bg:#FFF2F3;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-width: 0; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; letter-spacing: 0; }
+    button:focus-visible { outline: 2px solid var(--primary-default); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .page { width: min(1200px, calc(100% - 40px)); margin: 0 auto; padding: 20px 0 40px; }
+    .page-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .page-head h1 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-head p { margin: 2px 0 0; color: var(--secondary); }
+    .version { color: var(--weak); font-size: 12px; white-space: nowrap; }
+    .module { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+    .module-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .module-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+    .module-note { color: var(--secondary); font-size: 12px; }
+    .module-body { padding: 20px 24px; }
+    .spec-list { display: grid; gap: 20px; }
+    .spec-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: center; min-width: 0; }
+    .spec-label strong { display: block; font-size: 13px; line-height: 20px; font-weight: 600; }
+    .spec-label span { display: block; margin-top: 2px; color: var(--weak); font-size: 12px; line-height: 18px; }
+    .sample-row { display: flex; min-width: 0; align-items: center; gap: 28px; flex-wrap: wrap; }
+    .sample { display: flex; min-width: 96px; align-items: center; gap: 10px; }
+    .sample-name { min-width: 42px; color: var(--secondary); font-size: 12px; }
+
+    .ant-switch {
+      --height: 22px;
+      --min-width: 44px;
+      --handle-size: 18px;
+      --padding: 2px;
+      position: relative;
+      display: inline-block;
+      min-width: var(--min-width);
+      height: var(--height);
+      flex: none;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 999px;
+      background: var(--track);
+      color: #fff;
+      vertical-align: middle;
+      cursor: pointer;
+      user-select: none;
+      transition: background 180ms;
+    }
+    .ant-switch:hover:not(:disabled), .ant-switch.is-hover:not(:disabled) { background: var(--track-hover); }
+    .ant-switch.is-checked { background: var(--primary); }
+    .ant-switch.is-checked:hover:not(:disabled), .ant-switch.is-checked.is-hover:not(:disabled) { background: var(--primary-hover); }
+    .ant-switch:focus-visible, .ant-switch.is-focus { outline: 2px solid var(--primary-default); outline-offset: 2px; }
+    .ant-switch:disabled, .ant-switch.is-disabled, .ant-switch.is-loading { cursor: not-allowed; opacity: .45; }
+    .ant-switch.is-active:not(:disabled) .ant-switch-indicator, .ant-switch:active:not(:disabled) .ant-switch-indicator { width: calc(var(--handle-size) + 5px); }
+    .ant-switch.is-checked.is-active:not(:disabled) .ant-switch-indicator,
+    .ant-switch.is-checked:active:not(:disabled) .ant-switch-indicator { inset-inline-start: calc(100% - var(--handle-size) - var(--padding) - 5px); }
+    .ant-switch-small { --height: 16px; --min-width: 28px; --handle-size: 12px; }
+    .ant-switch-content { min-width: 52px; }
+    .ant-switch-small.ant-switch-content { min-width: 40px; }
+    .ant-switch-icon { min-width: 44px; }
+    .ant-switch-small.ant-switch-icon { min-width: 32px; }
+    .ant-switch-indicator {
+      position: absolute;
+      z-index: 2;
+      top: var(--padding);
+      inset-inline-start: var(--padding);
+      width: var(--handle-size);
+      height: var(--handle-size);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(16, 24, 40, 0.10);
+      transition: inset-inline-start 180ms, width 180ms;
+    }
+    .ant-switch.is-checked .ant-switch-indicator { inset-inline-start: calc(100% - var(--handle-size) - var(--padding)); }
+    .ant-switch-inner { position: relative; display: block; min-width: inherit; height: 100%; overflow: hidden; border-radius: inherit; }
+    .ant-switch-inner-checked, .ant-switch-inner-unchecked {
+      position: absolute;
+      inset-block: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 100%;
+      color: #fff;
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 180ms, transform 180ms;
+    }
+    .ant-switch-inner-checked { padding-inline: 7px 24px; opacity: 0; transform: translateX(-100%); }
+    .ant-switch-inner-unchecked { padding-inline: 24px 7px; opacity: 1; transform: translateX(0); }
+    .ant-switch.is-checked .ant-switch-inner-checked { opacity: 1; transform: translateX(0); }
+    .ant-switch.is-checked .ant-switch-inner-unchecked { opacity: 0; transform: translateX(100%); }
+    .ant-switch-small .ant-switch-inner-checked { padding-inline: 5px 17px; font-size: 12px; }
+    .ant-switch-small .ant-switch-inner-unchecked { padding-inline: 17px 5px; font-size: 12px; }
+    .loading-spinner { position: absolute; inset: 3px; border: 1.5px solid var(--control-border); border-top-color: var(--primary-text); border-radius: 50%; animation: spin .8s linear infinite; }
+    .ant-switch-small .loading-spinner { inset: 2px; border-width: 1px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .state-matrix-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 2px 6px; }
+    .state-matrix { display: grid; min-width: 712px; grid-template-columns: 112px repeat(6, minmax(100px, 1fr)); border: 1px solid var(--border); border-radius: 4px; }
+    .matrix-cell { display: flex; min-height: 58px; align-items: center; justify-content: center; gap: 12px; padding: 10px; border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+    .matrix-cell:nth-child(7n) { border-right: 0; }
+    .matrix-cell:nth-last-child(-n+7) { border-bottom: 0; }
+    .matrix-head { min-height: 38px; background: var(--canvas-quiet); color: var(--secondary); font-size: 12px; }
+    .matrix-label { justify-content: flex-start; color: var(--text); font-size: 13px; font-weight: 500; }
+    .state-matrix .ant-switch { pointer-events: none; }
+
+    .setting-list { border: 1px solid var(--border); border-radius: 4px; }
+    .setting-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; min-height: 68px; padding: 11px 16px; }
+    .setting-row + .setting-row { border-top: 1px solid var(--divider); }
+    .setting-copy strong { display: block; font-size: 14px; font-weight: 500; }
+    .setting-copy span { display: block; margin-top: 2px; color: var(--secondary); font-size: 12px; }
+    .setting-result { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; padding: 10px 12px; border-left: 2px solid var(--primary); background: var(--primary-bg); color: var(--secondary); font-size: 12px; }
+    .setting-result strong { color: var(--text); font-weight: 500; }
+
+    .dependency-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+    .dependency-list { border: 1px solid var(--border); border-radius: 4px; }
+    .dependency-list .setting-row:first-child { background: var(--canvas-quiet); }
+    .dependency-list .setting-row.child { padding-left: 40px; }
+    .dependency-note { padding: 16px; border-left: 2px solid var(--primary); background: var(--primary-bg); }
+    .dependency-note strong { display: block; font-size: 13px; }
+    .dependency-note p { margin: 4px 0 0; color: var(--secondary); font-size: 12px; }
+    .dependency-note dl { display: grid; grid-template-columns: 72px 1fr; gap: 6px 10px; margin: 16px 0 0; font-size: 12px; }
+    .dependency-note dt { color: var(--weak); }
+    .dependency-note dd { margin: 0; color: var(--text); }
+
+    .service-list { border: 1px solid var(--border); border-radius: 4px; }
+    .service-row { display: grid; grid-template-columns: minmax(0, 1fr) 116px 90px; gap: 24px; align-items: center; min-height: 68px; padding: 11px 16px; }
+    .service-row + .service-row { border-top: 1px solid var(--divider); }
+    .service-state { display: inline-flex; align-items: center; gap: 6px; color: var(--secondary); font-size: 12px; }
+    .service-state::before { width: 6px; height: 6px; border-radius: 50%; background: var(--success); content: ""; }
+    .service-state.is-pending::before { background: var(--primary); }
+    .service-state.is-error { color: var(--danger-text); }
+    .service-state.is-error::before { background: var(--danger-text); }
+    .service-switch { display: flex; justify-content: flex-end; }
+    .service-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .button { display: inline-flex; min-height: 32px; align-items: center; justify-content: center; padding: 4px 12px; border: 1px solid var(--control-border); border-radius: 4px; background: var(--surface); color: var(--text); cursor: pointer; }
+    .button:hover { border-color: var(--primary-text); color: var(--primary-text); }
+    .button:focus-visible { border-color: var(--primary-text); outline: 2px solid var(--primary-default); outline-offset: 2px; }
+    .button.primary { border-color: var(--primary-default); background: var(--primary-default); color: #fff; }
+    .button.primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); }
+    @media (max-width: 1280px) {
+      .page { width: calc(100% - 32px); }
+      .module-body { padding-inline: 18px; }
+      .state-matrix { grid-template-columns: 96px repeat(6, minmax(94px, 1fr)); }
+      .spec-row { grid-template-columns: 136px minmax(0, 1fr); gap: 16px; }
+    }
+    @media (max-width: 760px) {
+      .page { width: calc(100% - 24px); padding-top: 12px; }
+      .page-head, .module-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .version { white-space: normal; }
+      .module-body { padding: 12px; }
+      .spec-row, .dependency-layout { grid-template-columns: 1fr; gap: 12px; }
+      .sample-row { gap: 16px; }
+      .setting-row { gap: 12px; padding-inline: 12px; }
+      .dependency-list .setting-row.child { padding-left: 24px; }
+      .service-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding-inline: 12px; }
+      .service-state { grid-column: 1; }
+      .service-switch { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ant-switch, .ant-switch-indicator, .ant-switch-inner-checked, .ant-switch-inner-unchecked { transition: none; }
+      .loading-spinner { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-switch-paradigm data-ant-component="Switch" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="switch" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-head">
+      <div>
+        <h1>Switch 开关</h1>
+        <p>用于立即生效的两态设置；尺寸、内容、状态与业务反馈保持一致。</p>
+      </div>
+      <span class="version">Ant Design Web 6.6.1 · Web D</span>
+    </header>
+
+    <section class="module" data-section="foundation">
+      <header class="module-head">
+        <h2>基础与尺寸</h2>
+        <span class="module-note">中号用于常规设置，小号用于表格或紧凑区域；开关尺寸不随容器缩放；Space / Enter 可切换</span>
+      </header>
+      <div class="module-body spec-list">
+        <div class="spec-row">
+          <div class="spec-label"><strong>中号</strong><span>44 × 22px</span></div>
+          <div class="sample-row">
+            <div class="sample"><span class="sample-name">开启</span><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="中号开启示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+            <div class="sample"><span class="sample-name">关闭</span><button class="ant-switch" type="button" role="switch" aria-checked="false" aria-label="中号关闭示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          </div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label"><strong>小号</strong><span>28 × 16px</span></div>
+          <div class="sample-row">
+            <div class="sample"><span class="sample-name">开启</span><button class="ant-switch ant-switch-small is-checked" type="button" role="switch" aria-checked="true" aria-label="小号开启示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+            <div class="sample"><span class="sample-name">关闭</span><button class="ant-switch ant-switch-small" type="button" role="switch" aria-checked="false" aria-label="小号关闭示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          </div>
+        </div>
+        <div class="spec-row">
+          <div class="spec-label"><strong>内容变体</strong><span>短文字 / 数字 / 图标</span></div>
+          <div class="sample-row">
+            <div class="sample"><span class="sample-name">文字</span><button class="ant-switch ant-switch-content is-checked" type="button" role="switch" aria-checked="true" aria-label="文字开关示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked">开</span><span class="ant-switch-inner-unchecked">关</span></span></button></div>
+            <div class="sample"><span class="sample-name">数字</span><button class="ant-switch ant-switch-content" type="button" role="switch" aria-checked="false" aria-label="数字开关示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked">1</span><span class="ant-switch-inner-unchecked">0</span></span></button></div>
+            <div class="sample"><span class="sample-name">图标</span><button class="ant-switch ant-switch-icon is-checked" type="button" role="switch" aria-checked="true" aria-label="图标开启示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="ant-switch-inner-unchecked" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span></span></button></div>
+            <div class="sample"><span class="sample-name">小号</span><button class="ant-switch ant-switch-small ant-switch-content" type="button" role="switch" aria-checked="false" aria-label="小号文字示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked">开</span><span class="ant-switch-inner-unchecked">关</span></span></button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" data-section="states">
+      <header class="module-head">
+        <h2>状态矩阵</h2>
+        <span class="module-note">开启与关闭必须成对检查；禁用和加载仍保留当前值</span>
+      </header>
+      <div class="module-body">
+        <div class="state-matrix-wrap" tabindex="0" aria-label="Switch 状态矩阵，可横向滚动">
+        <div class="state-matrix">
+          <div class="matrix-cell matrix-head">状态</div><div class="matrix-cell matrix-head">默认</div><div class="matrix-cell matrix-head">悬停</div><div class="matrix-cell matrix-head">聚焦</div><div class="matrix-cell matrix-head">按下</div><div class="matrix-cell matrix-head">禁用</div><div class="matrix-cell matrix-head">加载</div>
+          <div class="matrix-cell matrix-label">关闭</div>
+          <div class="matrix-cell"><button class="ant-switch" type="button" role="switch" aria-checked="false" aria-label="默认关闭" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-hover" type="button" role="switch" aria-checked="false" aria-label="悬停关闭" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-focus" type="button" role="switch" aria-checked="false" aria-label="聚焦关闭" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-active" type="button" role="switch" aria-checked="false" aria-label="按下关闭" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch" type="button" role="switch" aria-checked="false" aria-label="禁用关闭" disabled data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-loading" type="button" role="switch" aria-checked="false" aria-busy="true" aria-label="加载中关闭" disabled data-switch><span class="ant-switch-indicator"><span class="loading-spinner" aria-hidden="true"></span></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell matrix-label">开启</div>
+          <div class="matrix-cell"><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="默认开启" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-hover is-checked" type="button" role="switch" aria-checked="true" aria-label="悬停开启" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-focus is-checked" type="button" role="switch" aria-checked="true" aria-label="聚焦开启" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-active is-checked" type="button" role="switch" aria-checked="true" aria-label="按下开启" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="禁用开启" disabled data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="matrix-cell"><button class="ant-switch is-loading is-checked" type="button" role="switch" aria-checked="true" aria-busy="true" aria-label="加载中开启" disabled data-switch><span class="ant-switch-indicator"><span class="loading-spinner" aria-hidden="true"></span></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+        </div></div>
+      </div>
+    </section>
+
+    <section class="module" data-section="settings">
+      <header class="module-head">
+        <h2>即时设置</h2>
+        <span class="module-note">标签说明控制对象；设置变更后立即反馈当前状态</span>
+      </header>
+      <div class="module-body">
+        <div class="setting-list">
+          <div class="setting-row"><div class="setting-copy"><strong>自动保存草稿</strong><span>编辑内容变更后自动保存，避免意外退出导致内容丢失</span></div><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="自动保存草稿" data-switch data-setting="自动保存草稿"><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="setting-row"><div class="setting-copy"><strong>桌面通知</strong><span>任务状态变化时发送桌面通知</span></div><button class="ant-switch" type="button" role="switch" aria-checked="false" aria-label="桌面通知" data-switch data-setting="桌面通知"><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="setting-row"><div class="setting-copy"><strong>异常摘要</strong><span>每天 09:00 汇总前一日异常记录</span></div><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="异常摘要" data-switch data-setting="异常摘要"><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+        </div>
+        <div class="setting-result"><span>设置变更会立即生效</span><strong data-setting-result>自动保存草稿已开启</strong></div>
+      </div>
+    </section>
+
+    <section class="module" data-section="form-and-direction">
+      <header class="module-head">
+        <h2>表单绑定与方向</h2>
+        <span class="module-note">表单提交读取开关值；RTL 只镜像逻辑方向</span>
+      </header>
+      <div class="module-body dependency-layout">
+      <form class="dependency-list" data-form data-ant-component="Form">
+          <div class="setting-row">
+            <div class="setting-copy"><strong>接收活动提醒</strong><span>表单提交时读取 Switch 的 checked 值</span></div>
+            <button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="接收活动提醒" data-switch data-form-switch data-value-prop="checked"><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button>
+          </div>
+          <div class="service-actions"><button class="button primary" type="submit" data-ant-component="Button">提交表单</button></div>
+        </form>
+        <aside class="dependency-note">
+          <strong>RTL 方向示例</strong>
+          <p>把手移动和内容顺序镜像，checked 语义保持一致。</p>
+          <button class="ant-switch ant-switch-content is-checked" dir="rtl" type="button" role="switch" aria-checked="true" aria-label="RTL 开启示例" data-switch><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked">开</span><span class="ant-switch-inner-unchecked">关</span></span></button>
+        </aside>
+      </div>
+      <div class="setting-result"><span>绑定结果</span><strong data-form-result>当前状态：开启</strong></div>
+    </section>
+
+    <section class="module" data-section="dependency">
+      <header class="module-head">
+        <h2>主从联动</h2>
+        <span class="module-note">主项关闭时子项保留原值但禁止操作，再次开启后恢复</span>
+      </header>
+      <div class="module-body dependency-layout">
+        <div class="dependency-list">
+          <div class="setting-row"><div class="setting-copy"><strong>启用自动分配</strong><span>根据当前规则把新增任务分配给可用成员</span></div><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="启用自动分配" data-switch data-master><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="setting-row child"><div class="setting-copy"><strong>按负载均衡</strong><span>优先分配给当前待办量较少的成员</span></div><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="按负载均衡" data-switch data-child><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+          <div class="setting-row child"><div class="setting-copy"><strong>失败自动重试</strong><span>分配失败后按间隔自动重试两次</span></div><button class="ant-switch" type="button" role="switch" aria-checked="false" aria-label="失败自动重试" data-switch data-child><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div>
+        </div>
+        <aside class="dependency-note">
+          <strong data-dependency-title>自动分配已启用</strong>
+          <p data-dependency-desc>子规则可以独立调整，变更后立即参与后续分配。</p>
+          <dl><dt>主状态</dt><dd data-master-state>开启</dd><dt>负载均衡</dt><dd data-balance-state>开启</dd><dt>失败重试</dt><dd data-retry-state>关闭</dd></dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="module" data-section="async">
+      <header class="module-head">
+        <h2>异步受控</h2>
+        <span class="module-note">远端状态在请求期间显示 loading；失败时恢复旧值并说明原因</span>
+      </header>
+      <div class="module-body">
+        <div class="service-list">
+          <div class="service-row"><div class="setting-copy"><strong>消息推送服务</strong><span>连接正常，切换后立即更新当前状态</span></div><span class="service-state" data-service-state role="status" aria-live="polite">运行中</span><div class="service-switch"><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="消息推送服务" data-switch data-instant-service><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div></div>
+          <div class="service-row"><div class="setting-copy"><strong>数据同步服务</strong><span>切换后提交远端请求，以服务端结果为准</span></div><span class="service-state" data-service-state role="status" aria-live="polite">运行中</span><div class="service-switch"><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="数据同步服务" data-switch data-async><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div></div>
+          <div class="service-row"><div class="setting-copy"><strong>通知回执服务</strong><span>上次关闭请求保存失败，保留原状态并允许重试</span></div><span class="service-state is-error" data-service-state role="status" aria-live="polite">保存失败</span><div class="service-switch"><button class="ant-switch is-checked" type="button" role="switch" aria-checked="true" aria-label="通知回执服务" data-switch data-async data-retry-switch data-pending-value="false"><span class="ant-switch-indicator"></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div></div>
+          <div class="service-row"><div class="setting-copy"><strong>报表计算服务</strong><span>正在同步最新配置，完成前不可重复操作</span></div><span class="service-state is-pending" data-service-state role="status" aria-live="polite">保存中</span><div class="service-switch"><button class="ant-switch is-loading" type="button" role="switch" aria-checked="false" aria-busy="true" aria-label="报表计算服务保存中" disabled data-switch><span class="ant-switch-indicator"><span class="loading-spinner" aria-hidden="true"></span></span><span class="ant-switch-inner"><span class="ant-switch-inner-checked"></span><span class="ant-switch-inner-unchecked"></span></span></button></div></div>
+        </div>
+        <div class="service-actions"><button class="button primary" type="button" data-ant-component="Button" data-retry>重试保存</button></div>
+      </div>
+    </section>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" data-announcer></div>
+  </main>
+  <script>
+    (() => {
+      const all = selector => [...document.querySelectorAll(selector)];
+      const announcer = document.querySelector('[data-announcer]');
+      const isChecked = button => button.getAttribute('aria-checked') === 'true';
+      const setChecked = (button, checked) => {
+        button.classList.toggle('is-checked', checked);
+        button.setAttribute('aria-checked', String(checked));
+      };
+      const announceCallbacks = (button, checked, source) => {
+        const status = document.querySelector('[data-setting-result]');
+        if (!status || !button.dataset.setting) return;
+        status.textContent = `${button.dataset.setting}已${checked ? '开启' : '关闭'}`;
+        announcer.textContent = `${button.dataset.setting}已${checked ? '开启' : '关闭'}`;
+      };
+      const refreshDependency = () => {
+        const master = document.querySelector('[data-master]');
+        const children = all('[data-child]');
+        const enabled = isChecked(master);
+        children.forEach(button => { button.disabled = !enabled; button.classList.toggle('is-disabled', !enabled); });
+        document.querySelector('[data-dependency-title]').textContent = enabled ? '自动分配已启用' : '自动分配已停用';
+        document.querySelector('[data-dependency-desc]').textContent = enabled ? '子规则可以独立调整，变更后立即参与后续分配。' : '子规则保留原值，重新开启主项后继续生效。';
+        document.querySelector('[data-master-state]').textContent = enabled ? '开启' : '关闭';
+        document.querySelector('[data-balance-state]').textContent = isChecked(children[0]) ? '开启' : '关闭';
+        document.querySelector('[data-retry-state]').textContent = isChecked(children[1]) ? '开启' : '关闭';
+        announcer.textContent = enabled ? '自动分配已启用' : '自动分配已停用';
+      };
+      const runAsync = (button, next) => {
+        const status = button.closest('.service-row').querySelector('[data-service-state]');
+        const retry = document.querySelector('[data-retry]');
+        const outcome = button.dataset.nextOutcome || 'success';
+        button.dataset.nextOutcome = 'success';
+        button.dataset.pendingValue = String(next);
+        button.disabled = true;
+        button.classList.add('is-loading');
+        button.setAttribute('aria-busy', 'true');
+          const spinner = document.createElement('span');
+          spinner.className = 'loading-spinner';
+          spinner.setAttribute('aria-hidden', 'true');
+          button.querySelector('.ant-switch-indicator').replaceChildren(spinner);
+        status.className = 'service-state is-pending';
+        status.textContent = '保存中';
+        window.setTimeout(() => {
+          button.disabled = false;
+          button.classList.remove('is-loading');
+          button.removeAttribute('aria-busy');
+          button.querySelector('.ant-switch-indicator').replaceChildren();
+          if (outcome === 'success') {
+            setChecked(button, next);
+            delete button.dataset.pendingValue;
+            status.className = 'service-state';
+            status.textContent = next ? '运行中' : '已停用';
+            if (button.hasAttribute('data-retry-switch')) retry.hidden = true;
+            announcer.textContent = `${button.getAttribute('aria-label')}已${next ? '启用' : '停用'}`;
+          } else {
+            status.className = 'service-state is-error';
+            status.textContent = '保存失败';
+            if (button.hasAttribute('data-retry-switch')) retry.hidden = false;
+            announcer.textContent = `${button.getAttribute('aria-label')}保存失败，可以重试`;
+          }
+          button.focus();
+        }, 420);
+      };
+      all('.state-matrix [data-switch]').forEach(button => {
+        button.tabIndex = -1;
+        button.setAttribute('aria-hidden', 'true');
+      });
+      all('[data-switch]').filter(button => !button.closest('.state-matrix')).forEach(button => {
+        button.addEventListener('click', () => {
+          if (button.disabled || button.classList.contains('is-loading')) return;
+          const next = !isChecked(button);
+          if (button.hasAttribute('data-async')) { runAsync(button, next); return; }
+          setChecked(button, next);
+          announceCallbacks(button, next, 'click');
+          if (button.hasAttribute('data-instant-service')) {
+            const state = button.closest('.service-row').querySelector('[data-service-state]');
+            state.textContent = next ? '运行中' : '已停用';
+            announcer.textContent = `${button.getAttribute('aria-label')}已${next ? '启用' : '停用'}`;
+          }
+          if (button.hasAttribute('data-master') || button.hasAttribute('data-child')) refreshDependency();
+        });
+      });
+      document.querySelector('[data-retry]').addEventListener('click', () => {
+        const button = document.querySelector('[data-retry-switch]');
+        const pending = button.dataset.pendingValue;
+        const next = pending === undefined ? !isChecked(button) : pending === 'true';
+        if (!button.disabled) runAsync(button, next);
+      });
+      document.querySelector('[data-form]').addEventListener('submit', event => {
+        event.preventDefault();
+        const button = document.querySelector('[data-form-switch]');
+        document.querySelector('[data-form-result]').textContent = `当前状态：${isChecked(button) ? '开启' : '关闭'}`;
+        announcer.textContent = `表单读取结果：${isChecked(button) ? '开启' : '关闭'}`;
+      });
+      refreshDependency();
+    })();
+  </script>
+</body>
+</html>

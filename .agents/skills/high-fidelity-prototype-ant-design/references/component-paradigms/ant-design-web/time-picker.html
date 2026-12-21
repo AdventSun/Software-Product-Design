@@ -1,0 +1,1905 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TimePicker 时间选择器 · Ant Design Web</title>
+    <style>
+      :root {
+        --primary: #376fe6;
+        --primary-action: #376fe6;
+        --primary-hover: #2f64d8;
+        --primary-bg: #f3f7ff;
+        --canvas: #f6f8fb;
+        --surface: #ffffff;
+        --surface-muted: #fcfdfe;
+        --border: #e3e8ef;
+        --divider: #e9edf3;
+        --text: #2b3447;
+        --secondary: #5f697c;
+        --weak: #667085;
+        --disabled: #f2f5f9;
+        --disabled-text: #9aa7b8;
+        --control-border: #c9d2de;
+        --danger: #f04455;
+        --warning: #f2a51a;
+        --success: #12a06a;
+        --module-radius: 6px;
+        --control-radius: 4px;
+        --floating-radius: 10px;
+        --focus: 0 0 0 2px rgba(55, 111, 230, 0.14);
+        --shadow-overlay: 0 12px 32px rgba(16, 24, 40, 0.14);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        min-width: 320px;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font:
+          14px/22px system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+        letter-spacing: 0;
+      }
+      button,
+      input {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 0;
+        box-shadow: var(--focus);
+      }
+      .page {
+        width: min(1184px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 24px 0 56px;
+      }
+      .page-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 18px;
+      }
+      .page-head h1 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 600;
+      }
+      .page-head p {
+        margin: 4px 0 0;
+        color: var(--secondary);
+      }
+      .profile {
+        color: var(--weak);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .module {
+        margin-bottom: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--module-radius);
+        background: var(--surface);
+      }
+      .module-head {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .module-head h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+      }
+      .module-head p {
+        margin: 0;
+        color: var(--secondary);
+        font-size: 12px;
+        text-align: right;
+      }
+      .module-body {
+        padding: 0 16px;
+      }
+      .demo-line {
+        display: grid;
+        grid-template-columns: 152px minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+        min-height: 64px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--divider);
+      }
+      .demo-line:last-child {
+        border-bottom: 0;
+      }
+      .line-label strong {
+        display: block;
+        font-weight: 500;
+      }
+      .line-label span {
+        display: block;
+        margin-top: 2px;
+        color: var(--weak);
+        font-size: 12px;
+      }
+      .control-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 12px 20px;
+        min-width: 0;
+      }
+      .field {
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+      .field-label {
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .field-help {
+        min-height: 18px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .field-help.error {
+        color: var(--danger);
+      }
+      .manual-error {
+        display: block;
+        width: 196px;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+      }
+      .picker-shell {
+        position: relative;
+        display: inline-block;
+        min-width: 0;
+      }
+      .time-trigger {
+        position: relative;
+        display: flex;
+        width: 196px;
+        height: 32px;
+        align-items: center;
+        gap: 7px;
+        padding: 0 9px;
+        border: 1px solid var(--control-border);
+        border-radius: var(--control-radius);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        transition:
+          border-color 0.16s,
+          box-shadow 0.16s,
+          background-color 0.16s;
+      }
+      .time-trigger:hover:not([aria-disabled="true"]),
+      .time-trigger.is-open {
+        border-color: var(--primary);
+      }
+      .time-trigger.is-open,
+      .time-trigger:focus-within {
+        border-color: var(--primary);
+        box-shadow: var(--focus);
+      }
+      .time-trigger.is-filled {
+        border-color: transparent;
+        background: var(--disabled);
+      }
+      .time-trigger.is-borderless {
+        border-color: transparent;
+      }
+      .time-trigger.is-underlined {
+        border-width: 0 0 1px;
+        border-radius: 0;
+      }
+      .time-trigger.is-error {
+        border-color: var(--danger);
+      }
+      .time-trigger.is-warning {
+        border-color: var(--warning);
+      }
+      .time-trigger.is-success {
+        border-color: var(--success);
+      }
+      .time-trigger.is-validating {
+        border-color: var(--primary);
+      }
+      .time-trigger[aria-disabled="true"] {
+        border-color: var(--border);
+        background: var(--disabled);
+        color: var(--weak);
+        cursor: not-allowed;
+      }
+      .time-trigger[aria-disabled="true"] .clear-button {
+        display: none !important;
+      }
+      .time-trigger.size-small {
+        width: 164px;
+        height: 24px;
+        padding-inline: 7px;
+      }
+      .time-trigger.size-large {
+        width: 220px;
+        height: 40px;
+        padding-inline: 11px;
+      }
+      .time-trigger.range {
+        width: 326px;
+      }
+      .time-input {
+        width: 100%;
+        min-width: 0;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: inherit;
+        cursor: inherit;
+      }
+      .time-input:focus-visible {
+        box-shadow: none;
+      }
+      .time-input::placeholder {
+        color: var(--weak);
+      }
+      .range-input {
+        width: 116px;
+      }
+      .range-separator {
+        flex: none;
+        color: var(--weak);
+      }
+      .range-separator svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .clock-icon,
+      .prefix-icon,
+      .clear-button,
+      .suffix-icon {
+        display: inline-grid;
+        width: 16px;
+        height: 16px;
+        flex: none;
+        place-items: center;
+      }
+      .clock-icon,
+      .suffix-icon {
+        color: var(--weak);
+      }
+      .clock-icon svg,
+      .prefix-icon svg,
+      .clear-button svg,
+      .suffix-icon svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.5;
+      }
+      .clear-button {
+        display: none;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #667085;
+        color: #fff;
+        cursor: pointer;
+      }
+      .time-trigger.has-value:hover .clear-button,
+      .time-trigger.has-value:focus-within .clear-button {
+        display: inline-grid;
+      }
+      .time-trigger.has-value:hover .clock-icon {
+        display: none;
+      }
+      .status-mark {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .status-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        flex: none;
+        border-radius: 50%;
+        background: var(--weak);
+      }
+      .status-dot.success {
+        background: var(--success);
+      }
+      .status-dot.warning {
+        background: var(--warning);
+      }
+      .status-dot.error {
+        background: var(--danger);
+      }
+      .status-dot.validating {
+        background: var(--primary-action);
+      }
+      .panel-showcase {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        padding: 16px 0;
+      }
+      .panel-case {
+        min-width: 0;
+      }
+      .panel-case > strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .panel-case > span {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--weak);
+        font-size: 12px;
+      }
+      .time-popup {
+        z-index: 60;
+        min-width: 168px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--floating-radius);
+        background: var(--surface);
+        box-shadow: var(--shadow-overlay);
+      }
+      .picker-shell > .time-popup {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        display: none;
+      }
+      .picker-shell > .time-popup.is-open {
+        display: block;
+      }
+      .panel-case .picker-shell > .time-popup {
+        position: static;
+        display: block;
+        margin-top: 6px;
+      }
+      .time-panel {
+        display: flex;
+        height: 224px;
+      }
+      .time-column {
+        width: 56px;
+        flex: none;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 84px 0;
+        border-right: 1px solid var(--divider);
+        scrollbar-width: none;
+        overscroll-behavior: contain;
+      }
+      .time-column::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+      }
+      .time-column:last-child {
+        border-right: 0;
+      }
+      .time-option {
+        display: flex;
+        width: 100%;
+        height: 28px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        font-variant-numeric: tabular-nums;
+      }
+      .time-option:hover:not(:disabled) {
+        background: var(--disabled);
+      }
+      .time-option[aria-selected="true"] {
+        background: var(--primary-bg);
+        color: var(--primary-hover);
+        font-weight: 600;
+      }
+      .time-option:disabled {
+        color: var(--disabled-text);
+        cursor: not-allowed;
+      }
+      .time-footer {
+        display: flex;
+        min-height: 40px;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 8px;
+        border-top: 1px solid var(--divider);
+      }
+      .time-footer .now {
+        min-height: 28px;
+        margin-right: auto;
+        padding: 0 4px;
+        border: 0;
+        background: transparent;
+        color: var(--primary-hover);
+        cursor: pointer;
+      }
+      .button {
+        display: inline-flex;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 11px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .button:hover {
+        border-color: var(--primary);
+        color: var(--primary-hover);
+      }
+      .button.primary {
+        border-color: var(--primary);
+        background: var(--primary-action);
+        color: var(--surface);
+      }
+      .button.primary:hover {
+        border-color: var(--primary-hover);
+        background: var(--primary-hover);
+      }
+      .interaction-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        padding: 16px 0;
+      }
+      .interaction-case {
+        min-width: 0;
+        min-height: 390px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--module-radius);
+      }
+      .interaction-case h3 {
+        margin: 0 0 3px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .interaction-case > p {
+        margin: 0 0 12px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .feedback {
+        min-height: 22px;
+        margin-top: 10px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .feedback strong {
+        color: var(--primary-hover);
+        font-weight: 500;
+      }
+      .constraint-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        gap: 12px;
+      }
+      .constraint-box {
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--module-radius);
+      }
+      .constraint-box strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .constraint-box p {
+        margin: 8px 0 0;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .semantic-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 16px 0;
+      }
+      .semantic-item {
+        padding: 8px 10px;
+        border: 1px solid var(--divider);
+        border-radius: 4px;
+        background: var(--surface-muted);
+      }
+      .semantic-item code {
+        color: var(--primary-hover);
+        font:
+          12px/18px ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+      }
+      .semantic-item span {
+        display: block;
+        margin-top: 3px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .inline-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      @media (max-width: 900px) {
+        .panel-showcase,
+        .interaction-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .constraint-grid {
+          grid-template-columns: 1fr;
+        }
+        .semantic-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 620px) {
+        .page {
+          width: calc(100% - 24px);
+          padding-top: 16px;
+        }
+        .page-head {
+          display: block;
+        }
+        .profile {
+          display: block;
+          margin-top: 6px;
+        }
+        .demo-line {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .module-head {
+          display: block;
+        }
+        .module-head p {
+          margin-top: 3px;
+          text-align: left;
+        }
+        .panel-showcase,
+        .interaction-grid,
+        .semantic-grid {
+          grid-template-columns: 1fr;
+        }
+        .time-trigger.range {
+          width: min(326px, 100%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+<main class="page" data-time-picker-paradigm="" data-component="time-picker" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+      <header class="page-head">
+        <div>
+          <h1>TimePicker 时间选择器</h1>
+          <p>选择时间点或范围；format 决定列，确认型交互区分草稿与已提交值。</p>
+        </div>
+        <span class="profile">Ant Design Web 6.6.1 · Web D</span>
+      </header>
+      <section class="module" aria-labelledby="state-title">
+        <div class="module-head">
+          <h2 id="state-title">输入状态与尺寸</h2>
+          <p>默认 outlined；状态同时使用边界、标记和文字</p>
+        </div>
+        <div class="module-body">
+          <div class="demo-line">
+            <div class="line-label">
+              <strong>常用状态</strong><span>默认 / 完成 / 只读 / 禁用</span>
+            </div>
+            <div class="control-row">
+              <div class="field">
+                <span class="field-label">默认</span>
+                <div data-basic-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="默认时间" aria-controls="time-popup-1" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-1" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-1" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              </div>
+              <div class="field">
+                <span class="field-label">完成，可清除</span>
+                <div data-complete-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="已完成时间" aria-controls="time-popup-2" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-2" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button><button type="button" class="time-option" data-value="13" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">13</button><button type="button" class="time-option" data-value="14" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">14</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-2" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              </div>
+              <div class="field">
+                <span class="field-label">inputReadOnly</span>
+                <div data-readonly-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" readonly="" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="只读时间" aria-controls="time-popup-3" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-3" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-3" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              </div>
+              <div class="field">
+                <span class="field-label">disabled</span>
+                <div data-disabled-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root" aria-disabled="true"><input type="text" class="time-input" disabled="" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="禁用时间" aria-controls="time-popup-4" aria-expanded="false"><button type="button" class="clear-button" disabled="" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-4" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button><button type="button" class="time-option" data-value="17" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">17</button><button type="button" class="time-option" data-value="18" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">18</button><button type="button" class="time-option" data-value="19" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">19</button><button type="button" class="time-option" data-value="20" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">20</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-4" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="demo-line">
+            <div class="line-label">
+              <strong>校验状态</strong><span>error / warning / success / validating</span>
+            </div>
+            <div class="control-row">
+              <label class="field"><span class="field-label">错误</span>
+                <div data-error-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-error has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="开始时间" aria-invalid="true" aria-describedby="time-error" aria-controls="time-popup-5" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-5" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-5" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+                <span class="field-help error" id="time-error" role="alert">请输入 00:00 至 23:59 的有效时间</span></label>
+              <div class="field">
+                <span class="field-label">警告</span>
+                <div data-warning-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-warning has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="结束时间" aria-controls="time-popup-6" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-6" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button><button type="button" class="time-option" data-value="17" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">17</button><button type="button" class="time-option" data-value="18" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">18</button><button type="button" class="time-option" data-value="19" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">19</button><button type="button" class="time-option" data-value="20" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">20</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-6" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+                <span class="field-help">请确认结束时间早于限制时段</span>
+              </div>
+              <div class="field">
+                <span class="field-label">成功</span>
+                <div data-success-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-success has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="可用时间" aria-controls="time-popup-7" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-7" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-7" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+                <span class="status-mark"><i class="status-dot success"></i>时间可用</span>
+              </div>
+              <div class="field">
+                <span class="field-label">校验中</span>
+                <div data-validating-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-validating has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="校验中时间" aria-controls="time-popup-8" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-8" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-8" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+                <span class="status-mark"><i class="status-dot validating"></i>正在校验</span>
+              </div>
+            </div>
+          </div>
+          <div class="demo-line">
+            <div class="line-label">
+              <strong>尺寸</strong><span>large / medium / small</span>
+            </div>
+            <div class="control-row">
+              <div data-size-large=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger size-large has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="大尺寸" aria-controls="time-popup-9" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-9" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="6" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">06</button><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-9" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div data-size-medium=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="中尺寸" aria-controls="time-popup-10" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-10" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="6" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">06</button><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-10" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div data-size-small=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger size-small has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="小尺寸" aria-controls="time-popup-11" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-11" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="6" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">06</button><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-11" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="module" aria-labelledby="format-title">
+        <div class="module-head">
+          <h2 id="format-title">格式与时间列</h2>
+          <p>格式隐藏无关列；12 小时制保留 AM/PM，毫秒为三位</p>
+        </div>
+        <div class="module-body">
+          <div class="panel-showcase">
+            <div class="panel-case">
+              <strong>时分秒</strong><span>HH:mm:ss</span>
+              <div data-format-hms=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-open has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="时分秒" aria-controls="time-popup-12" aria-expanded="true"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup is-open" id="time-popup-12" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button><button type="button" class="time-option" data-value="13" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">13</button><button type="button" class="time-option" data-value="14" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">14</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-12" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+            </div>
+            <div class="panel-case">
+              <strong>时分</strong><span>HH:mm · 无秒列</span>
+              <div data-format-hm=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-open has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="时分" aria-controls="time-popup-13" aria-expanded="true"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup is-open" id="time-popup-13" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button><button type="button" class="time-option" data-value="13" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">13</button><button type="button" class="time-option" data-value="14" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">14</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-13" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+            </div>
+            <div class="panel-case">
+              <strong>毫秒</strong><span>HH:mm:ss.SSS</span>
+              <div data-format-ms=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-open has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="毫秒" aria-controls="time-popup-14" aria-expanded="true"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup is-open" id="time-popup-14" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button><button type="button" class="time-option" data-value="13" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">13</button><button type="button" class="time-option" data-value="14" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">14</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">00</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="20" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">20</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">30</button><button type="button" class="time-option" data-value="40" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">40</button></div><div class="time-column" data-part="millisecond" role="listbox" aria-label="毫秒"><button type="button" class="time-option" data-value="418" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">418</button><button type="button" class="time-option" data-value="419" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">419</button><button type="button" class="time-option" data-value="420" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">420</button><button type="button" class="time-option" data-value="421" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">421</button><button type="button" class="time-option" data-value="422" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">422</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-14" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+            </div>
+            <div class="panel-case">
+              <strong>十二小时制</strong><span>h:mm A · AM/PM</span>
+              <div data-format-12h=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-open has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="十二小时制" aria-controls="time-popup-15" aria-expanded="true"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup is-open" id="time-popup-15" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button><button type="button" class="time-option" data-value="13" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">13</button><button type="button" class="time-option" data-value="14" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">14</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div><div class="time-column" data-part="meridiem" role="listbox" aria-label="时段"><button type="button" class="time-option" data-value="AM" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">AM</button><button type="button" class="time-option" data-value="PM" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">PM</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-15" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="module" aria-labelledby="range-title">
+        <div class="module-head">
+          <h2 id="range-title">RangePicker 与约束</h2>
+          <p>一个 root 共享范围状态；start/end 分别计算 disabledTime</p>
+        </div>
+        <div class="module-body">
+          <div class="demo-line">
+            <div class="line-label">
+              <strong>时间范围</strong><span>开始 / 结束 / order=true</span>
+            </div>
+            <div class="control-row">
+              <div data-range-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker.RangePicker" data-ant-semantic="popup.container"><div class="time-trigger range has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input class="time-input range-input" data-semantic="input" data-ant-semantic="input" role="combobox" aria-haspopup="dialog" aria-label="开始时间" aria-controls="time-popup-16" aria-expanded="false"><span class="range-separator" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"></path></svg></span><input class="time-input range-input" data-semantic="input" data-ant-semantic="input" role="combobox" aria-haspopup="dialog" aria-label="结束时间" aria-controls="time-popup-16" aria-expanded="false"><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span><button type="button" class="clear-button" aria-label="清除时间范围"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button></div><div class="time-popup" id="time-popup-16" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false" disabled="">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-range-error-16" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的开始或结束时间</span></div></div>
+              <div class="feedback" data-range-feedback="" aria-live="polite">
+                已提交：09:00:00 → 18:00:00
+              </div>
+            </div>
+          </div>
+          <div class="demo-line">
+            <div class="line-label">
+              <strong>约束与步长</strong><span>disabledTime / hideDisabledOptions</span>
+            </div>
+            <div class="control-row">
+              <div class="constraint-grid">
+                <div class="constraint-box">
+                  <strong>禁用时段</strong>
+                  <div data-disabled-time-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="禁用时段" aria-controls="time-popup-17" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-17" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false" disabled="">12</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-17" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+                  <p>12:00–13:30 不可选；禁用项保留位置并可见。</p>
+                </div>
+                <div class="constraint-box">
+                  <strong>分秒步长</strong>
+                  <div data-step-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="分秒步长" aria-controls="time-popup-18" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-18" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button><button type="button" class="time-option" data-value="13" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">13</button><button type="button" class="time-option" data-value="14" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">14</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">00</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="45" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">45</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">00</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="20" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">20</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">30</button><button type="button" class="time-option" data-value="40" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">40</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-18" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+                  <p>minuteStep=15，secondStep=10；小时步长必须整除 24。</p>
+                </div>
+                <div class="constraint-box">
+                  <strong>隐藏禁用项</strong>
+                  <div data-hide-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="隐藏禁用项" aria-controls="time-popup-19" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-19" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-19" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+                  <p>hideDisabledOptions=true，仅隐藏确定不可用的候选。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="module" aria-labelledby="variant-title">
+        <div class="module-head">
+          <h2 id="variant-title">变体、前后缀与控制</h2>
+          <p>variant 仅四种；value 与 defaultValue、open 与 defaultOpen 分开</p>
+        </div>
+        <div class="module-body">
+          <div class="demo-line">
+            <div class="line-label">
+              <strong>四种变体</strong><span>outlined / filled / borderless / underlined</span>
+            </div>
+            <div class="control-row">
+              <div data-variant-outlined=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="Outlined" aria-controls="time-popup-20" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-20" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-20" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div data-variant-filled=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-filled has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="Filled" aria-controls="time-popup-21" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-21" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-21" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div data-variant-borderless=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-borderless has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="Borderless" aria-controls="time-popup-22" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-22" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-22" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div data-variant-underlined=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-underlined has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="Underlined" aria-controls="time-popup-23" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-23" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-23" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+            </div>
+          </div>
+          <div class="demo-line">
+            <div class="line-label">
+              <strong>前缀与浮层位置</strong><span>prefix / suffixIcon / placement</span>
+            </div>
+            <div class="control-row">
+              <div data-prefix-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><span class="prefix-icon" data-semantic="prefix" data-ant-semantic="prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4h10v9H3zM5 2v3M11 2v3M3 7h10"></path></svg></span><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="带前缀" aria-controls="time-popup-24" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-24" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-24" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div data-suffix-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="自定义后缀" aria-controls="time-popup-25" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="suffix-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"></circle><path d="M5.5 9.5c.7 1 1.6 1.4 2.5 1.4s1.8-.4 2.5-1.4M5.7 6.4h.1m4.4 0h.1"></path></svg></span></div><div class="time-popup" id="time-popup-25" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-25" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div class="inline-actions">
+                <button class="button" type="button" data-placement="bottomLeft" data-ant-component="Button">
+                  bottomLeft</button><button class="button" type="button" data-placement="topRight" data-ant-component="Button">
+                  topRight</button><span class="field-help">点击后切换示例位置</span>
+              </div>
+            </div>
+          </div>
+          <div class="demo-line">
+            <div class="line-label">
+              <strong>受控 open</strong><span>open 由外部开关控制</span>
+            </div>
+            <div class="control-row">
+              <div data-controlled-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="受控时间" aria-controls="time-popup-26" aria-expanded="false"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup" id="time-popup-26" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button></div></div><span id="time-manual-error-26" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <button class="button" type="button" data-controlled-toggle="" data-ant-component="Button">
+                打开面板</button><span class="feedback" data-controlled-feedback="" aria-live="polite">open=false</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="module" aria-labelledby="interaction-title">
+        <div class="module-head">
+          <h2 id="interaction-title">提交机制、预览与键盘</h2>
+          <p>选择、确认、取消和清除都可用键盘完成</p>
+        </div>
+        <div class="module-body">
+          <div class="interaction-grid">
+            <div class="interaction-case">
+              <h3>needConfirm=true</h3>
+              <p>列项只更新 draft；确定后才触发 onChange。</p>
+              <div data-confirm-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-open has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="确认型时间" aria-controls="time-popup-27" aria-expanded="true"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup is-open" id="time-popup-27" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="7" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">07</button><button type="button" class="time-option" data-value="8" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">08</button><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">11</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div><div class="time-column" data-part="second" role="listbox" aria-label="秒"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">00</button><button type="button" class="time-option" data-value="1" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">01</button><button type="button" class="time-option" data-value="2" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">02</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="now" data-ant-component="Button">此刻</button><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-27" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div class="feedback" data-confirm-feedback="" aria-live="polite">
+                已提交：<strong>09:00:00</strong>
+              </div>
+            </div>
+            <div class="interaction-case">
+              <h3>即时提交</h3>
+              <p>needConfirm=false，选择可用项立即更新。</p>
+              <div data-instant-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-open has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="即时型时间" aria-controls="time-popup-28" aria-expanded="true"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup is-open" id="time-popup-28" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button><button type="button" class="time-option" data-value="13" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">13</button><button type="button" class="time-option" data-value="14" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">14</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">16</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="28" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">28</button><button type="button" class="time-option" data-value="29" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">29</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">30</button><button type="button" class="time-option" data-value="31" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">31</button><button type="button" class="time-option" data-value="32" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">32</button></div></div></div><span id="time-manual-error-28" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div class="feedback" data-instant-feedback="" aria-live="polite">
+                已提交：<strong>14:30</strong>
+              </div>
+            </div>
+            <div class="interaction-case">
+              <h3>滚动与预览</h3>
+              <p>changeOnScroll 停止约 300ms 后吸附；hover 只预览。</p>
+              <div data-scroll-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-open has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="滚动时间" aria-controls="time-popup-29" aria-expanded="true"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup is-open" id="time-popup-29" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="9" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">09</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="11" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">11</button><button type="button" class="time-option" data-value="12" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">12</button><button type="button" class="time-option" data-value="13" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">13</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">30</button><button type="button" class="time-option" data-value="45" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">45</button></div></div></div><span id="time-manual-error-29" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div class="feedback" data-scroll-feedback="" aria-live="polite">
+                当前值：<strong>11:45</strong>
+              </div>
+              <div class="legend">
+                <span><i class="status-dot"></i>可选</span><span><i class="status-dot error"></i>禁用</span>
+              </div>
+            </div>
+            <div class="interaction-case">
+              <h3>previewValue=false</h3>
+              <p>浏览候选项时，输入框始终保留已提交值。</p>
+              <div data-preview-false-picker=""><div class="picker-shell" data-semantic-container="popup.container" data-ant-component="TimePicker" data-ant-semantic="popup.container"><div class="time-trigger is-open has-value" data-picker-trigger="" data-semantic="root" data-ant-semantic="root"><input type="text" class="time-input" data-semantic="input" data-ant-semantic="input" placeholder="请选择时间" role="combobox" aria-haspopup="dialog" aria-label="关闭候选预览" aria-controls="time-popup-30" aria-expanded="true"><button type="button" class="clear-button" data-semantic="suffix" data-ant-semantic="suffix" aria-label="清除时间"><svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"></path></svg></button><span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"></circle><path d="M8 4.8v3.5l2.3 1.4"></path></svg></span></div><div class="time-popup is-open" id="time-popup-30" data-semantic="popup.root" data-ant-semantic="popup.root" role="dialog" aria-label="选择时间"><div class="time-panel" data-semantic="popup.content" data-ant-semantic="popup.content"><div class="time-column" data-part="hour" role="listbox" aria-label="小时"><button type="button" class="time-option" data-value="14" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">14</button><button type="button" class="time-option" data-value="15" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">15</button><button type="button" class="time-option" data-value="16" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">16</button><button type="button" class="time-option" data-value="17" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">17</button><button type="button" class="time-option" data-value="18" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">18</button></div><div class="time-column" data-part="minute" role="listbox" aria-label="分钟"><button type="button" class="time-option" data-value="0" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">00</button><button type="button" class="time-option" data-value="10" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">10</button><button type="button" class="time-option" data-value="20" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="true">20</button><button type="button" class="time-option" data-value="30" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">30</button><button type="button" class="time-option" data-value="40" role="option" data-semantic="popup.item" data-ant-semantic="popup.item" aria-selected="false">40</button></div></div><div class="time-footer" data-semantic="popup.footer" data-ant-semantic="popup.footer"><button type="button" class="button" data-ant-component="Button">取消</button><button type="button" class="button primary" data-ant-component="Button">确定</button></div></div><span id="time-manual-error-30" class="manual-error field-help error" role="alert" hidden="">请输入与格式一致且未被禁用的时间</span></div></div>
+              <div class="feedback" data-preview-false-feedback="" aria-live="polite">
+                已提交：<strong>16:20</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="module" aria-labelledby="semantic-title">
+        <div class="module-head">
+          <h2 id="semantic-title">Semantic DOM</h2>
+          <p>classNames/styles 可定位组件与浮层的语义节点</p>
+        </div>
+        <div class="module-body">
+          <div class="semantic-grid">
+            <div class="semantic-item">
+              <code>root</code><span>输入根节点、size、variant、status</span>
+            </div>
+            <div class="semantic-item">
+              <code>prefix</code><span>自定义前缀区域</span>
+            </div>
+            <div class="semantic-item">
+              <code>input</code><span>单值或范围输入</span>
+            </div>
+            <div class="semantic-item">
+              <code>suffix</code><span>后缀、清除与时钟图标</span>
+            </div>
+            <div class="semantic-item">
+              <code>popup.root</code><span>唯一浮层根节点</span>
+            </div>
+            <div class="semantic-item">
+              <code>popup.content</code><span>时间列容器</span>
+            </div>
+            <div class="semantic-item">
+              <code>popup.item</code><span>option 候选项</span>
+            </div>
+            <div class="semantic-item">
+              <code>popup.footer</code><span>此刻、取消、确定、额外内容</span>
+            </div>
+            <div class="semantic-item">
+              <code>popup.container</code><span>浮层挂载容器</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const pad = (v) => String(v).padStart(2, "0"),
+        clone = (v) => (v ? [...v] : null),
+        iconClock =
+          '<span class="clock-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.7"/><path d="M8 4.8v3.5l2.3 1.4"/></svg></span>',
+        iconClear =
+          '<svg viewBox="0 0 16 16"><path d="M5 5l6 6m0-6l-6 6"/></svg>',
+        iconCalendar =
+          '<span class="prefix-icon" data-semantic="prefix" data-ant-semantic="prefix" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4h10v9H3zM5 2v3M11 2v3M3 7h10"/></svg></span>',
+        iconSmile =
+          '<span class="suffix-icon" data-semantic="suffix" data-ant-semantic="suffix" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 9.5c.7 1 1.6 1.4 2.5 1.4s1.8-.4 2.5-1.4M5.7 6.4h.1m4.4 0h.1"/></svg></span>';
+      let manualSeed = 0;
+      let popupSeed = 0;
+      function formatTime(v, c) {
+        if (!v) return "";
+        const f = c.format || (c.use12Hours ? "h:mm:ss A" : "HH:mm:ss"),
+          h = v[0],
+          m = v[1] || 0,
+          s = v[2] || 0,
+          ms = v[3] || 0;
+        let out = [];
+        if (/[Hh]/.test(f))
+          out.push(
+            f.includes("h") && !f.includes("H") ? String(h % 12 || 12) : pad(h),
+          );
+        if (f.includes("m")) out.push(pad(m));
+        if (f.includes("s")) out.push(pad(s));
+        let r = out.join(":");
+        if (f.includes("S")) r += `.${String(ms).padStart(3, "0")}`;
+        if (c.use12Hours || /\s?[Aa]$/.test(f))
+          r += ` ${h >= 12 ? "PM" : "AM"}`;
+        return r;
+      }
+      function parseTime(raw, c) {
+        const format = c.format || (c.use12Hours ? "h:mm:ss A" : "HH:mm:ss");
+        let source = String(raw || "").trim();
+        const periodMatch = source.match(/\s+(AM|PM)$/i);
+        const period = periodMatch ? periodMatch[1].toUpperCase() : null;
+        if (periodMatch) source = source.slice(0, periodMatch.index).trim();
+        const millisecondMatch = source.match(/\.(\d{1,3})$/);
+        const millisecond = millisecondMatch
+          ? Number(millisecondMatch[1].padEnd(3, "0"))
+          : 0;
+        if (millisecondMatch) source = source.slice(0, millisecondMatch.index);
+        const values = source.split(":").map((part) => Number(part));
+        if (values.some((value) => !Number.isInteger(value))) return null;
+        const expected = [/[Hh]/.test(format), format.includes("m"), format.includes("s")].filter(Boolean).length;
+        if (values.length !== expected) return null;
+        let cursor = 0;
+        let hour = /[Hh]/.test(format) ? values[cursor++] : 0;
+        const minute = format.includes("m") ? values[cursor++] : 0;
+        const second = format.includes("s") ? values[cursor++] : 0;
+        const twelveHour = c.use12Hours || /[hA]/.test(format);
+        if (twelveHour) {
+          if (!period || hour < 1 || hour > 12) return null;
+          hour = (hour % 12) + (period === "PM" ? 12 : 0);
+        }
+        if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59 || millisecond < 0 || millisecond > 999) return null;
+        return [hour, minute, second, millisecond];
+      }
+      function hitsDisabledTime(value, config) {
+        if (!value || typeof config.disabledTime !== "function") return false;
+        const indexes = { hour: 0, minute: 1, second: 2, millisecond: 3 };
+        return ["hour", "minute", "second", "millisecond"].some(
+          (part) => config.disabledTime(part, value[indexes[part]], value),
+        );
+      }
+      function partsFor(c) {
+        const f = c.format || (c.use12Hours ? "h:mm:ss A" : "HH:mm:ss"),
+          p = [];
+        if (/[Hh]/.test(f)) p.push("hour");
+        if (f.includes("m")) p.push("minute");
+        if (f.includes("s")) p.push("second");
+        if (f.includes("S")) p.push("millisecond");
+        if (c.use12Hours || /\s?[Aa]$/.test(f)) p.push("meridiem");
+        return p;
+      }
+      function valid(p, n) {
+        return (
+          Number.isInteger(n) &&
+          n > 0 &&
+          ((p === "hour" && 24 % n === 0) || (p !== "hour" && 60 % n === 0))
+        );
+      }
+      function step(p, n) {
+        return valid(p, n) ? n : 1;
+      }
+      function cmp(a, b) {
+        return (
+          a[0] * 3600 + a[1] * 60 + a[2] - (b[0] * 3600 + b[1] * 60 + b[2])
+        );
+      }
+      function setPart(v, p, o) {
+        const n = clone(v) || [0, 0, 0, 0];
+        if (p === "meridiem") n[0] = (n[0] % 12) + (o === "PM" ? 12 : 0);
+        else
+          n[{ hour: 0, minute: 1, second: 2, millisecond: 3 }[p]] = Number(o);
+        return n;
+      }
+      function units(p, c, d) {
+        const n = step(p, c[`${p}Step`]),
+          vals =
+            p === "meridiem"
+              ? ["AM", "PM"]
+              : Array.from(
+                  {
+                    length:
+                      (p === "hour" ? 24 : p === "millisecond" ? 1000 : 60) / n,
+                  },
+                  (_, i) => i * n,
+                );
+        return vals.map((v) => ({
+          value: v,
+          disabled:
+            typeof c.disabledTime === "function" && Boolean(c.disabledTime(p, v, d)),
+          label:
+            p === "meridiem"
+              ? v
+              : p === "millisecond"
+                ? String(v).padStart(3, "0")
+                : pad(v),
+        }));
+      }
+      function createPanel(c, s, onSelect, onSubmit, onCancel) {
+        const popup = document.createElement("div");
+        popup.className = "time-popup";
+        popup.id = `time-popup-${++popupSeed}`;
+        popup.dataset.semantic = "popup.root";
+        popup.setAttribute("data-ant-semantic", "popup.root");
+        popup.setAttribute("role", "dialog");
+        popup.setAttribute("aria-label", c.panelLabel || "选择时间");
+        const panel = document.createElement("div");
+        panel.className = "time-panel";
+        panel.setAttribute("data-semantic", "popup.content");
+        panel.setAttribute("data-ant-semantic", "popup.content");
+        const render = () => {
+          panel.replaceChildren();
+          partsFor(c).forEach((p) => {
+            const col = document.createElement("div");
+            col.className = "time-column";
+            col.dataset.part = p;
+            col.setAttribute("role", "listbox");
+            col.setAttribute(
+              "aria-label",
+              {
+                hour: "小时",
+                minute: "分钟",
+                second: "秒",
+                millisecond: "毫秒",
+                meridiem: "时段",
+              }[p],
+            );
+            units(p, c, s.draft).forEach((u) => {
+              if (u.disabled && c.hideDisabledOptions) return;
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "time-option";
+              b.dataset.value = String(u.value);
+              b.setAttribute("role", "option");
+              b.setAttribute("data-semantic", "popup.item");
+              b.setAttribute("data-ant-semantic", "popup.item");
+              b.setAttribute(
+                "aria-selected",
+                String(
+                  p === "meridiem"
+                    ? (s.draft[0] >= 12 ? "PM" : "AM") === u.value
+                    : s.draft[
+                        { hour: 0, minute: 1, second: 2, millisecond: 3 }[p]
+                      ] === u.value,
+                ),
+              );
+              b.disabled = u.disabled;
+              b.textContent = u.label;
+              b.addEventListener("mouseenter", () => {
+                s.preview = setPart(s.draft, p, u.value);
+                s.previewing = true;
+                updateInput?.();
+              });
+              b.addEventListener("mouseleave", () => {
+                s.previewing = false;
+                s.preview = null;
+                updateInput?.();
+              });
+              b.addEventListener("click", () => onSelect(p, u.value));
+              col.append(b);
+            });
+            if (c.changeOnScroll) {
+              let scrollTimer;
+              col.addEventListener("scroll", () => {
+                clearTimeout(scrollTimer);
+                scrollTimer = setTimeout(() => {
+                  const options = Array.from(col.querySelectorAll(".time-option"));
+                  const available = options.filter((option) => !option.disabled);
+                  const nearest = available.sort(
+                    (left, right) =>
+                      Math.abs(left.offsetTop - col.scrollTop - 84) -
+                      Math.abs(right.offsetTop - col.scrollTop - 84),
+                  )[0];
+                  if (nearest) onSelect(p, nearest.dataset.value);
+                }, 300);
+              });
+            }
+            panel.append(col);
+            requestAnimationFrame(() => {
+              const x = col.querySelector('[aria-selected="true"]');
+              if (x) col.scrollTop = Math.max(0, x.offsetTop - 84);
+            });
+          });
+        };
+        popup.append(panel);
+        if (c.showNow !== false || c.needConfirm || c.extraFooter) {
+          const f = document.createElement("div");
+          f.className = "time-footer";
+          f.setAttribute("data-semantic", "popup.footer");
+          f.setAttribute("data-ant-semantic", "popup.footer");
+          if (c.showNow !== false) {
+            const n = document.createElement("button");
+            n.type = "button";
+            n.className = "now";
+            n.setAttribute("data-ant-component", "Button");
+            n.textContent = "此刻";
+            n.addEventListener("click", () => {
+              const d = new Date();
+              s.draft = [
+                d.getHours(),
+                d.getMinutes(),
+                d.getSeconds(),
+                d.getMilliseconds(),
+              ];
+              render();
+              updateInput?.();
+              if (!c.needConfirm) onSubmit();
+            });
+            f.append(n);
+          }
+          if (c.extraFooter) {
+            const e = document.createElement("span");
+            e.className = "field-help";
+            e.textContent = c.extraFooter;
+            f.append(e);
+          }
+          if (c.needConfirm) {
+            const x = document.createElement("button");
+            x.type = "button";
+            x.className = "button";
+            x.setAttribute("data-ant-component", "Button");
+            x.textContent = "取消";
+            x.addEventListener("click", onCancel);
+            const ok = document.createElement("button");
+            ok.type = "button";
+            ok.className = "button primary";
+            ok.setAttribute("data-ant-component", "Button");
+            ok.textContent = "确定";
+            ok.addEventListener("click", onSubmit);
+            f.append(x, ok);
+          }
+          popup.append(f);
+        }
+        popup.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            onCancel();
+            return;
+          }
+          const option = e.target.closest?.(".time-option");
+          if (!option) return;
+          const column = option.closest(".time-column");
+          const columns = Array.from(panel.querySelectorAll(".time-column"));
+          const options = Array.from(column.querySelectorAll(".time-option:not(:disabled)"));
+          const optionIndex = options.indexOf(option);
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            const step = e.key === "ArrowDown" ? 1 : -1;
+            options[(optionIndex + step + options.length) % options.length]?.focus();
+          }
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            const columnIndex = columns.indexOf(column);
+            const step = e.key === "ArrowRight" ? 1 : -1;
+            const nextColumn = columns[(columnIndex + step + columns.length) % columns.length];
+            nextColumn.querySelector('[aria-selected="true"]:not(:disabled), .time-option:not(:disabled)')?.focus();
+          }
+        });
+        let updateInput = null;
+        return { popup, render, setUpdate: (f) => (updateInput = f) };
+      }
+      function createPicker(m, c = {}) {
+        const o = {
+            format: "HH:mm:ss",
+            needConfirm: false,
+            showNow: true,
+            defaultValue: [9, 0, 0, 0],
+            previewValue: "hover",
+            allowClear: true,
+            ...c,
+          },
+          s = {
+            value: clone(o.value !== undefined ? o.value : o.defaultValue),
+            draft: clone(o.value !== undefined ? o.value : o.defaultValue) || [0, 0, 0, 0],
+            preview: null,
+            previewing: false,
+            open: Boolean(o.open),
+          },
+          sh = document.createElement("div");
+        sh.className = "picker-shell";
+        sh.dataset.semanticContainer = "popup.container";
+        sh.setAttribute("data-ant-component", "TimePicker");
+        sh.setAttribute("data-ant-semantic", "popup.container");
+        const t = document.createElement("div");
+        t.className = "time-trigger";
+        t.setAttribute("data-picker-trigger", "");
+        t.dataset.semantic = "root";
+        t.setAttribute("data-ant-semantic", "root");
+        if (o.variant && o.variant !== "outlined")
+          t.classList.add(`is-${o.variant}`);
+        if (o.status) t.classList.add(`is-${o.status}`);
+        if (o.size) t.classList.add(`size-${o.size}`);
+        if (o.disabled) t.setAttribute("aria-disabled", "true");
+        if (o.prefix) t.insertAdjacentHTML("beforeend", o.prefix);
+        const i = document.createElement("input");
+        i.type = "text";
+        i.className = "time-input";
+        i.readOnly = Boolean(o.inputReadOnly);
+        i.disabled = Boolean(o.disabled);
+        i.dataset.semantic = "input";
+        i.setAttribute("data-ant-semantic", "input");
+        i.placeholder = o.placeholder || "请选择时间";
+        i.setAttribute("role", "combobox");
+        i.setAttribute("aria-haspopup", "dialog");
+        i.setAttribute("aria-label", o.label || "选择时间");
+        if (o.status === "error") {
+          i.setAttribute("aria-invalid", "true");
+          i.setAttribute("aria-describedby", "time-error");
+        }
+        t.append(i);
+        const cl = document.createElement("button");
+        cl.type = "button";
+        cl.className = "clear-button";
+        cl.disabled = Boolean(o.disabled);
+        cl.dataset.semantic = "suffix";
+        cl.setAttribute("data-ant-semantic", "suffix");
+        cl.setAttribute("aria-label", "清除时间");
+        cl.innerHTML = iconClear;
+        t.append(cl);
+        t.insertAdjacentHTML("beforeend", o.suffix || iconClock);
+        sh.append(t);
+        const p = createPanel(
+          o,
+          s,
+          (part, val) => {
+            s.draft = setPart(s.draft, part, val);
+            p.render();
+            update();
+            o.onDraft?.(clone(s.draft));
+            if (!o.needConfirm) submit();
+          },
+          () => submit(),
+          () => cancel(),
+        );
+        const manualError = document.createElement("span");
+        manualError.id = `time-manual-error-${++manualSeed}`;
+        manualError.className = "manual-error field-help error";
+        manualError.setAttribute("role", "alert");
+        manualError.textContent = "请输入与格式一致且未被禁用的时间";
+        manualError.hidden = true;
+        sh.append(p.popup, manualError);
+        i.setAttribute("aria-controls", p.popup.id);
+        p.setUpdate(update);
+        m.replaceChildren(sh);
+        function update() {
+          const v =
+            s.previewing && o.previewValue !== false
+              ? s.preview
+              : s.open
+                ? s.draft
+                : s.value;
+          i.value = formatTime(v, o);
+          i.setAttribute("aria-expanded", String(s.open));
+          t.classList.toggle("is-open", s.open);
+          t.classList.toggle("has-value", Boolean(s.value));
+          p.popup.classList.toggle("is-open", s.open);
+        }
+        function commitManual() {
+          if (i.readOnly || i.disabled || i.dataset.manualDirty !== "true") return true;
+          const parsed = parseTime(i.value, o);
+          if (!parsed || hitsDisabledTime(parsed, o)) {
+            i.setAttribute("aria-invalid", "true");
+            i.setAttribute("aria-describedby", manualError.id);
+            t.classList.add("is-error");
+            manualError.hidden = false;
+            return false;
+          }
+          s.value = clone(parsed);
+          s.draft = clone(parsed);
+          i.dataset.manualDirty = "false";
+          if (o.status !== "error") {
+            i.removeAttribute("aria-invalid");
+            if (i.getAttribute("aria-describedby") === manualError.id) i.removeAttribute("aria-describedby");
+            t.classList.remove("is-error");
+          }
+          manualError.hidden = true;
+          o.onChange?.(clone(s.value), formatTime(s.value, o));
+          update();
+          return true;
+        }
+        function open(n = true, focusPanel = false) {
+          if (o.disabled) return;
+          if (n && !commitManual()) return;
+          s.open = n;
+          s.draft = clone(s.value || o.defaultOpenValue || [0, 0, 0, 0]);
+          s.preview = null;
+          s.previewing = false;
+          p.render();
+          update();
+          o.onOpenChange?.(n);
+          if (n && focusPanel)
+            setTimeout(() => p.popup.querySelector('[aria-selected="true"]:not(:disabled), .time-option:not(:disabled)')?.focus(), 0);
+        }
+        function submit() {
+          if (!s.draft) return;
+          s.value = clone(s.draft);
+          i.dataset.manualDirty = "false";
+          manualError.hidden = true;
+          s.open = o.keepOpen === true;
+          s.preview = null;
+          s.previewing = false;
+          o.onChange?.(clone(s.value), formatTime(s.value, o));
+          update();
+          if (!o.keepOpen) i.focus();
+        }
+        function cancel() {
+          s.open = false;
+          s.preview = null;
+          s.previewing = false;
+          s.draft = clone(s.value);
+          i.dataset.manualDirty = "false";
+          manualError.hidden = true;
+          update();
+          o.onOpenChange?.(false);
+          o.onCancel?.(clone(s.value), formatTime(s.value, o));
+          i.focus();
+        }
+        t.addEventListener("click", (e) => {
+          if (e.target.closest(".clear-button") || o.disabled) return;
+          open(!s.open);
+        });
+        i.addEventListener("input", () => {
+          i.dataset.manualDirty = "true";
+        });
+        i.addEventListener("blur", () => {
+          if (!s.open) commitManual();
+        });
+        i.addEventListener("keydown", (e) => {
+          if (o.disabled) return;
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            open(true, true);
+          } else if (e.key === "Enter" && !s.open) {
+            e.preventDefault();
+            if (i.dataset.manualDirty === "true") commitManual();
+            else open(true, true);
+          } else if (e.key === "Escape" && s.open) {
+            e.preventDefault();
+            cancel();
+          } else if (e.key === "Enter" && s.open && o.needConfirm) {
+            e.preventDefault();
+            submit();
+          }
+        });
+        cl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!o.allowClear) return;
+          s.value = null;
+          s.draft = null;
+          s.open = false;
+          i.dataset.manualDirty = "false";
+          manualError.hidden = true;
+          o.onClear?.();
+          o.onChange?.(null, "");
+          update();
+          i.focus();
+        });
+        s.draft = clone(s.value || [0, 0, 0, 0]);
+        p.render();
+        update();
+        return {
+          shell: sh,
+          trigger: t,
+          input: i,
+          popup: p.popup,
+          state: s,
+          open,
+          submit,
+          cancel,
+          keepOpen: o.keepOpen === true,
+        };
+      }
+      function createRange(m, c = {}) {
+        const o = {
+            format: "HH:mm:ss",
+            needConfirm: true,
+            showNow: false,
+            order: true,
+            allowClear: true,
+            values: [
+              [9, 0, 0, 0],
+              [18, 0, 0, 0],
+            ],
+            ...c,
+          },
+          s = {
+            values: o.values.map(clone),
+            draft: clone(o.values[0]),
+            active: 0,
+            open: Boolean(o.open),
+          },
+          sh = document.createElement("div");
+        sh.className = "picker-shell";
+        sh.dataset.semanticContainer = "popup.container";
+        sh.setAttribute("data-ant-component", "TimePicker.RangePicker");
+        sh.setAttribute("data-ant-semantic", "popup.container");
+        const t = document.createElement("div");
+        t.className = "time-trigger range";
+        t.setAttribute("data-picker-trigger", "");
+        t.dataset.semantic = "root";
+        t.setAttribute("data-ant-semantic", "root");
+        if (o.variant && o.variant !== "outlined")
+          t.classList.add(`is-${o.variant}`);
+        const a = document.createElement("input");
+        a.className = "time-input range-input";
+        a.readOnly = Boolean(o.inputReadOnly);
+        a.dataset.semantic = "input";
+        a.setAttribute("data-ant-semantic", "input");
+        a.setAttribute("role", "combobox");
+        a.setAttribute("aria-haspopup", "dialog");
+        a.setAttribute("aria-label", "开始时间");
+        const z = document.createElement("span");
+        z.className = "range-separator";
+        z.setAttribute("aria-hidden", "true");
+        z.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"/></svg>';
+        const b = document.createElement("input");
+        b.className = "time-input range-input";
+        b.readOnly = Boolean(o.inputReadOnly);
+        b.dataset.semantic = "input";
+        b.setAttribute("data-ant-semantic", "input");
+        b.setAttribute("role", "combobox");
+        b.setAttribute("aria-haspopup", "dialog");
+        b.setAttribute("aria-label", "结束时间");
+        t.append(a, z, b);
+        t.insertAdjacentHTML("beforeend", iconClock);
+        const cl = document.createElement("button");
+        cl.type = "button";
+        cl.className = "clear-button";
+        cl.setAttribute("aria-label", "清除时间范围");
+        cl.innerHTML = iconClear;
+        t.append(cl);
+        sh.append(t);
+        const p = createPanel(
+          {
+            ...o,
+            label: "选择时间范围",
+            disabledTime: (part, val, d) =>
+              o.disabledTime?.(part, val, d, s.active === 0 ? "start" : "end"),
+          },
+          s,
+          (part, val) => {
+            s.draft = setPart(s.draft, part, val);
+            p.render();
+            render();
+          },
+          () => submit(),
+          () => cancel(),
+        );
+        const rangeError = document.createElement("span");
+        rangeError.id = `time-range-error-${++manualSeed}`;
+        rangeError.className = "manual-error field-help error";
+        rangeError.setAttribute("role", "alert");
+        rangeError.textContent = "请输入与格式一致且未被禁用的开始或结束时间";
+        rangeError.hidden = true;
+        sh.append(p.popup, rangeError);
+        a.setAttribute("aria-controls", p.popup.id);
+        b.setAttribute("aria-controls", p.popup.id);
+        m.replaceChildren(sh);
+        function render() {
+          a.value = formatTime(
+            s.open && s.active === 0 && s.draft ? s.draft : s.values[0],
+            o,
+          );
+          b.value = formatTime(
+            s.open && s.active === 1 && s.draft ? s.draft : s.values[1],
+            o,
+          );
+          a.style.color = s.active === 0 && s.open ? "var(--primary-hover)" : "";
+          b.style.color = s.active === 1 && s.open ? "var(--primary-hover)" : "";
+          t.classList.toggle("is-open", s.open);
+          t.classList.toggle("has-value", Boolean(s.values[0] || s.values[1]));
+          p.popup.classList.toggle("is-open", s.open);
+          a.setAttribute("aria-expanded", String(s.open));
+          b.setAttribute("aria-expanded", String(s.open));
+        }
+        function setRangeError(input, visible) {
+          if (visible) {
+            input.setAttribute("aria-invalid", "true");
+            input.setAttribute("aria-describedby", rangeError.id);
+          } else {
+            input.removeAttribute("aria-invalid");
+          }
+          if (!visible && input.getAttribute("aria-describedby") === rangeError.id)
+            input.removeAttribute("aria-describedby");
+          t.classList.toggle("is-error", visible);
+          rangeError.hidden = !visible;
+        }
+        function commitRangeInput(index, input) {
+          if (input.readOnly || input.dataset.manualDirty !== "true") return true;
+          const parsed = parseTime(input.value, o);
+          const scoped = {
+            ...o,
+            disabledTime: (part, value, draft) =>
+              o.disabledTime?.(part, value, draft, index === 0 ? "start" : "end"),
+          };
+          if (!parsed || hitsDisabledTime(parsed, scoped)) {
+            setRangeError(input, true);
+            return false;
+          }
+          s.values[index] = clone(parsed);
+          input.dataset.manualDirty = "false";
+          setRangeError(input, false);
+          if (s.values[0] && s.values[1]) {
+            const committed = s.values.map(clone);
+            if (o.order && cmp(committed[0], committed[1]) > 0) committed.reverse();
+            s.values = committed;
+            o.onChange?.(
+              s.values.map(clone),
+              s.values.map((value) => formatTime(value, o)),
+            );
+          }
+          render();
+          return true;
+        }
+        function open(n = true, x = s.active, focusPanel = false) {
+          const input = x === 0 ? a : b;
+          if (n && !commitRangeInput(x, input)) return;
+          s.open = n;
+          s.active = x;
+          s.draft = clone(s.values[s.active] || [0, 0, 0, 0]);
+          p.render();
+          render();
+          if (n && focusPanel)
+            setTimeout(() => p.popup.querySelector('[aria-selected="true"]:not(:disabled), .time-option:not(:disabled)')?.focus(), 0);
+        }
+        function submit() {
+          s.values[s.active] = clone(s.draft);
+          if (s.active === 0) {
+            s.active = 1;
+            s.draft = clone(s.values[1]);
+            p.render();
+            render();
+            setTimeout(() => b.focus(), 0);
+            return;
+          }
+          if (o.order && cmp(s.values[0], s.values[1]) > 0) s.values.reverse();
+          s.open = false;
+          o.onChange?.(
+            s.values.map(clone),
+            s.values.map((v) => formatTime(v, o)),
+          );
+          render();
+          o.onOpenChange?.(false);
+          setTimeout(() => b.focus(), 0);
+        }
+        function cancel() {
+          s.open = false;
+          s.draft = null;
+          render();
+          (s.active === 0 ? a : b).focus();
+        }
+        t.addEventListener("click", (e) => {
+          if (e.target.closest(".clear-button")) return;
+          open(true, e.target === b ? 1 : 0);
+        });
+        cl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          s.values = [null, null];
+          s.draft = null;
+          s.open = false;
+          setRangeError(a, false);
+          setRangeError(b, false);
+          o.onClear?.();
+          o.onChange?.(null, ["", ""]);
+          render();
+          a.focus();
+        });
+        [a, b].forEach((input, index) => {
+          input.addEventListener("input", () => {
+            input.dataset.manualDirty = "true";
+          });
+          input.addEventListener("blur", () => {
+            if (!s.open) commitRangeInput(index, input);
+          });
+        });
+        a.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && a.dataset.manualDirty === "true") {
+            e.preventDefault();
+            commitRangeInput(0, a);
+          } else if (e.key === "ArrowDown" || e.key === "Enter") {
+            e.preventDefault();
+            open(true, 0, true);
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            cancel();
+            a.focus();
+          }
+        });
+        b.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && b.dataset.manualDirty === "true") {
+            e.preventDefault();
+            commitRangeInput(1, b);
+          } else if (e.key === "ArrowDown" || e.key === "Enter") {
+            e.preventDefault();
+            open(true, 1, true);
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            cancel();
+            b.focus();
+          }
+        });
+          s.draft = clone(s.values[0]);
+        p.render();
+        render();
+        return { shell: sh, trigger: t, popup: p.popup, state: s, open, cancel, keepOpen: false };
+      }
+      const q = (s) => document.querySelector(s),
+        P = {};
+      P.basic = createPicker(q("[data-basic-picker]"), {
+        label: "默认时间",
+        defaultValue: null,
+        placeholder: "请选择时间",
+      });
+      P.complete = createPicker(q("[data-complete-picker]"), {
+        label: "已完成时间",
+        defaultValue: [14, 30, 0, 0],
+      });
+      P.readonly = createPicker(q("[data-readonly-picker]"), {
+        label: "只读时间",
+        defaultValue: [9, 0, 0, 0],
+        inputReadOnly: true,
+      });
+      P.disabled = createPicker(q("[data-disabled-picker]"), {
+        label: "禁用时间",
+        defaultValue: [18, 0, 0, 0],
+        disabled: true,
+      });
+      P.error = createPicker(q("[data-error-picker]"), {
+        label: "开始时间",
+        defaultValue: [25, 80, 0, 0],
+        format: "HH:mm",
+        status: "error",
+      });
+      P.warning = createPicker(q("[data-warning-picker]"), {
+        label: "结束时间",
+        defaultValue: [18, 30, 0, 0],
+        format: "HH:mm",
+        status: "warning",
+      });
+      P.success = createPicker(q("[data-success-picker]"), {
+        label: "可用时间",
+        defaultValue: [9, 30, 0, 0],
+        format: "HH:mm",
+        status: "success",
+      });
+      P.validating = createPicker(q("[data-validating-picker]"), {
+        label: "校验中时间",
+        defaultValue: [10, 0, 0, 0],
+        format: "HH:mm",
+        status: "validating",
+      });
+      P.large = createPicker(q("[data-size-large]"), {
+        label: "大尺寸",
+        defaultValue: [8, 30, 0, 0],
+        format: "HH:mm",
+        size: "large",
+      });
+      P.medium = createPicker(q("[data-size-medium]"), {
+        label: "中尺寸",
+        defaultValue: [8, 30, 0, 0],
+        format: "HH:mm",
+      });
+      P.small = createPicker(q("[data-size-small]"), {
+        label: "小尺寸",
+        defaultValue: [8, 30, 0, 0],
+        format: "HH:mm",
+        size: "small",
+      });
+      P.hms = createPicker(q("[data-format-hms]"), {
+        label: "时分秒",
+        defaultValue: [14, 30, 0, 0],
+        open: true,
+        keepOpen: true,
+        needConfirm: true,
+      });
+      P.hm = createPicker(q("[data-format-hm]"), {
+        label: "时分",
+        format: "HH:mm",
+        defaultValue: [14, 30, 0, 0],
+        open: true,
+        keepOpen: true,
+        needConfirm: true,
+      });
+      P.ms = createPicker(q("[data-format-ms]"), {
+        label: "毫秒",
+        format: "HH:mm:ss.SSS",
+        defaultValue: [14, 30, 20, 420],
+        open: true,
+        keepOpen: true,
+        needConfirm: true,
+        secondStep: 10,
+      });
+      P.h12 = createPicker(q("[data-format-12h]"), {
+        label: "十二小时制",
+        format: "h:mm A",
+        use12Hours: true,
+        defaultValue: [14, 30, 0, 0],
+        open: true,
+        keepOpen: true,
+        needConfirm: true,
+      });
+      P.range = createRange(q("[data-range-picker]"), {
+        disabledTime: (part, value, draft, type) =>
+          part === "hour" && (type === "start" ? value < 8 : value > 20),
+        onChange: (v, t) => {
+          q("[data-range-feedback]").innerHTML = v
+            ? `已提交：${t[0]} → ${t[1]}`
+            : "已清除范围";
+        },
+      });
+      P.disabledTime = createPicker(q("[data-disabled-time-picker]"), {
+        label: "禁用时段",
+        format: "HH:mm",
+        defaultValue: [10, 30, 0, 0],
+        needConfirm: true,
+        disabledTime: (p, v) => p === "hour" && (v === 12 || v === 13),
+      });
+      P.step = createPicker(q("[data-step-picker]"), {
+        label: "分秒步长",
+        defaultValue: [14, 30, 20, 0],
+        needConfirm: true,
+        minuteStep: 15,
+        secondStep: 10,
+      });
+      P.hide = createPicker(q("[data-hide-picker]"), {
+        label: "隐藏禁用项",
+        format: "HH:mm",
+        defaultValue: [9, 0, 0, 0],
+        needConfirm: true,
+        hideDisabledOptions: true,
+        disabledTime: (p, v) => p === "hour" && v < 7,
+      });
+      P.outlined = createPicker(q("[data-variant-outlined]"), {
+        label: "Outlined",
+        format: "HH:mm",
+        defaultValue: [9, 0, 0, 0],
+      });
+      P.filled = createPicker(q("[data-variant-filled]"), {
+        label: "Filled",
+        format: "HH:mm",
+        defaultValue: [9, 0, 0, 0],
+        variant: "filled",
+      });
+      P.borderless = createPicker(q("[data-variant-borderless]"), {
+        label: "Borderless",
+        format: "HH:mm",
+        defaultValue: [9, 0, 0, 0],
+        variant: "borderless",
+      });
+      P.underlined = createPicker(q("[data-variant-underlined]"), {
+        label: "Underlined",
+        format: "HH:mm",
+        defaultValue: [9, 0, 0, 0],
+        variant: "underlined",
+      });
+      P.prefix = createPicker(q("[data-prefix-picker]"), {
+        label: "带前缀",
+        format: "HH:mm",
+        defaultValue: [9, 0, 0, 0],
+        prefix: iconCalendar,
+      });
+      P.suffix = createPicker(q("[data-suffix-picker]"), {
+        label: "自定义后缀",
+        format: "HH:mm",
+        defaultValue: [9, 0, 0, 0],
+        suffix: iconSmile,
+      });
+      P.controlled = createPicker(q("[data-controlled-picker]"), {
+        label: "受控时间",
+        format: "HH:mm",
+        defaultValue: [9, 0, 0, 0],
+        onOpenChange: (o) =>
+          (q("[data-controlled-feedback]").textContent = `open=${o}`),
+      });
+      q("[data-controlled-toggle]").addEventListener("click", () => {
+        P.controlled.open(!P.controlled.state.open);
+        q("[data-controlled-toggle]").textContent = P.controlled.state.open
+          ? "关闭面板"
+          : "打开面板";
+      });
+      const cf = q("[data-confirm-feedback]");
+      P.confirm = createPicker(q("[data-confirm-picker]"), {
+        label: "确认型时间",
+        defaultValue: [9, 0, 0, 0],
+        open: true,
+        needConfirm: true,
+        onDraft: (v) =>
+          (cf.innerHTML = `草稿：<strong>${formatTime(v, { format: "HH:mm:ss" })}</strong> · 尚未提交`),
+        onChange: (v, t) => (cf.innerHTML = `已提交：<strong>${t}</strong>`),
+        onCancel: (v, t) => (cf.innerHTML = `已取消，保留：<strong>${t}</strong>`),
+      });
+      const inf = q("[data-instant-feedback]");
+      P.instant = createPicker(q("[data-instant-picker]"), {
+        label: "即时型时间",
+        format: "HH:mm",
+        defaultValue: [14, 30, 0, 0],
+        open: true,
+        keepOpen: true,
+        showNow: false,
+        onChange: (v, t) => (inf.innerHTML = `已提交：<strong>${t}</strong>`),
+      });
+      const sf = q("[data-scroll-feedback]");
+      P.scroll = createPicker(q("[data-scroll-picker]"), {
+        label: "滚动时间",
+        format: "HH:mm",
+        defaultValue: [11, 45, 0, 0],
+        open: true,
+        keepOpen: true,
+      showNow: false,
+      minuteStep: 15,
+      changeOnScroll: true,
+      disabledTime: (p, v, d) =>
+          p === "minute" && d[0] === 12 && (v === 0 || v === 15),
+        onChange: (v, t) => (sf.innerHTML = `当前值：<strong>${t}</strong>`),
+      });
+      const pf = q("[data-preview-false-feedback]");
+      P.previewFalse = createPicker(q("[data-preview-false-picker]"), {
+        label: "关闭候选预览",
+        format: "HH:mm",
+        defaultValue: [16, 20, 0, 0],
+        open: true,
+        keepOpen: true,
+        showNow: false,
+        minuteStep: 10,
+        needConfirm: true,
+        previewValue: false,
+        onChange: (v, t) => (pf.innerHTML = `已提交：<strong>${t}</strong>`),
+      });
+      document.querySelectorAll("[data-placement]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const p = P.basic;
+          p.popup.style.left =
+            b.dataset.placement === "topRight" ? "auto" : "0";
+          p.popup.style.right =
+            b.dataset.placement === "topRight" ? "0" : "auto";
+          p.popup.style.top = b.dataset.placement.startsWith("top")
+            ? "auto"
+            : "calc(100% + 6px)";
+          p.popup.style.bottom = b.dataset.placement.startsWith("top")
+            ? "calc(100% + 6px)"
+            : "auto";
+          p.open(true);
+        }),
+      );
+      document.addEventListener("pointerdown", (event) => {
+        Object.values(P).forEach((picker) => {
+          if (
+            picker?.state?.open &&
+            !picker.keepOpen &&
+            !picker.shell.contains(event.target)
+          )
+            picker.cancel?.();
+        });
+      });
+    </script>
+  </body>
+</html>

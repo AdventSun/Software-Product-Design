@@ -1,0 +1,1452 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>数值业务字段 - Ant Design Web D</title>
+    <style>
+      :root {
+        --canvas: #f6f8fb;
+        --surface: #ffffff;
+        --subtle: #fcfdfe;
+        --border: #e3e8ef;
+        --control: #c9d2de;
+        --hover: #aab5c4;
+        --split: #e9edf3;
+        --text: #2b3447;
+        --strong: #172033;
+        --secondary: #5f697c;
+        --muted: #5f697c;
+        --disabled: #f2f4f7;
+        --disabled-text: #9aa7b8;
+        --primary: #376fe6;
+        --primary-text: #2f64d8;
+        --primary-soft: #f3f7ff;
+        --danger: #f04455;
+        --danger-text: #b42318;
+        --danger-soft: #fff2f3;
+        --warning: #f2a51a;
+        --warning-text: #a15c00;
+        --warning-soft: #fff8e8;
+        --success-text: #087f5b;
+        --tertiary: #667085;
+        --primary-hover: #2f64d8;
+        --primary-bg: #f3f7ff;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        letter-spacing: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--canvas);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      button,
+      input {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+      }
+      button:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14);
+      }
+      .page {
+        width: min(1220px, calc(100% - 40px));
+        margin: 24px auto 48px;
+      }
+      .page-head {
+        margin-bottom: 16px;
+      }
+      .page-head h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+        line-height: 26px;
+      }
+      .page-head p {
+        margin: 0;
+        color: var(--secondary);
+      }
+      .section {
+        margin-top: 16px;
+      }
+      .section-title {
+        min-height: 32px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .section-title h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .section-title p {
+        margin: 0;
+        color: var(--secondary);
+        font-size: 12px;
+        text-align: right;
+      }
+      .module {
+        overflow: visible;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+      }
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .field {
+        min-width: 0;
+        padding: 14px;
+        border-right: 1px solid var(--split);
+      }
+      .field:last-child {
+        border-right: 0;
+      }
+      .field-label {
+        min-height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .field-label label,
+      .field-label strong {
+        font-weight: 600;
+      }
+      .field-label span {
+        color: var(--secondary);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .helper {
+        min-height: 20px;
+        margin-top: 5px;
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .helper.error {
+        color: var(--danger-text);
+      }
+      .helper.warning {
+        color: var(--warning-text);
+      }
+      .helper.success {
+        color: var(--success-text);
+      }
+      .number-control {
+        position: relative;
+        width: 100%;
+        height: 32px;
+        display: flex;
+        align-items: stretch;
+        overflow: hidden;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        background: #fff;
+      }
+      .number-control:hover {
+        border-color: var(--hover);
+      }
+      .number-control:focus-within,
+      .number-control.focused {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14);
+      }
+      .number-control.error {
+        border-color: var(--danger);
+      }
+      .number-control.error:focus-within {
+        box-shadow: 0 0 0 2px rgba(240, 68, 85, 0.12);
+      }
+      .number-control.disabled {
+        border-color: var(--split);
+        background: var(--disabled);
+        color: var(--disabled-text);
+      }
+      .number-control input {
+        min-width: 0;
+        flex: 1;
+        padding: 0 8px;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--text);
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .number-control input:disabled {
+        color: var(--disabled-text);
+        cursor: not-allowed;
+      }
+      .number-control input[readonly] {
+        cursor: text;
+      }
+      .affix {
+        display: flex;
+        flex: none;
+        align-items: center;
+        padding: 0 8px;
+        color: var(--secondary);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .affix.prefix {
+        padding-right: 0;
+      }
+      .handlers {
+        width: 30px;
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        border-left: 1px solid var(--split);
+      }
+      .handler {
+        min-height: 14px;
+        flex: 1;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 0;
+        background: #fff;
+        color: var(--tertiary);
+      }
+      .handler:first-child {
+        border-bottom: 1px solid var(--split);
+      }
+      .handler:hover:not(:disabled) {
+        background: var(--disabled);
+        color: var(--primary-text);
+      }
+      .handler:disabled {
+        background: var(--disabled);
+        color: #9aa7b8;
+      }
+      .handler svg {
+        width: 16px;
+        height: 16px;
+      }
+      .compact {
+        position: relative;
+        display: flex;
+        min-width: 0;
+      }
+      .compact .number-control {
+        border-radius: 4px 0 0 4px;
+      }
+      .unit-select {
+        position: relative;
+        width: 84px;
+        flex: none;
+      }
+      .unit-trigger {
+        width: 100%;
+        height: 32px;
+        padding: 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        border: 1px solid var(--control);
+        border-left: 0;
+        border-radius: 0 4px 4px 0;
+        background: #fff;
+        color: var(--text);
+        font-size: 14px;
+      }
+      .unit-trigger:hover {
+        color: var(--text);
+        border-color: var(--hover);
+      }
+      .unit-select.open .unit-trigger {
+        color: var(--text);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14);
+      }
+      .unit-menu {
+        position: absolute;
+        z-index: 60;
+        top: 36px;
+        right: 0;
+        width: 120px;
+        padding: 4px;
+        overflow: hidden;
+        border: 1px solid var(--split);
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+      }
+      .unit-option {
+        width: 100%;
+        min-height: 40px;
+        padding: 0 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 0;
+        border-radius: 4px;
+        background: #fff;
+        color: var(--text);
+        text-align: left;
+      }
+      .unit-option:hover,
+      .unit-option.active {
+        background: var(--disabled);
+      }
+      .unit-option[aria-selected="true"] {
+        background: var(--primary-bg);
+        color: var(--primary-hover);
+      }
+      .chevron {
+        width: 16px;
+        height: 16px;
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 160ms ease;
+      }
+      .open .chevron {
+        transform: rotate(180deg);
+      }
+      .module-bar {
+        min-height: 44px;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid var(--split);
+      }
+      .module-bar strong {
+        font-weight: 600;
+      }
+      .module-bar span {
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .pattern-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1.2fr 1.2fr 1fr;
+      }
+      .pattern {
+        min-width: 0;
+        padding: 14px;
+        border-right: 1px solid var(--split);
+      }
+      .pattern:last-child {
+        border-right: 0;
+      }
+      .pattern h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+      }
+      .spinner {
+        height: 32px;
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) 32px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: #fff;
+      }
+      .spinner:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14);
+      }
+      .spinner button {
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 0;
+        background: #fff;
+        color: var(--secondary);
+      }
+      .spinner button:first-child {
+        border-right: 1px solid var(--split);
+      }
+      .spinner button:last-child {
+        border-left: 1px solid var(--split);
+      }
+      .spinner button:hover:not(:disabled) {
+        background: var(--disabled);
+        color: var(--primary-text);
+      }
+      .spinner button:disabled {
+        background: var(--disabled);
+        color: #9aa7b8;
+      }
+      .spinner input {
+        min-width: 0;
+        width: 100%;
+        padding: 0 6px;
+        border: 0;
+        outline: 0;
+        background: #fff;
+        color: var(--text);
+        text-align: center;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .inline-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .text-button {
+        height: 28px;
+        padding: 0 8px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--text);
+        font-size: 12px;
+      }
+      .text-button:hover {
+        border-color: var(--primary);
+        color: var(--primary-text);
+      }
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: 1px solid var(--split);
+      }
+      .status {
+        min-width: 0;
+        padding: 12px 14px;
+        border-right: 1px solid var(--split);
+      }
+      .status:last-child {
+        border-right: 0;
+      }
+      .status-name {
+        margin-bottom: 7px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .empty-action {
+        height: 28px;
+        margin-top: 7px;
+        padding: 0 8px;
+        border: 0;
+        background: transparent;
+        color: var(--primary-text);
+        font-size: 12px;
+      }
+      .empty-action:hover {
+        color: var(--primary-hover);
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+      }
+      .rule {
+        padding: 12px 14px;
+        border-right: 1px solid var(--split);
+      }
+      .rule:last-child {
+        border-right: 0;
+      }
+      .rule strong {
+        display: block;
+      }
+      .rule span {
+        display: block;
+        margin-top: 3px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .ui-icon {
+        width: 15px;
+        height: 15px;
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .live {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+      @media (max-width: 980px) {
+        .field-grid,
+        .pattern-grid,
+        .status-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .field:nth-child(2),
+        .pattern:nth-child(2),
+        .status:nth-child(2) {
+          border-right: 0;
+        }
+        .field:nth-child(-n + 2),
+        .pattern:nth-child(-n + 2),
+        .status:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--split);
+        }
+        .rules {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .rule:nth-child(2) {
+          border-right: 0;
+        }
+        .rule:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--split);
+        }
+      }
+      @media (max-width: 640px) {
+        .page {
+          width: calc(100% - 24px);
+          margin-top: 16px;
+        }
+        .section-title {
+          display: block;
+        }
+        .section-title p {
+          margin-top: 2px;
+          text-align: left;
+        }
+        .field-grid,
+        .pattern-grid,
+        .status-grid,
+        .rules {
+          grid-template-columns: 1fr;
+        }
+        .field,
+        .pattern,
+        .status,
+        .rule {
+          border-right: 0;
+          border-bottom: 1px solid var(--split);
+        }
+        .field:last-child,
+        .pattern:last-child,
+        .status:last-child,
+        .rule:last-child {
+          border-bottom: 0;
+        }
+        .module-bar {
+          height: auto;
+          min-height: 44px;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 4px 12px;
+          padding-top: 10px;
+          padding-bottom: 10px;
+        }
+        .module-bar > span:not(.wheel-toggle) {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          text-align: left;
+        }
+        .wheel-toggle {
+          grid-column: 2;
+          grid-row: 1;
+        }
+      }
+      .wheel-toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--secondary);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .ant-switch {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        padding: 0;
+        flex: none;
+        border: 0;
+        border-radius: 10px;
+        background: var(--hover);
+        cursor: pointer;
+      }
+      .ant-switch::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border: 1px solid var(--split);
+        border-radius: 50%;
+        background: var(--surface);
+        transition: transform 120ms ease;
+      }
+      .ant-switch[aria-checked="true"] { background: var(--primary); }
+      .ant-switch[aria-checked="true"]::before { transform: translateX(16px); }
+      @media (prefers-reduced-motion: reduce) {
+        .chevron,
+        .ant-switch::before {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-paradigm-root
+      data-component="number-input"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+      data-proto-platform="web"
+    >
+      <header class="page-head">
+        <h1>数值业务字段</h1>
+        <p>
+          先确定真实值、空值、范围和精度，再组合金额、比例与单位；显示格式不能替代提交值。
+        </p>
+      </header>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>常用字段组合</h2>
+          <p>Web D 默认使用 32px 控件、4px 圆角和明确的范围/精度反馈。</p>
+        </div>
+        <div class="module">
+          <div class="field-grid">
+            <div class="field">
+              <div class="field-label">
+                <label for="price-input">预算金额</label
+                ><span>0–1,000,000</span>
+              </div>
+              <div class="number-control" data-ant-component="InputNumber" data-number-root="price">
+                <span class="affix prefix">¥</span
+                ><input
+                  id="price-input"
+                  data-number="price"
+                  type="text"
+                  inputmode="decimal"
+                  role="spinbutton"
+                  aria-valuemin="0"
+                  aria-valuemax="1000000"
+                  aria-valuenow="128650"
+                  value="128,650.00"
+                  aria-describedby="price-help"
+                /><span class="affix">CNY</span
+                ><span class="handlers"
+                  ><button
+                    class="handler"
+                    data-uiux-target-exception="equivalent-keyboard-input"
+                    data-step="price:up"
+                    type="button"
+                    aria-label="预算金额增加 100"
+                  >
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 14 5-5 5 5" />
+                    </svg></button
+                  ><button
+                    class="handler"
+                    data-uiux-target-exception="equivalent-keyboard-input"
+                    data-step="price:down"
+                    type="button"
+                    aria-label="预算金额减少 100"
+                  >
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 10 5 5 5-5" />
+                    </svg></button
+                ></span>
+              </div>
+              <div class="helper" id="price-help" data-help="price">
+                提交值 128650.00；币种 CNY 独立提交。
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">
+                <label for="rate-input">完成率</label><span>0–100%</span>
+              </div>
+              <div class="number-control" data-ant-component="InputNumber" data-number-root="rate">
+                <input
+                  id="rate-input"
+                  data-number="rate"
+                  type="text"
+                  inputmode="decimal"
+                  role="spinbutton"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="85.5"
+                  value="85.5"
+                  aria-describedby="rate-help"
+                /><span class="affix">%</span
+                ><span class="handlers"
+                  ><button
+                    class="handler"
+                    data-uiux-target-exception="equivalent-keyboard-input"
+                    data-step="rate:up"
+                    type="button"
+                    aria-label="完成率增加 0.5"
+                  >
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 14 5-5 5 5" />
+                    </svg></button
+                  ><button
+                    class="handler"
+                    data-uiux-target-exception="equivalent-keyboard-input"
+                    data-step="rate:down"
+                    type="button"
+                    aria-label="完成率减少 0.5"
+                  >
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 10 5 5 5-5" />
+                    </svg></button
+                ></span>
+              </div>
+              <div class="helper" id="rate-help" data-help="rate">
+                展示 85.5%，提交值 0.855。
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">
+                <label for="weight-input">商品重量</label><span>0–100 kg</span>
+              </div>
+              <div class="number-control" data-ant-component="InputNumber" data-number-root="weight">
+                <input
+                  id="weight-input"
+                  data-number="weight"
+                  type="text"
+                  inputmode="decimal"
+                  role="spinbutton"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="12.5"
+                  value="12.5"
+                  aria-describedby="weight-help"
+                /><span class="affix">kg</span
+                ><span class="handlers"
+                  ><button
+                    class="handler"
+                    data-uiux-target-exception="equivalent-keyboard-input"
+                    data-step="weight:up"
+                    type="button"
+                    aria-label="商品重量增加 0.1"
+                  >
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 14 5-5 5 5" />
+                    </svg></button
+                  ><button
+                    class="handler"
+                    data-uiux-target-exception="equivalent-keyboard-input"
+                    data-step="weight:down"
+                    type="button"
+                    aria-label="商品重量减少 0.1"
+                  >
+                    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 10 5 5 5-5" />
+                    </svg></button
+                ></span>
+              </div>
+              <div class="helper" id="weight-help" data-help="weight">
+                固定单位使用 suffix，真实值不含 kg。
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">
+                <label for="length-input">包装长度</label
+                ><span>单位可切换</span>
+              </div>
+              <div class="compact" data-ant-component="Space.Compact">
+                <div class="number-control" data-ant-component="InputNumber" data-number-root="length">
+                  <input
+                    id="length-input"
+                    data-number="length"
+                    type="text"
+                    inputmode="decimal"
+                    role="spinbutton"
+                    aria-valuemin="0"
+                    aria-valuenow="12"
+                    value="12"
+                    aria-describedby="length-help"
+                  /><span class="handlers"
+                    ><button
+                      class="handler"
+                      data-uiux-target-exception="equivalent-keyboard-input"
+                      data-step="length:up"
+                      type="button"
+                      aria-label="包装长度增加 1"
+                    >
+                      <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="m7 14 5-5 5 5" />
+                      </svg></button
+                    ><button
+                      class="handler"
+                      data-uiux-target-exception="equivalent-keyboard-input"
+                      data-step="length:down"
+                      type="button"
+                      aria-label="包装长度减少 1"
+                    >
+                      <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="m7 10 5 5 5-5" />
+                      </svg></button
+                  ></span>
+                </div>
+                <div class="unit-select" data-ant-component="Select" data-unit-root>
+                  <button
+                    class="unit-trigger"
+                    type="button"
+                    role="combobox"
+                    aria-label="包装长度单位"
+                    data-unit-trigger
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="length-units"
+                  >
+                    <span data-unit-label>cm</span
+                    ><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+                  </button>
+                  <div
+                    class="unit-menu"
+                    id="length-units"
+                    data-unit-menu
+                    role="listbox"
+                    aria-label="长度单位"
+                    hidden
+                  >
+                    <button
+                      class="unit-option"
+                      type="button"
+                      role="option"
+                      data-unit="cm"
+                      aria-selected="true"
+                    >
+                      <span>cm</span><span>厘米</span></button
+                    ><button
+                      class="unit-option"
+                      type="button"
+                      role="option"
+                      data-unit="mm"
+                      aria-selected="false"
+                    >
+                      <span>mm</span><span>毫米</span></button
+                    ><button
+                      class="unit-option"
+                      type="button"
+                      role="option"
+                      data-unit="m"
+                      aria-selected="false"
+                    >
+                      <span>m</span><span>米</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="helper" id="length-help" data-help="length">
+                提交 12 cm；切换单位不自动换算。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>步进、精度与边界</h2>
+          <p>空值是 null；高精度保持 string；受控越界值保留并给出修复路径。</p>
+        </div>
+        <div class="module">
+          <div class="module-bar">
+            <strong>常见业务状态</strong
+            ><span>Spinner 只用于小范围高频调整，不能代替自由范围输入。</span
+            ><span class="wheel-toggle"
+              ><button class="ant-switch" type="button" role="switch" aria-checked="false" aria-label="聚焦后启用滚轮" data-ant-component="Switch" data-wheel-toggle></button><span>聚焦后启用滚轮</span></span
+            >
+          </div>
+          <div class="pattern-grid">
+            <div class="pattern">
+              <h3>购买数量</h3>
+              <div class="spinner" data-ant-component="InputNumber" data-spinner-root>
+                <button
+                  type="button"
+                  data-spinner="down"
+                  aria-label="购买数量减少 1"
+                >
+                  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14" />
+                  </svg></button
+                ><input
+                  data-spinner-input
+                  type="text"
+                  inputmode="numeric"
+                  role="spinbutton"
+                  aria-label="购买数量"
+                  aria-valuemin="1"
+                  aria-valuemax="10"
+                  aria-valuenow="3"
+                  value="3"
+                /><button
+                  type="button"
+                  data-spinner="up"
+                  aria-label="购买数量增加 1"
+                >
+                  <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+              <div class="helper" data-spinner-help>当前 3 件；范围 1–10。</div>
+            </div>
+            <div class="pattern">
+              <h3>高精度系数</h3>
+              <div class="number-control" data-ant-component="InputNumber">
+                <input
+                  data-precision-input
+                  type="text"
+                  inputmode="decimal"
+                  aria-label="高精度系数"
+                  value="1.00000000000001"
+                /><span class="affix">系数</span>
+              </div>
+              <div class="helper">stringMode 提交字符串，禁止转 Number。</div>
+              <div class="inline-actions">
+                <button class="text-button" type="button" data-ant-component="Button" data-copy-precision>
+                  复制真实值
+                </button>
+              </div>
+            </div>
+            <div class="pattern">
+              <h3>空值</h3>
+              <div class="number-control" data-ant-component="InputNumber" data-empty-root>
+                <input
+                  data-empty-input
+                  type="text"
+                  inputmode="decimal"
+                  role="spinbutton"
+                  aria-label="安全库存"
+                  placeholder="请输入"
+                  aria-describedby="empty-help"
+                />
+              </div>
+              <div class="helper" id="empty-help" data-empty-help>
+                未填写，提交 null，不自动使用 0。
+              </div>
+              <button class="empty-action" type="button" data-ant-component="Button" data-set-zero>
+                设置为真实 0
+              </button>
+            </div>
+            <div class="pattern">
+              <h3>受控越界</h3>
+              <div class="number-control error" data-ant-component="InputNumber" data-range-root>
+                <input
+                  type="text"
+                  value="120"
+                  role="spinbutton"
+                  aria-label="折扣比例越界示例"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="120"
+                  aria-invalid="true"
+                  aria-describedby="range-error"
+                /><span class="affix">%</span>
+              </div>
+              <div class="helper error" id="range-error">
+                最大 100%；保留原值，等待用户修正。
+              </div>
+              <button class="empty-action" type="button" data-ant-component="Button" data-range-repair>
+                恢复到最大值 100
+              </button>
+            </div>
+          </div>
+          <div class="status-grid">
+            <div class="status">
+              <div class="status-name">Disabled</div>
+              <div class="number-control disabled" data-ant-component="InputNumber">
+                <input
+                  type="text"
+                  value="12.5"
+                  disabled
+                  aria-label="禁用重量"
+                /><span class="affix">kg</span>
+              </div>
+              <div class="helper">不可编辑或步进。</div>
+            </div>
+            <div class="status">
+              <div class="status-name">Read only</div>
+              <div class="number-control" data-ant-component="InputNumber">
+                <input
+                  type="text"
+                  value="ORD-9007199254740993"
+                  readonly
+                  aria-label="只读长编号"
+                />
+              </div>
+              <div class="helper">允许选择复制，不显示步进按钮。</div>
+            </div>
+            <div class="status">
+              <div class="status-name">Warning</div>
+              <div class="number-control" data-ant-component="InputNumber">
+                <input
+                  type="text"
+                  value="95"
+                  readonly
+                  aria-label="高折扣警告"
+                /><span class="affix">%</span>
+              </div>
+              <div class="helper warning">折扣较高，请确认审批条件。</div>
+            </div>
+            <div class="status">
+              <div class="status-name">真实值与显示值</div>
+              <div class="number-control" data-ant-component="InputNumber">
+                <span class="affix prefix">¥</span
+                ><input
+                  type="text"
+                  value="12,680.50"
+                  readonly
+                  aria-label="金额显示示例"
+                />
+              </div>
+              <div class="helper">显示 12,680.50；真实值 12680.50。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>生成规则</h2>
+          <p>
+            原子样式读取 InputNumber 合同；这里只决定产品字段的值、格式和组合。
+          </p>
+        </div>
+        <div class="rules">
+          <div class="rule">
+            <strong>空值不等于 0</strong
+            ><span>未填写提交 null；只有用户明确录入才提交真实 0。</span>
+          </div>
+          <div class="rule">
+            <strong>格式与解析成对</strong
+            ><span>formatter 负责显示，parser 恢复真实值。</span>
+          </div>
+          <div class="rule">
+            <strong>单位切换先定规则</strong
+            ><span>默认只换标识；换算需定义公式、精度和舍入。</span>
+          </div>
+          <div class="rule">
+            <strong>高精度保持字符串</strong
+            ><span>stringMode 的值从输入到服务端都不转 Number。</span>
+          </div>
+        </div>
+      </section>
+      <div class="live" data-live aria-live="polite"></div>
+    </main>
+    <script>
+      (() => {
+        const config = {
+          price: {
+            value: 128650,
+            raw: "128650.00",
+            min: 0,
+            max: 1000000,
+            step: 100,
+            precision: 2,
+          },
+          rate: {
+            value: 85.5,
+            raw: "85.5",
+            min: 0,
+            max: 100,
+            step: 0.5,
+            precision: 1,
+          },
+          weight: {
+            value: 12.5,
+            raw: "12.5",
+            min: 0,
+            max: 100,
+            step: 0.1,
+            precision: 1,
+          },
+          length: {
+            value: 12,
+            raw: "12",
+            min: 0,
+            max: Infinity,
+            step: 1,
+            precision: 0,
+          },
+        };
+        const state = {
+          unit: "cm",
+          unitOpen: false,
+          spinner: 3,
+          empty: null,
+          lastEmitter: null,
+        };
+        const live = document.querySelector("[data-live]");
+        const wheelToggle = document.querySelector("[data-wheel-toggle]");
+        const announce = (message) => {
+          live.textContent = message;
+        };
+        wheelToggle.addEventListener("click", () => {
+          const checked = wheelToggle.getAttribute("aria-checked") !== "true";
+          wheelToggle.setAttribute("aria-checked", String(checked));
+          announce(checked ? "已启用聚焦后滚轮步进" : "已关闭滚轮步进");
+        });
+        const parse = (raw) => {
+          const text = String(raw).replace(/,/g, "").trim();
+          if (text === "" || text === "-" || text === "." || text === "-.")
+            return null;
+          const value = Number(text);
+          return Number.isFinite(value) ? value : null;
+        };
+        const formatPrice = (value) =>
+          value.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+        function display(name, editing = false) {
+          const cfg = config[name],
+            input = document.querySelector(`[data-number="${name}"]`);
+          input.value = editing
+            ? cfg.raw
+            : name === "price"
+              ? formatPrice(cfg.value)
+              : cfg.value.toFixed(cfg.precision);
+          input.setAttribute("aria-valuenow", String(cfg.value));
+          document
+            .querySelectorAll(`[data-step^="${name}:"]`)
+            .forEach((button) => {
+              const up = button.dataset.step.endsWith(":up");
+              button.disabled = up
+                ? cfg.value >= cfg.max
+                : cfg.value <= cfg.min;
+            });
+          if (name === "price")
+            document.querySelector('[data-help="price"]').textContent =
+              `提交值 ${cfg.value.toFixed(2)}；币种 CNY 独立提交。`;
+          if (name === "rate")
+            document.querySelector('[data-help="rate"]').textContent =
+              `展示 ${cfg.value.toFixed(1)}%，提交值 ${(cfg.value / 100).toFixed(3)}。`;
+          if (name === "weight")
+            document.querySelector('[data-help="weight"]').textContent =
+              `当前 ${cfg.value.toFixed(1)} kg；真实值不含单位。`;
+          if (name === "length")
+            document.querySelector('[data-help="length"]').textContent =
+              `提交 ${cfg.value.toFixed(0)} ${state.unit}；切换单位不自动换算。`;
+        }
+        function submitValue(name, emitter) {
+          const cfg = config[name],
+            input = document.querySelector(`[data-number="${name}"]`),
+            value = parse(input.value);
+          if (value === null) {
+            cfg.value = null;
+            cfg.raw = "";
+            input.value = "";
+            input.removeAttribute("aria-valuenow");
+            document.querySelector(`[data-help="${name}"]`).textContent =
+              "当前为空，提交 null。";
+            state.lastEmitter = emitter;
+            return;
+          }
+          cfg.value = Math.min(cfg.max, Math.max(cfg.min, value));
+          cfg.raw = cfg.value.toFixed(cfg.precision);
+          state.lastEmitter = emitter;
+          display(name, false);
+          announce(
+            `${input.labels?.[0]?.textContent || input.getAttribute("aria-label") || name}已更新`,
+          );
+        }
+        document.querySelectorAll("[data-number]").forEach((input) => {
+          const name = input.dataset.number,
+            root = document.querySelector(`[data-number-root="${name}"]`);
+          input.addEventListener("focus", () => {
+            root.classList.add("focused");
+            display(name, true);
+            input.select();
+          });
+          input.addEventListener("input", () => {
+            config[name].raw = input.value;
+          });
+          input.addEventListener("blur", () => {
+            root.classList.remove("focused");
+            submitValue(name, "blur");
+          });
+          input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              submitValue(name, "enter");
+              input.blur();
+            }
+            if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+              event.preventDefault();
+              const cfg = config[name];
+              const base = parse(input.value) ?? cfg.min;
+              cfg.value = Math.min(
+                cfg.max,
+                Math.max(
+                  cfg.min,
+                  base + (event.key === "ArrowUp" ? cfg.step : -cfg.step),
+                ),
+              );
+              cfg.raw = cfg.value.toFixed(cfg.precision);
+              state.lastEmitter = "keyboard";
+              display(name, true);
+            }
+          });
+        });
+        document
+          .querySelectorAll("[data-step]")
+          .forEach((button) =>
+            button.addEventListener("mousedown", (event) =>
+              event.preventDefault(),
+            ),
+          );
+        document.querySelectorAll("[data-step]").forEach((button) =>
+          button.addEventListener("click", () => {
+            const [name, direction] = button.dataset.step.split(":"),
+              cfg = config[name];
+            cfg.value = Math.min(
+              cfg.max,
+              Math.max(
+                cfg.min,
+                (cfg.value ?? cfg.min) +
+                  (direction === "up" ? cfg.step : -cfg.step),
+              ),
+            );
+            cfg.raw = cfg.value.toFixed(cfg.precision);
+            state.lastEmitter = "handler";
+            display(name, false);
+            announce(`${name}已${direction === "up" ? "增加" : "减少"}`);
+          }),
+        );
+
+        const unitRoot = document.querySelector("[data-unit-root]"),
+          unitTrigger = document.querySelector("[data-unit-trigger]"),
+          unitMenu = document.querySelector("[data-unit-menu]");
+        function setUnitOpen(open, returnFocus = false) {
+          state.unitOpen = open;
+          unitRoot.classList.toggle("open", open);
+          unitMenu.hidden = !open;
+          unitTrigger.setAttribute("aria-expanded", String(open));
+          if (open) {
+            const selected = unitMenu.querySelector('[aria-selected="true"]');
+            requestAnimationFrame(() => selected.focus());
+          } else if (returnFocus) unitTrigger.focus();
+        }
+        unitTrigger.addEventListener("click", () =>
+          setUnitOpen(!state.unitOpen),
+        );
+        unitTrigger.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && state.unitOpen) {
+            event.preventDefault();
+            setUnitOpen(false, true);
+            return;
+          }
+          if (
+            event.key === "ArrowDown" ||
+            event.key === "Enter" ||
+            event.key === " "
+          ) {
+            event.preventDefault();
+            setUnitOpen(true);
+          }
+        });
+        unitMenu.addEventListener("keydown", (event) => {
+          const options = [...unitMenu.querySelectorAll("[data-unit]")],
+            current = options.indexOf(document.activeElement);
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            options[
+              (current +
+                (event.key === "ArrowDown" ? 1 : -1) +
+                options.length) %
+                options.length
+            ].focus();
+          }
+          if (event.key === "Escape") {
+            event.preventDefault();
+            setUnitOpen(false, true);
+          }
+        });
+        unitMenu.querySelectorAll("[data-unit]").forEach((option) =>
+          option.addEventListener("click", () => {
+            state.unit = option.dataset.unit;
+            unitMenu
+              .querySelectorAll("[data-unit]")
+              .forEach((item) =>
+                item.setAttribute("aria-selected", String(item === option)),
+              );
+            document.querySelector("[data-unit-label]").textContent =
+              state.unit;
+            display("length");
+            setUnitOpen(false, true);
+            announce(`单位已切换为${option.textContent.trim()}`);
+          }),
+        );
+        document.addEventListener("click", (event) => {
+          if (state.unitOpen && !unitRoot.contains(event.target))
+            setUnitOpen(false);
+        });
+
+        const spinnerInput = document.querySelector("[data-spinner-input]");
+        function renderSpinner() {
+          spinnerInput.value = String(state.spinner);
+          spinnerInput.setAttribute("aria-valuenow", String(state.spinner));
+          document.querySelector('[data-spinner="down"]').disabled =
+            state.spinner <= 1;
+          document.querySelector('[data-spinner="up"]').disabled =
+            state.spinner >= 10;
+          document.querySelector("[data-spinner-help]").textContent =
+            `当前 ${state.spinner} 件；范围 1–10。`;
+        }
+        function submitSpinner() {
+          const value = parse(spinnerInput.value);
+          state.spinner = Math.min(10, Math.max(1, value ?? 1));
+          renderSpinner();
+        }
+        document.querySelectorAll("[data-spinner]").forEach((button) =>
+          button.addEventListener("click", () => {
+            state.spinner = Math.min(
+              10,
+              Math.max(
+                1,
+                state.spinner + (button.dataset.spinner === "up" ? 1 : -1),
+              ),
+            );
+            renderSpinner();
+            announce(`购买数量已调整为${state.spinner}`);
+          }),
+        );
+        spinnerInput.addEventListener("blur", submitSpinner);
+        spinnerInput.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            submitSpinner();
+            spinnerInput.blur();
+          }
+          if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+            event.preventDefault();
+            state.spinner = Math.min(
+              10,
+              Math.max(1, state.spinner + (event.key === "ArrowUp" ? 1 : -1)),
+            );
+            renderSpinner();
+          }
+        });
+
+        const emptyInput = document.querySelector("[data-empty-input]");
+        emptyInput.addEventListener("input", () => {
+          state.empty = parse(emptyInput.value);
+          document.querySelector("[data-empty-help]").textContent =
+            state.empty === null
+              ? "未填写，提交 null，不自动使用 0。"
+              : `提交真实值 ${state.empty}。`;
+        });
+        document
+          .querySelector("[data-set-zero]")
+          .addEventListener("click", () => {
+            state.empty = 0;
+            emptyInput.value = "0";
+            emptyInput.setAttribute("aria-valuenow", "0");
+            document.querySelector("[data-empty-help]").textContent =
+              "已明确设置为真实 0。";
+            announce("安全库存已设置为真实 0");
+          });
+        document
+          .querySelector("[data-copy-precision]")
+          .addEventListener("click", async () => {
+            const value = document.querySelector(
+              "[data-precision-input]",
+            ).value;
+            try {
+              await navigator.clipboard.writeText(value);
+              announce("高精度值已复制");
+            } catch {
+              announce(`高精度真实值：${value}`);
+            }
+          });
+        Object.keys(config).forEach((name) => display(name));
+        renderSpinner();
+        document.querySelectorAll("[data-number]").forEach((input) =>
+          input.addEventListener(
+            "wheel",
+            (event) => {
+              if (
+                wheelToggle.getAttribute("aria-checked") === "true" &&
+                document.activeElement === input
+              ) {
+                event.preventDefault();
+                const name = input.dataset.number,
+                  cfg = config[name],
+                  dir = event.deltaY < 0 ? "up" : "down";
+                cfg.value = Math.min(
+                  cfg.max,
+                  Math.max(
+                    cfg.min,
+                    (cfg.value ?? cfg.min) +
+                      (dir === "up" ? cfg.step : -cfg.step),
+                  ),
+                );
+                cfg.raw = cfg.value.toFixed(cfg.precision);
+                state.lastEmitter = "wheel";
+                display(name, false);
+                announce(`${name}已${dir === "up" ? "增加" : "减少"}`);
+              }
+            },
+            { passive: false },
+          ),
+        );
+        document
+          .querySelector("[data-range-repair]")
+          .addEventListener("click", () => {
+            const input = document.querySelector("[data-range-root] input");
+            input.value = "100";
+            input.setAttribute("aria-valuenow", "100");
+            input.removeAttribute("aria-invalid");
+            document
+              .querySelector("[data-range-root]")
+              .classList.remove("error");
+            document.querySelector("[data-range-repair]").hidden = true;
+            const feedback = document.querySelector(
+              "[data-range-repair]",
+            ).previousElementSibling;
+            feedback.classList.remove("error");
+            feedback.classList.add("success");
+            feedback.textContent = "已恢复到最大值 100%，可继续编辑。";
+            announce("折扣比例已恢复到最大值 100");
+          });
+      })();
+    </script>
+  </body>
+</html>

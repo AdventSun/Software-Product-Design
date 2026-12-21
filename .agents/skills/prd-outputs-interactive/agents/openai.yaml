@@ -1,0 +1,13 @@
+interface:
+  display_name: 问卷式 PRD 撰写
+  short_description: "编写 Markdown PRD，每条需求标题标注所属端，功能分点逐级编号"
+  default_prompt: "使用 $prd-outputs-interactive 核对本期范围、角色和端名，不清楚时先问我。按需分端或分模块编写 PRD，保留“详细需求”章，每条需求标题标注所属端，具体分点用下一级编号标题。按业务选配适合 Typora 和飞书文本绘图的 Mermaid 图。只在目标项目或模块的 prd/ 下交付 .md 文件并给出链接。"
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

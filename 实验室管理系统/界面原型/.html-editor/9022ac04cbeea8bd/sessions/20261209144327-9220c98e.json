@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209144327-9220c98e",
+  "prototypeKey": "9022ac04cbeea8bd",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/实验室管理系统/界面原型/usage.html",
+  "sourceHash": "3493172cb88b11da787ee7265c8c39cc460dbc557ee689d37bab69aa1afa6652",
+  "platform": "web",
+  "pages": [
+    {
+      "id": "page:usage",
+      "key": "usage",
+      "title": "资源使用",
+      "scope": "page:usage",
+      "selector": "[data-page-scope=\"usage\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "资源办理",
+      "rootSelector": "[data-page-scope=\"usage\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:usage-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:usage",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:usage-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:usage",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 1440,
+    "viewportHeight": 900,
+    "zoom": 0.7,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T14:43:27.162Z",
+  "updatedAt": "2026-12-09T14:43:34.536Z",
+  "server": {
+    "pid": 32479,
+    "url": "http://127.0.0.1:61981/"
+  }
+}

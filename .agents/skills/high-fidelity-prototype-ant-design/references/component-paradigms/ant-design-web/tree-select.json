@@ -1,0 +1,294 @@
+{
+  "schema_version": "14.0.0",
+  "id": "ant-design-web.tree-select",
+  "name": "TreeSelect 树选择",
+  "version": "6.6.1",
+  "library": "Ant Design",
+  "platform": "web",
+  "family": "data-entry",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "single",
+    "multiple",
+    "tree-checkable",
+    "tree-check-strictly",
+    "label-in-value",
+    "show-all",
+    "show-parent",
+    "show-child",
+    "max-count",
+    "search",
+    "search-empty",
+    "async-loading",
+    "load-error",
+    "tree-data-simple-mode",
+    "field-names",
+    "allow-clear",
+    "disabled",
+    "warning",
+    "error",
+    "outlined",
+    "filled",
+    "borderless",
+    "underlined",
+    "large",
+    "medium",
+    "small",
+    "placement",
+    "tree-line",
+    "tree-icon",
+    "prefix",
+    "suffix",
+    "semantic-dom",
+    "keyboard",
+    "rtl",
+    "long-content",
+    "responsive",
+    "reduced-motion"
+  ],
+  "category": "数据录入",
+  "preview": "./tree-select.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "组件语义保持 Ant Design TreeSelect；视觉、尺寸、树状态与弹层只从 Web D 派生。"
+  },
+  "purpose": "在 Select 的紧凑入口中浏览层级数据，并回填一个或多个节点值。触发框、树展开、选择和勾选必须分别建模。",
+  "use_when": [
+    "候选项具有组织、目录、区域或分类层级，且页面只能提供一个紧凑输入入口",
+    "需要从层级数据中选择一个叶节点、多个节点或一组权限范围",
+    "远程层级需要按展开动作加载，或已加载层级需要在入口内搜索"
+  ],
+  "avoid_when": [
+    "用户需要持续浏览或管理整棵树时使用 Tree",
+    "选项没有层级时使用 Select、Checkbox Group 或 Radio Group",
+    "需要比较两个集合并批量移动时使用 Transfer",
+    "层级超过四级且名称较长时，优先使用独立选择页、路径导航或分步选择"
+  ],
+  "data_contract": {
+    "required": [
+      "title",
+      "value"
+    ],
+    "hierarchy": "children 递归表达层级；value 在加载、搜索和回填后保持稳定且全局唯一",
+    "field_names": "已有数据字段不一致时显式映射 label、value、children，不在渲染层猜测字段",
+    "simple_mode": "平铺数据使用 id、pId、rootPId 还原层级；缺失父节点必须作为数据错误处理",
+    "async": "尚未加载的非叶节点不提供空 children；加载成功后同时更新 children 与 loadedKeys",
+    "label_in_value": "仅业务确实需要标签和值一起回传时启用；treeCheckStrictly 会强制使用该结构"
+  },
+  "visual_contract": {
+    "source": "Web D",
+    "font_size": "14px",
+    "trigger": "标准高度 32px，Web D 默认 outlined，文本单行省略，多选按标签自然增高",
+    "popup": "与触发框间距 4px，最小等宽，浮层圆角 10px，使用清晰边框、overlay 阴影和 Web D dropdown 层级 60",
+    "tree_row": "最小高度 32px，每级缩进 20px；长标题换行时复选框与首行对齐",
+    "tag": "高度 24px，标签文字单行省略；超过 maxTagCount 使用 +N 折叠",
+    "canvas": "页面浅灰、模块纯白、组件 Popup 纯白，不使用大面积渐变",
+    "motion": "打开、关闭和展开反馈控制在 150–200ms；reduced-motion 下关闭非必要动画"
+  },
+  "state_model": {
+    "open": "由 open/onOpenChange 控制 Popup；关闭后焦点回到触发框",
+    "value": "单选为一个值，多选为值数组；选中、展开、勾选和加载状态不能共用一个集合",
+    "expanded_keys": "只记录 Popup 内已展开节点；搜索临时展开不能破坏用户原展开状态",
+    "checked_keys": "treeCheckable 的真实勾选集合；非严格模式计算父子关联和半选",
+    "loaded_keys": "记录异步加载完成节点，避免重复请求",
+    "search_value": "通过 showSearch.searchValue / showSearch.onSearch 维护，只过滤已加载节点并保留命中祖先；默认不触发 loadData",
+    "active_node": "Popup 内键盘当前节点，必须保持可见且与视觉焦点一致"
+  },
+  "variants": {
+    "single": {
+      "props": [
+        "value",
+        "allowClear",
+        "showSearch"
+      ],
+      "rule": "选择节点后回填并关闭；清除后恢复占位文案。"
+    },
+    "multiple": {
+      "props": [
+        "multiple",
+        "maxTagCount",
+        "maxTagPlaceholder"
+      ],
+      "rule": "选择后保持打开；标签可逐项移除，隐藏项使用 +N 汇总。"
+    },
+    "checkable": {
+      "props": [
+        "treeCheckable",
+        "treeCheckStrictly",
+        "showCheckedStrategy"
+      ],
+      "rule": "treeCheckable 自动进入多选；默认父子关联，严格模式父子独立。"
+    },
+    "search": {
+      "props": [
+        "showSearch: { filterTreeNode, searchValue, treeNodeFilterProp, onSearch }"
+      ],
+      "rule": "6.6.1 的搜索配置统一放入 showSearch；命中节点及祖先保持可见，无结果显示可恢复的空状态。"
+    },
+    "async": {
+      "props": [
+        "loadData",
+        "treeLoadedKeys"
+      ],
+      "rule": "只在展开未加载的非叶节点时请求；搜索输入不自动加载远程节点。"
+    },
+    "status": {
+      "props": [
+        "status",
+        "disabled"
+      ],
+      "rule": "error/warning 同时提供邻近文字；disabled 禁止打开、清除和移除。"
+    },
+    "placement": {
+      "props": [
+        "placement",
+        "popupMatchSelectWidth"
+      ],
+      "rule": "支持 topLeft、topRight、bottomLeft、bottomRight；靠近视口边缘时优先避免越界。"
+    },
+    "appearance": {
+      "props": [
+        "variant",
+        "prefix",
+        "suffixIcon"
+      ],
+      "rule": "Web D 默认 outlined；filled、borderless、underlined 只能由页面语境明确选择。"
+    }
+  },
+  "selection_strategies": {
+    "SHOW_CHILD": "触发框只回填已勾选叶节点，适合精确权限和末级分类",
+    "SHOW_PARENT": "一组子节点全选时回填父节点，适合压缩完整范围；此时不要依赖 maxCount",
+    "SHOW_ALL": "回填所有勾选父子节点，适合审计型回显；非严格模式下不要依赖 maxCount",
+    "strict": "父子独立勾选并保留各自 label/value，不计算半选传播"
+  },
+  "interaction_contract": {
+    "mouse": [
+      "点击触发框打开或关闭 Popup；点击清除、标签移除和节点切换器时不得误触发开关",
+      "单选节点后关闭，multiple/treeCheckable 选择后保持打开",
+      "切换器只展开层级；节点标题负责选择；复选框负责勾选",
+      "达到有效 maxCount 后未选节点禁止新增，但已选节点仍可取消"
+    ],
+    "keyboard": [
+      "Enter、Space 或 ArrowDown 从触发框打开并进入首个可操作节点",
+      "ArrowUp/ArrowDown 在可见节点间移动，ArrowRight/ArrowLeft 展开或收起",
+      "Enter 选择，Space 在 checkable 模式勾选，Escape 关闭并返回触发框",
+      "搜索框 Escape 关闭 Popup；Tab 顺序与视觉顺序一致且不形成键盘陷阱"
+    ],
+    "popup": [
+      "Popup 默认至少与触发框等宽，最大高度后内部纵向滚动",
+      "popupMatchSelectWidth=false 时同步关闭虚拟滚动，不能继续假设大数据性能",
+      "滚动、placement 和打开状态由 Popup 自身管理，不改变页面主滚动归属"
+    ]
+  },
+  "content_rules": {
+    "label": "表单场景提供可见字段标签，placeholder 不能代替标签",
+    "node_title": "同级名称保持相同语法；不能仅用编号或难以区分的缩写",
+    "long_title": "触发框单行省略并通过 title 提供完整值；Popup 节点允许换行",
+    "tags": "标签展示可识别名称，隐藏数量用 +N；不要把完整路径重复塞入每个标签",
+    "empty_search": "说明没有匹配节点，并提供清除关键词或调整搜索的下一步",
+    "loading": "说明正在加载的节点范围；失败时停止 loading 并提供局部重试",
+    "validation": "错误文案紧邻字段，说明如何修复，不能只改变边框颜色"
+  },
+  "accessibility": {
+    "trigger": "使用 combobox，维护 aria-expanded、aria-controls、aria-haspopup=tree 和 aria-disabled",
+    "tree": "Popup 使用 tree，节点使用 treeitem、aria-level、aria-expanded、aria-selected 或 aria-checked",
+    "names": "展开、清除、标签移除和复选框的 accessible name 包含目标节点名称",
+    "focus": "打开后活动节点可见；关闭后焦点返回触发框；focus-visible 不得被移除",
+    "feedback": "错误、加载和选择结果使用 aria-live 或 role=alert，不只依赖颜色",
+    "contrast": "正文与状态文字满足可读对比度，禁用态同时使用不可操作属性"
+  },
+  "responsive_and_scroll": {
+    "desktop": "Popup 按 placement 对齐并限制在视口内；页面不得出现横向溢出",
+    "popup_scroll": "节点超过最大高度时只滚动树体，搜索区固定在 Popup 顶部",
+    "tags": "多选标签换行时触发框自然增高，不能遮挡后续字段或撑破容器",
+    "virtual": "大数据保持固定 Popup 高度并启用虚拟列表；自定义行高时同步更新实际 itemHeight",
+    "narrow_container": "触发框宽度随容器收缩，长标签省略并保留 +N，不创建页面级横向滚动"
+  },
+  "generation_recipe": [
+    "先判断是否真的需要在紧凑入口内选择层级；持续浏览改用 Tree",
+    "建立稳定 value 与 children 层级，并区分 selected、expanded、checked、loaded 和 search 状态",
+    "选择 single、multiple 或 treeCheckable；勾选场景明确 SHOW_CHILD、SHOW_PARENT、SHOW_ALL 或 strict",
+    "按数据规模决定 search、loadData、virtual 和 popup 高度，不默认一次加载整棵远程树",
+    "补齐 allowClear、disabled、empty、loading、error、long-title 和 maxCount 边界",
+    "按 Web D 校验字体、圆角、标签折叠、Popup placement、焦点和滚动归属",
+    "使用真实浏览器在 1280×720 验证鼠标、键盘与外部依赖；另以窄容器验证标签、Popup 和长标题边界"
+  ],
+  "anti_patterns": [
+    "把无层级的选项强行放入 TreeSelect",
+    "让节点标题点击同时产生不可预期的选择与展开",
+    "treeCheckable 只绘制复选框但不处理父子关联、半选和严格模式",
+    "搜索每输入一个字符就触发所有未加载节点的 loadData",
+    "达到 maxCount 后连已选节点也无法取消",
+    "SHOW_PARENT 或非严格 SHOW_ALL 下仍承诺 maxCount 一定生效",
+    "popupMatchSelectWidth=false 后仍假设虚拟滚动开启",
+    "用 placeholder 替代字段标签，或错误状态只显示红色边框",
+    "多选标签无限横向增长并撑破表单容器",
+    "在范式 HTML 中加入与组件实物、适用状态和使用边界无关的开发过程信息"
+  ],
+  "official_contract": {
+    "version": "6.6.1",
+    "core_props": [
+      "treeData",
+      "treeDataSimpleMode",
+      "fieldNames",
+      "treeCheckable",
+      "multiple",
+      "showCheckedStrategy",
+      "treeCheckStrictly",
+      "maxCount",
+      "showSearch",
+      "loadData",
+      "treeLoadedKeys",
+      "treeExpandAction",
+      "treeLine",
+      "treeIcon",
+      "popupMatchSelectWidth",
+      "virtual",
+      "popupRender",
+      "onOpenChange",
+      "classNames",
+      "styles"
+    ],
+    "semantic_dom": [
+      "root",
+      "prefix",
+      "input",
+      "suffix",
+      "content",
+      "placeholder",
+      "item",
+      "itemContent",
+      "itemRemove",
+      "popup.root",
+      "popup.item",
+      "popup.itemTitle",
+      "popup.itemSwitcher"
+    ],
+    "style_authority": "官方组件 Token 不作为第二套视觉来源；所有可见颜色、字号、圆角、阴影和层级只从 Web D V3 派生。"
+  },
+  "api_migration": {
+    "popupClassName": "classNames.popup.root",
+    "dropdownClassName": "classNames.popup.root",
+    "dropdownStyle": "styles.popup.root",
+    "dropdownRender": "popupRender",
+    "onDropdownVisibleChange": "onOpenChange",
+    "dropdownMatchSelectWidth": "popupMatchSelectWidth",
+    "bordered": "variant",
+    "autoClearSearchValue": "showSearch.autoClearSearchValue",
+    "filterTreeNode": "showSearch.filterTreeNode",
+    "searchValue": "showSearch.searchValue",
+    "treeNodeFilterProp": "showSearch.treeNodeFilterProp",
+    "onSearch": "showSearch.onSearch",
+    "showArrow": "使用 suffixIcon={null} 隐藏默认后缀图标"
+  },
+  "related": [
+    "./tree.html",
+    "./select.html",
+    "./cascader.html",
+    "./transfer.html"
+  ]
+}

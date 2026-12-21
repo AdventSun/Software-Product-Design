@@ -1,0 +1,1708 @@
+{
+  "schema_version": "2.0.0",
+  "platform": "mobile",
+  "component_system": "Ant Design Mobile 5.42.3",
+  "scope_status": "planned",
+  "counts": {
+    "official": 83,
+    "formal_compositions": 16,
+    "aliases": 7,
+    "canonical_implementations": 99,
+    "route_entries": 106
+  },
+  "official": [
+    {
+      "id": "action-sheet",
+      "official_document_name": "ActionSheet 动作面板",
+      "export_name": "ActionSheet",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "media-preview"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "auto-center",
+      "official_document_name": "AutoCenter 自动居中",
+      "export_name": "AutoCenter",
+      "official_component": true,
+      "family": "foundation-layout",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "avatar",
+      "official_document_name": "Avatar 头像",
+      "export_name": "Avatar",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "badge",
+      "official_document_name": "Badge 徽标",
+      "export_name": "Badge",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "button",
+      "official_document_name": "Button 按钮",
+      "export_name": "Button",
+      "official_component": true,
+      "family": "action",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "task-progress",
+        "signature",
+        "attachment-uploader"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "calendar",
+      "official_document_name": "Calendar 日历",
+      "export_name": "Calendar",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "calendar-picker",
+        "calendar-picker-view"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Experimental"
+    },
+    {
+      "id": "calendar-picker",
+      "official_document_name": "CalendarPicker 日历选择器",
+      "export_name": "CalendarPicker",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "calendar",
+        "calendar-picker-view"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Experimental"
+    },
+    {
+      "id": "calendar-picker-view",
+      "official_document_name": "CalendarPickerView 日历选择器视图",
+      "export_name": "CalendarPickerView",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "calendar",
+        "calendar-picker"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Experimental"
+    },
+    {
+      "id": "capsule-tabs",
+      "official_document_name": "CapsuleTabs 胶囊选项卡",
+      "export_name": "CapsuleTabs",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "capsule-dropdown"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "card",
+      "official_document_name": "Card 卡片",
+      "export_name": "Card",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "details-list"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "cascade-picker",
+      "official_document_name": "CascadePicker",
+      "export_name": "CascadePicker",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "cascade-picker-view"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "cascade-picker-view",
+      "official_document_name": "CascadePickerView",
+      "export_name": "CascadePickerView",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "cascade-picker"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "cascader",
+      "official_document_name": "Cascader 级联选择",
+      "export_name": "Cascader",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "cascader-view"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "cascader-view",
+      "official_document_name": "CascaderView 级联选择视图",
+      "export_name": "CascaderView",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "cascader"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "center-popup",
+      "official_document_name": "CenterPopup",
+      "export_name": "CenterPopup",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "modal",
+        "dialog"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "check-list",
+      "official_document_name": "CheckList 可勾选列表",
+      "export_name": "CheckList",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "selection-form"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "checkbox",
+      "official_document_name": "Checkbox 复选框",
+      "export_name": "Checkbox",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "selection-form"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "collapse",
+      "official_document_name": "Collapse 折叠面板",
+      "export_name": "Collapse",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "config-provider",
+      "official_document_name": "ConfigProvider 配置",
+      "export_name": "ConfigProvider",
+      "official_component": true,
+      "family": "foundation-layout",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "date-picker",
+      "official_document_name": "DatePicker",
+      "export_name": "DatePicker",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "date-picker-view"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "date-picker-view",
+      "official_document_name": "DatePickerView",
+      "export_name": "DatePickerView",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "date-picker"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "dialog",
+      "official_document_name": "Dialog 对话框",
+      "export_name": "Dialog",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "modal",
+        "center-popup"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "divider",
+      "official_document_name": "Divider 分割线",
+      "export_name": "Divider",
+      "official_component": true,
+      "family": "foundation-layout",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "dot-loading",
+      "official_document_name": "DotLoading 点状加载中",
+      "export_name": "DotLoading",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "loading",
+        "spin-loading"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "dropdown",
+      "official_document_name": "Dropdown 下拉菜单",
+      "export_name": "Dropdown",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "capsule-dropdown",
+        "filter"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Experimental"
+    },
+    {
+      "id": "ellipsis",
+      "official_document_name": "Ellipsis 文本省略",
+      "export_name": "Ellipsis",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "empty",
+      "official_document_name": "Empty 空状态",
+      "export_name": "Empty",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "error-block",
+      "official_document_name": "ErrorBlock 异常",
+      "export_name": "ErrorBlock",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "floating-bubble",
+      "official_document_name": "FloatingBubble 浮动气泡",
+      "export_name": "FloatingBubble",
+      "official_component": true,
+      "family": "action",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Experimental"
+    },
+    {
+      "id": "floating-panel",
+      "official_document_name": "FloatingPanel 浮动面板",
+      "export_name": "FloatingPanel",
+      "official_component": true,
+      "family": "gesture-motion",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "form",
+      "official_document_name": "Form 表单",
+      "export_name": "Form",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "form-list",
+        "selection-form"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "grid",
+      "official_document_name": "Grid 栅格",
+      "export_name": "Grid",
+      "official_component": true,
+      "family": "foundation-layout",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "image",
+      "official_document_name": "Image 图片",
+      "export_name": "Image",
+      "official_component": true,
+      "family": "media",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "image-viewer",
+        "image-uploader"
+      ],
+      "used_by_compositions": [
+        "media-preview"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "image-uploader",
+      "official_document_name": "ImageUploader 图片上传",
+      "export_name": "ImageUploader",
+      "official_component": true,
+      "family": "media",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "image",
+        "image-viewer"
+      ],
+      "used_by_compositions": [
+        "attachment-uploader"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Experimental"
+    },
+    {
+      "id": "image-viewer",
+      "official_document_name": "ImageViewer 图片查看器",
+      "export_name": "ImageViewer",
+      "official_component": true,
+      "family": "media",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "image",
+        "image-uploader"
+      ],
+      "used_by_compositions": [
+        "media-preview"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "index-bar",
+      "official_document_name": "IndexBar 序列",
+      "export_name": "IndexBar",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "index-selector"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "infinite-scroll",
+      "official_document_name": "InfiniteScroll 无限滚动",
+      "export_name": "InfiniteScroll",
+      "official_component": true,
+      "family": "gesture-motion",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "event-timeline"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "input",
+      "official_document_name": "Input 输入框",
+      "export_name": "Input",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "form-list",
+        "password-input"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "jumbo-tabs",
+      "official_document_name": "JumboTabs 复杂选项卡",
+      "export_name": "JumboTabs",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "list",
+      "official_document_name": "List 列表",
+      "export_name": "List",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "details-list",
+        "form-list",
+        "index-selector",
+        "hierarchy-navigation",
+        "event-timeline",
+        "attachment-uploader"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "loading",
+      "official_document_name": "Loading 加载中",
+      "export_name": "Loading",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "dot-loading",
+        "spin-loading"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "mask",
+      "official_document_name": "Mask 背景蒙层",
+      "export_name": "Mask",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "modal",
+      "official_document_name": "Modal 弹窗",
+      "export_name": "Modal",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "dialog",
+        "center-popup"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "nav-bar",
+      "official_document_name": "NavBar 导航栏",
+      "export_name": "NavBar",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "app-shell",
+        "hierarchy-navigation"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "notice-bar",
+      "official_document_name": "NoticeBar 通告栏",
+      "export_name": "NoticeBar",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "number-keyboard",
+      "official_document_name": "NumberKeyboard 数字键盘",
+      "export_name": "NumberKeyboard",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "password-input"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Experimental"
+    },
+    {
+      "id": "page-indicator",
+      "official_document_name": "PageIndicator 分页符",
+      "export_name": "PageIndicator",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "passcode-input",
+      "official_document_name": "PasscodeInput 密码输入框",
+      "export_name": "PasscodeInput",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "password-input"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Experimental"
+    },
+    {
+      "id": "picker",
+      "official_document_name": "Picker 选择器",
+      "export_name": "Picker",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "picker-view"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "picker-view",
+      "official_document_name": "PickerView 选择器视图",
+      "export_name": "PickerView",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "picker"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "popover",
+      "official_document_name": "Popover 气泡弹出框",
+      "export_name": "Popover",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "popup",
+      "official_document_name": "Popup 弹出层",
+      "export_name": "Popup",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "filter"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "progress-bar",
+      "official_document_name": "ProgressBar 进度条",
+      "export_name": "ProgressBar",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "progress-circle"
+      ],
+      "used_by_compositions": [
+        "task-progress"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "progress-circle",
+      "official_document_name": "ProgressCircle 进度圈",
+      "export_name": "ProgressCircle",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "progress-bar"
+      ],
+      "used_by_compositions": [
+        "task-progress"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "pull-to-refresh",
+      "official_document_name": "PullToRefresh 下拉刷新",
+      "export_name": "PullToRefresh",
+      "official_component": true,
+      "family": "gesture-motion",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "radio",
+      "official_document_name": "Radio 单选框",
+      "export_name": "Radio",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "selection-form"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "rate",
+      "official_document_name": "Rate 评分",
+      "export_name": "Rate",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "result",
+      "official_document_name": "Result 结果",
+      "export_name": "Result",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "result-page"
+      ],
+      "used_by_compositions": [
+        "task-progress"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "result-page",
+      "official_document_name": "ResultPage 结果页面",
+      "export_name": "ResultPage",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "result"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Experimental"
+    },
+    {
+      "id": "safe-area",
+      "official_document_name": "SafeArea 安全区",
+      "export_name": "SafeArea",
+      "official_component": true,
+      "family": "foundation-layout",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "app-shell",
+        "hierarchy-navigation",
+        "signature"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "scroll-mask",
+      "official_document_name": "ScrollMask 滚动两侧遮罩",
+      "export_name": "ScrollMask",
+      "official_component": true,
+      "family": "gesture-motion",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "search-bar",
+      "official_document_name": "SearchBar 搜索框",
+      "export_name": "SearchBar",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "index-selector"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "segmented",
+      "official_document_name": "Segmented 分段控制器",
+      "export_name": "Segmented",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "selector",
+      "official_document_name": "Selector 选择组",
+      "export_name": "Selector",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "filter"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "side-bar",
+      "official_document_name": "SideBar 侧边导航",
+      "export_name": "SideBar",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "skeleton",
+      "official_document_name": "Skeleton 骨架屏",
+      "export_name": "Skeleton",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "slider",
+      "official_document_name": "Slider 滑动输入条",
+      "export_name": "Slider",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "space",
+      "official_document_name": "Space 间距",
+      "export_name": "Space",
+      "official_component": true,
+      "family": "foundation-layout",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "spin-loading",
+      "official_document_name": "SpinLoading 转圈加载中",
+      "export_name": "SpinLoading",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "loading",
+        "dot-loading"
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "stepper",
+      "official_document_name": "Stepper 步进器",
+      "export_name": "Stepper",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "quantity-step-workflow"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "steps",
+      "official_document_name": "Steps 步骤条",
+      "export_name": "Steps",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "quantity-step-workflow",
+        "event-timeline"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "swipe-action",
+      "official_document_name": "SwipeAction 滑动操作",
+      "export_name": "SwipeAction",
+      "official_component": true,
+      "family": "gesture-motion",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "gesture-content-actions"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "swiper",
+      "official_document_name": "Swiper 走马灯",
+      "export_name": "Swiper",
+      "official_component": true,
+      "family": "gesture-motion",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "gesture-content-actions"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "switch",
+      "official_document_name": "Switch 开关",
+      "export_name": "Switch",
+      "official_component": true,
+      "family": "selection",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "tab-bar",
+      "official_document_name": "TabBar 标签栏",
+      "export_name": "TabBar",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "tabs",
+        "capsule-tabs",
+        "jumbo-tabs"
+      ],
+      "used_by_compositions": [
+        "app-shell"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "tabs",
+      "official_document_name": "Tabs 标签页",
+      "export_name": "Tabs",
+      "official_component": true,
+      "family": "navigation",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        "tab-bar",
+        "capsule-tabs",
+        "jumbo-tabs"
+      ],
+      "used_by_compositions": [
+        "app-shell"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Stable"
+    },
+    {
+      "id": "tag",
+      "official_document_name": "Tag 标签",
+      "export_name": "Tag",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "text-area",
+      "official_document_name": "TextArea 文本域",
+      "export_name": "TextArea",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "toast",
+      "official_document_name": "Toast 轻提示",
+      "export_name": "Toast",
+      "official_component": true,
+      "family": "feedback-overlay",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "tree-select",
+      "official_document_name": "TreeSelect 级联选择器",
+      "export_name": "TreeSelect",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Experimental"
+    },
+    {
+      "id": "virtual-input",
+      "official_document_name": "VirtualInput 虚拟输入框",
+      "export_name": "VirtualInput",
+      "official_component": true,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [
+        "password-input"
+      ],
+      "duplicate_assessment": "independent-export-referenced-by-composition",
+      "status": "Experimental"
+    },
+    {
+      "id": "water-mark",
+      "official_document_name": "WaterMark 水印",
+      "export_name": "WaterMark",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    },
+    {
+      "id": "footer",
+      "official_document_name": "Footer 页脚",
+      "export_name": "Footer",
+      "official_component": true,
+      "family": "data-display",
+      "requires_json_html": true,
+      "duplicate_of": null,
+      "related_components": [
+        null
+      ],
+      "used_by_compositions": [],
+      "duplicate_assessment": "independent-export",
+      "status": "Stable"
+    }
+  ],
+  "compositions": [
+    {
+      "id": "app-shell",
+      "name": "Mobile C应用框架",
+      "official_component": false,
+      "family": "platform-shell",
+      "requires_json_html": true,
+      "components": [
+        "nav-bar",
+        "tabs",
+        "tab-bar",
+        "safe-area"
+      ],
+      "independent_responsibility": "应用外壳、页面栈和唯一滚动"
+    },
+    {
+      "id": "capsule-dropdown",
+      "name": "胶囊内容与下拉条件组合",
+      "official_component": false,
+      "family": "navigation",
+      "requires_json_html": true,
+      "components": [
+        "capsule-tabs",
+        "dropdown"
+      ],
+      "independent_responsibility": "内容组与条件状态分离"
+    },
+    {
+      "id": "details-list",
+      "name": "详情列表",
+      "official_component": false,
+      "family": "data-display",
+      "requires_json_html": true,
+      "components": [
+        "list",
+        "card"
+      ],
+      "independent_responsibility": "只读字段、附件和下级入口组合"
+    },
+    {
+      "id": "filter",
+      "name": "移动筛选",
+      "official_component": false,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "components": [
+        "selector",
+        "dropdown",
+        "popup"
+      ],
+      "independent_responsibility": "已提交条件、面板草稿和结果状态"
+    },
+    {
+      "id": "form-list",
+      "name": "移动连续表单",
+      "official_component": false,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "components": [
+        "form",
+        "list",
+        "input"
+      ],
+      "independent_responsibility": "字段行、动态数组和提交恢复"
+    },
+    {
+      "id": "index-selector",
+      "name": "索引选择",
+      "official_component": false,
+      "family": "navigation",
+      "requires_json_html": true,
+      "components": [
+        "index-bar",
+        "search-bar",
+        "list"
+      ],
+      "independent_responsibility": "索引、搜索和单项选择联动"
+    },
+    {
+      "id": "hierarchy-navigation",
+      "name": "多级栏目导航",
+      "official_component": false,
+      "family": "navigation",
+      "requires_json_html": true,
+      "components": [
+        "nav-bar",
+        "list",
+        "safe-area"
+      ],
+      "independent_responsibility": "二至四级进入、返回和状态恢复"
+    },
+    {
+      "id": "password-input",
+      "name": "安全输入",
+      "official_component": false,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "components": [
+        "input",
+        "passcode-input",
+        "number-keyboard",
+        "virtual-input"
+      ],
+      "independent_responsibility": "密码、口令、验证码和虚拟输入选型"
+    },
+    {
+      "id": "media-preview",
+      "name": "媒体预览",
+      "official_component": false,
+      "family": "media",
+      "requires_json_html": true,
+      "components": [
+        "image",
+        "image-viewer",
+        "action-sheet"
+      ],
+      "independent_responsibility": "缩略图、全屏查看和业务动作协同"
+    },
+    {
+      "id": "task-progress",
+      "name": "任务进度",
+      "official_component": false,
+      "family": "data-display",
+      "requires_json_html": true,
+      "components": [
+        "progress-bar",
+        "progress-circle",
+        "button",
+        "result"
+      ],
+      "independent_responsibility": "总体进度、任务状态、暂停、重试和结果"
+    },
+    {
+      "id": "selection-form",
+      "name": "选择表单",
+      "official_component": false,
+      "family": "selection",
+      "requires_json_html": true,
+      "components": [
+        "radio",
+        "checkbox",
+        "check-list",
+        "form"
+      ],
+      "independent_responsibility": "互斥、多选、布尔确认和联合校验"
+    },
+    {
+      "id": "signature",
+      "name": "手写签名",
+      "official_component": false,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "components": [
+        "button",
+        "safe-area"
+      ],
+      "independent_responsibility": "笔迹、撤销、校验、确认和只读结果"
+    },
+    {
+      "id": "quantity-step-workflow",
+      "name": "数量分步流程",
+      "official_component": false,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "components": [
+        "stepper",
+        "steps"
+      ],
+      "independent_responsibility": "数量调整、阶段位置、校验和提交"
+    },
+    {
+      "id": "gesture-content-actions",
+      "name": "手势内容与行操作",
+      "official_component": false,
+      "family": "gesture-motion",
+      "requires_json_html": true,
+      "components": [
+        "swiper",
+        "swipe-action"
+      ],
+      "independent_responsibility": "手势区域仲裁、替代入口和操作恢复"
+    },
+    {
+      "id": "event-timeline",
+      "name": "移动事件时间线",
+      "official_component": false,
+      "family": "data-display",
+      "requires_json_html": true,
+      "components": [
+        "steps",
+        "list",
+        "infinite-scroll"
+      ],
+      "independent_responsibility": "已发生事件的顺序、去重、分页和详情"
+    },
+    {
+      "id": "attachment-uploader",
+      "name": "附件上传",
+      "official_component": false,
+      "family": "data-entry",
+      "requires_json_html": true,
+      "components": [
+        "image-uploader",
+        "button",
+        "list"
+      ],
+      "independent_responsibility": "普通附件选择、校验、队列和失败恢复"
+    }
+  ],
+  "aliases": [
+    {
+      "id": "noticebar",
+      "canonical": "notice-bar",
+      "implementation": "canonical-only"
+    },
+    {
+      "id": "tabbar",
+      "canonical": "tab-bar",
+      "implementation": "canonical-only"
+    },
+    {
+      "id": "navbar",
+      "canonical": "nav-bar",
+      "implementation": "canonical-only"
+    },
+    {
+      "id": "textellipsis",
+      "canonical": "ellipsis",
+      "implementation": "canonical-only"
+    },
+    {
+      "id": "radio-checkbox",
+      "canonical": "selection-form",
+      "implementation": "canonical-only"
+    },
+    {
+      "id": "stepper-steps",
+      "canonical": "quantity-step-workflow",
+      "implementation": "canonical-only"
+    },
+    {
+      "id": "swipe",
+      "canonical": "gesture-content-actions",
+      "implementation": "canonical-only"
+    }
+  ],
+  "verification": {
+    "status": "complete",
+    "verified_canonical_count": 99,
+    "verified_entries": [
+      "button",
+      "input",
+      "popup",
+      "nav-bar",
+      "list",
+      "form",
+      "tabs",
+      "tab-bar",
+      "safe-area",
+      "auto-center",
+      "config-provider",
+      "divider",
+      "grid",
+      "space",
+      "checkbox",
+      "radio",
+      "switch",
+      "selector",
+      "check-list",
+      "rate",
+      "segmented",
+      "slider",
+      "stepper",
+      "floating-bubble",
+      "search-bar",
+      "text-area",
+      "number-keyboard",
+      "virtual-input",
+      "passcode-input",
+      "picker-view",
+      "picker",
+      "cascade-picker-view",
+      "cascade-picker",
+      "cascader-view",
+      "cascader",
+      "date-picker-view",
+      "date-picker",
+      "calendar",
+      "calendar-picker-view",
+      "calendar-picker",
+      "mask",
+      "center-popup",
+      "toast",
+      "action-sheet",
+      "dialog",
+      "dot-loading",
+      "spin-loading",
+      "loading",
+      "skeleton",
+      "empty",
+      "error-block",
+      "notice-bar",
+      "popover",
+      "dropdown",
+      "modal",
+      "avatar",
+      "badge",
+      "tag",
+      "card",
+      "collapse",
+      "image",
+      "image-viewer",
+      "image-uploader",
+      "ellipsis",
+      "water-mark",
+      "capsule-tabs",
+      "jumbo-tabs",
+      "side-bar",
+      "steps",
+      "page-indicator",
+      "floating-panel",
+      "index-bar",
+      "infinite-scroll",
+      "pull-to-refresh",
+      "scroll-mask",
+      "progress-bar",
+      "progress-circle",
+      "result",
+      "result-page",
+      "footer",
+      "swipe-action",
+      "swiper",
+      "tree-select",
+      "app-shell",
+      "hierarchy-navigation",
+      "capsule-dropdown",
+      "index-selector",
+      "filter",
+      "form-list",
+      "selection-form",
+      "password-input",
+      "media-preview",
+      "signature",
+      "attachment-uploader",
+      "gesture-content-actions",
+      "details-list",
+      "task-progress",
+      "quantity-step-workflow",
+      "event-timeline"
+    ],
+    "rule": "canonical组件完成JSON、HTML、静态门禁和浏览器验收后登记；Alias随canonical状态生效。"
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.jumbo-tabs",
+  "canonical_id": "jumbo-tabs",
+  "name": "JumboTabs 复杂选项卡",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./jumbo-tabs.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["default", "active", "disabled", "scrollable", "force_render", "destroyed", "controlled"],
+  "purpose": "以主标题和短描述切换同级展示内容，适合需要双层识别的局部模块。",
+  "choose_when": ["同级选项必须同时显示短标题和短描述。", "展示型页面需要比普通Tabs更高的信息辨识度。"],
+  "avoid_when": ["只有标题时使用Tabs或CapsuleTabs。", "描述需要完整句子时改用列表入口。"],
+  "ownership": {
+    "tabs": "负责activeKey、defaultActiveKey、onChange、横向滚动定位和ScrollMask。",
+    "tab": "负责title、description、disabled、forceRender、destroyOnClose和内容。"
+  },
+  "anatomy": {
+    "root": "复杂Tabs根。",
+    "header": "局部导航区。",
+    "tablist": "横向选项集合。",
+    "tab": "标题和描述组合。",
+    "title": "主标签。",
+    "description": "短描述胶囊。",
+    "panel": "内容面板。",
+    "scroll_mask": "溢出提示。"
+  },
+  "props": {
+    "activeKey": {"type": "string | null", "default": null},
+    "defaultActiveKey": {"type": "string | null", "default": "first key"},
+    "onChange": {"type": "(key: string) => void", "default": null}
+  },
+  "tab_props": {
+    "title": {"type": "ReactNode", "required": true},
+    "description": {"type": "ReactNode", "required": true},
+    "disabled": {"type": "boolean", "default": false},
+    "forceRender": {"type": "boolean", "default": false},
+    "destroyOnClose": {"type": "boolean", "default": false},
+    "children": {"type": "ReactNode", "default": null}
+  },
+  "value_model": {
+    "selection": "激活项同时改变标题色和描述面。",
+    "null": "activeKey为null时允许没有选中项。",
+    "scroll": "选项按内容宽度布局并局部滚动。",
+    "lifecycle": "默认保留、forceRender预渲染、destroyOnClose关闭销毁。",
+    "content": "description保持短词，children未提供时不生成内容面板。"
+  },
+  "states": {
+    "default": "中性标题与浅灰描述。",
+    "active": "主色标题与主色描述面。",
+    "disabled": "弱化且不可选择。",
+    "scrollable": "横向局部滚动。",
+    "force_render": "隐藏内容预渲染。",
+    "destroyed": "关闭内容销毁。",
+    "controlled": "activeKey由宿主更新。"
+  },
+  "interaction": {
+    "select": "点击、Enter或Space切换。",
+    "keyboard": "左右方向、Home和End跳过禁用项。",
+    "focus": "当前可操作项进入Tab序列。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "标题和描述不换行，tablist局部滚动。"
+  },
+  "accessibility": {
+    "tabs": "标准tablist、tab和tabpanel关联。",
+    "description": "标题与描述共同组成可访问名称。",
+    "disabled": "原生disabled与aria-disabled一致。",
+    "color": "aria-selected补充视觉状态。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "primary": "#376FE6",
+    "primary_surface": "#F3F7FF",
+    "surface": "#FFFFFF",
+    "fill": "#F2F4F7",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "border": "#E3E8EF",
+    "title_px": 16,
+    "description_px": 12
+  },
+  "specimen_groups": [
+    {"id": "count-state", "purpose": "数量、双层标签、选中和禁用"},
+    {"id": "overflow", "purpose": "多项滚动和描述长度边界"},
+    {"id": "lifecycle", "purpose": "默认保留、forceRender和destroyOnClose"},
+    {"id": "ownership", "purpose": "受控值、无选中和无内容面板"}
+  ],
+  "required_variants": ["two-tabs", "three-tabs", "disabled", "scrollable", "short-description", "force-render", "destroy-on-close", "controlled", "null-active", "no-panel"],
+  "required_states": ["default", "active", "disabled", "scrollable", "force_render", "destroyed", "controlled"],
+  "interaction_entry_points": [
+    {"id": "select", "selector": "button[data-interaction=jumbo-select]", "result": "切换双层标签与panel"},
+    {"id": "controlled", "selector": "button[data-interaction=jumbo-controlled]", "result": "宿主更新activeKey"}
+  ],
+  "boundary_cases": ["description必填且保持短词", "禁用项不切换", "多项局部滚动", "activeKey null", "无children不生成panel", "destroyOnClose移除内容"],
+  "json_to_html_coverage": [
+    {"capability_id": "two-tabs", "json_path": "$.value_model.selection", "specimen_id": "two-tabs", "dom_selector": "[data-variant=two-tabs]", "browser_assertion": "两项双层标签切换内容"},
+    {"capability_id": "disabled", "json_path": "$.tab_props.disabled", "specimen_id": "disabled", "dom_selector": "[data-state=disabled]", "browser_assertion": "禁用项不可选择"},
+    {"capability_id": "scrollable", "json_path": "$.value_model.scroll", "specimen_id": "overflow", "dom_selector": "[data-state=scrollable]", "browser_assertion": "局部横向滚动"},
+    {"capability_id": "short-description", "json_path": "$.value_model.content", "specimen_id": "short-description", "dom_selector": "[data-variant=short-description]", "browser_assertion": "描述保持短词和12px"},
+    {"capability_id": "force-render", "json_path": "$.tab_props.forceRender", "specimen_id": "force-render", "dom_selector": "[data-state=force_render]", "browser_assertion": "隐藏面板初始存在"},
+    {"capability_id": "destroy-on-close", "json_path": "$.tab_props.destroyOnClose", "specimen_id": "destroy", "dom_selector": "[data-state=destroyed]", "browser_assertion": "切换后旧面板移除"},
+    {"capability_id": "controlled", "json_path": "$.states.controlled", "specimen_id": "controlled", "dom_selector": "[data-state=controlled]", "browser_assertion": "宿主更新activeKey和panel"},
+    {"capability_id": "null-active", "json_path": "$.value_model.null", "specimen_id": "null-active", "dom_selector": "[data-variant=null-active]", "browser_assertion": "允许无选中项"},
+    {"capability_id": "no-panel", "json_path": "$.value_model.content", "specimen_id": "no-panel", "dom_selector": "[data-variant=no-panel]", "browser_assertion": "无children时不生成tabpanel"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=jumbo-tabs]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=tabs-root]", "[data-component-anatomy=header]", "[data-component-anatomy=tablist]", "[data-component-anatomy=tab]", "[data-component-anatomy=title]", "[data-component-anatomy=description]", "[data-component-anatomy=panel]", "[data-component-anatomy=scroll-mask]"],
+    "state_selectors": ["[data-state=default]", "[data-state=active]", "[data-state=disabled]", "[data-state=scrollable]", "[data-state=force_render]", "[data-state=destroyed]", "[data-state=controlled]"],
+    "interaction_selectors": ["button[data-interaction=jumbo-select]", "button[data-interaction=jumbo-controlled]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.jumbo", "button.host-command"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 1, "844x390": 2, "1440x900": 4},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=tabs-root]", "minimum": 10},
+      {"selector": "[data-component-anatomy=tab]", "minimum": 28},
+      {"selector": "[data-component-anatomy=description]", "minimum": 28},
+      {"selector": "[data-component-anatomy=panel]", "minimum": 8}
+    ]
+  },
+  "local_functional_colors": [
+    {"value": "rgba(255, 255, 255, 0)", "role": "ScrollMask透明端", "reason": "形成局部横向滚动边缘提示", "scope": "仅tablist右侧遮罩"}
+  ],
+  "required_component_ids": ["mobile.jumbo-tabs", "mobile.scroll-mask"],
+  "audit_components": ["jumbo-tabs", "scroll-mask"],
+  "acceptance": [
+    "双层标签、禁用、滚动、描述边界和生命周期均由真实JumboTabs实物呈现。",
+    "每个描述保持12px短词，不使用段落。",
+    "tab与tabpanel关联完整，键盘切换跳过禁用项。",
+    "受控值、null和无children边界具有可观察结果。"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209093340-4dbd6c02",
+  "prototypeKey": "96eb86b1cc9e1932",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/room-detail.html",
+  "sourceHash": "940080ccc7fe161171215db21f39247b42810dbcbc247bf53e2ddbc65fd8354d",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:room",
+      "key": "room",
+      "title": "房型详情",
+      "scope": "page:room",
+      "selector": "[data-screen-id=\"room\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "rootSelector": "[data-screen-id=\"room\"]",
+      "activeSelector": "[data-screen-id=\"room\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:front-desk",
+      "title": "联系酒店前台",
+      "kind": "modal",
+      "pageId": "page:room",
+      "rootSelector": "#dialog-layer",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "#mobile-action[data-act=\"contact\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T09:33:40.302Z",
+  "updatedAt": "2026-12-09T09:33:41.711Z",
+  "server": null
+}

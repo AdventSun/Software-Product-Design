@@ -1,0 +1,315 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.masonry",
+  "name": "Masonry 瀑布流",
+  "platform": "web",
+  "design_system": "Ant Design 组件语义 + 唯一 Web D V3 视觉体系",
+  "preview": "./masonry.html",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "columns",
+    "gutter",
+    "responsive",
+    "variable-height",
+    "image-loading",
+    "dynamic-add-remove",
+    "loading",
+    "empty",
+    "error",
+    "reflow",
+    "keyboard",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "Masonry 瀑布流 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-display 组件族规则派生。",
+    "family": "data-display",
+    "master_tokens": "../../design-system-contract.json#/platforms/web",
+    "component_specific_tokens": "无；表面、字体、圆角、边框、间距、状态色与动效从 Web D 派生。",
+    "state_coverage": [
+      "measuring",
+      "ready",
+      "filtering",
+      "dynamic",
+      "media-error",
+      "empty",
+      "loading",
+      "error",
+      "rtl"
+    ],
+    "responsive_behavior": "columns 支持 number 或仅含 xs/sm/md 的响应对象；正式桌面按卡片最小宽度使用 3 至 4 列，嵌入窄容器时降为 2 列，不缩小正文和操作区。"
+  },
+  "purpose": "将不同高度的图片、内容卡或任务卡按最短列分布，适合连续浏览，不用于需要严格同行比较的数据。",
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json#/platforms/web",
+    "surface_source": "../../design-system-contract.json#/shared/surfaces",
+    "root_canvas": "shared.surfaces.canvas",
+    "section_surface": "shared.surfaces.module",
+    "section_header_height_px": 44,
+    "item_surface": "shared.surfaces.module",
+    "item_border": "shared.surfaces.border",
+    "item_radius": "platforms.web.radius_px.standard",
+    "item_body_padding_px": 12,
+    "item_internal_gap_px": [
+      4,
+      8,
+      12
+    ],
+    "control_height_px": 32,
+    "control_state_source": "../../design-system-contract.json#/shared/control_states",
+    "semantic_state_source": "../../design-system-contract.json#/shared/semantic_surfaces",
+    "data_palette_source": "../../design-system-contract.json#/shared/data_palette",
+    "title_text": "../../design-system-contract.json#/shared/typography/web_d/roles/section_title",
+    "body_text": "../../design-system-contract.json#/shared/typography/web_d/roles/body",
+    "helper_text": "../../design-system-contract.json#/shared/typography/web_d/roles/helper",
+    "rule": "本组只固化 Masonry 的结构尺寸；颜色、字体、表面、边框和状态始终读取上述唯一母规范，不在组件内复制第二套值。"
+  },
+  "selection_logic": {
+    "use_when": [
+      "项目高度不同，用户需要连续浏览图片、洞察、文章摘要或轻量任务。",
+      "各项目相对独立，不需要横向对齐字段或逐行比较。",
+      "内容会动态增删、图片加载后改变高度，或部分项目可展开。"
+    ],
+    "do_not_use_when": [
+      "数据需要严格行列对齐、排序、筛选和批量操作，此时使用 Table。",
+      "所有卡片高度一致且需要稳定矩阵，此时使用 Grid 或 List grid。",
+      "阅读顺序必须按视觉列逐列进行，Masonry 的 DOM 顺序不会随视觉列重组。"
+    ]
+  },
+  "semantic_anatomy": {
+    "root": "相对定位并承载计算后的总高度。",
+    "item": "绝对定位的单个项目，宽度与逻辑起点由列数和 gutter 计算。",
+    "public_slots": [
+      "root",
+      "item"
+    ],
+    "content_rule": "内容属于 item 内部的 Ant Design 组件，不虚构 content、column 或 media 等公开语义槽。"
+  },
+  "item_contract": {
+    "required": [
+      "key",
+      "data",
+      "children 或 itemRender"
+    ],
+    "key": "使用稳定业务标识；过滤、排序、增删和高度变化时不得改用数组下标。",
+    "data": "保留生成内容所需的业务数据，不把 column 当作持久业务字段。",
+    "rendering": "同类项目优先共用 itemRender；只有确有特殊结构的项目使用 children 覆盖。",
+    "known_height": "官方 MasonryItem 暴露 height 字段，但 6.6.1 核心布局仍读取渲染节点的 getBoundingClientRect 高度；不得假设 height 可替代真实测量。",
+    "content_types": [
+      "文章摘要",
+      "任务卡",
+      "指标卡",
+      "媒体卡",
+      "轻量清单"
+    ]
+  },
+  "placement_contract": {
+    "algorithm": "按 items 原始顺序处理；未指定列的项目进入当前累计高度最小的第一列。",
+    "explicit_column": "column 从 0 开始，仅用于明确需要固定列的少数项目；超出当前列数时收敛到最后一列。",
+    "total_height": "根高度为最高列累计高度减去最后一个垂直 gutter。",
+    "layout_callback": "全部项目完成测量且列映射真正变化后，再输出 key 与 column 结果。",
+    "reading_order": "视觉分列不改变 DOM、键盘和辅助技术的阅读顺序。"
+  },
+  "columns_contract": {
+    "default": 3,
+    "accepted_input": "number 或 Partial<Record<Breakpoint, number>>；Breakpoint 使用 xs、sm、md、lg、xl、xxl、xxxl。",
+    "desktop_pattern": {
+      "1280": 3,
+      "1366": 4,
+      "1440": 4
+    },
+    "embedded_pattern": {
+      "wide": 4,
+      "medium": 3,
+      "narrow": 2
+    },
+    "minimum_item_width": "根据内容复杂度保持约 240 至 280px；不能通过缩小正文硬塞更多列。",
+    "fallback": "响应式对象未命中时使用 xs 配置；未提供 xs 时回退 1 列。"
+  },
+  "gutter_contract": {
+    "scalar": "单值同时作用于水平和垂直方向。",
+    "tuple": "双值分别控制水平和垂直间距。",
+    "web_d_default": [
+      12,
+      12
+    ],
+    "allowed_values": [
+      8,
+      12,
+      16
+    ],
+    "responsive_gap_keys": [
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "xxl",
+      "xxxl"
+    ],
+    "rule": "item 本身不再添加外边距，避免与 gutter 叠加。"
+  },
+  "measurement_contract": {
+    "initial": "首轮完成测量前保留稳定比例或已知高度，不显示高度为 0 的空白首屏。",
+    "triggers": [
+      "根容器尺寸变化",
+      "items 或 columns 变化",
+      "图片 load 或 error",
+      "fresh 模式下 item 尺寸变化",
+      "root resize"
+    ],
+    "coalescing": "同一帧的多次测量请求合并为一次布局。",
+    "fresh": "默认 false；只有项目内容会反复改变高度时才为每项持续监听。",
+    "performance_boundary": "大量稳定图片或内容卡禁止无条件开启 fresh。"
+  },
+  "media_contract": {
+    "reserve_space": "图片提供 width/height 或 aspect-ratio，加载前就保留比例。",
+    "success": "load 后重新测量当前 Masonry。",
+    "failure": "保留卡片比例、标题和 alt 替代说明，并提供重新加载入口。",
+    "delivery": "最终单 HTML 使用内嵌位图或内联生成后的 data URI，不访问网络资源。"
+  },
+  "dynamic_contract": {
+    "add": "新增项目生成稳定 key，并进入当前最短列。",
+    "remove": "危险移除使用约 260px Popconfirm，覆盖确认、取消、Escape、点击外部和焦点返回。",
+    "motion": "新增、移除与重排只使用母合同允许的 opacity / transform 及 120–220ms 节奏；reduced-motion 下关闭。",
+    "focus": "布局变化不重建未变项目；取消时返回原触发按钮，确认移除后聚焦下一个、上一个移除入口或新增按钮。",
+    "announcement": "只播报用户触发的新增、删除和恢复结果，不播报每次列分配。"
+  },
+  "state_contract": {
+    "measuring": "保留稳定占位，超过 300ms 时显示 Skeleton。",
+    "ready": "项目边界、间距和内容层级清晰，列底部允许不齐。",
+    "empty": "根高度为 0，由外层 Empty 提供下一步。",
+    "error": "保留当前页面和组件边界，展示原因与重新加载。",
+    "media_error": "单个媒体失败不影响其他项目布局。",
+    "rtl": "使用同一数据和列算法，以逻辑起点镜像位置。"
+  },
+  "accessibility": {
+    "semantics": "根据内容使用 article、列表或其他业务语义；Masonry root 本身不替代内容语义。",
+    "keyboard": "DOM 顺序即键盘顺序；卡片内按钮可独立聚焦，重排后不丢失焦点。",
+    "images": "信息图片提供有意义的 alt，装饰图使用空 alt。",
+    "color": "状态同时使用文字和圆点或图标，不只靠颜色。",
+    "motion": "尊重 prefers-reduced-motion。",
+    "popconfirm": "打开后聚焦取消操作；取消与 Escape 返回触发按钮，确认删除后聚焦相邻项目操作或新增按钮。",
+    "data_summary": "迷你图表同时提供明确的文本化数值摘要；颜色不承担唯一编码。"
+  },
+  "composition_patterns": [
+    {
+      "name": "混合内容流",
+      "composition": "Segmented + Masonry + Card/Tag/Badge",
+      "columns": 4
+    },
+    {
+      "name": "媒体灵感流",
+      "composition": "Masonry + Image + Card + Empty",
+      "columns": 3
+    },
+    {
+      "name": "动态任务池",
+      "composition": "Button + Masonry + Card + Popconfirm + Message",
+      "columns": 3
+    },
+    {
+      "name": "可展开知识卡",
+      "composition": "Masonry + Card + Button + fresh",
+      "columns": 2
+    }
+  ],
+  "generation_rules": [
+    "第一屏直接展示真实 Masonry 项目，不以 API、源码、参数调试器或布局日志为主体。",
+    "项目高度差异来自真实内容、媒体比例或可展开内容，不使用随机空白硬造高度。",
+    "同一 Masonry 内卡片边界、圆角、字体和操作层级保持一致，内容类型可以不同。",
+    "列数、gutter、图片占位、稳定 key、错误恢复和 reduced-motion 必须在生成前确定。",
+    "Web D 页面框架、页面画布与普通内容模块禁止大面积渐变；组件局部仅在确有功能语义且合同明确时允许浅色渐变，本范式不需要渐变。",
+    "所有 CSS、Canvas 和动态插入内容只能从唯一 V3 合同取色，禁止在脚本中维护第二套色板。"
+  ],
+  "html_examples": [
+    "内容瀑布流",
+    "响应式列数与双轴间距",
+    "媒体测量与错误恢复",
+    "动态增删与 Popconfirm",
+    "固定列与 fresh 持续测量",
+    "RTL 与加载/空/错误边界"
+  ],
+  "generation_checks": [
+    "每个 item 是否有稳定 key。",
+    "DOM 顺序是否仍是正确阅读顺序。",
+    "正式桌面视口是否无页面横向滚动和项目重叠。",
+    "图片是否预留比例并在 load/error 后重排。",
+    "危险删除是否完整关闭并恢复焦点。",
+    "fresh 是否只用于反复改变高度的项目。",
+    "HTML 与本 JSON 的 6 组能力是否一致。",
+    "HTML 中每一个 Hex 是否都能反查到唯一 V3 合同，脚本中是否不存在第二套颜色。",
+    "正文、控件与真实说明是否分别满足 14px、14px、至少 12px。"
+  ],
+  "anti_patterns": [
+    "把 Masonry 当成 Table 或严格同行比较网格。",
+    "使用数组下标作为动态项目 key。",
+    "图片没有尺寸占位，导致反复跳动和项目穿插。",
+    "同时设置 item margin 与 gutter。",
+    "默认开启 fresh 监听所有稳定项目。",
+    "把 onLayoutChange 的 column 保存为业务排序。",
+    "用参数调试器、API 表或开发日志代替组件实物。",
+    "为语义样式再造深色皮肤或第二套默认视觉。",
+    "把页面框架的禁渐变要求误写成所有组件在任何局部场景都禁止渐变。"
+  ],
+  "official_contract": {
+    "component_api": [
+      "classNames",
+      "columns",
+      "fresh",
+      "gutter",
+      "items",
+      "itemRender",
+      "styles",
+      "onLayoutChange"
+    ],
+    "api_check": {
+      "columns": "number | Partial<Record<'xs' | 'sm' | 'md', number>>",
+      "column_breakpoints": [
+        "xs",
+        "sm",
+        "md"
+      ],
+      "gutter_breakpoints": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "xxl"
+      ],
+      "gutter": "Gap | [horizontal, vertical]",
+      "fresh": "每个 item 通过 ResizeObserver 持续测量尺寸变化",
+      "layout_callback": "onLayoutChange 仅在列映射真实变化后回调"
+    },
+    "item_api": [
+      "children",
+      "column",
+      "data",
+      "height",
+      "key"
+    ],
+    "semantic_slots": [
+      "root",
+      "item"
+    ],
+    "rule": "不得虚构官方 API；生成单 HTML 时可以用等价布局算法复现交互，但组件语义和边界必须与本合同一致。"
+  },
+  "independent_implementation": {
+    "reference_boundary": "同职责参考仅用于核对媒体占位、状态闭环、信息层级和可读性，不复制其视觉、字段顺序、DOM、CSS、类名、文案或素材。",
+    "distinctive_structure": "本范式以 Ant Masonry 的 root/item 语义、稳定 key、双轴 gutter、响应式列、fresh 和动态焦点闭环独立组织。"
+  },
+  "design_guidance": [
+    "使用留白、弱边界和清晰网格保持企业工具的轻量感。",
+    "媒体必须预留比例并提供加载、失败、恢复状态，避免布局跳动。",
+    "删除提供确认、结果反馈、Escape 与明确焦点去向。",
+    "窄容器保持 min-width:0 与文本换行，不以缩小字体换取更多列。",
+    "迷你图表必须提供数值摘要和非颜色编码。",
+    "布局移动只保留 opacity 反馈，避免对 top/width 进行动画造成重排抖动。",
+    "正文和辅助说明保持可读字号，窄容器通过换行和 min-width:0 处理。"
+  ]
+}

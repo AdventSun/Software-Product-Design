@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.input",
+  "canonical_id": "input",
+  "name": "Input 输入框",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./input.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "empty",
+    "focused",
+    "filled",
+    "read_only",
+    "disabled",
+    "error_host",
+    "composition"
+  ],
+  "purpose": "提供布局无关的基础单行输入内核，接收和更新字符串值，并支持焦点、清除、回车和原生输入属性透传。",
+  "choose_when": [
+    "需要单行文本或数字输入，并由宿主决定标签、帮助文本、错误信息和整行布局。",
+    "需要受控值或非受控默认值，以及清除、只读、禁用或回车行为。"
+  ],
+  "avoid_when": [
+    "需要多行编辑时使用 TextArea。",
+    "需要标签、必填标记、校验编排、错误汇总或列表行布局时，不把这些能力写成 Input API，应由 Form/List 或业务宿主组合。",
+    "需要密码显隐、验证码倒计时或其他独立组合能力时，不把它们伪装成 Input 官方属性。"
+  ],
+  "ownership": {
+    "input": "Input 自身负责原生输入节点、值变更、焦点、清除、回车、IME composition 和数字失焦夹取。",
+    "host": "宿主负责永久可见 label、helper、error、必填语义、布局、提交策略和字段间关系。",
+    "form_list_boundary": "Form/List 的校验 API、字段注册、列表行和边框整行布局不属于 Input 官方 API；宿主通过 label/helper/error 关系承载这些语义。"
+  },
+  "anatomy": {
+    "root": "Input 的局部根，承载输入容器和状态样式。",
+    "native_input": "原生 input 节点，公开 value/defaultValue、placeholder、type、inputMode、pattern、autoComplete、min/max、maxLength/minLength 等属性。",
+    "clear_control": "clearable 且有值、非 readOnly 时出现的清除控件；默认仅聚焦显示，mousedown 阶段保持输入焦点。",
+    "host_label": "永久可见的宿主 label，通过 for/id 关联原生 input，不是 Input 的独立 prop。",
+    "host_helper_error": "宿主帮助和错误文本通过 aria-describedby 关联；错误同时使用 aria-invalid，不只依赖颜色。"
+  },
+  "props": {
+    "value": {"type": "string", "default": "undefined"},
+    "defaultValue": {"type": "string", "default": ""},
+    "clearable": {"type": "boolean", "default": false},
+    "onlyShowClearWhenFocus": {"type": "boolean", "default": true},
+    "readOnly": {"type": "boolean", "default": false},
+    "disabled": {"type": "boolean", "default": false},
+    "placeholder": {"type": "string", "default": null},
+    "min": {"type": "number", "default": null},
+    "max": {"type": "number", "default": null},
+    "onChange": {"type": "value => void", "default": null},
+    "onClear": {"type": "() => void", "default": null},
+    "onEnterPress": {"type": "event => void", "default": null}
+  },
+  "states": {
+    "empty": "value 为空，显示 placeholder（若设置），clear 控件隐藏。",
+    "focused": "原生 input 获得焦点，按 Design System 呈现主色边界与唯一柔和焦点环；clearable 有值时显示 clear。",
+    "filled": "value 有值，按原生字符串值展示；clearable 且可编辑时可清除。",
+    "read_only": "readOnly 为 true，内容可读、可聚焦和可复制，不显示清除控件，表面与 disabled 区分。",
+    "disabled": "disabled 为 true，原生控件不可聚焦、不可操作，使用禁用表面和文字对比。",
+    "error_host": "错误状态由宿主呈现：输入保留 aria-invalid=true，附近错误文本通过 aria-describedby 提供恢复提示；Input 不自带校验 API。",
+    "composition": "IME composition 期间保留中间输入，不在 composition 中途执行依赖最终字符串的业务提交。"
+  },
+  "interaction": {
+    "input_onChange": "每次原生 input/change 产生字符串值并调用 onChange(value)。",
+    "focus_blur": "focus/blur 透传原生事件；focus 时更新清除可见性，blur 时按 onlyShowClearWhenFocus 隐藏清除。",
+    "clear_sequence": [
+      "clear 节点在 mousedown 阶段阻止默认失焦。",
+      "click 将 value 写为空字符串，并触发 onClear。",
+      "清除后保持原生 input 焦点，继续允许输入。"
+    ],
+    "enter": "onEnterPress 在输入节点收到 Enter 时触发；composition 尚未结束时不把中间态当作最终提交。",
+    "composition": "compositionstart、compositionupdate、compositionend 与 keyboard/input 事件协同，结束后按最终字符串触发正常变更。",
+    "number_blur_clamp": "type=number 时只在 blur 按 min/max 夹取；输入过程不强制格式化。",
+    "ref_methods": [
+      "clear()",
+      "focus()",
+      "blur()",
+      "nativeElement"
+    ]
+  },
+  "value_model": {
+    "controlled": "value 由宿主传入并在 onChange 后更新。",
+    "uncontrolled": "defaultValue 只提供初始值，后续由输入内核维护。",
+    "value_type": "onChange 返回 string；空值为 \"\"。",
+    "native_attributes": [
+      "maxLength",
+      "minLength",
+      "autoComplete",
+      "enterKeyHint",
+      "pattern",
+      "inputMode",
+      "type",
+      "focus",
+      "blur",
+      "keyboard",
+      "composition",
+      "click",
+      "step"
+    ],
+    "bounds": "min/max 仅对 type=number 的失焦行为生效；maxLength/minLength 是原生字符串长度约束，不能与数字边界混淆。",
+    "defaults": {
+      "defaultValue": "",
+      "clearable": false,
+      "onlyShowClearWhenFocus": true,
+      "readOnly": false,
+      "disabled": false
+    }
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "editable_input_px": 16,
+    "layout": "内容使用移动端水平内边距，输入容器可收缩；长值和长 label 允许换行或横向滚动仅发生在输入文本内部，不造成页面横向溢出。",
+    "landscape": "横屏下字段可分成紧凑两列，焦点字段仍完整可见，底部安全区保留。"
+  },
+  "accessibility": {
+    "label_id": "每个原生 input 都有唯一 id，并由永久可见 label 的 for 关联。",
+    "native_states": "readOnly 和 disabled 使用原生属性；error 使用 aria-invalid=true。",
+    "focus_visible": "输入容器使用主色边界和 2px 柔和外环；清除控件使用清晰 focus-visible 轮廓。",
+    "clear_name": "清除控件提供可读 aria-label=清除输入，热区不小于 44x44px。",
+    "error_relation": "错误文本通过 aria-describedby 关联并包含恢复建议，不能只用红色表达。",
+    "text_and_touch": "可见辅助文字不低于12px；输入和清除触控目标不低于44px，相邻目标至少8px。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif",
+    "colors": {
+      "canvas": "#F6F8FB",
+      "module": "#FFFFFF",
+      "text": "#2B3447",
+      "secondary_text": "#5F697C",
+      "placeholder": "#667085",
+      "border": "#C9D2DE",
+      "focus_border": "#376FE6",
+      "focus_ring": "rgba(55, 111, 230, 0.14)",
+      "read_only_surface": "#FCFDFE",
+      "disabled_surface": "#F2F4F7",
+      "disabled_text": "#9AA7B8",
+      "danger": "#F04455",
+      "danger_text": "#B42318"
+    },
+    "spacing_px": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "radius_px": 4,
+    "motion": "只使用必要的 opacity/transform 动效，并提供 prefers-reduced-motion 降级。"
+  },
+  "specimen_groups": [
+    {"id": "values", "purpose": "空值、已填写、Focus和长值"},
+    {"id": "states", "purpose": "clearable、ReadOnly、Disabled和Error宿主"},
+    {"id": "numeric", "purpose": "数字min/max失焦边界"},
+    {"id": "keyboard", "purpose": "Enter与IME composition边界"}
+  ],
+  "required_variants": ["text", "number", "clearable"],
+  "required_states": ["empty", "filled", "focus-visible", "clearable", "read-only", "disabled", "error-host", "number-boundary", "enter", "ime-composition", "long-value"],
+  "interaction_entry_points": [
+    {"id": "clear", "selector": "button[data-interaction=clear]", "result": "清空并保持输入焦点"},
+    {"id": "number-blur", "selector": "input[data-interaction=number-boundary]", "result": "失焦按min/max夹取"},
+    {"id": "enter", "selector": "input[data-interaction=enter]", "result": "Enter播报当前值"},
+    {"id": "ime", "selector": "input[data-interaction=ime]", "result": "composition期间不提交中间值"}
+  ],
+  "boundary_cases": ["超长值保持输入内部滚动", "空值placeholder不替代label", "number输入过程不强制格式化", "清除热区44px"],
+  "json_to_html_coverage": [
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty", "dom_selector": "[data-specimen-id=empty]", "browser_assertion": "placeholder可见且label常驻"},
+    {"capability_id": "filled", "json_path": "$.states.filled", "specimen_id": "filled", "dom_selector": "[data-specimen-id=filled]", "browser_assertion": "已填写值可读"},
+    {"capability_id": "focus", "json_path": "$.states.focused", "specimen_id": "focus", "dom_selector": "[data-state=focus-visible]", "browser_assertion": "focus specimen与真实focus样式一致"},
+    {"capability_id": "clearable", "json_path": "$.props.clearable", "specimen_id": "clearable", "dom_selector": "button[data-interaction=clear]", "browser_assertion": "清除后值为空且焦点保留"},
+    {"capability_id": "readonly", "json_path": "$.states.read_only", "specimen_id": "readonly", "dom_selector": "input[data-state=read-only]", "browser_assertion": "readOnly原生属性且可聚焦复制"},
+    {"capability_id": "disabled", "json_path": "$.states.disabled", "specimen_id": "disabled", "dom_selector": "input[data-state=disabled]", "browser_assertion": "disabled原生属性且不可聚焦"},
+    {"capability_id": "error", "json_path": "$.states.error_host", "specimen_id": "error", "dom_selector": "[data-component-anatomy=error-host]", "browser_assertion": "aria-invalid与错误文案关联"},
+    {"capability_id": "number", "json_path": "$.interaction.number_blur_clamp", "specimen_id": "number-boundary", "dom_selector": "input[data-interaction=number-boundary]", "browser_assertion": "0与120失焦夹取到边界"},
+    {"capability_id": "enter", "json_path": "$.interaction.enter", "specimen_id": "enter", "dom_selector": "input[data-interaction=enter]", "browser_assertion": "Enter结果进入live region"},
+    {"capability_id": "ime", "json_path": "$.interaction.composition", "specimen_id": "ime", "dom_selector": "input[data-interaction=ime]", "browser_assertion": "compositionend后才播报最终值"},
+    {"capability_id": "long-value", "json_path": "$.responsive.layout", "specimen_id": "long-value", "dom_selector": "[data-specimen-id=long-value]", "browser_assertion": "长值不扩大页面宽度"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=input]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=input-root]", "input[data-component-anatomy=native-input]", "button[data-component-anatomy=clear-control]", "[data-component-anatomy=error-host]"],
+    "state_selectors": ["[data-state=empty]", "[data-state=filled]", "[data-state=focus-visible]", "input[data-state=read-only]", "input[data-state=disabled]", "[data-state=error]"],
+    "interaction_selectors": ["button[data-interaction=clear]", "input[data-interaction=number-boundary]", "input[data-interaction=enter]", "input[data-interaction=ime]"],
+    "focus_contract": {"input_root_selectors": ["[data-component-anatomy=input-root]"], "other_control_selectors": ["button[data-component-anatomy=clear-control]"], "static_state_selectors": ["[data-static-state]"]},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 11,
+    "first_view_min_specimens": 5
+  },
+  "local_functional_colors": [],
+  "acceptance": [
+    "HTML 自包含，无外部资源、字体、框架、图片或网络请求。",
+    "可实际输入、聚焦、按 Enter、清除并保持焦点；aria-live 可见播报结果。",
+    "数字字段仅在 blur 时按 min/max 夹取，输入过程中不强制格式化。",
+    "永久 label、helper/error 关系、原生 readOnly/disabled、清除名称和 44px 热区完整。",
+    "375x812、390x844、414x896 和 844x390 横屏无页面横向滚动且焦点可见。",
+    "required_component_ids 与实际组件根保持一致。"
+  ],
+  "required_component_ids": [
+    "mobile.input"
+  ],
+  "audit_components": [
+    "input"
+  ]
+}

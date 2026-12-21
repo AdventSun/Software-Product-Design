@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0.0",
+  "id": "mobile-c-platform",
+  "shell_version": "mobile-c-1.0.0",
+  "name": "Mobile C 平台合同",
+  "platform": "mobile",
+  "component_system": "Ant Design Mobile 5.42.3",
+  "design_system": "./design-system-contract.json#/platforms/mobile",
+  "preview": "./mobile-c-platform-contract.html",
+  "frame": {
+    "navbar_px": 52,
+    "content_tabs_px": 44,
+    "tab_bar_px": 72,
+    "tab_bar_items": 4,
+    "horizontal_gutter_px": 16,
+    "main_scroll_owner": "screen-content",
+    "body_scroll": false,
+    "safe_area_required": true
+  },
+  "navigation": {
+    "navbar_slots_px": {
+      "left": 44,
+      "center": "remaining-width",
+      "right": 44
+    },
+    "title_center_tolerance_px": 1,
+    "tab_bar": {
+      "top_level_only": true,
+      "icon_and_label_required": true,
+      "preserve_state_per_destination": true
+    },
+    "page_stack": {
+      "levels_supported": 4,
+      "tab_bar_visible_levels": ["root"],
+      "restore_on_back": [
+        "scroll",
+        "filter",
+        "input"
+      ]
+    }
+  },
+  "content": {
+    "patterns": [
+      "list",
+      "detail",
+      "form",
+      "state",
+      "data"
+    ],
+    "content_tabs": "only-when-real-peer-panels-exist",
+    "page_tools": "belong-to-current-page",
+    "secondary_to_fourth_level": "continuous-list-and-explicit-back-stack",
+    "page_horizontal_overflow": "forbidden"
+  },
+  "touch": {
+    "target_min_px": 44,
+    "adjacent_gap_min_px": 8,
+    "tap_feedback_required": true,
+    "gesture_alternative_required": true,
+    "system_gesture_clearance_required": true
+  },
+  "typography": {
+    "source": "./design-system-contract.json#/shared/typography/mobile_c",
+    "body_px": 14,
+    "editable_input_px": 16,
+    "minimum_visible_text_px": 12,
+    "text_scaling_required": true
+  },
+  "radius": {
+    "ordinary_control_px": 4,
+    "module_px": 6,
+    "floating_feedback_px": 8,
+    "overlay_px": 10,
+    "pill_px": 999,
+    "source": "./design-system-contract.json#/platforms/mobile/radius_roles"
+  },
+  "overlays": {
+    "dialog": "critical-decision-or-concise-confirmation",
+    "popup": "bottom-content-filter-or-lightweight-task",
+    "action_sheet": "short-action-set",
+    "picker": "structured-selection",
+    "calendar_picker": "date-or-range-selection",
+    "toast": "brief-nonblocking-result",
+    "universal": [
+      "single-scrollable-body",
+      "stable-actions",
+      "initial-focus",
+      "back-or-escape-route",
+      "return-focus",
+      "background-scroll-lock",
+      "reduced-motion"
+    ]
+  },
+  "responsive": {
+    "required_viewports": [
+      {
+        "width": 375,
+        "height": 812
+      },
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 414,
+        "height": 896
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "orientation": "landscape"
+      }
+    ],
+    "requirements": [
+      "safe-area-clearance",
+      "fixed-bar-content-offset",
+      "focused-control-visible",
+      "no-page-horizontal-scroll",
+      "landscape-readable-and-operable"
+    ]
+  },
+  "accessibility": {
+    "text_contrast_min": 4.5,
+    "meaningful_non_text_contrast_min": 3,
+    "focus_visible_required": true,
+    "color_only_forbidden": true,
+    "reduced_motion_required": true,
+    "icon_context_roles": [
+      "decorative",
+      "meaningful",
+      "interactive"
+    ]
+  },
+  "page_composition": {
+    "contract": "./mobile-page-composition-contract.md",
+    "machine_contract": "./mobile-page-composition-contract.json",
+    "starter": "../assets/mobile-c-starter.html",
+    "initializer": "../scripts/init-mobile-prototype.mjs",
+    "audit": "../scripts/audit-mobile-composition.mjs"
+  },
+  "acceptance": [
+    "one-self-contained-html-per-business-page",
+    "one-page-scroll-owner",
+    "stable-navbar-title-center",
+    "real-tab-and-tabbar-switching",
+    "predictable-page-stack",
+    "safe-area-and-fixed-bar-clearance",
+    "zero-console-and-page-errors",
+    "zero-external-network-requests",
+    "mobile-page-composition-contract"
+  ]
+}

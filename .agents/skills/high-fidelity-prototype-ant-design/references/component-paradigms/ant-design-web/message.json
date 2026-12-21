@@ -1,0 +1,345 @@
+{
+  "schema_version": "8.0.0",
+  "id": "ant-design-web.message",
+  "name": "Message 全局提示",
+  "platform": "web",
+  "family": "feedback-overlays",
+  "design_system": "Ant Design Web 6.6.1 + Web D V3",
+  "version": "6.6.1",
+  "preview": "./message.html",
+  "presentation_archetype": "feedback-state-board",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "info",
+    "success",
+    "warning",
+    "error",
+    "loading",
+    "custom-icon",
+    "duration",
+    "persistent",
+    "key-update",
+    "manual-close",
+    "destroy",
+    "max-count",
+    "stack",
+    "pause-on-hover",
+    "rtl",
+    "context-holder",
+    "semantic-dom",
+    "reduced-motion",
+    "long-content"
+  ],
+  "purpose": "在不打断当前任务的前提下，反馈一次操作的即时结果或短时进度。",
+  "selection": {
+    "use_when": [
+      "保存、刷新、复制、提交等操作需要轻量结果反馈",
+      "短任务需要先显示 Loading，再原位更新最终结果",
+      "用户无需阅读长内容，也无需在反馈中作出决定"
+    ],
+    "use_instead": {
+      "Notification": "反馈包含标题、补充说明或稍长停留时间",
+      "Alert": "状态必须持续留在当前内容区域",
+      "Modal_or_Popconfirm": "用户必须确认、选择或处理高风险操作",
+      "Progress": "用户需要持续观察可量化进度"
+    }
+  },
+  "anatomy": {
+    "layer": "固定在视口顶部居中的消息列表层",
+    "notice": "单条白色浮层容器",
+    "icon": "与语义类型一致的 16px 状态图标",
+    "content": "一句可独立理解的结果或进度文案"
+  },
+  "runtime_defaults": {
+    "placement": "top-center",
+    "top_offset_px": 8,
+    "z_index": 160,
+    "z_index_source": "../../design-system-contract.json#/platforms/web/z_index/message",
+    "duration_ms": 2400,
+    "duration_source": "../../design-system-contract.json#/platforms/web/overlays/message/duration_ms",
+    "max_count": 3,
+    "pause_on_hover": true,
+    "stack_default": false,
+    "stack_threshold": 3,
+    "gap_px": 8,
+    "padding_px": "9 12",
+    "radius_px": 10,
+    "font": "14px/22px 400",
+    "motion_ms": {
+      "enter": 180,
+      "update": 180,
+      "exit": 160
+    },
+    "motion_source": "../../design-system-contract.json#/shared/motion"
+  },
+  "types": [
+    {
+      "type": "info",
+      "meaning": "中性信息或操作状态变化",
+      "example": "数据已刷新"
+    },
+    {
+      "type": "success",
+      "meaning": "操作已成功完成",
+      "example": "保存成功"
+    },
+    {
+      "type": "warning",
+      "meaning": "操作可继续，但存在需注意的结果",
+      "example": "部分字段待补充"
+    },
+    {
+      "type": "error",
+      "meaning": "操作失败且可通过下一步恢复",
+      "example": "提交失败，请重试"
+    },
+    {
+      "type": "loading",
+      "meaning": "无法量化的短时处理中状态",
+      "example": "正在同步数据"
+    }
+  ],
+  "behavior": {
+    "open": "新消息从顶部轻微下移并淡入，不移动页面焦点",
+    "close": "V3 默认 2400ms 后自动关闭；pauseOnHover=true，悬停期间暂停剩余倒计时；仅在连续监控等明确场景才改为 false",
+    "queue": "普通模式按创建时间排列；maxCount=3，超过 3 条时先移除最早消息",
+    "stack": {
+      "default": false,
+      "threshold": 3,
+      "collapsed": "启用后，超过 threshold 的消息折叠成堆叠形态，默认突出最新一条；悬停列表时展开全部活动提示，离开后重新折叠。不能用 maxCount 淘汰队列冒充 Stack",
+      "usage": "短时间突发大量结果且用户只需关注最新状态时启用；一般操作反馈保持关闭"
+    },
+    "same_key_update": "相同 key 的消息在原位置更新类型、图标、内容与计时，不新增一条",
+    "loading_to_result": "Loading 使用同 key 更新为 Success、Warning 或 Error",
+    "persistent": "确需持续显示时 duration 为 0；任务结束后必须更新或主动销毁",
+    "destroy": "destroy(key) 只关闭指定消息；destroy() 清空当前实例全部消息；页面切换或任务取消时主动销毁不再有效的消息",
+    "lifecycle": "onClose 在消息关闭后调用；MessageType 同时是可调用的 close 函数和 PromiseLike<boolean>，then 在关闭完成后结算 true，适合串联轻量后续动作，不代替正式任务状态",
+    "custom_icon": "允许以 custom icon 补充明确业务语义，但不得改变 Message 的容器、尺寸和语义色合同",
+    "click": "默认无点击行为；只有无需决策的轻量回调或跳转才允许 onClick，且页面必须保留独立可访问入口"
+  },
+  "interaction_flows": [
+    {
+      "name": "普通操作反馈",
+      "steps": [
+        "用户完成操作",
+        "按结果类型显示 Message",
+        "2400ms 后自动关闭"
+      ]
+    },
+    {
+      "name": "异步任务更新",
+      "steps": [
+        "显示带稳定 key 的 Loading",
+        "任务结束",
+        "使用同 key 原位更新最终状态",
+        "2400ms 后关闭"
+      ]
+    },
+    {
+      "name": "连续反馈",
+      "steps": [
+        "消息连续进入队列",
+        "始终最多显示 3 条",
+        "旧消息优先关闭"
+      ]
+    },
+    {
+      "name": "Stack 突发反馈",
+      "steps": [
+        "显式启用 Stack",
+        "第 4 条超过 threshold=3",
+        "折叠后只显示最新消息",
+        "关闭 Stack 后恢复普通 maxCount 队列"
+      ]
+    }
+  ],
+  "content": {
+    "preferred": "结论优先的单句文案，例如“24 条数据同步完成”",
+    "error": "说明失败结果并给出可执行下一步，例如“提交失败，请重试”",
+    "length": "优先不超过一行；长内容、复杂原因或多项操作转用 Notification 或 Alert",
+    "avoid": [
+      "只写“成功”或“失败”而缺少对象",
+      "使用含糊的系统术语",
+      "在 Message 内放置表单或复杂按钮"
+    ]
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json",
+    "surface_roles": "../../design-system-contract.json#/shared/surfaces",
+    "semantic_colors": "../../design-system-contract.json#/shared/semantic_colors",
+    "semantic_text": "../../design-system-contract.json#/shared/semantic_text_colors",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "radius": "../../design-system-contract.json#/shared/radius",
+    "elevation": "../../design-system-contract.json#/shared/elevation",
+    "motion": "../../design-system-contract.json#/shared/motion",
+    "rules": [
+      "Message 使用纯白浮层、独立语义图标和中性正文，不为不同状态建立不同容器结构。",
+      "页面框架、全局导航、系统页签、模块表面和普通控件不使用大面积渐变；Message 本身不使用装饰渐变。",
+      "全部色值、字体、边界、圆角、阴影、层级和动效都从唯一 Web D V3 合同读取。"
+    ]
+  },
+  "official_contract": {
+    "version_checked": "6.6.1",
+    "preferred_instance": "需要继承 Context 时优先使用 App 提供的 message 实例或 message.useMessage，并把 contextHolder 放在需要读取的上下文内部。静态方法仍可用，但无法自动继承动态 Context。",
+    "default_values": {
+      "official_duration_seconds": 3,
+      "official_top_offset_px": 8,
+      "official_pause_on_hover": true,
+      "official_stack": false,
+      "application_override": "生成原型统一采用V3 duration=2400ms；不得在3s与2.4s之间随机选择。"
+    },
+    "types": [
+      "info",
+      "success",
+      "error",
+      "warning",
+      "loading"
+    ],
+    "config": [
+      "top",
+      "duration",
+      "prefixCls",
+      "getContainer",
+      "transitionName",
+      "maxCount",
+      "rtl",
+      "stack (threshold)",
+      "pauseOnHover",
+      "classNames",
+      "styles"
+    ],
+    "args_props": [
+      "content",
+      "duration",
+      "type",
+      "onClose",
+      "icon",
+      "key",
+      "style",
+      "className",
+      "classNames",
+      "styles",
+      "onClick",
+      "pauseOnHover"
+    ],
+    "global_config": [
+      "duration",
+      "getContainer",
+      "maxCount",
+      "prefixCls",
+      "rtl",
+      "stack",
+      "top"
+    ],
+    "methods": [
+      "open",
+      "info",
+      "success",
+      "error",
+      "warning",
+      "loading",
+      "destroy(key)",
+      "destroy()",
+      "config",
+      "useMessage",
+      "MessageType: callable close + PromiseLike<boolean>"
+    ],
+    "private_not_current_api": [
+      "_InternalPanelDoNotUseOrYouWillBeFired",
+      "_InternalListDoNotUseOrYouWillBeFired",
+      "actWrapper",
+      "actDestroy"
+    ],
+    "semantic_dom": [
+      "root",
+      "wrapper",
+      "icon",
+      "title",
+      "list",
+      "listContent"
+    ]
+  },
+  "accessibility": {
+    "runtime_role": "Warning、Error 使用 alert；Info、Success、Loading 使用 status；每条均 aria-atomic=true。",
+    "static_specimens": "静态范式样例使用 aria-hidden，避免打开页面时被逐条朗读",
+    "focus": "Message 出现和关闭均不抢占焦点",
+    "semantics": "状态同时使用图标、颜色和明确文案，不只依靠颜色",
+    "motion": "prefers-reduced-motion 下取消可感知位移动画",
+    "semantic_dom": {
+      "list": "全局消息列表层",
+      "listContent": "列表内容容器",
+      "root": "单条消息根节点",
+      "wrapper": "图标与文案包装层",
+      "icon": "状态图标",
+      "title": "提示文案"
+    }
+  },
+  "application_rules": [
+    "同一事件只创建一条 Message，异步状态通过同 key 更新",
+    "全局默认顶部居中、2400ms、最多 3 条，业务页面不得随机改动",
+    "Stack 默认关闭；启用时固定 threshold=3，并与普通 maxCount 行为明确区分",
+    "Loading 不得无限遗留；任务结束、取消或页面离开时必须收口",
+    "Message 不承载用户必须执行的操作，也不替代持久错误说明",
+    "静态方法无法获得页面上下文时，使用 App 或 useMessage 提供的上下文实例"
+  ],
+  "avoid": [
+    "把 Message 固定到页面局部或随机改变出现位置",
+    "为错误类型设置另一套容器结构或更长默认时长",
+    "把 Message 做成可聚焦的通知卡片，或在没有独立可访问入口时只依靠 onClick 完成关键操作",
+    "连续操作无限堆叠消息",
+    "使用非官方的聚焦暂停或自动键盘触发行为",
+    "在单个业务页面重新定义颜色、圆角、阴影和层级"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "profile": "web-d",
+    "rule": "Message 全局提示 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 feedback-overlays 组件族规则派生。",
+    "style_id": "web-d",
+    "family": "feedback-overlays",
+    "token_source": "../../design-system-contract.json#/platforms/web",
+    "platform_contract": "../../design-systems/profiles/ant-design.md",
+    "visual_rule": "Message 固定使用V3 duration=2400ms、top 8px、z-index 160、10px 浮层圆角和唯一语义色；不得建立局部色卡、临时时长或第二套浮层层级。"
+  },
+  "preview_contract": {
+    "source_readability": "五类官方状态、自定义图标、RTL、同 key 更新、普通队列、Stack、长文案和持续提示入口直接写在 HTML 中，读取源码即可辨认状态与边界。",
+    "javascript_scope": "仅负责真实打开、关闭、倒计时暂停、同 key 更新、Stack、maxCount 和 destroy 行为。",
+    "forbidden": [
+      "用 JavaScript 拼装全部首屏静态样例",
+      "把 API 表、测试钩子或审查说明放入可见页面",
+      "让 Message 抢占焦点或承载必须执行的操作"
+    ]
+  },
+  "generation_checks": [
+    "V3默认时长是否固定2400ms，top 8px、z-index 160、maxCount 3 与 Stack threshold 3 是否一致。",
+    "Info、Success、Warning、Error、Loading、自定义图标和RTL的结构与语义是否准确且正文保持中性。",
+    "相同 key 是否原位更新并重置计时，旧计时器是否已取消。",
+    "持续 Loading 是否在完成、取消或页面离开时更新或销毁。",
+    "Message 是否不抢焦点，Warning/Error 与其余状态是否采用正确 live role。",
+    "长内容是否换行且不产生页面横向滚动，Message 是否未承载复杂按钮。",
+    "HTML 和 JSON 中全部 Hex、字号、边框、圆角、阴影、层级、状态与动效是否能反向解析到唯一 Design System 或本组件明确合同。"
+  ],
+  "anti_patterns": [
+    "为业务页面另建一套 Message 色卡、圆角、阴影、层级或时长。",
+    "用自动消失的 Message 承载表单错误、必须处理的异常或关键操作。",
+    "相同任务不断新增提示，而不是通过稳定 key 更新。",
+    "持续提示没有完成、取消、销毁或页面离开收口。",
+    "在需要 Context 的场景忽略静态方法限制，不使用 App 实例或 useMessage/contextHolder。",
+    "错误类型使用同一种警告色，或只依靠颜色传达状态。"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "窄容器验证长文案换行和固定顶部层不产生页面横向滚动",
+      "Stack、maxCount与同key更新只验证组件队列，不承担完整系统页面职责"
+    ],
+    "browser": [
+      "Message出现与关闭不改变触发按钮焦点",
+      "同key更新保持同一DOM根并刷新role与2400ms计时",
+      "pauseOnHover暂停并恢复剩余时间",
+      "MessageType可调用关闭且then在关闭后结算true",
+      "reduced-motion下取消位移、缩放与旋转动画"
+    ]
+  }
+}

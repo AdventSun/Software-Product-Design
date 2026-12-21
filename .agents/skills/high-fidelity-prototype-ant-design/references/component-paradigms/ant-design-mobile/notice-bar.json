@@ -1,0 +1,326 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.notice-bar",
+  "canonical_id": "notice-bar",
+  "name": "NoticeBar 通告栏",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./notice-bar.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "info",
+    "success",
+    "alert",
+    "error",
+    "scrolling",
+    "wrapped",
+    "closed"
+  ],
+  "purpose": "在当前页面内持续展示醒目信息、公告或风险，并可滚动、换行、关闭或附加操作。",
+  "choose_when": [
+    "消息需要持续可见但不阻塞用户。",
+    "页面内公告、维护、风险和状态变化。"
+  ],
+  "avoid_when": [
+    "短结果用Toast。",
+    "关键决策用Dialog。",
+    "字段错误就近展示。"
+  ],
+  "ownership": {
+    "bar": "负责语义面、图标、内容、滚动/换行、extra、close和形状边框。",
+    "host": "公告来源、操作逻辑和关闭后的恢复入口。"
+  },
+  "anatomy": {
+    "root": "通告栏。",
+    "icon": "左侧语义图标。",
+    "viewport": "单行滚动窗口。",
+    "content": "内容文本。",
+    "extra": "可选操作。",
+    "close_control": "可选关闭按钮。"
+  },
+  "props": {
+    "color": {
+      "type": "default | alert | error | info | success",
+      "default": "default"
+    },
+    "content": {
+      "type": "ReactNode",
+      "default": null
+    },
+    "delay": {
+      "type": "number",
+      "default": 2000
+    },
+    "speed": {
+      "type": "number",
+      "default": 50
+    },
+    "closeable": {
+      "type": "boolean",
+      "default": false
+    },
+    "extra": {
+      "type": "ReactNode",
+      "default": null
+    },
+    "icon": {
+      "type": "ReactNode",
+      "default": "SoundOutline"
+    },
+    "wrap": {
+      "type": "boolean",
+      "default": false
+    },
+    "shape": {
+      "type": "rectangular | neutral | rounded",
+      "default": "rectangular"
+    },
+    "bordered": {
+      "type": "block | boolean",
+      "default": "block"
+    },
+    "onClose": {
+      "type": "()=>void",
+      "default": null
+    },
+    "onClick": {
+      "type": "()=>void",
+      "default": null
+    }
+  },
+  "value_model": {
+    "scroll": "delay后仅在text宽于viewport且wrap=false时开始；按speed计算线性时长，结束后循环。",
+    "wrap": "多行展示时不滚动。",
+    "close": "内部visible=false并onClose。",
+    "semantic": "V3使用浅语义面、边界、图标和中性正文；error不使用大面积实色红。"
+  },
+  "states": {
+    "default": "中性公告。",
+    "info": "信息。",
+    "success": "完成或可用。",
+    "alert": "风险提醒。",
+    "error": "异常且需关注。",
+    "scrolling": "超长单行循环。",
+    "wrapped": "多行自然高度。",
+    "closed": "关闭后移除。"
+  },
+  "interaction": {
+    "close": "关闭按钮停止滚动并移除。",
+    "extra": "额外操作独立可聚焦。",
+    "click": "根onClick只用于明确可操作公告。",
+    "motion": "滚动支持reduced-motion，降级为wrap或静态截断+完整文本。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "默认40px；wrap按内容增高；extra和关闭不压缩到不足44px热区。"
+  },
+  "accessibility": {
+    "status": "根据严重度使用status或alert，文本完整可读。",
+    "close": "44px热区和名称。",
+    "motion": "reduced-motion停止跑马灯并显示完整内容。",
+    "color": "语义色配图标/状态词，不只靠颜色。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "semantic_surfaces": "#/shared/semantic_surfaces",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "radius": {
+      "rectangular": 0,
+      "neutral": 4,
+      "rounded": "pill"
+    },
+    "height_px": 44
+  },
+  "specimen_groups": [
+    {
+      "id": "semantic",
+      "purpose": "default/info/success/alert/error"
+    },
+    {
+      "id": "content",
+      "purpose": "short、scroll、wrap和extra"
+    },
+    {
+      "id": "shape",
+      "purpose": "rectangular、neutral、rounded和border"
+    },
+    {
+      "id": "interaction",
+      "purpose": "关闭、点击、滚动和reduced-motion"
+    }
+  ],
+  "required_variants": [
+    "default",
+    "info",
+    "success",
+    "alert",
+    "error",
+    "rounded"
+  ],
+  "required_states": [
+    "default",
+    "info",
+    "success",
+    "alert",
+    "error",
+    "scrolling",
+    "wrapped",
+    "closed"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "close",
+      "selector": "button[data-interaction=notice-close]",
+      "result": "关闭并onClose"
+    },
+    {
+      "id": "extra",
+      "selector": "button[data-interaction=notice-extra]",
+      "result": "执行额外操作"
+    },
+    {
+      "id": "restart",
+      "selector": "button[data-interaction=notice-restart]",
+      "result": "重启滚动"
+    }
+  ],
+  "boundary_cases": [
+    "短文本不滚动",
+    "wrap不滚动",
+    "delay与speed",
+    "关闭停止动画",
+    "extra与关闭共存",
+    "reduced-motion显示完整内容",
+    "错误不用实色大红"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "semantic",
+      "json_path": "$.props.color",
+      "specimen_id": "semantic",
+      "dom_selector": "[data-variant=default]",
+      "browser_assertion": "五语义面"
+    },
+    {
+      "capability_id": "scroll",
+      "json_path": "$.value_model.scroll",
+      "specimen_id": "scroll",
+      "dom_selector": "[data-state=scrolling]",
+      "browser_assertion": "长文本滚动"
+    },
+    {
+      "capability_id": "wrap",
+      "json_path": "$.props.wrap",
+      "specimen_id": "wrap",
+      "dom_selector": "[data-state=wrapped]",
+      "browser_assertion": "多行"
+    },
+    {
+      "capability_id": "extra",
+      "json_path": "$.props.extra",
+      "specimen_id": "extra",
+      "dom_selector": "button[data-interaction=notice-extra]",
+      "browser_assertion": "操作可达"
+    },
+    {
+      "capability_id": "shape",
+      "json_path": "$.props.shape",
+      "specimen_id": "rounded",
+      "dom_selector": "[data-variant=rounded]",
+      "browser_assertion": "三形状"
+    },
+    {
+      "capability_id": "close",
+      "json_path": "$.interaction.close",
+      "specimen_id": "interactive",
+      "dom_selector": "button[data-interaction=notice-close]",
+      "browser_assertion": "关闭移除"
+    },
+    {
+      "capability_id": "motion",
+      "json_path": "$.interaction.motion",
+      "specimen_id": "motion",
+      "dom_selector": "[data-state=reduced-motion]",
+      "browser_assertion": "reduced-motion降级"
+    },
+    {
+      "capability_id": "closed",
+      "json_path": "$.states.closed",
+      "specimen_id": "interactive",
+      "dom_selector": "button[data-interaction=notice-close]",
+      "browser_assertion": "关闭后NoticeBar隐藏并反馈",
+      "verified": true
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=notice-bar]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=notice-root]",
+      "[data-component-anatomy=icon]",
+      "[data-component-anatomy=viewport]",
+      "[data-component-anatomy=content]",
+      "[data-component-anatomy=extra]",
+      "button[data-component-anatomy=close-control]"
+    ],
+    "state_selectors": [
+      "[data-state=default]",
+      "[data-state=info]",
+      "[data-state=success]",
+      "[data-state=alert]",
+      "[data-state=error]",
+      "[data-state=scrolling]",
+      "[data-state=wrapped]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=notice-close]",
+      "button[data-interaction=notice-extra]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.notice-action"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".notice",
+        "foreground": "#2B3447",
+        "background": "#FFFFFF",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 5
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.notice-bar"
+  ],
+  "audit_components": [
+    "notice-bar"
+  ],
+  "acceptance": [
+    "五语义、滚动、wrap、extra、关闭、形状和边界均有实物。",
+    "V3浅语义面且不只靠颜色。",
+    "reduced-motion不滚动并保留全文。",
+    "横竖屏无溢出或外部请求。"
+  ]
+}

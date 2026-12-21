@@ -1,0 +1,457 @@
+{
+  "availability.html": {
+    "sourceHash": "57d666e6363f71566da3a2a7f2b2a5a4105385a4a563f52ea360903aaf0139f4",
+    "pages": [
+      {
+        "id": "page:availability",
+        "key": "availability",
+        "title": "余房查询",
+        "scope": "page:availability",
+        "selector": "[data-page-scope=\"page:availability\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "前台业务",
+        "rootSelector": "[data-page-scope=\"page:availability\"]",
+        "activeSelector": "body[data-page=\"availability\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:availability-account",
+        "title": "切换员工账号",
+        "kind": "modal",
+        "pageId": "page:availability",
+        "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+        "openSelector": "[data-proto-route=\"modal:account\"]"
+      },
+      {
+        "id": "surface:availability-alerts",
+        "title": "当班提醒",
+        "kind": "modal",
+        "pageId": "page:availability",
+        "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+        "openSelector": "[data-proto-route=\"modal:alerts\"]"
+      },
+      {
+        "id": "surface:availability-nights",
+        "title": "逐晚余量与挂牌价",
+        "kind": "modal",
+        "pageId": "page:availability",
+        "rootSelector": "body:has([data-proto-route=\"modal:nights\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:nights\"]",
+        "openSelector": "[data-proto-route=\"modal:nights\"]"
+      },
+      {
+        "id": "surface:availability-calendar-start",
+        "title": "入住日期选择",
+        "kind": "popover",
+        "pageId": "page:availability",
+        "rootSelector": "#calendar",
+        "openSelector": "[data-calendar=\"start\"]"
+      },
+      {
+        "id": "surface:availability-calendar-end",
+        "title": "离店日期选择",
+        "kind": "popover",
+        "pageId": "page:availability",
+        "rootSelector": "#calendar",
+        "openSelector": "[data-calendar=\"end\"]"
+      }
+    ],
+    "platform": "web"
+  },
+  "booking.html": {
+    "sourceHash": "ecdab709802aef922b01db8bbfcf326c0bc1a1ba15f339328766bb754fc115e2",
+    "pages": [
+      {
+        "id": "page:booking",
+        "key": "booking",
+        "title": "新建预订",
+        "scope": "page:booking",
+        "selector": "[data-page-scope=\"page:booking\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "前台业务",
+        "rootSelector": "[data-page-scope=\"page:booking\"]",
+        "activeSelector": "body[data-page=\"booking\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:booking-account",
+        "title": "切换员工账号",
+        "kind": "modal",
+        "pageId": "page:booking",
+        "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+        "openSelector": "[data-proto-route=\"modal:account\"]"
+      },
+      {
+        "id": "surface:booking-alerts",
+        "title": "当班提醒",
+        "kind": "modal",
+        "pageId": "page:booking",
+        "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+        "openSelector": "[data-proto-route=\"modal:alerts\"]"
+      },
+      {
+        "id": "surface:booking-calendar-start",
+        "title": "入住日期选择",
+        "kind": "popover",
+        "pageId": "page:booking",
+        "rootSelector": "#calendar",
+        "openSelector": "[data-calendar=\"start\"]"
+      },
+      {
+        "id": "surface:booking-calendar-end",
+        "title": "离店日期选择",
+        "kind": "popover",
+        "pageId": "page:booking",
+        "rootSelector": "#calendar",
+        "openSelector": "[data-calendar=\"end\"]"
+      },
+      {
+        "id": "surface:booking-confirm-booking",
+        "title": "核对并确认预订",
+        "kind": "modal",
+        "pageId": "page:booking",
+        "rootSelector": "body:has([data-proto-route=\"modal:confirm-booking\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:confirm-booking\"]",
+        "openSelector": "[data-proto-route=\"modal:confirm-booking\"]"
+      }
+    ],
+    "platform": "web"
+  },
+  "index.html": {
+    "sourceHash": "60500edaab96ce139dbe3bcd9ee83a5073c9885827e63775e2a263d89af515d6",
+    "pages": [
+      {
+        "id": "page:index",
+        "key": "index",
+        "title": "前台工作台",
+        "scope": "page:index",
+        "selector": "[data-page-scope=\"page:index\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "前台业务",
+        "rootSelector": "[data-page-scope=\"page:index\"]",
+        "activeSelector": "body[data-page=\"index\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:index-account",
+        "title": "切换员工账号",
+        "kind": "modal",
+        "pageId": "page:index",
+        "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+        "openSelector": "[data-proto-route=\"modal:account\"]"
+      },
+      {
+        "id": "surface:index-alerts",
+        "title": "当班提醒",
+        "kind": "modal",
+        "pageId": "page:index",
+        "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+        "openSelector": "[data-proto-route=\"modal:alerts\"]"
+      }
+    ],
+    "platform": "web"
+  },
+  "order-detail.html": {
+    "sourceHash": "be7dceb505f4512de535793b992fdb84759f4030e2ae4642a6ba49fb232df0e1",
+    "pages": [
+      {
+        "id": "page:order-detail",
+        "key": "order-detail",
+        "title": "订单详情",
+        "scope": "page:order-detail",
+        "selector": "[data-page-scope=\"page:order-detail\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "前台业务",
+        "rootSelector": "[data-page-scope=\"page:order-detail\"]",
+        "activeSelector": "body[data-page=\"order-detail\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:order-detail-account",
+        "title": "切换员工账号",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+        "openSelector": "[data-proto-route=\"modal:account\"]"
+      },
+      {
+        "id": "surface:order-detail-alerts",
+        "title": "当班提醒",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+        "openSelector": "[data-proto-route=\"modal:alerts\"]"
+      },
+      {
+        "id": "surface:order-detail-checkin",
+        "title": "分房并办理入住",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:checkin\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:checkin\"]",
+        "openSelector": "[data-proto-route=\"modal:checkin\"]"
+      },
+      {
+        "id": "surface:order-detail-no-room",
+        "title": "暂无可交付房号",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:no-room\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:no-room\"]",
+        "openSelector": "[data-proto-route=\"modal:no-room\"]"
+      },
+      {
+        "id": "surface:order-detail-checkout",
+        "title": "确认办理退房",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:checkout\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:checkout\"]",
+        "openSelector": "[data-proto-route=\"modal:checkout\"]"
+      },
+      {
+        "id": "surface:order-detail-amend",
+        "title": "改期或调整房型",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:amend\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:amend\"]",
+        "openSelector": "[data-proto-route=\"modal:amend\"]"
+      },
+      {
+        "id": "surface:order-detail-extend",
+        "title": "续住原房",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:extend\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:extend\"]",
+        "openSelector": "[data-proto-route=\"modal:extend\"]"
+      },
+      {
+        "id": "surface:order-detail-cancel",
+        "title": "确认取消预订",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:cancel\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:cancel\"]",
+        "openSelector": "[data-proto-route=\"modal:cancel\"]"
+      },
+      {
+        "id": "surface:order-detail-no-show",
+        "title": "按未到店取消",
+        "kind": "modal",
+        "pageId": "page:order-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:no-show\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:no-show\"]",
+        "openSelector": "[data-proto-route=\"modal:no-show\"]"
+      },
+      {
+        "id": "surface:order-detail-calendar-amend-new-start",
+        "title": "选择新入住日",
+        "kind": "popover",
+        "pageId": "page:order-detail",
+        "parentId": "surface:order-detail-amend",
+        "rootSelector": "#calendar",
+        "openSelector": "#modal[data-proto-scope=\"modal:amend\"] [data-calendar=\"new-start\"]"
+      },
+      {
+        "id": "surface:order-detail-calendar-amend-new-end",
+        "title": "选择新离店日",
+        "kind": "popover",
+        "pageId": "page:order-detail",
+        "parentId": "surface:order-detail-amend",
+        "rootSelector": "#calendar",
+        "openSelector": "#modal[data-proto-scope=\"modal:amend\"] [data-calendar=\"new-end\"]"
+      },
+      {
+        "id": "surface:order-detail-calendar-extend-new-end",
+        "title": "选择新离店日",
+        "kind": "popover",
+        "pageId": "page:order-detail",
+        "parentId": "surface:order-detail-extend",
+        "rootSelector": "#calendar",
+        "openSelector": "#modal[data-proto-scope=\"modal:extend\"] [data-calendar=\"new-end\"]"
+      }
+    ],
+    "platform": "web"
+  },
+  "orders.html": {
+    "sourceHash": "fde8eb01e57cadf91e4ec0e1d27b894b613602b325fd97267a6085829b435fe7",
+    "pages": [
+      {
+        "id": "page:orders",
+        "key": "orders",
+        "title": "全部订单",
+        "scope": "page:orders",
+        "selector": "[data-page-scope=\"page:orders\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "前台业务",
+        "rootSelector": "[data-page-scope=\"page:orders\"]",
+        "activeSelector": "body[data-page=\"orders\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:orders-account",
+        "title": "切换员工账号",
+        "kind": "modal",
+        "pageId": "page:orders",
+        "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+        "openSelector": "[data-proto-route=\"modal:account\"]"
+      },
+      {
+        "id": "surface:orders-alerts",
+        "title": "当班提醒",
+        "kind": "modal",
+        "pageId": "page:orders",
+        "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+        "openSelector": "[data-proto-route=\"modal:alerts\"]"
+      }
+    ],
+    "platform": "web"
+  },
+  "rooms.html": {
+    "sourceHash": "633373f7dc81fb39d0e402d6c60ba1666880a0d7e3f70a80a18b61c86f99e4e3",
+    "pages": [
+      {
+        "id": "page:rooms",
+        "key": "rooms",
+        "title": "实时房态",
+        "scope": "page:rooms",
+        "selector": "[data-page-scope=\"page:rooms\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "客房管理",
+        "rootSelector": "[data-page-scope=\"page:rooms\"]",
+        "activeSelector": "body[data-page=\"rooms\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:rooms-account",
+        "title": "切换员工账号",
+        "kind": "modal",
+        "pageId": "page:rooms",
+        "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+        "openSelector": "[data-proto-route=\"modal:account\"]"
+      },
+      {
+        "id": "surface:rooms-alerts",
+        "title": "当班提醒",
+        "kind": "modal",
+        "pageId": "page:rooms",
+        "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+        "openSelector": "[data-proto-route=\"modal:alerts\"]"
+      },
+      {
+        "id": "surface:rooms-room-free",
+        "title": "空闲客房",
+        "kind": "modal",
+        "pageId": "page:rooms",
+        "rootSelector": "body:has([data-proto-route=\"modal:room-free\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:room-free\"]",
+        "openSelector": "[data-proto-route=\"modal:room-free\"]"
+      },
+      {
+        "id": "surface:rooms-room-inhouse",
+        "title": "在住客房",
+        "kind": "modal",
+        "pageId": "page:rooms",
+        "rootSelector": "body:has([data-proto-route=\"modal:room-inhouse\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:room-inhouse\"]",
+        "openSelector": "[data-proto-route=\"modal:room-inhouse\"]"
+      },
+      {
+        "id": "surface:rooms-room-dirty",
+        "title": "确认整理完成",
+        "kind": "modal",
+        "pageId": "page:rooms",
+        "rootSelector": "body:has([data-proto-route=\"modal:room-dirty\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:room-dirty\"]",
+        "openSelector": "[data-proto-route=\"modal:room-dirty\"]"
+      },
+      {
+        "id": "surface:rooms-room-offline",
+        "title": "已停用客房",
+        "kind": "modal",
+        "pageId": "page:rooms",
+        "rootSelector": "body:has([data-proto-route=\"modal:room-offline\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:room-offline\"]",
+        "openSelector": "[data-proto-route=\"modal:room-offline\"]"
+      }
+    ],
+    "platform": "web"
+  },
+  "settings.html": {
+    "sourceHash": "b8700227776baa9a66af3719c33a73788f6246654e5277e80904a81421e0d2e3",
+    "pages": [
+      {
+        "id": "page:settings",
+        "key": "settings",
+        "title": "客房设置",
+        "scope": "page:settings",
+        "selector": "[data-page-scope=\"page:settings\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "客房管理",
+        "rootSelector": "[data-page-scope=\"page:settings\"]",
+        "activeSelector": "body[data-page=\"settings\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:settings-account",
+        "title": "切换员工账号",
+        "kind": "modal",
+        "pageId": "page:settings",
+        "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+        "openSelector": "[data-proto-route=\"modal:account\"]"
+      },
+      {
+        "id": "surface:settings-alerts",
+        "title": "当班提醒",
+        "kind": "modal",
+        "pageId": "page:settings",
+        "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+        "openSelector": "[data-proto-route=\"modal:alerts\"]"
+      },
+      {
+        "id": "surface:settings-new-type",
+        "title": "新增房型",
+        "kind": "modal",
+        "pageId": "page:settings",
+        "rootSelector": "body:has([data-proto-route=\"modal:new-type\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:new-type\"]",
+        "openSelector": "[data-proto-route=\"modal:new-type\"]"
+      },
+      {
+        "id": "surface:settings-edit-type",
+        "title": "编辑房型与挂牌价",
+        "kind": "modal",
+        "pageId": "page:settings",
+        "rootSelector": "body:has([data-proto-route=\"modal:edit-type\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:edit-type\"]",
+        "openSelector": "[data-proto-route=\"modal:edit-type\"]"
+      },
+      {
+        "id": "surface:settings-new-room",
+        "title": "新增并启用房号",
+        "kind": "modal",
+        "pageId": "page:settings",
+        "rootSelector": "body:has([data-proto-route=\"modal:new-room\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:new-room\"]",
+        "openSelector": "[data-proto-route=\"modal:new-room\"]"
+      },
+      {
+        "id": "surface:settings-disable-room",
+        "title": "确认停用房号",
+        "kind": "modal",
+        "pageId": "page:settings",
+        "rootSelector": "body:has([data-proto-route=\"modal:disable-room\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:disable-room\"]",
+        "openSelector": "[data-proto-route=\"modal:disable-room\"]"
+      },
+      {
+        "id": "surface:settings-enable-room",
+        "title": "确认启用房号",
+        "kind": "modal",
+        "pageId": "page:settings",
+        "rootSelector": "body:has([data-proto-route=\"modal:enable-room\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:enable-room\"]",
+        "openSelector": "[data-proto-route=\"modal:enable-room\"]"
+      }
+    ],
+    "platform": "web"
+  }
+}

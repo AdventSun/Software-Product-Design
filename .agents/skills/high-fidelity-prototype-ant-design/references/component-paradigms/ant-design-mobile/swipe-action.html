@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwipeAction 滑动操作实物范式</title>
+  <style>
+    :root{--canvas:#F6F8FB;--surface:#FFFFFF;--text:#2B3447;--strong:#172033;--secondary:#5F697C;--border:#E3E8EF;--divider:#E9EDF3;--fill:#F2F4F7;--primary:#376FE6;--success:#087F5B;--warning:#A15C00;--danger:#B42318;--scrim:rgba(16,24,40,.42);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--text);font-size:14px;line-height:22px;letter-spacing:0}button{font:inherit}.board{width:min(1120px,100%);margin:0 auto;padding:16px}.board-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}h1{margin:0;color:var(--strong);font-size:18px;line-height:26px}.board-summary,.group-head span,.specimen-caption{color:var(--secondary);font-size:12px;line-height:18px}.board-summary{text-align:right}.group{padding:16px 0;border-bottom:1px solid var(--border)}.group:last-child{border-bottom:0}.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}.group-head h2{margin:0;color:var(--strong);font-size:16px;line-height:24px}.specimen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.specimen{position:relative;min-width:0;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}.specimen-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}.specimen-title{color:var(--strong);font-weight:600}.swipe-root{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:4px;background:var(--surface);touch-action:pan-y}.swipe-track{position:relative;transform:translateX(var(--offset,0));transition:transform 180ms cubic-bezier(.22,1,.36,1)}.swipe-actions{position:absolute;top:0;bottom:0;display:flex;align-items:stretch;padding:4px}.swipe-actions.left{right:100%}.swipe-actions.right{left:100%}.action-button{min-width:72px;min-height:52px;padding:0 16px;border:0;border-radius:0;background:var(--primary);color:var(--surface);font-weight:500;touch-action:manipulation}.action-button.success{background:var(--success)}.action-button.warning{background:var(--warning)}.action-button.danger{background:var(--danger)}.swipe-content{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 12px;background:var(--surface)}.swipe-copy{min-width:0}.swipe-copy strong{display:block;color:var(--strong)}.swipe-copy span{display:block;overflow:hidden;color:var(--secondary);font-size:12px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}.row-more{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:0;background:transparent;color:var(--primary)}.row-more svg{width:20px;height:20px;fill:currentColor}.commands{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.swipe-command{min-width:72px;min-height:44px;padding:0 12px;border:1px solid #C9D2DE;border-radius:4px;background:var(--surface);color:#2F64D8;touch-action:manipulation}.action-button:focus-visible,.swipe-command:focus-visible,.row-more:focus-visible,.dialog-button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;box-shadow:none}.status{min-height:30px;margin-top:8px;padding:4px 8px;border-left:3px solid var(--primary);background:#FCFDFE;color:var(--secondary);font-size:12px;line-height:22px}.confirm-mask{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:12px;background:var(--scrim)}.confirm-dialog{width:min(320px,100%);overflow:hidden;border-radius:10px;background:var(--surface);box-shadow:0 12px 32px rgba(16,24,40,.14)}.confirm-body{padding:16px}.confirm-body strong{display:block;margin-bottom:4px;color:var(--strong)}.confirm-actions{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--divider)}.dialog-button{min-width:72px;min-height:44px;padding:0 12px;border:1px solid #C9D2DE;border-radius:4px;background:var(--surface);color:var(--text)}.dialog-button.danger{border-color:var(--danger);background:var(--danger);color:var(--surface)}[hidden]{display:none!important}
+    @media(max-width:680px){.board{padding:12px}.board-summary{max-width:150px}.specimen-grid{grid-template-columns:1fr}}
+    @media(orientation:landscape) and (max-height:500px){.board{padding:8px 12px}.group{padding:10px 0}.specimen{padding:8px}}
+    @media(prefers-reduced-motion:reduce){.swipe-track{transition:none}}
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="swipe-action">
+    <header class="board-head"><h1>SwipeAction 滑动操作</h1><div class="board-summary">左右揭示 · 吸附归位 · 动作反馈 · 无手势替代</div></header>
+
+    <section class="group" data-specimen-group="side">
+      <div class="group-head"><h2>方向与初始状态</h2><span>动作区不改变列表行宽度</span></div>
+      <div class="specimen-grid">
+        <article class="specimen" data-specimen-id="closed" data-first-view-specimen data-state="closed">
+          <div class="specimen-head"><strong class="specimen-title">关闭</strong><span class="specimen-caption">offset = 0</span></div>
+          <div class="swipe-root" data-swipe data-left-width="72" data-right-width="144" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root">
+            <div class="swipe-track" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"><button class="action-button success" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="置顶">置顶</button></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 A</strong><span>当前操作区保持关闭</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="编辑">编辑</button><button class="action-button danger" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="删除">删除</button></div></div>
+          </div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-left">左侧</button><button class="swipe-command" type="button" data-interaction="swipe-right">右侧</button></div>
+          <div class="status" role="status" aria-live="polite">等待操作</div>
+        </article>
+
+        <article class="specimen" data-specimen-id="left-open" data-first-view-specimen data-state="left_open" data-variant="left-actions">
+          <div class="specimen-head"><strong class="specimen-title">左侧展开</strong><span class="specimen-caption">leftActions</span></div>
+          <div class="swipe-root" data-swipe data-left-width="72" data-state="left_open" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" style="--offset:72px" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"><button class="action-button success" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="置顶">置顶</button></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 B</strong><span>左侧动作完全显示</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-close">归位</button></div><div class="status" role="status">左侧动作已揭示</div>
+        </article>
+
+        <article class="specimen" data-specimen-id="right-open" data-first-view-specimen data-state="right_open" data-variant="right-actions">
+          <div class="specimen-head"><strong class="specimen-title">右侧展开</strong><span class="specimen-caption">rightActions</span></div>
+          <div class="swipe-root" data-swipe data-right-width="144" data-state="right_open" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" style="--offset:-144px" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 C</strong><span>右侧两个动作完全显示</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button warning" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="稍后">稍后</button><button class="action-button danger" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="删除">删除</button></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-close">归位</button></div><div class="status" role="status">右侧动作已揭示</div>
+        </article>
+
+        <article class="specimen" data-specimen-id="both-sides" data-first-view-specimen data-state="closed" data-variant="both-sides">
+          <div class="specimen-head"><strong class="specimen-title">双侧动作</strong><span class="specimen-caption">左右均可揭示</span></div>
+          <div class="swipe-root" data-swipe data-left-width="72" data-right-width="144" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"><button class="action-button success" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="完成">完成</button></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 D</strong><span>保留左右低频操作</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="编辑">编辑</button><button class="action-button danger" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="删除">删除</button></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-left">左侧</button><button class="swipe-command" type="button" data-interaction="swipe-close">归位</button><button class="swipe-command" type="button" data-interaction="swipe-right">右侧</button></div><div class="status" role="status" aria-live="polite">等待操作</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="action">
+      <div class="group-head"><h2>动作结果</h2><span>closeOnAction 决定动作后是否归位</span></div>
+      <div class="specimen-grid">
+        <article class="specimen" data-specimen-id="actioned" data-state="actioned">
+          <div class="specimen-head"><strong class="specimen-title">动作已执行</strong><span class="specimen-caption">默认自动归位</span></div>
+          <div class="swipe-root" data-swipe data-right-width="144" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 E</strong><span>动作结果在原位播报</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="编辑">编辑</button><button class="action-button danger" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="移除">移除</button></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-right">显示动作</button></div><div class="status" role="status" aria-live="polite">已执行：编辑</div>
+        </article>
+        <article class="specimen" data-specimen-id="stay-open" data-state="right_open" data-variant="stay-open" data-close-on-action="false">
+          <div class="specimen-head"><strong class="specimen-title">保持展开</strong><span class="specimen-caption">closeOnAction = false</span></div>
+          <div class="swipe-root" data-swipe data-right-width="72" data-state="right_open" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" style="--offset:-72px" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 F</strong><span>确认后由宿主决定归位</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button warning" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="提醒">提醒</button></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-close">手动归位</button></div><div class="status" role="status" aria-live="polite">动作区保持展开</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="behavior">
+      <div class="group-head"><h2>关闭与拖动</h2><span>内容、外部触摸和松手吸附</span></div>
+      <div class="specimen-grid">
+        <article class="specimen" data-specimen-id="dragging" data-state="dragging">
+          <div class="specimen-head"><strong class="specimen-title">拖动中</strong><span class="specimen-caption">保留纵向滚动</span></div>
+          <div class="swipe-root" data-swipe data-right-width="72" data-state="dragging" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" style="--offset:-36px" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 G</strong><span>轨道实时跟随指针</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="编辑">编辑</button></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-right">完成拖动</button></div><div class="status" role="status">拖动距离：36px</div>
+        </article>
+        <article class="specimen" data-specimen-id="outside-close" data-state="right_open" data-close-outside="true">
+          <div class="specimen-head"><strong class="specimen-title">外部触摸归位</strong><span class="specimen-caption">closeOnTouchOutside</span></div>
+          <div class="swipe-root" data-swipe data-right-width="72" data-state="right_open" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" style="--offset:-72px" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 H</strong><span>点击本卡片外部后归位</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="编辑">编辑</button></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-right">再次展开</button></div><div class="status" role="status" aria-live="polite">等待外部触摸</div>
+        </article>
+        <article class="specimen" data-specimen-id="content-close" data-state="right_open">
+          <div class="specimen-head"><strong class="specimen-title">内容点击归位</strong><span class="specimen-caption">不触发行主动作</span></div>
+          <div class="swipe-root" data-swipe data-right-width="72" data-state="right_open" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" style="--offset:-72px" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><button class="swipe-content" type="button" data-component-anatomy="content"><span class="swipe-copy"><strong>服务记录 I</strong><span>点击当前内容区域归位</span></span></button><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="编辑">编辑</button></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-right">再次展开</button></div><div class="status" role="status" aria-live="polite">内容操作尚未触发</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="boundary">
+      <div class="group-head"><h2>边界与替代入口</h2><span>无动作、可见命令和危险确认</span></div>
+      <div class="specimen-grid">
+        <article class="specimen" data-specimen-id="disabled" data-state="disabled" data-variant="no-actions">
+          <div class="specimen-head"><strong class="specimen-title">无动作</strong><span class="specimen-caption">leftActions/rightActions = []</span></div>
+          <div class="swipe-root" data-swipe data-disabled="true" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>只读记录</strong><span>滑动不会产生位移</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"></div></div></div>
+          <div class="status" role="status">当前行没有上下文操作</div>
+        </article>
+        <article class="specimen" data-specimen-id="alternative" data-state="closed" data-variant="alternative">
+          <div class="specimen-head"><strong class="specimen-title">无手势替代</strong><span class="specimen-caption">可见“更多”按钮</span></div>
+          <div class="swipe-root" data-swipe data-right-width="144" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 J</strong><span>手势与按钮进入同一动作区</span></div><button class="row-more" type="button" aria-label="显示服务记录J的更多操作" data-interaction="swipe-right"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="编辑">编辑</button><button class="action-button danger" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="删除">删除</button></div></div></div>
+          <div class="commands"><button class="swipe-command" type="button" data-interaction="swipe-close">归位</button></div><div class="status" role="status" aria-live="polite">可通过更多按钮揭示动作</div>
+        </article>
+        <article class="specimen" data-specimen-id="danger-confirmation" data-state="right_open" data-variant="danger-confirmation">
+          <div class="specimen-head"><strong class="specimen-title">危险操作确认</strong><span class="specimen-caption">删除不立即执行</span></div>
+          <div class="swipe-root" data-swipe data-right-width="72" data-state="right_open" data-ant-mobile-component="swipe-action button" data-component-anatomy="swipe-root"><div class="swipe-track" style="--offset:-72px" data-component-anatomy="track"><div class="swipe-actions left" data-component-anatomy="left-actions"></div><div class="swipe-content" data-component-anatomy="content"><div class="swipe-copy"><strong>服务记录 K</strong><span>删除前保留明确确认</span></div></div><div class="swipe-actions right" data-component-anatomy="right-actions"><button class="action-button danger" type="button" data-component-anatomy="action" data-interaction="swipe-action" data-action="删除" data-danger-action>删除</button></div></div></div>
+          <div class="status" role="status" aria-live="polite">等待确认</div>
+          <div class="confirm-mask" hidden><div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="swipe-confirm-title" data-ant-mobile-component="dialog" data-component-anatomy="confirmation"><div class="confirm-body"><strong id="swipe-confirm-title">删除这条记录？</strong><span>删除后将从当前列表移除。</span></div><div class="confirm-actions"><button class="dialog-button" type="button" data-confirm-cancel>取消</button><button class="dialog-button danger" type="button" data-confirm-delete>确认删除</button></div></div></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>
+    function setSwipe(root,side){const track=root.querySelector('.swipe-track'),left=Number(root.dataset.leftWidth||0),right=Number(root.dataset.rightWidth||0),offset=side==='left'?left:side==='right'?-right:0;track.style.setProperty('--offset',offset+'px');root.dataset.state=side==='left'?'left_open':side==='right'?'right_open':'closed';const status=root.closest('.specimen').querySelector('.status');if(status)status.textContent=side?'已显示'+(side==='left'?'左':'右')+'侧操作':'已归位'}
+    function closeSwipe(root){setSwipe(root,null)}
+    document.querySelectorAll('[data-swipe]').forEach(root=>{
+      const specimen=root.closest('.specimen'),track=root.querySelector('.swipe-track'),content=root.querySelector('.swipe-content');let startX=0,current=0,dragging=false
+      specimen.querySelectorAll('[data-interaction="swipe-left"]').forEach(button=>button.addEventListener('click',()=>setSwipe(root,'left')))
+      specimen.querySelectorAll('[data-interaction="swipe-right"]').forEach(button=>button.addEventListener('click',()=>setSwipe(root,'right')))
+      specimen.querySelectorAll('[data-interaction="swipe-close"]').forEach(button=>button.addEventListener('click',()=>closeSwipe(root)))
+      specimen.querySelectorAll('[data-interaction="swipe-action"]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();if(button.hasAttribute('data-danger-action')){specimen.querySelector('.confirm-mask').hidden=false;specimen.querySelector('[data-confirm-cancel]').focus();return}specimen.dataset.state='actioned';specimen.querySelector('.status').textContent='已执行：'+button.dataset.action;if(specimen.dataset.closeOnAction!=='false')closeSwipe(root)}))
+      content?.addEventListener('click',event=>{if(root.dataset.state==='left_open'||root.dataset.state==='right_open'){event.preventDefault();event.stopPropagation();closeSwipe(root)}})
+      content?.addEventListener('pointerdown',event=>{if(root.dataset.disabled==='true')return;startX=event.clientX;current=Number.parseFloat(getComputedStyle(track).transform.split(',')[4])||0;dragging=true;content.setPointerCapture?.(event.pointerId)})
+      content?.addEventListener('pointermove',event=>{if(!dragging)return;const left=Number(root.dataset.leftWidth||0),right=Number(root.dataset.rightWidth||0),offset=Math.max(-right,Math.min(left,current+event.clientX-startX));track.style.setProperty('--offset',offset+'px');root.dataset.state='dragging'})
+      content?.addEventListener('pointerup',event=>{if(!dragging)return;dragging=false;const delta=event.clientX-startX;if(delta>32&&Number(root.dataset.leftWidth||0))setSwipe(root,'left');else if(delta<-32&&Number(root.dataset.rightWidth||0))setSwipe(root,'right');else closeSwipe(root)})
+    })
+    document.addEventListener('pointerdown',event=>document.querySelectorAll('[data-close-outside="true"] [data-swipe][data-state="right_open"],[data-close-outside="true"] [data-swipe][data-state="left_open"]').forEach(root=>{if(!root.closest('.specimen').contains(event.target))closeSwipe(root)}))
+    const danger=document.querySelector('[data-specimen-id="danger-confirmation"]')
+    danger.querySelector('[data-confirm-cancel]').addEventListener('click',()=>{danger.querySelector('.confirm-mask').hidden=true;danger.querySelector('[data-danger-action]').focus()})
+    danger.querySelector('[data-confirm-delete]').addEventListener('click',()=>{danger.querySelector('.confirm-mask').hidden=true;danger.querySelector('.status').textContent='记录已删除';danger.dataset.state='actioned';closeSwipe(danger.querySelector('[data-swipe]'))})
+  </script>
+</body>
+</html>

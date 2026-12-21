@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "633373f7dc81fb39d0e402d6c60ba1666880a0d7e3f70a80a18b61c86f99e4e3",
+  "source": "agent",
+  "createdAt": "2026-12-09T06:32:46.735Z",
+  "pages": [
+    {
+      "id": "page:rooms",
+      "key": "rooms",
+      "title": "实时房态",
+      "scope": "page:rooms",
+      "selector": "[data-page-scope=\"page:rooms\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "客房管理",
+      "rootSelector": "[data-page-scope=\"page:rooms\"]",
+      "activeSelector": "body[data-page=\"rooms\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:rooms-account",
+      "title": "切换员工账号",
+      "kind": "modal",
+      "pageId": "page:rooms",
+      "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+      "openSelector": "[data-proto-route=\"modal:account\"]"
+    },
+    {
+      "id": "surface:rooms-alerts",
+      "title": "当班提醒",
+      "kind": "modal",
+      "pageId": "page:rooms",
+      "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+      "openSelector": "[data-proto-route=\"modal:alerts\"]"
+    },
+    {
+      "id": "surface:rooms-room-free",
+      "title": "空闲客房",
+      "kind": "modal",
+      "pageId": "page:rooms",
+      "rootSelector": "body:has([data-proto-route=\"modal:room-free\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:room-free\"]",
+      "openSelector": "[data-proto-route=\"modal:room-free\"]"
+    },
+    {
+      "id": "surface:rooms-room-inhouse",
+      "title": "在住客房",
+      "kind": "modal",
+      "pageId": "page:rooms",
+      "rootSelector": "body:has([data-proto-route=\"modal:room-inhouse\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:room-inhouse\"]",
+      "openSelector": "[data-proto-route=\"modal:room-inhouse\"]"
+    },
+    {
+      "id": "surface:rooms-room-dirty",
+      "title": "确认整理完成",
+      "kind": "modal",
+      "pageId": "page:rooms",
+      "rootSelector": "body:has([data-proto-route=\"modal:room-dirty\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:room-dirty\"]",
+      "openSelector": "[data-proto-route=\"modal:room-dirty\"]"
+    },
+    {
+      "id": "surface:rooms-room-offline",
+      "title": "已停用客房",
+      "kind": "modal",
+      "pageId": "page:rooms",
+      "rootSelector": "body:has([data-proto-route=\"modal:room-offline\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:room-offline\"]",
+      "openSelector": "[data-proto-route=\"modal:room-offline\"]"
+    }
+  ]
+}

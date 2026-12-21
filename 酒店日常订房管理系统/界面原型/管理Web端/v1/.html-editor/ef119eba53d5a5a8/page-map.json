@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "60500edaab96ce139dbe3bcd9ee83a5073c9885827e63775e2a263d89af515d6",
+  "source": "agent",
+  "createdAt": "2026-12-09T06:32:45.066Z",
+  "pages": [
+    {
+      "id": "page:index",
+      "key": "index",
+      "title": "前台工作台",
+      "scope": "page:index",
+      "selector": "[data-page-scope=\"page:index\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "前台业务",
+      "rootSelector": "[data-page-scope=\"page:index\"]",
+      "activeSelector": "body[data-page=\"index\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:index-account",
+      "title": "切换员工账号",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+      "openSelector": "[data-proto-route=\"modal:account\"]"
+    },
+    {
+      "id": "surface:index-alerts",
+      "title": "当班提醒",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+      "openSelector": "[data-proto-route=\"modal:alerts\"]"
+    }
+  ]
+}

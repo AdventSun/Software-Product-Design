@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Segmented 分段选择器 - Ant Design Web</title>
+  <style>
+    :root{--action-default:#376FE6;--action-hover:#2F64D8;--action-pressed:#2859C5;--action-text:#FFFFFF;--text:#2B3447;--text-strong:#172033;--muted:#5F697C;--subtle:#667085;--border:#E3E8EF;--line:#E9EDF3;--control-border:#C9D2DE;--control-hover:#AAB5C4;--canvas:#F6F8FB;--canvas-quiet:#F9FAFC;--surface:#FFFFFF;--fill:#F2F5F9;--selected:#FFFFFF;--hover:#F9FAFC;--active:#F2F5F9;--disabled:#F2F4F7;--disabled-text:#9AA7B8;--success:#12A06A;--warning:#F2A51A;--danger:#F04455;--focus:#376FE6;--focus-ring:rgba(55,111,230,0.14);--data-blue:#4F7DF3;--data-teal:#168E84;--data-orange:#D97706;--radius:4px;--module-radius:6px}
+    *{box-sizing:border-box}
+    html{background:var(--canvas)}
+    body{margin:0;background:var(--canvas);color:var(--text);font:14px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+    button,input{font:inherit;letter-spacing:0}
+    button{color:inherit}
+    .page{width:min(1360px,calc(100% - 48px));margin:0 auto;padding:24px 0 40px}
+    .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:16px}
+    h1{margin:0;font-size:18px;line-height:26px;font-weight:600}
+    .lead{margin:4px 0 0;color:var(--muted)}
+    .meta{white-space:nowrap;color:var(--muted);font-size:12px;line-height:20px;padding-top:4px}
+    .module{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--module-radius);overflow:visible}
+    .module-head{min-height:44px;padding:10px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .module-title{margin:0;font-size:16px;line-height:24px;font-weight:600}
+    .module-note{color:var(--subtle);font-size:12px;line-height:18px;text-align:right}
+    .module-body{padding:16px}
+    .demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .demo-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .demo{min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:var(--surface)}
+    .demo-title{margin:0 0 3px;font-size:14px;line-height:22px;font-weight:600}
+    .demo-desc{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:18px}
+    .demo-line{display:flex;align-items:center;gap:12px;min-height:30px;flex-wrap:wrap}
+    .demo-line+.demo-line{margin-top:10px}
+    .line-label{width:66px;flex:0 0 auto;color:var(--muted);font-size:12px}
+    .segmented{--seg-h:28px;position:relative;display:inline-flex;align-items:stretch;gap:0;min-width:0;padding:2px;border-radius:var(--radius);background:var(--fill);vertical-align:middle;isolation:isolate;max-width:100%}
+    .segmented.is-large{--seg-h:36px}
+    .segmented.is-small{--seg-h:20px}
+    .segmented.is-round,.segmented.is-round .seg-label,.segmented.is-round .seg-thumb{border-radius:999px}
+    .segmented.is-block{display:flex;width:100%}
+    .segmented.is-block .seg-option{flex:1 1 0;min-width:0}
+    .segmented.is-vertical{display:inline-flex;flex-direction:column;align-items:stretch}
+    .segmented.is-rtl{direction:rtl}
+    .segmented.is-empty{opacity:.7;cursor:not-allowed}
+    .segmented.is-disabled{cursor:not-allowed}
+    .seg-option{position:relative;display:block;min-width:0;height:var(--seg-h);color:var(--muted);cursor:pointer;z-index:1;flex:0 1 auto}
+    .seg-label{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:4px;height:100%;min-width:48px;padding:0 12px;border-radius:calc(var(--radius) - 1px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s,background .18s,box-shadow .18s}
+    .is-large .seg-label{min-width:56px;padding-inline:16px;font-size:14px}
+    .is-small .seg-label{min-width:40px;padding-inline:8px;font-size:14px}
+    .seg-option:hover:not(.is-disabled) .seg-label{color:var(--text-strong);background:var(--hover)}
+    .seg-option:active:not(.is-disabled) .seg-label{background:var(--active)}
+    .seg-option.is-selected .seg-label{color:var(--text-strong);background:var(--selected);box-shadow:0 1px 3px #D9E0E9}
+    .seg-option.is-disabled{color:var(--disabled-text);cursor:not-allowed}
+    .seg-input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+    .seg-input:focus-visible+.seg-label{outline:2px solid var(--focus);outline-offset:1px}
+    .seg-thumb{position:absolute;z-index:0;border-radius:calc(var(--radius) - 1px);background:var(--selected);box-shadow:0 1px 3px #D9E0E9;pointer-events:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+    .seg-icon{display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;line-height:16px;flex:0 0 auto}.seg-icon svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+    .seg-text{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .seg-custom{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:110px;padding:5px 0;line-height:18px}
+    .seg-custom small{color:var(--muted);font-size:12px;line-height:16px}
+    .segmented.is-custom{--seg-h:48px}
+    .tooltip{position:fixed;z-index:130;display:none;max-width:220px;padding:5px 8px;border-radius:10px;background:var(--text-strong);color:var(--action-text);font-size:12px;line-height:18px;pointer-events:none;filter:drop-shadow(0 6px 20px rgba(16, 24, 40, 0.10))}
+    .tooltip.visible{display:block}
+    .content-panel{margin-top:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--canvas-quiet);padding:14px 16px}
+    .content-title{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+    .content-title strong{font-weight:600}
+    .content-title span{color:var(--muted);font-size:12px}
+    .metric-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+    .metric{padding:12px 14px;border-right:1px solid var(--line)}
+    .metric:last-child{border-right:0}
+    .metric-label{color:var(--muted);font-size:12px}
+    .metric-value{margin-top:3px;font-size:20px;line-height:28px;font-weight:600}
+    .metric-change{color:var(--success);font-size:12px}
+    .view-preview{margin-top:12px;min-height:132px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:12px}
+    .card-view{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .preview-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+    .preview-card strong,.preview-row strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .preview-card span,.preview-row span{color:var(--muted);font-size:12px}
+    .list-view{display:grid;gap:0}
+    .preview-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 70px;gap:16px;align-items:center;min-height:36px;border-bottom:1px solid var(--line)}
+    .preview-row:last-child{border-bottom:0}
+    .state-grid{display:grid;grid-template-columns:repeat(6,minmax(100px,1fr));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+    .state-item{min-width:0;padding:14px 10px;text-align:center;border-right:1px solid var(--line);background:var(--surface)}
+    .state-item:last-child{border-right:0}
+    .state-name{margin-top:8px;color:var(--muted);font-size:12px}
+    .state-sample{display:inline-flex;min-width:92px;height:30px;padding:2px;border-radius:var(--radius);background:var(--fill)}
+    .state-chip{display:flex;align-items:center;justify-content:center;flex:1;padding:0 10px;border-radius:3px;white-space:nowrap}
+    .state-sample.hover .state-chip{background:var(--hover)}
+    .state-sample.active .state-chip{background:var(--active)}
+    .state-sample.focus .state-chip{background:var(--surface);outline:2px solid var(--focus);outline-offset:1px}
+    .state-sample.selected .state-chip{background:var(--selected);box-shadow:0 1px 3px #D9E0E9}
+    .state-sample.disabled{color:var(--disabled-text);opacity:.7}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;flex-wrap:wrap}
+    .toolbar-left,.toolbar-right{display:flex;align-items:center;gap:10px;min-width:0}
+    .ant-btn{height:32px;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--radius);background:var(--surface);cursor:pointer}
+    .ant-btn:hover{border-color:var(--control-hover);color:var(--action-hover)}
+    .ant-btn.primary{border-color:var(--action-default);background:var(--action-default);color:var(--action-text)}
+    .ant-btn.primary:hover{border-color:var(--action-hover);background:var(--action-hover)}
+    .ant-btn:disabled{color:var(--disabled-text);border-color:var(--border);background:var(--disabled);cursor:not-allowed}
+    .summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+    .summary-item{padding:14px;border-right:1px solid var(--line);background:var(--surface)}
+    .summary-item:last-child{border-right:0}
+    .summary-item span{display:block;color:var(--muted);font-size:12px}
+    .summary-item strong{display:block;margin-top:3px;font-size:20px;line-height:28px}
+    .chart{height:148px;margin-top:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:14px 14px 10px}
+    .chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .chart-head span{color:var(--muted);font-size:12px}
+    .bars{height:94px;display:flex;align-items:flex-end;gap:9px;border-bottom:1px solid var(--line)}
+    .bar{flex:1;min-width:8px;border-radius:2px 2px 0 0;background:var(--data-blue)}
+    .bar:nth-child(3n+2){background:var(--data-teal)}.bar:nth-child(3n){background:var(--data-orange)}
+    .table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+    table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed}
+    th,td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    th{height:36px;background:var(--canvas-quiet);color:var(--subtle);font-weight:600}td{height:40px}
+    tbody tr:last-child td{border-bottom:0}
+    .status{display:inline-flex;align-items:center;gap:6px}
+    .status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--success)}
+    .status.warning:before{background:var(--warning)}
+    .status.danger:before{background:var(--danger)}
+    .link{min-height:24px;display:inline-flex;align-items:center;border:0;background:transparent;color:var(--action-hover);cursor:pointer;padding:0}
+    .empty{display:none;height:108px;align-items:center;justify-content:center;color:var(--muted)}
+    .empty.visible{display:flex}
+    .semantic-note{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--muted);font-size:12px;line-height:18px}
+    .semantic-dot{width:6px;height:6px;border-radius:50%;background:var(--action-default);flex:0 0 auto}
+    .capability-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+    .capability-card{min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--surface)}
+    .capability-card strong{display:block;margin-bottom:6px;font-size:14px;line-height:22px}
+    .capability-card code{font:12px/18px Consolas,"Microsoft YaHei",monospace;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
+    .hidden{display:none!important}
+    @media(max-width:980px){.capability-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:760px){.page{width:min(100% - 24px,1360px);padding-top:16px}.page-head{display:block}.meta{white-space:normal}.demo-grid,.demo-grid.three{grid-template-columns:1fr}.state-grid{grid-template-columns:repeat(2,1fr)}.state-item:nth-child(n){border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.state-item:nth-child(2n){border-right:0}.state-item:nth-last-child(-n+2){border-bottom:0}.metric-row,.card-view,.summary-grid,.capability-grid{grid-template-columns:1fr}.metric,.summary-item:nth-child(n){border-right:0;border-bottom:1px solid var(--line)}.metric:last-child,.summary-item:last-child{border-bottom:0}.preview-row{grid-template-columns:minmax(0,1fr) 72px}.preview-row span:last-child{display:none}.module-head{align-items:flex-start;display:block}.module-note{text-align:left;margin-top:2px}.toolbar{align-items:flex-start}.segmented.is-block{min-width:420px}.block-scroll{overflow-x:auto;padding-bottom:2px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+<main class="page" data-ant-component="Segmented" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="segmented" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+  <header class="page-head">
+    <div><h1>Segmented 分段选择器</h1><p class="lead">在少量互斥选项之间即时切换视图、范围或紧凑模式。</p></div>
+    <div class="meta">Ant Design Web · Web D · 正文 14px · 无渐变</div>
+  </header>
+
+  <section class="module" data-section="basic">
+    <div class="module-head"><h2 class="module-title">基础选择与内容联动</h2><div class="module-note">选择后立即更新关联内容，不需要额外提交</div></div>
+    <div class="module-body demo-grid">
+      <article class="demo">
+        <h3 class="demo-title">统计周期</h3><p class="demo-desc">默认选中首项；选项控制同一组指标的统计口径。</p>
+        <div class="segmented" data-ant-component="Segmented" data-segmented="period" data-default-value="day" role="radiogroup" aria-label="统计周期" aria-orientation="horizontal">
+          <label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="period" value="day" checked><span class="seg-label" data-radio-visual>日</span></label>
+          <label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="period" value="week"><span class="seg-label" data-radio-visual>周</span></label>
+          <label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="period" value="month"><span class="seg-label" data-radio-visual>月</span></label>
+          <label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="period" value="quarter"><span class="seg-label" data-radio-visual>季度</span></label>
+        </div>
+        <div class="content-panel" data-period-panel>
+          <div class="content-title"><strong data-period-title>今日概览</strong><span data-period-note>截至 10:30</span></div>
+          <div class="metric-row">
+            <div class="metric"><div class="metric-label">访问用户</div><div class="metric-value" data-period-visits>2,486</div><div class="metric-change">+12.4%</div></div>
+            <div class="metric"><div class="metric-label">有效转化</div><div class="metric-value" data-period-orders>428</div><div class="metric-change">+8.1%</div></div>
+            <div class="metric"><div class="metric-label">完成率</div><div class="metric-value" data-period-rate>91.2%</div><div class="metric-change">+3.1%</div></div>
+          </div>
+        </div>
+      </article>
+      <article class="demo">
+        <h3 class="demo-title">视图模式</h3><p class="demo-desc">图标与文字共同说明选项，切换后内容结构同步变化。</p>
+        <div class="segmented" data-ant-component="Segmented" data-segmented="view" role="radiogroup" aria-label="内容视图" aria-orientation="horizontal">
+          <label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="view" value="card" checked><span class="seg-label" data-radio-visual><span class="seg-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8"/><rect x="9" y="9" width="4.5" height="4.5" rx=".8"/></svg></span><span class="seg-text">卡片</span></span></label>
+          <label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="view" value="list"><span class="seg-label" data-radio-visual><span class="seg-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4h2M7 4h6M3 8h2M7 8h6M3 12h2M7 12h6"/></svg></span><span class="seg-text">列表</span></span></label>
+        </div>
+        <div class="view-preview card-view" data-view-panel>
+          <div class="preview-card"><strong>经营分析</strong><span>8 个数据模块</span></div>
+          <div class="preview-card"><strong>客户服务</strong><span>12 项待跟进</span></div>
+          <div class="preview-card"><strong>供应协同</strong><span>5 个进行中任务</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="module" data-section="specifications">
+    <div class="module-head"><h2 class="module-title">尺寸、形态与布局</h2><div class="module-note">大号 40px · 标准 32px · 小号 24px；默认圆角 4px</div></div>
+    <div class="module-body demo-grid three">
+      <article class="demo" data-demo="sizes">
+        <h3 class="demo-title">三种尺寸</h3><p class="demo-desc">大号用于宽松区域，标准用于常规页面，小号用于紧凑工具栏。</p>
+        <div class="demo-line"><span class="line-label">Large</span><div class="segmented is-large" data-ant-component="Segmented" data-segmented="size-large" role="radiogroup" aria-label="大号密度"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="size-large" value="comfortable" checked><span class="seg-label" data-radio-visual>宽松</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="size-large" value="compact"><span class="seg-label" data-radio-visual>紧凑</span></label></div></div>
+        <div class="demo-line"><span class="line-label">Default</span><div class="segmented" data-ant-component="Segmented" data-segmented="size-default" role="radiogroup" aria-label="标准密度"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="size-default" value="comfortable" checked><span class="seg-label" data-radio-visual>宽松</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="size-default" value="compact"><span class="seg-label" data-radio-visual>紧凑</span></label></div></div>
+        <div class="demo-line"><span class="line-label">Small</span><div class="segmented is-small" data-ant-component="Segmented" data-segmented="size-small" role="radiogroup" aria-label="小号密度"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="size-small" value="comfortable" checked><span class="seg-label" data-radio-visual>宽松</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="size-small" value="compact"><span class="seg-label" data-radio-visual>紧凑</span></label></div></div>
+      </article>
+      <article class="demo">
+        <h3 class="demo-title">默认与圆形</h3><p class="demo-desc">业务系统默认使用 4px 圆角；圆形仅用于短标签和轻量切换。</p>
+        <div class="demo-line"><span class="line-label">Default</span><div class="segmented" data-ant-component="Segmented" data-segmented="shape-default" role="radiogroup" aria-label="默认形态"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="shape-default" value="online" checked><span class="seg-label" data-radio-visual>在线</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="shape-default" value="offline"><span class="seg-label" data-radio-visual>离线</span></label></div></div>
+        <div class="demo-line"><span class="line-label">Round</span><div class="segmented is-round" data-ant-component="Segmented" data-segmented="shape-round" role="radiogroup" aria-label="圆形形态"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="shape-round" value="daily" checked><span class="seg-label" data-radio-visual>日</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="shape-round" value="weekly"><span class="seg-label" data-radio-visual>周</span></label></div></div>
+      </article>
+      <article class="demo">
+        <h3 class="demo-title">铺满与垂直</h3><p class="demo-desc">铺满时等分容器；垂直排列适合窄侧栏中的少量模式选择。</p>
+        <div class="block-scroll"><div class="segmented is-block" data-ant-component="Segmented" data-segmented="block" role="radiogroup" aria-label="铺满时间范围"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="block" value="7" checked><span class="seg-label" data-radio-visual>近 7 天</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="block" value="30"><span class="seg-label" data-radio-visual>近 30 天</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="block" value="90"><span class="seg-label" data-radio-visual>近 90 天</span></label></div></div>
+        <div class="demo-line" style="margin-top:12px"><span class="line-label">Vertical</span><div class="segmented is-vertical" data-ant-component="Segmented" data-segmented="vertical" data-orientation="vertical" data-vertical="true" role="radiogroup" aria-label="侧栏视图" aria-orientation="vertical"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="vertical" value="overview" checked><span class="seg-label" data-radio-visual><span class="seg-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8"/><rect x="9" y="9" width="4.5" height="4.5" rx=".8"/></svg></span><span class="seg-text">概览</span></span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="vertical" value="detail"><span class="seg-label" data-radio-visual><span class="seg-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4h2M7 4h6M3 8h2M7 8h6M3 12h2M7 12h6"/></svg></span><span class="seg-text">明细</span></span></label></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="module" data-section="states">
+    <div class="module-head"><h2 class="module-title">状态与禁用</h2><div class="module-note">选中态不使用大面积主色；键盘焦点必须清晰可见</div></div>
+    <div class="module-body">
+      <div class="state-grid" data-state-grid>
+        <div class="state-item"><span class="state-sample"><span class="state-chip">默认</span></span><div class="state-name">Default</div></div>
+        <div class="state-item"><span class="state-sample hover"><span class="state-chip">悬停</span></span><div class="state-name">Hover</div></div>
+        <div class="state-item"><span class="state-sample active"><span class="state-chip">按下</span></span><div class="state-name">Active</div></div>
+        <div class="state-item"><span class="state-sample focus"><span class="state-chip">聚焦</span></span><div class="state-name">Focus</div></div>
+        <div class="state-item"><span class="state-sample selected"><span class="state-chip">选中</span></span><div class="state-name">Selected</div></div>
+        <div class="state-item"><span class="state-sample disabled"><span class="state-chip">禁用</span></span><div class="state-name">Disabled</div></div>
+      </div>
+      <div class="demo-grid" style="margin-top:12px">
+        <article class="demo"><h3 class="demo-title">单项禁用</h3><p class="demo-desc">方向键循环时跳过不可选项，仍可在其他项之间切换。</p><div class="segmented" data-ant-component="Segmented" data-segmented="partial-disabled" role="radiogroup" aria-label="任务状态"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="partial-disabled" value="all" checked><span class="seg-label" data-radio-visual>全部</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="partial-disabled" value="running"><span class="seg-label" data-radio-visual>进行中</span></label><label class="seg-option is-disabled"><input class="seg-input" data-ant-component="Radio" type="radio" name="partial-disabled" value="paused" disabled><span class="seg-label" data-radio-visual>已暂停</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="partial-disabled" value="done"><span class="seg-label" data-radio-visual>已完成</span></label></div></article>
+        <article class="demo"><h3 class="demo-title">整组禁用</h3><p class="demo-desc">保留当前选择事实，但不响应指针或键盘操作。</p><div class="segmented is-disabled" data-ant-component="Segmented" data-segmented="group-disabled" data-disabled="true" role="radiogroup" aria-label="只读环境"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="group-disabled" value="production" checked disabled><span class="seg-label" data-radio-visual>生产环境</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="group-disabled" value="staging" disabled><span class="seg-label" data-radio-visual>预发布</span></label></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="module" data-section="content">
+    <div class="module-head"><h2 class="module-title">图标与复合标签</h2><div class="module-note">图标仅辅助辨识；复杂标签仍须保持选择目标清楚</div></div>
+    <div class="module-body demo-grid three">
+      <article class="demo"><h3 class="demo-title">图标加文字</h3><p class="demo-desc">适合列表、看板等常用视图，图标和文案共同构成选项。</p><div class="segmented" data-ant-component="Segmented" data-segmented="icon-text" role="radiogroup" aria-label="工作视图"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="icon-text" value="list" checked><span class="seg-label" data-radio-visual><span class="seg-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 4h2M7 4h6M3 8h2M7 8h6M3 12h2M7 12h6"/></svg></span><span class="seg-text">列表</span></span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="icon-text" value="board"><span class="seg-label" data-radio-visual><span class="seg-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="9" y="2.5" width="4.5" height="4.5" rx=".8"/><rect x="2.5" y="9" width="4.5" height="4.5" rx=".8"/><rect x="9" y="9" width="4.5" height="4.5" rx=".8"/></svg></span><span class="seg-text">看板</span></span></label></div></article>
+      <article class="demo"><h3 class="demo-title">纯图标与提示</h3><p class="demo-desc">仅在上下文明确时使用；Hover 与键盘聚焦均显示 Tooltip。</p><div class="segmented is-rtl" data-ant-component="Segmented" data-segmented="icon-only" dir="rtl" role="radiogroup" aria-label="布局方式"><label class="seg-option" data-radio-visual data-tooltip="单列布局"><input class="seg-input" data-ant-component="Radio" type="radio" name="icon-only" value="single" aria-label="单列布局" checked><span class="seg-label" data-radio-visual><span class="seg-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="3" y="2.5" width="10" height="4" rx=".8"/><rect x="3" y="9.5" width="10" height="4" rx=".8"/></svg></span></span></label><label class="seg-option" data-radio-visual data-tooltip="双列布局"><input class="seg-input" data-ant-component="Radio" type="radio" name="icon-only" value="double" aria-label="双列布局"><span class="seg-label" data-radio-visual><span class="seg-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2.5" y="3" width="4.5" height="10" rx=".8"/><rect x="9" y="3" width="4.5" height="10" rx=".8"/></svg></span></span></label></div><div class="semantic-note"><span class="semantic-dot"></span>RTL · Tooltip · aria-label</div></article>
+      <article class="demo"><h3 class="demo-title">双行标签</h3><p class="demo-desc">主标签表达模式，次标签补充范围；不承载长段说明。</p><div class="segmented is-custom" data-ant-component="Segmented" data-segmented="custom" role="radiogroup" aria-label="分析口径"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="custom" value="realtime" checked><span class="seg-label" data-radio-visual><span class="seg-custom"><strong>实时</strong><small>最近 15 分钟</small></span></span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="custom" value="history"><span class="seg-label" data-radio-visual><span class="seg-custom"><strong>历史</strong><small>最近 30 天</small></span></span></label></div></article>
+      <article class="demo"><h3 class="demo-title">动态选项</h3><p class="demo-desc">数据更新后保留当前有效选择，不擅自重置回首项。</p><div class="demo-line"><div class="segmented" data-ant-component="Segmented" data-segmented="dynamic" role="radiogroup" aria-label="报告周期"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="dynamic" value="week" checked><span class="seg-label" data-radio-visual>周报</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="dynamic" value="month"><span class="seg-label" data-radio-visual>月报</span></label></div><button data-ant-component="Button" class="ant-btn" type="button" data-add-option>增加季报</button></div></article>
+      <article class="demo"><h3 class="demo-title">受控同步</h3><p class="demo-desc">同一外部值驱动多个入口，任一入口变化后同步更新。</p><div class="demo-line"><div class="segmented" data-ant-component="Segmented" data-segmented="sync-a" data-sync="scope" data-controlled-value="mine" role="radiogroup" aria-label="主筛选入口"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="sync-a" value="mine" checked><span class="seg-label" data-radio-visual>我的</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="sync-a" value="team"><span class="seg-label" data-radio-visual>团队</span></label></div><div class="segmented is-small" data-ant-component="Segmented" data-segmented="sync-b" data-sync="scope" data-controlled-value="mine" role="radiogroup" aria-label="次筛选入口"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="sync-b" value="mine" checked><span class="seg-label" data-radio-visual>我的</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="sync-b" value="team"><span class="seg-label" data-radio-visual>团队</span></label></div></div></article>
+      <article class="demo"><h3 class="demo-title">使用边界</h3><p class="demo-desc">选项过多、允许多选或需要关闭项时，不使用 Segmented。</p><div class="demo-line"><span class="status">2-5 个短选项</span><span class="status warning">即时切换</span><span class="status danger">不作系统页签</span></div></article>
+      <article class="demo"><h3 class="demo-title">options 类型</h3><p class="demo-desc">原生 radio 可承载字符串、数字和对象选项，值与标签分离。</p><div class="demo-line"><span class="line-label">String</span><div class="segmented" data-ant-component="Segmented" data-segmented="string-options" role="radiogroup" aria-label="字符串选项"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="string-options" value="daily" checked><span class="seg-label" data-radio-visual>日</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="string-options" value="weekly"><span class="seg-label" data-radio-visual>周</span></label></div></div><div class="demo-line"><span class="line-label">Number</span><div class="segmented is-small" data-ant-component="Segmented" data-segmented="number-options" data-option-type="number" role="radiogroup" aria-label="数字选项"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="number-options" data-option-type="number" value="1" checked><span class="seg-label" data-radio-visual>1</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="number-options" data-option-type="number" value="2"><span class="seg-label" data-radio-visual>2</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="number-options" data-option-type="number" value="3"><span class="seg-label" data-radio-visual>3</span></label></div></div></article>
+      <article class="demo"><h3 class="demo-title">对象选项与受控边界</h3><p class="demo-desc">对象的标签和值分离；当前值无匹配项时保持无选中，不擅自回退首项。</p><div class="demo-line"><div class="segmented" data-ant-component="Segmented" data-segmented="object-options" role="radiogroup" aria-label="对象选项"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="object-options" value="growth" checked><span class="seg-label" data-radio-visual>增长</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="object-options" value="stable"><span class="seg-label" data-radio-visual>稳定</span></label></div></div><div class="demo-line"><div class="segmented is-small" data-ant-component="Segmented" data-segmented="invalid-controlled" data-controlled-value="missing" role="radiogroup" aria-label="无效受控值"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="invalid-controlled" value="ready"><span class="seg-label" data-radio-visual>可用</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="invalid-controlled" value="blocked"><span class="seg-label" data-radio-visual>阻塞</span></label></div><button data-ant-component="Button" class="ant-btn" type="button" data-restore-controlled>恢复有效值</button></div><div class="semantic-note"><span class="semantic-dot"></span><span data-controlled-status>当前值未匹配任何选项</span></div></article>
+      <article class="demo"><h3 class="demo-title">方向规则与结构</h3><p class="demo-desc">横向配置优先于兼容的纵向开关；结构分别对应根容器、图标、标签和选项。</p><div class="demo-line"><div class="segmented" data-ant-component="Segmented" data-segmented="orientation-precedence" data-orientation="horizontal" data-vertical="true" role="radiogroup" aria-label="方向优先级"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="orientation-precedence" value="horizontal" checked><span class="seg-label" data-radio-visual>横向优先</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="orientation-precedence" value="vertical"><span class="seg-label" data-radio-visual>选项二</span></label></div></div><div class="semantic-note"><span class="semantic-dot"></span>结构：根容器 · 图标 · 标签 · 选项</div></article>
+    </div>
+  </section>
+
+  <section class="module" data-section="compositions">
+    <div class="module-head"><h2 class="module-title">业务组合</h2><div class="module-note">作为局部视图或筛选控件，不替代页面导航和系统页签</div></div>
+    <div class="module-body">
+      <div class="toolbar">
+        <div class="toolbar-left"><strong>运营概览</strong><div class="segmented" data-ant-component="Segmented" data-segmented="dashboard-range" role="radiogroup" aria-label="看板时间范围"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="dashboard-range" value="7" checked><span class="seg-label" data-radio-visual>近 7 天</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="dashboard-range" value="30"><span class="seg-label" data-radio-visual>近 30 天</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="dashboard-range" value="90"><span class="seg-label" data-radio-visual>近 90 天</span></label></div></div>
+        <div class="toolbar-right"><button data-ant-component="Button" class="ant-btn" type="button">导出</button><button data-ant-component="Button" class="ant-btn primary" type="button">新建任务</button></div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-item"><span>访问用户</span><strong data-dashboard-metric="visits">18,642</strong></div>
+        <div class="summary-item"><span>有效转化</span><strong data-dashboard-metric="orders">3,286</strong></div>
+        <div class="summary-item"><span>完成率</span><strong data-dashboard-metric="rate">92.6%</strong></div>
+        <div class="summary-item"><span>待跟进</span><strong data-dashboard-metric="pending">18</strong></div>
+      </div>
+      <div class="chart"><div class="chart-head"><strong>趋势变化</strong><span data-chart-caption>近 7 天 · 每日</span></div><div class="bars" data-bars aria-hidden="true"><span class="bar" style="height:36%"></span><span class="bar" style="height:52%"></span><span class="bar" style="height:46%"></span><span class="bar" style="height:68%"></span><span class="bar" style="height:61%"></span><span class="bar" style="height:78%"></span><span class="bar" style="height:88%"></span></div></div>
+      <div class="toolbar" style="margin-top:16px">
+        <div class="toolbar-left"><strong>任务列表</strong><div class="segmented is-small" data-ant-component="Segmented" data-segmented="task-filter" role="radiogroup" aria-label="任务筛选"><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="task-filter" value="all" checked><span class="seg-label" data-radio-visual>全部</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="task-filter" value="running"><span class="seg-label" data-radio-visual>进行中</span></label><label class="seg-option" data-radio-visual><input class="seg-input" data-ant-component="Radio" type="radio" name="task-filter" value="risk"><span class="seg-label" data-radio-visual>有风险</span></label></div></div>
+        <div class="toolbar-right"><span data-task-count>共 4 项</span></div>
+      </div>
+      <div class="table-wrap"><table data-ant-component="Table"><colgroup><col style="width:140px"><col><col style="width:130px"><col style="width:130px"><col style="width:90px"></colgroup><thead><tr><th>编号</th><th>事项名称</th><th>负责人</th><th>状态</th><th>操作</th></tr></thead><tbody>
+        <tr data-task-row data-status="running"><td>REC-018</td><td>月度经营分析</td><td>李明</td><td><span class="status">进行中</span></td><td><button data-ant-component="Button" class="link" type="button">查看</button></td></tr>
+        <tr data-task-row data-status="running"><td>REC-012</td><td>客户反馈归档</td><td>王佳</td><td><span class="status">进行中</span></td><td><button data-ant-component="Button" class="link" type="button">查看</button></td></tr>
+        <tr data-task-row data-status="risk"><td>REC-097</td><td>渠道数据复核</td><td>陈卓</td><td><span class="status danger">有风险</span></td><td><button data-ant-component="Button" class="link" type="button">处理</button></td></tr>
+        <tr data-task-row data-status="done"><td>REC-086</td><td>版本材料归档</td><td>赵敏</td><td><span class="status">已完成</span></td><td><button data-ant-component="Button" class="link" type="button">查看</button></td></tr>
+      </tbody></table><div class="empty" data-empty>暂无符合条件的任务</div></div>
+    </div>
+  </section>
+</main>
+<div class="tooltip" data-ant-component="Tooltip" id="segmented-tooltip" role="tooltip" data-tooltip-layer></div>
+<script>
+(function(){
+  'use strict';
+  var reduceMotionQuery=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function options(root){return Array.from(root.querySelectorAll('.seg-option'));}
+  function inputOf(item){return item.querySelector('.seg-input');}
+  function current(root){return root.querySelector('.seg-input:checked');}
+  function valueOf(input){
+    return input.dataset.optionType==='number'?Number(input.value):input.value;
+  }
+  function valueKey(value){return value===null||typeof value==='undefined'?'':typeof value+':'+String(value);}
+  function sameValue(a,b){return valueKey(a)===valueKey(b);}
+  function inputFor(root,value){return options(root).map(inputOf).find(function(input){return sameValue(valueOf(input),value);});}
+  function externalValue(root,raw){return root.dataset.optionType==='number'?Number(raw):raw;}
+  function orientationOf(root){return root.dataset.orientation==='vertical'||root.dataset.orientation==='horizontal'?root.dataset.orientation:root.dataset.vertical==='true'?'vertical':'horizontal';}
+  function syncOrientation(root){
+    var orientation=orientationOf(root);
+    root.setAttribute('aria-orientation',orientation);
+    root.classList.toggle('is-vertical',orientation==='vertical');
+    root.classList.toggle('is-rtl',root.getAttribute('dir')==='rtl'||root.dataset.direction==='rtl');
+  }
+  function animateThumb(root,from,to){
+    if(root._thumbTimer){clearTimeout(root._thumbTimer);root._thumbTimer=null;}
+    var old=root.querySelector('.seg-thumb');if(old)old.remove();
+    if(!from||!to||from===to||reduceMotionQuery.matches)return;
+    var rootBox=root.getBoundingClientRect(),fromBox=from.getBoundingClientRect(),toBox=to.getBoundingClientRect();
+    var thumb=document.createElement('span');thumb.className='seg-thumb';
+    Object.assign(thumb.style,{left:(fromBox.left-rootBox.left)+'px',top:(fromBox.top-rootBox.top)+'px',width:fromBox.width+'px',height:fromBox.height+'px'});
+    root.appendChild(thumb);
+    requestAnimationFrame(function(){if(thumb.isConnected)Object.assign(thumb.style,{left:(toBox.left-rootBox.left)+'px',top:(toBox.top-rootBox.top)+'px',width:toBox.width+'px',height:toBox.height+'px'});});
+    root._thumbTimer=setTimeout(function(){if(thumb.isConnected)thumb.remove();root._thumbTimer=null;},190);
+  }
+  function paint(root,previousValue){
+    var all=options(root),previous=inputFor(root,previousValue),next=current(root);
+    all.forEach(function(item){var input=inputOf(item);item.classList.toggle('is-selected',input.checked);item.classList.toggle('is-disabled',input.disabled);});
+    root.classList.toggle('is-empty',all.length===0||!next);
+    root.dataset.value=next?String(valueOf(next)):'';
+    animateThumb(root,previous,next);
+  }
+  function select(root,value,emit){
+    var target=inputFor(root,value),before=current(root),previous=before?valueOf(before):null;
+    options(root).forEach(function(item){inputOf(item).checked=false;});
+    if(target&&!target.disabled){target.checked=true;}
+    paint(root,previous);
+    if(emit!==false&&target&&!target.disabled)root.dispatchEvent(new CustomEvent('segmentedchange',{bubbles:true,detail:{id:root.dataset.segmented,value:valueOf(target)}}));
+    return !!target&&!target.disabled;
+  }
+  function move(root,input,direction){
+    if(root.dataset.disabled==='true')return;
+    var enabled=options(root).map(inputOf).filter(function(item){return !item.disabled;}),index=enabled.indexOf(input);
+    if(!enabled.length)return;
+    if(index<0)index=direction>0?-1:0;
+    var next=enabled[(index+direction+enabled.length)%enabled.length];
+    next.focus();select(root,valueOf(next),true);
+  }
+  function bindItem(root,item){
+    var input=inputOf(item);if(!input||input.dataset.segmentedBound==='true')return;
+    input.dataset.segmentedBound='true';
+    input.addEventListener('change',function(){if(input.checked){var previous=root.dataset.value?externalValue(root,root.dataset.value):null,requested=valueOf(input),controlled=root.hasAttribute('data-controlled-value');if(controlled)select(root,externalValue(root,root.dataset.controlledValue),false);else paint(root,previous);root.dispatchEvent(new CustomEvent('segmentedchange',{bubbles:true,detail:{id:root.dataset.segmented,value:requested}}));}});
+    input.addEventListener('keydown',function(event){var backward=event.key==='ArrowLeft'||event.key==='ArrowUp',forward=event.key==='ArrowRight'||event.key==='ArrowDown';if(!backward&&!forward)return;event.preventDefault();move(root,input,backward?-1:1);});
+  }
+  function init(root){
+    syncOrientation(root);
+    root.setAttribute('data-ant-semantic','root');options(root).forEach(function(item){item.setAttribute('data-ant-semantic','item');var label=item.querySelector('.seg-label'),icon=item.querySelector('.seg-icon');if(label)label.setAttribute('data-ant-semantic','label');if(icon)icon.setAttribute('data-ant-semantic','icon');bindItem(root,item);});
+    var active=current(root),controlled=root.dataset.controlledValue;
+    if(typeof controlled!=='undefined'){select(root,externalValue(root,controlled),false);}else if(!active){var requested=root.dataset.defaultValue,first=typeof requested!=='undefined'?inputFor(root,externalValue(root,requested)):options(root).map(inputOf).find(function(input){return !input.disabled;});if(first)select(root,valueOf(first),false);else paint(root,null);}else{paint(root,null);}
+    if(!root.segmentedApi)root.segmentedApi={getValue:function(){var activeInput=current(root);return activeInput?valueOf(activeInput):null;},setValue:function(value,emit){if(root.hasAttribute('data-controlled-value'))root.dataset.controlledValue=String(value);return select(root,value,emit);},refresh:function(){init(root);}};
+  }
+  document.querySelectorAll('[data-segmented]').forEach(init);
+  var periodData={day:['今日概览','截至 10:30','2,486','428','91.2%'],week:['本周概览','周一至今日','16,842','2,986','92.4%'],month:['本月概览','本月累计','68,420','12,486','93.1%'],quarter:['季度概览','本季度累计','206,845','38,216','94.0%']};
+  document.querySelector('[data-segmented="period"]').addEventListener('segmentedchange',function(event){var data=periodData[event.detail.value];if(!data)return;document.querySelector('[data-period-title]').textContent=data[0];document.querySelector('[data-period-note]').textContent=data[1];document.querySelector('[data-period-visits]').textContent=data[2];document.querySelector('[data-period-orders]').textContent=data[3];document.querySelector('[data-period-rate]').textContent=data[4];});
+  var viewPanel=document.querySelector('[data-view-panel]');
+  document.querySelector('[data-segmented="view"]').addEventListener('segmentedchange',function(event){if(event.detail.value==='card'){viewPanel.className='view-preview card-view';viewPanel.innerHTML='<div class="preview-card"><strong>经营分析</strong><span>8 个数据模块</span></div><div class="preview-card"><strong>客户服务</strong><span>12 项待跟进</span></div><div class="preview-card"><strong>供应协同</strong><span>5 个进行中任务</span></div>';}else{viewPanel.className='view-preview list-view';viewPanel.innerHTML='<div class="preview-row"><strong>经营分析</strong><span>8 个模块</span><span>已更新</span></div><div class="preview-row"><strong>客户服务</strong><span>12 项</span><span>待跟进</span></div><div class="preview-row"><strong>供应协同</strong><span>5 个任务</span><span>进行中</span></div>';}});
+  var tooltip=document.querySelector('[data-tooltip-layer]');
+  function showTooltip(item){var rect=item.getBoundingClientRect(),input=item.querySelector('input');tooltip.textContent=item.dataset.tooltip;tooltip.classList.add('visible');tooltip.style.left=Math.max(8,rect.left+rect.width/2-tooltip.offsetWidth/2)+'px';tooltip.style.top=(rect.top-tooltip.offsetHeight-7)+'px';if(input)input.setAttribute('aria-describedby',tooltip.id);}
+  function hideTooltip(item){tooltip.classList.remove('visible');var input=item&&item.querySelector('input');if(input)input.removeAttribute('aria-describedby');}
+  document.querySelectorAll('[data-tooltip]').forEach(function(item){item.addEventListener('mouseenter',function(){showTooltip(item);});item.addEventListener('mouseleave',function(){hideTooltip(item);});item.querySelector('input').addEventListener('focus',function(){showTooltip(item);});item.querySelector('input').addEventListener('blur',function(){hideTooltip(item);});});
+  document.querySelector('[data-add-option]').addEventListener('click',function(){var button=this,root=document.querySelector('[data-segmented="dynamic"]');if(root.querySelector('input[value="quarter"]'))return;var item=document.createElement('label');item.className='seg-option';item.setAttribute('data-radio-visual','true');item.innerHTML='<input class="seg-input" data-ant-component="Radio" type="radio" name="dynamic" value="quarter"><span class="seg-label" data-radio-visual="true">季报</span>';root.appendChild(item);init(root);button.disabled=true;button.textContent='已增加季报';});
+  document.querySelectorAll('[data-sync]').forEach(function(root){root.addEventListener('segmentedchange',function(event){document.querySelectorAll('[data-sync="'+root.dataset.sync+'"]').forEach(function(peer){peer.segmentedApi.setValue(event.detail.value,false);});});});
+  var rangeData={7:['18,642','3,286','92.6%','18','近 7 天 · 每日',[36,52,46,68,61,78,88]],30:['76,428','13,642','93.1%','42','近 30 天 · 每 5 日',[48,61,54,72,66,82,76]],90:['228,604','41,286','94.0%','96','近 90 天 · 每 15 日',[42,56,64,58,76,84,91]]};
+  document.querySelector('[data-segmented="dashboard-range"]').addEventListener('segmentedchange',function(event){var data=rangeData[event.detail.value];if(!data)return;var keys=['visits','orders','rate','pending'];keys.forEach(function(key,index){document.querySelector('[data-dashboard-metric="'+key+'"]').textContent=data[index];});document.querySelector('[data-chart-caption]').textContent=data[4];document.querySelectorAll('[data-bars] .bar').forEach(function(bar,index){bar.style.height=data[5][index]+'%';});});
+  document.querySelector('[data-segmented="task-filter"]').addEventListener('segmentedchange',function(event){var visible=0;document.querySelectorAll('[data-task-row]').forEach(function(row){var show=event.detail.value==='all'||row.dataset.status===event.detail.value;row.hidden=!show;if(show)visible++;});document.querySelector('[data-task-count]').textContent='共 '+visible+' 项';document.querySelector('[data-empty]').classList.toggle('visible',visible===0);});
+  document.querySelector('[data-segmented="object-options"]').addEventListener('segmentedchange',function(event){var labels={growth:'增长',stable:'稳定'},value=event.detail.value;document.querySelector('[data-controlled-status]').textContent='已选择：'+labels[value]+'（'+value+'）';});
+  document.querySelector('[data-restore-controlled]').addEventListener('click',function(){var root=document.querySelector('[data-segmented="invalid-controlled"]');root.segmentedApi.setValue('ready',true);document.querySelector('[data-controlled-status]').textContent='已恢复有效选择：可用';});
+})();
+</script>
+</body>
+</html>

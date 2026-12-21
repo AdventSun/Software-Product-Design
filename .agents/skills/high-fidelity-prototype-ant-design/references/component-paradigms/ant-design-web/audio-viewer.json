@@ -1,0 +1,253 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.audio-viewer",
+  "name": "Audio Viewer 音频预览",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "media",
+  "presentation_archetype": "media-gesture-stage",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "idle",
+    "loading",
+    "playing",
+    "paused",
+    "seeking",
+    "ended",
+    "error",
+    "empty",
+    "disabled",
+    "playlist",
+    "single-modal",
+    "playlist-modal",
+    "inline",
+    "volume",
+    "muted",
+    "rate",
+    "download",
+    "upload-valid",
+    "upload-invalid",
+    "focus-trap",
+    "focus-return",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "category": "媒体组合",
+  "preview": "./audio-viewer.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/media",
+    "profile": "web-d",
+    "family": "media",
+    "rule": "Audio Viewer 音频预览 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 media 组件族规则派生。",
+    "component_contracts": [
+      "./button.json",
+      "./slider.json",
+      "./select.json",
+      "./listy.json",
+      "./modal.json",
+      "./tooltip.json",
+      "./message.json",
+      "./empty.json",
+      "./alert.json"
+    ],
+    "native_media": "HTMLAudioElement"
+  },
+  "purpose": "在详情、列表或弹窗中预览一段或多段音频，并让真实媒体状态、当前时间、播放列表和恢复路径始终一致。",
+  "variants": {
+    "playlist": "完整播放器和播放列表并列，适合连续试听多段音频。",
+    "single_modal": "520px Modal 只显示当前音频和播放控制。",
+    "playlist_modal": "760px Modal 显示播放控制和可切换列表。",
+    "inline_compact": "列表行中的单条试听入口，复用全局唯一音频实例，避免多个声音同时播放。"
+  },
+  "anatomy": {
+    "media_engine": "页面只保留一个 HTMLAudioElement，所有视图读取同一播放状态。",
+    "track_header": "音频图标、可省略标题、业务分类和媒体格式。",
+    "timeline": "当前时间、真实 range 进度和总时长。",
+    "transport": "上一段、播放/暂停、下一段。",
+    "secondary_controls": "音量 Slider、倍速 Select 和下载 Button。",
+    "playlist": "Listy 语义列表行包含标题、分类、时长和当前状态；保留原生列表语义，不使用已废弃的 List。",
+    "feedback": "aria-live 状态、错误原因和可执行恢复动作。"
+  },
+  "track_model": {
+    "required": [
+      "id",
+      "title",
+      "source"
+    ],
+    "recommended": [
+      "meta",
+      "duration_hint",
+      "download_name"
+    ],
+    "source_rule": "交付原型中的音频必须内嵌为 data URL、Blob 或页面内生成的离线数据；不得依赖网络 URL。",
+    "identity_rule": "id 稳定且唯一，标题可读，不使用内部文件路径作为界面文案。"
+  },
+  "state_machine": {
+    "idle": "已取得元数据但尚未播放，主按钮显示播放。",
+    "loading": "保留播放器尺寸，禁用重复播放并说明正在解析元数据。",
+    "playing": "原生 audio.paused=false，按钮显示暂停，时间和所有视图同步更新。",
+    "paused": "保留 currentTime、音量和倍速，按钮恢复播放。",
+    "ended": "停止进度；列表模式可按明确规则进入下一段，单曲模式停在结尾。",
+    "error": "保留标题和媒体信息，显示可读错误、重新加载和替换文件路径。",
+    "empty": "播放控制禁用，说明当前没有媒体并提供上传入口。",
+    "disabled": "保留条目但说明转码、权限或格式边界。"
+  },
+  "playback_contract": {
+    "autoplay": false,
+    "single_instance": true,
+    "play_pause": "只调用原生 play()/pause()，await play() 并捕获失败；界面状态由 play、pause、timeupdate 和 ended 事件驱动。",
+    "seek": "Slider 的值映射到 currentTime，限制在 0 至 duration。",
+    "track_change": "先暂停旧音频，再替换 src、load()、重置时间并同步所有视图；只有用户已明确播放时才继续播放。",
+    "volume": "0 至 1，切换曲目后保留。",
+    "rates": [
+      0.75,
+      1,
+      1.25,
+      1.5,
+      2
+    ],
+    "download": "下载当前已内嵌媒体，文件名使用可读标题。",
+    "no_simulation": "禁止用 setInterval 自行增加假进度代替真实音频事件。",
+    "event_sync": [
+      "loadedmetadata",
+      "timeupdate",
+      "play",
+      "pause",
+      "waiting",
+      "seeking",
+      "seeked",
+      "ratechange",
+      "volumechange",
+      "ended",
+      "error"
+    ]
+  },
+  "modal_contract": {
+    "single_width_px": 520,
+    "playlist_width_px": 760,
+    "layout": "标题和页脚固定，正文超高时独立滚动。",
+    "open": "焦点进入播放按钮，背景页面锁定。",
+    "close_paths": [
+      "标题栏关闭",
+      "页脚关闭",
+      "Escape",
+      "点击允许关闭的遮罩"
+    ],
+    "focus": "Tab 锁定在弹窗内，背景 inert，关闭后返回原触发按钮。",
+    "z_index": 120
+  },
+  "keyboard": {
+    "player_root": "非表单控件聚焦时，Space 播放/暂停，ArrowLeft/ArrowRight 后退或前进 5 秒。",
+    "sliders": "使用原生 range 键盘行为，不拦截方向键。",
+    "list": "每行使用原生 button，可由 Tab 和 Enter 选择。",
+    "dialog": "Escape 关闭，Tab/Shift+Tab 在弹窗中循环。"
+  },
+  "visual_contract": {
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "primary": "#376FE6",
+    "radius_px": 4,
+    "body": "14px/22px 400",
+    "helper": "12px/18px 400",
+    "control": "14px/22px 400",
+    "control_height_px": 32,
+    "module_radius_px": 6,
+    "module_header_px": 44,
+    "overlay_radius_px": 10,
+    "overlay_z_index": 120,
+    "gradient": false,
+    "rule": "第一屏直接展示真实播放器；说明只保留形态、状态和关键边界。"
+  },
+  "application_override": {
+    "media_play_button_size_px": 40,
+    "basis": "Web D 媒体操作需要更强的播放入口；其他操作继续使用32px标准控件。"
+  },
+  "upload_contract": {
+    "accept": "audio/*",
+    "max_size_mb": 10,
+    "validation": [
+      "MIME 以 audio/ 开头",
+      "HTMLMediaElement.canPlayType 返回非空",
+      "文件大小不超过 10 MB"
+    ],
+    "failure": "无效文件不得替换当前曲目，并通过 role=alert 与 live region 给出恢复方法。",
+    "success": "回收旧自定义对象 URL，创建新的 Blob URL，重置曲目与时间并继续使用同一个 HTMLAudioElement。"
+  },
+  "responsive": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "wide": "主播放器和 340px 播放列表并列。",
+    "narrow_desktop": "900px 以下播放列表收窄，760px 以下移到主播放器下方；不缩小正文和控制高度。",
+    "overflow": "播放列表按需局部纵向滚动，页面不得产生横向滚动。"
+  },
+  "accessibility": [
+    "所有图标按钮有 aria-label 和 Tooltip 文案。",
+    "进度和音量使用原生 range，并暴露最小值、最大值和当前值。",
+    "播放、切换、结束和错误通过 aria-live 简短播报。",
+    "当前曲目同时使用 aria-current、文字和浅色表面，不只靠颜色。",
+    "时间以可见文本呈现，不只依赖 Slider 位置。",
+    "错误使用 role=alert 并提供重新加载或替换文件动作。",
+    "弹窗打开时背景 inert，关闭时恢复原触发器焦点。"
+  ],
+  "generation_sequence": [
+    "判断单曲、列表弹窗还是行内试听。",
+    "建立全局唯一 HTMLAudioElement 和可追溯 track 数据。",
+    "把媒体完整内嵌，绑定原生 loadedmetadata、timeupdate、play、pause、ended 和 error。",
+    "组合 Button、Slider、Select、Listy、Modal、Tooltip 和 Message。",
+    "补齐 loading、error、empty、disabled 与下载边界。",
+    "验证真实播放、跳转、切换、音量、倍速、关闭路径、焦点和三档桌面布局。"
+  ],
+  "forbidden": [
+    "使用计时器模拟音频播放和进度。",
+    "同时创建多个可播放音频实例导致声音叠加。",
+    "默认自动播放或在打开页面时突发声音。",
+    "用 div 模拟 Slider，或只有图标没有可访问名称。",
+    "切换曲目后沿用旧 duration、currentTime 或标题。",
+    "把加载失败显示成空列表，或隐藏错误后的恢复路径。",
+    "使用 CDN、网络音频、外部字体、其他 UI 库、渐变或第二套视觉 Token。",
+    "把完整 API、源码、测试记录或开发证据写进运行 HTML/JSON。"
+  ],
+  "acceptance": {
+    "media": [
+      "真实音频可播放/暂停",
+      "时间来自原生事件",
+      "跳转有效",
+      "音量与倍速有效",
+      "下载内嵌音频"
+    ],
+    "variants": [
+      "完整列表",
+      "单曲 Modal",
+      "列表 Modal",
+      "行内试听"
+    ],
+    "states": [
+      "idle",
+      "loading",
+      "playing",
+      "paused",
+      "ended",
+      "error",
+      "empty",
+      "disabled"
+    ],
+    "layout": [
+      "三档桌面视口",
+      "无页面横向滚动",
+      "无渐变",
+      "无双滚动"
+    ],
+    "runtime": [
+      "单 HTML 离线自包含",
+      "0 Error",
+      "0 Warning",
+      "无组织专属标识、业务或路径"
+    ]
+  }
+}

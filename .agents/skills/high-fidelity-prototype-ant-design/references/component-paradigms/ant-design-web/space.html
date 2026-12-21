@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Space 间距</title>
+  <style>
+    :root{color-scheme:light;--canvas:#F6F8FB;--surface:#FFFFFF;--surface-subtle:#FCFDFE;--text:#2B3447;--text-strong:#172033;--text-2:#5F697C;--text-3:#667085;--border:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;--control-hover:#AAB5C4;--primary-action:#376FE6;--primary-hover:#2F64D8;--primary-pressed:#2859C5;--action-foreground:#FFFFFF;--primary-soft:#F3F7FF;--selection-border:#A8C0FF;--selection-subtle:#C9D8FF;--danger:#F04455;--danger-text:#B42318;--danger-soft:#FFF2F3;--warning:#F2A51A;--warning-text:#A15C00;--warning-soft:#FFF8E8;--disabled:#9AA7B8;--disabled-surface:#F2F4F7;--radius:4px;--font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box}html,body{margin:0;min-width:0}body{background:var(--canvas);color:var(--text);font:14px/22px var(--font);letter-spacing:0}button,input,select{font:inherit;letter-spacing:0}button{color:inherit}[hidden]{display:none!important}
+    .page{width:min(1160px,calc(100% - 40px));margin:20px auto 32px}.page-head{margin-bottom:16px}.page-head h1{margin:0;font-size:18px;line-height:26px;font-weight:600}.lead{margin:4px 0 0;color:var(--text-2)}.version{margin-top:4px;color:var(--text-3);font-size:12px;line-height:18px}
+    .section{margin-bottom:16px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:1px solid var(--divider)}.section-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600}.section-head p{margin:0;color:var(--text-3);font-size:12px;line-height:18px;text-align:right}.rows{padding:0 16px}.row{display:grid;grid-template-columns:150px minmax(0,1fr) 170px;align-items:center;gap:16px;min-height:76px;padding:12px 0;border-bottom:1px solid var(--divider)}.row:last-child{border-bottom:0}.row-title{font-weight:600}.row-note{margin-top:2px;color:var(--text-3);font-size:12px;line-height:18px}.row-result{min-width:0;color:var(--text-2);font-size:12px;line-height:18px;overflow-wrap:anywhere}.row-result strong{display:block;color:var(--text);font-size:14px;font-weight:600}
+    .space{display:inline-flex;min-width:0;align-items:center}.space.vertical{display:flex;align-items:stretch;flex-direction:column}.space.wrap{display:flex;flex-wrap:wrap}.space-item{min-width:0}.space-item:empty{display:none}.space[data-align="start"]{align-items:flex-start}.space[data-align="end"]{align-items:flex-end}.space[data-align="baseline"]{align-items:baseline}.space[data-rtl="true"]{direction:rtl}.separator{flex:none;color:var(--text-3)}
+    .btn,.field,.select,.addon{height:32px;font-size:14px;line-height:30px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--radius);background:var(--surface);cursor:pointer;white-space:nowrap;transition:background 120ms ease,border-color 120ms ease,color 120ms ease}.btn:hover{border-color:var(--control-hover)}.btn:active{border-color:var(--primary-pressed)}.btn:focus-visible{outline:0;border-color:var(--primary-action);box-shadow:0 0 0 2px rgba(55,111,230,.14)}.btn.primary{border-color:var(--primary-action);background:var(--primary-action);color:var(--action-foreground)}.btn.primary:hover{border-color:var(--primary-hover);background:var(--primary-hover)}.btn.text{border-color:transparent;background:transparent;color:var(--primary-hover)}.btn:disabled{border-color:var(--border);background:var(--disabled-surface);color:var(--disabled);cursor:not-allowed}.tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-subtle);color:var(--text-2);font-size:12px;white-space:nowrap}.tag.blue{border-color:var(--selection-border);background:var(--primary-soft);color:var(--primary-hover)}
+    .segmented{display:inline-flex;padding:2px;border-radius:var(--radius);background:var(--disabled-surface)}.segmented button{height:28px;padding:0 10px;border:0;border-radius:4px;background:transparent;cursor:pointer;font-size:13px}.segmented button[aria-checked="true"]{background:var(--surface);color:var(--primary-hover);box-shadow:0 1px 2px rgba(16,24,40,.1)}.segmented button:focus-visible{outline:0;box-shadow:0 0 0 2px rgba(55,111,230,.14)}.result{margin-top:4px;color:var(--text-2);font-size:12px;line-height:18px}
+    .align-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.align-cell{min-height:68px;padding:8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-subtle)}.align-cell>span{display:block;margin-bottom:7px;color:var(--text-3);font-size:12px}.align-sample{display:flex;gap:8px}.align-sample.start{align-items:flex-start}.align-sample.center{align-items:center}.align-sample.end{align-items:flex-end}.align-sample.baseline{align-items:baseline}.sample-short,.sample-tall{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--selection-border);border-radius:var(--radius);background:var(--primary-soft);color:var(--primary-hover);font-size:12px}.sample-short{height:24px;padding:0 7px}.sample-tall{height:40px;padding:0 9px}
+    .vertical-list{width:min(100%,440px);gap:8px}.mini-item{display:flex;min-height:40px;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-subtle)}.mini-item span{color:var(--text-3);font-size:12px}.wrap-stage{width:100%;padding:10px;border:1px dashed var(--control-border);border-radius:var(--radius);background:var(--surface-subtle)}.wrap-stage.narrow{width:min(300px,100%);justify-self:start}.wrap-demo{column-gap:8px;row-gap:12px}.compat{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.compat-label{color:var(--text-3);font-size:12px}.compat .tag{height:26px}.compat .tag.active{border-color:var(--selection-border);background:var(--primary-soft);color:var(--primary-hover)}
+    .compact{display:inline-flex;max-width:100%;align-items:stretch;vertical-align:top}.compact.block{display:flex;width:100%}.compact.vertical{flex-direction:column}.compact.underlined>*{border-width:0 0 1px;background:transparent}.compact>*{position:relative;border-radius:0}.compact:not(.vertical)>*:not(:first-child){margin-left:-1px}.compact:not(.vertical)>*:first-child{border-top-left-radius:var(--radius);border-bottom-left-radius:var(--radius)}.compact:not(.vertical)>*:last-child{border-top-right-radius:var(--radius);border-bottom-right-radius:var(--radius)}.compact.vertical>*:not(:first-child){margin-top:-1px}.compact.vertical>*:first-child{border-top-left-radius:var(--radius);border-top-right-radius:var(--radius)}.compact.vertical>*:last-child{border-bottom-left-radius:var(--radius);border-bottom-right-radius:var(--radius)}.compact>*:hover,.compact>*:focus,.compact>*:focus-visible,.compact>*:focus-within{z-index:2}.compact .grow{flex:1;min-width:0}.compact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.field,.select{min-width:0;padding:0 10px;border:1px solid var(--control-border);border-radius:var(--radius);background:var(--surface);color:var(--text);outline:0}.select{position:relative;display:inline-flex;padding:0}.select-trigger{display:flex;width:100%;height:30px;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;border:0;background:transparent;color:var(--text);cursor:pointer;white-space:nowrap}.select-trigger svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.select-popup{position:absolute;z-index:60;top:calc(100% + 4px);left:0;display:grid;min-width:132px;padding:4px;border:1px solid var(--divider);border-radius:10px;background:var(--surface);box-shadow:0 6px 20px rgba(16,24,40,.10)}.select-popup[hidden]{display:none}.select-option{min-height:36px;padding:0 10px;border:0;border-radius:var(--radius);background:var(--surface);color:var(--text);text-align:left;cursor:pointer}.select-option:hover,.select-option:focus-visible,.select-option[aria-selected="true"]{background:var(--primary-soft);color:var(--primary-hover)}.field:hover,.select:hover{border-color:var(--control-hover)}.field:focus,.select:focus-within{position:relative;z-index:3;border-color:var(--primary-action);box-shadow:0 0 0 2px rgba(55,111,230,.14)}.field:disabled{border-color:var(--border);background:var(--disabled-surface);color:var(--disabled)}.compact[data-status="warning"] .field,.compact[data-status="warning"] .addon{border-color:var(--warning)}.compact[data-status="error"] .field,.compact[data-status="error"] .addon{border-color:var(--danger)}.addon{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;border:1px solid var(--control-border);background:var(--disabled-surface);color:var(--text-2);white-space:nowrap}.addon.filled{border-color:transparent;background:var(--disabled-surface)}.addon.borderless{border-color:transparent;background:transparent}.addon.underlined{border-width:0 0 1px;background:transparent}.addon.status-error{border-color:var(--danger);background:var(--danger-soft);color:var(--danger-text)}.addon.status-warning{border-color:var(--warning);background:var(--warning-soft);color:var(--warning-text)}.addon.disabled{border-color:var(--border);background:var(--disabled-surface);color:var(--disabled)}.compact.small>*{height:24px;font-size:12px;line-height:22px}.compact.large>*{height:40px;font-size:14px;line-height:38px}.compact-ref{color:var(--text-3);font-size:12px;line-height:18px}.status-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;color:var(--text-2);font-size:12px}.status-line.error{color:var(--danger-text)}.status-line.warning{color:var(--warning-text)}
+    .compact:not(.vertical)>*:not(:first-child):not(:last-child){border-radius:0}.compact:not(.vertical)>*:first-child{border-top-right-radius:0;border-bottom-right-radius:0}.compact:not(.vertical)>*:last-child{border-top-left-radius:0;border-bottom-left-radius:0}.compact.vertical>*:not(:first-child):not(:last-child){border-radius:0}.compact.vertical>*:first-child{border-bottom-left-radius:0;border-bottom-right-radius:0}.compact.vertical>*:last-child{border-top-left-radius:0;border-top-right-radius:0}
+    .semantic-sample{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.semantic-root{padding:8px;border:1px solid var(--selection-border);border-radius:var(--radius);background:var(--primary-soft)}.semantic-root .space-item{padding:4px;border:1px solid var(--selection-subtle);border-radius:var(--radius);background:var(--surface)}.semantic-root .separator{padding:0 4px}.empty-demo{display:inline-flex;min-height:32px;align-items:center;padding:0 10px;border:1px dashed var(--control-border);border-radius:var(--radius);color:var(--text-3);font-size:12px}.boundary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--divider)}.boundary{min-width:0;padding:12px 16px;border-right:1px solid var(--divider)}.boundary:last-child{border-right:0}.boundary strong{font-size:14px}.boundary p{margin:3px 0 0;color:var(--text-2);font-size:12px;line-height:18px}
+    @media(max-width:900px){.page{width:min(100% - 24px,1160px)}.row{grid-template-columns:132px minmax(0,1fr);gap:12px}.row-result{grid-column:2}.align-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:620px){.page{width:calc(100% - 24px);margin-top:12px}.section-head{display:block}.section-head p{margin-top:4px;text-align:left}.row{display:block;padding:12px 0}.row-note{margin-bottom:10px}.row-result{margin-top:8px}.align-grid,.boundary-grid,.compact-grid{grid-template-columns:1fr}.boundary{border-right:0;border-bottom:1px solid var(--divider)}.boundary:last-child{border-bottom:0}.compact.block{max-width:100%}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <main class="page" data-component="space" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-head"><h1>Space 间距</h1><p class="lead">为少量相邻元素建立稳定间距；连续输入、选择或按钮使用 Compact 合并边框。</p><p class="version">Ant Design Web 6.6.1 · layout</p></header>
+
+    <section class="section" aria-labelledby="space-title"><div class="section-head"><h2 id="space-title">Space 实物</h2><p>默认 horizontal · align=center · size=small（8px）</p></div><div class="rows">
+      <div class="row"><div><div class="row-title">预设间距</div><div class="row-note">small / middle / large</div></div><div><div class="space" data-ant-component="Space" data-ant-semantic="root" data-size-space style="column-gap:8px;row-gap:8px"><span class="space-item" data-ant-semantic="item"><button class="btn primary" data-ant-component="Button" type="button">主要操作</button></span><span class="space-item" data-ant-semantic="item"><button class="btn" data-ant-component="Button" type="button">次要操作</button></span><span class="space-item" data-ant-semantic="item"><span class="tag blue">进行中</span></span></div></div><div><div class="segmented" data-ant-component="Segmented" role="radiogroup" aria-label="预设间距"><button type="button" role="radio" data-gap="8" aria-checked="true">small</button><button type="button" role="radio" data-gap="16" aria-checked="false">middle</button><button type="button" role="radio" data-gap="24" aria-checked="false">large</button></div><div class="result" data-gap-result>当前 8px</div></div></div>
+      <div class="row"><div><div class="row-title">数字与二维</div><div class="row-note">size=20 · size=[8,12]</div></div><div class="space number-demo" data-ant-component="Space" data-ant-semantic="root" style="column-gap:20px;row-gap:20px"><span class="space-item" data-ant-semantic="item"><span class="tag">size=20</span></span><span class="space-item" data-ant-semantic="item"><span class="tag blue">columnGap=8</span></span><span class="space-item" data-ant-semantic="item"><span class="tag">rowGap=12</span></span></div><div class="row-result"><strong>非负数</strong>数组第一项为横向，第二项为纵向</div></div>
+      <div class="row"><div><div class="row-title">垂直方向</div><div class="row-note">orientation=vertical</div></div><div class="space vertical vertical-list" data-ant-component="Space" data-ant-semantic="root" style="row-gap:8px"><span class="space-item" data-ant-semantic="item"><span class="mini-item"><strong>标题与内容</strong><span>8px</span></span></span><span class="space-item" data-ant-semantic="item"><span class="mini-item"><strong>内容与操作</strong><span>8px</span></span></span></div><div class="row-result"><strong>column</strong>少量连续内容块</div></div>
+      <div class="row"><div><div class="row-title">对齐</div><div class="row-note">align 只影响横向 Space</div></div><div class="align-grid"><div class="align-cell"><span>start</span><div class="align-sample start" data-ant-component="Space" data-ant-semantic="root"><span class="sample-short" data-ant-semantic="item">24</span><span class="sample-tall" data-ant-semantic="item">40</span></div></div><div class="align-cell"><span>center</span><div class="align-sample center" data-ant-component="Space" data-ant-semantic="root"><span class="sample-short" data-ant-semantic="item">24</span><span class="sample-tall" data-ant-semantic="item">40</span></div></div><div class="align-cell"><span>end</span><div class="align-sample end" data-ant-component="Space" data-ant-semantic="root"><span class="sample-short" data-ant-semantic="item">24</span><span class="sample-tall" data-ant-semantic="item">40</span></div></div><div class="align-cell"><span>baseline</span><div class="align-sample baseline" data-ant-component="Space" data-ant-semantic="root"><span class="sample-short" data-ant-semantic="item">Aa</span><span class="sample-tall" data-ant-semantic="item">文字</span></div></div></div><div class="row-result"><strong>4 种对齐</strong>默认 center，基线对齐保留文字节奏</div></div>
+    </div></section>
+
+    <section class="section" aria-labelledby="responsive-title"><div class="section-head"><h2 id="responsive-title">换行与分隔</h2><p>wrap 保持 DOM 顺序；separator 只在有效 item 之间</p></div><div class="rows">
+      <div class="row"><div><div class="row-title">换行</div><div class="row-note">columnGap=8 · rowGap=12</div></div><div class="wrap-stage" data-wrap-stage><div class="space wrap wrap-demo" data-ant-component="Space" data-ant-semantic="root"><span class="space-item" data-ant-semantic="item"><button class="btn" data-ant-component="Button" type="button">全部</button></span><span class="space-item" data-ant-semantic="item"><button class="btn" data-ant-component="Button" type="button">待处理</button></span><span class="space-item" data-ant-semantic="item"><button class="btn" data-ant-component="Button" type="button">进行中</button></span><span class="space-item" data-ant-semantic="item"><button class="btn" data-ant-component="Button" type="button">待确认</button></span><span class="space-item" data-ant-semantic="item"><button class="btn" data-ant-component="Button" type="button">已完成</button></span><span class="space-item" data-ant-semantic="item"><button class="btn" data-ant-component="Button" type="button">已归档</button></span></div></div><div><button class="btn" data-ant-component="Button" type="button" data-width-toggle aria-pressed="false">切换窄容器</button><div class="result" data-width-result>自适应宽度</div></div></div>
+      <div class="row"><div><div class="row-title">分隔符</div><div class="row-note">separator 过滤空子项</div></div><nav class="space" data-ant-component="Space" data-ant-semantic="root" style="column-gap:8px" aria-label="辅助操作"><span class="space-item" data-ant-semantic="item"><button class="btn text" data-ant-component="Button" type="button">查看详情</button></span><span class="separator" data-ant-semantic="separator" aria-hidden="true">|</span><span class="space-item" data-ant-semantic="item"><button class="btn text" data-ant-component="Button" type="button">复制链接</button></span><span class="separator" data-ant-semantic="separator" aria-hidden="true">|</span><span class="space-item" data-ant-semantic="item"><button class="btn text" data-ant-component="Button" type="button">操作记录</button></span><span class="space-item" data-ant-semantic="item"></span></nav><div class="row-result"><strong>3 个 item · 2 个 separator</strong>首尾没有多余分隔</div></div>
+      <div class="row"><div><div class="row-title">语义 DOM</div><div class="row-note">classNames / styles</div></div><div class="semantic-sample"><div class="semantic-root" data-ant-component="Space" data-ant-semantic="root" data-classnames-root data-styles-root><span class="space-item" data-ant-semantic="item" data-classnames-item data-styles-item>root</span><span class="separator" data-ant-semantic="separator" data-classnames-separator data-styles-separator aria-hidden="true">/</span><span class="space-item" data-ant-semantic="item">item</span></div><span class="tag">root · item · separator</span></div><div class="row-result"><strong>可定位三层节点</strong>局部样式只作用于语义节点</div></div>
+    </div></section>
+
+    <section class="section" aria-labelledby="compact-title"><div class="section-head"><h2 id="compact-title">Space.Compact 与 Addon</h2><p>Compact 合并相邻边框；Addon 是不参与交互的固定单元格</p></div><div class="rows">
+      <div class="row"><div><div class="row-title">块级搜索</div><div class="row-note">orientation=horizontal · block</div></div><form data-ant-component="Form" data-search-form><div class="compact block" data-ant-component="Space.Compact"><span class="select" data-ant-component="Select"><button class="select-trigger" type="button" role="combobox" aria-label="搜索范围" aria-haspopup="listbox" aria-controls="space-scope-options" aria-expanded="false" data-scope-trigger><span data-scope-value>全部范围</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><span class="select-popup" id="space-scope-options" role="listbox" hidden data-scope-popup><button class="select-option" type="button" role="option" aria-selected="true" data-scope-option="全部范围">全部范围</button><button class="select-option" type="button" role="option" aria-selected="false" data-scope-option="当前项目">当前项目</button></span></span><input class="field grow" data-ant-component="Input" name="keyword" value="间距规范" aria-label="搜索关键词"><button class="btn primary" data-ant-component="Button" type="submit">搜索</button></div></form><div class="row-result"><strong data-search-result>间距规范</strong>提交后保留输入</div></div>
+      <div class="row"><div><div class="row-title">紧凑按钮</div><div class="row-note">vertical 只用于 Button</div></div><div class="compact vertical" data-ant-component="Space.Compact" aria-label="垂直按钮组"><button class="btn" data-ant-component="Button" type="button">上移</button><button class="btn" data-ant-component="Button" type="button">置顶</button><button class="btn" data-ant-component="Button" type="button">下移</button></div><div class="row-result"><strong>vertical</strong>非 Button 不虚构垂直组合</div></div>
+      <div class="row"><div><div class="row-title">Addon 变体</div><div class="row-note">variant 与固定说明</div></div><div class="compact-grid"><div class="compact" data-ant-component="Space.Compact"><span class="addon" data-ant-component="Space.Addon">https://</span><input class="field grow" data-ant-component="Input" value="example.com/report" aria-label="访问地址"><button class="btn" data-ant-component="Button" type="button" data-copy-address>复制</button></div><div class="compact" data-ant-component="Space.Compact"><input class="field grow" data-ant-component="InputNumber" data-number-input value="12.5" inputmode="decimal" role="spinbutton" aria-valuenow="12.5" aria-label="包裹重量"><span class="addon filled" data-ant-component="Space.Addon">kg</span></div><div class="compact" data-ant-component="Space.Compact"><span class="addon borderless" data-ant-component="Space.Addon">¥</span><input class="field grow" data-ant-component="InputNumber" data-number-input value="1280" inputmode="decimal" role="spinbutton" aria-valuenow="1280" aria-label="金额"></div><div class="compact" data-ant-component="Space.Compact" data-status="warning"><input class="field grow" data-ant-component="InputNumber" data-number-input value="96" inputmode="numeric" role="spinbutton" aria-valuenow="96" aria-describedby="space-warning-note" aria-label="接近上限的数量"><span class="addon status-warning" data-ant-component="Space.Addon">件</span></div><div class="compact underlined" data-ant-component="Space.Compact"><input class="field grow" data-ant-component="InputNumber" data-number-input value="85" inputmode="numeric" role="spinbutton" aria-valuenow="85" aria-label="完成率"><span class="addon underlined" data-ant-component="Space.Addon">%</span></div></div><div class="row-result" id="space-warning-note"><strong>outlined / filled / borderless / underlined</strong>warning 作用于完整组合</div></div>
+      <div class="row"><div><div class="row-title">状态与尺寸</div><div class="row-note">disabled · error · small · large</div></div><div class="status-line"><div class="compact small" data-ant-component="Space.Compact"><input class="field" data-ant-component="InputNumber" data-number-input value="12" inputmode="numeric" role="spinbutton" aria-valuenow="12" aria-label="小尺寸数量"><span class="addon" data-ant-component="Space.Addon">件</span></div><div class="compact large" data-ant-component="Space.Compact" data-status="error"><input class="field" data-ant-component="InputNumber" data-number-input value="-1" inputmode="numeric" role="spinbutton" aria-valuenow="-1" aria-invalid="true" aria-describedby="space-error-note" aria-label="错误数量"><span class="addon status-error" data-ant-component="Space.Addon">件</span></div><div class="compact" data-ant-component="Space.Compact"><input class="field" data-ant-component="InputNumber" data-number-input value="12" inputmode="numeric" role="spinbutton" aria-valuenow="12" disabled aria-label="禁用数量"><span class="addon disabled" data-ant-component="Space.Addon">件</span></div><span id="space-error-note" class="status-line error">错误：数量需大于 0</span></div><div class="row-result"><strong>Addon 不可聚焦</strong>状态同时提供文字和语义属性</div></div>
+      <div class="row"><div><div class="row-title">ref 与别名</div><div class="row-note">nativeElement 可取根节点</div></div><div class="compat"><span class="compat-label">当前：</span><span class="tag active">orientation</span><span class="tag active">separator</span><span class="compat-label">兼容：</span><span class="tag">direction → orientation</span><span class="tag">split → separator</span></div><div class="row-result"><strong>rootClassName 可追加</strong>不改变 Compact 原生节点</div></div>
+    </div></section>
+
+    <section class="section" aria-labelledby="boundary-title"><div class="section-head"><h2 id="boundary-title">边界</h2><p>空 children 返回 null；数字 0 是有效 item</p></div><div class="rows"><div class="row"><div><div class="row-title">空子项</div><div class="row-note">null / undefined / false / 空字符串</div></div><div class="space" data-ant-component="Space" data-ant-semantic="root" style="column-gap:8px"><span class="space-item" data-ant-semantic="item"><span class="tag blue">第一项</span></span><span class="space-item" data-ant-semantic="item">0</span><span class="space-item" data-ant-semantic="item"><span class="tag">第三项</span></span></div><div class="empty-demo">空 children → null</div></div><div class="row"><div><div class="row-title">RTL</div><div class="row-note">orientation + dir=rtl</div></div><div class="space" data-ant-component="Space" data-ant-semantic="root" data-rtl="true" dir="rtl" style="column-gap:8px"><span class="space-item" data-ant-semantic="item"><span class="tag blue">第一项</span></span><span class="space-item" data-ant-semantic="item"><span class="tag">第二项</span></span><span class="space-item" data-ant-semantic="item">0</span></div><div class="row-result"><strong>数据顺序不变</strong>只镜像视觉方向并保留数字 0</div></div></div><div class="boundary-grid"><article class="boundary"><strong>使用 Space</strong><p>少量相邻元素需要稳定间距，并允许直接子项包装。</p></article><article class="boundary"><strong>使用 Compact</strong><p>输入、选择或按钮属于同一连续任务，需要合并边框。</p></article><article class="boundary"><strong>使用 Flex / Grid</strong><p>页面结构需要分栏、分配空间或不能增加包装层。</p></article></div></section>
+  </main>
+  <script>
+    (() => {
+      const sizeSpace = document.querySelector('[data-size-space]');
+      const gapResult = document.querySelector('[data-gap-result]');
+      const gapButtons = [...document.querySelectorAll('[data-gap]')];
+      const chooseGap = (button) => {
+        gapButtons.forEach((item) => {
+          const selected = item === button;
+          item.setAttribute('aria-checked', String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+        const gap = Number(button.dataset.gap);
+        sizeSpace.style.columnGap = `${gap}px`;
+        sizeSpace.style.rowGap = `${gap}px`;
+        gapResult.textContent = `当前 ${gap}px`;
+      };
+      gapButtons.forEach((button, index) => {
+        button.tabIndex = index === 0 ? 0 : -1;
+        button.addEventListener('click', () => chooseGap(button));
+        button.addEventListener('keydown', (event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const current = gapButtons.indexOf(button);
+          const next = event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? gapButtons.length - 1
+              : event.key === 'ArrowRight'
+                ? (current + 1) % gapButtons.length
+                : (current - 1 + gapButtons.length) % gapButtons.length;
+          chooseGap(gapButtons[next]);
+          gapButtons[next].focus();
+        });
+      });
+
+      const scopeTrigger = document.querySelector('[data-scope-trigger]');
+      const scopePopup = document.querySelector('[data-scope-popup]');
+      const scopeOptions = [...document.querySelectorAll('[data-scope-option]')];
+      const closeScope = (returnFocus = false) => {
+        scopePopup.hidden = true;
+        scopeTrigger.setAttribute('aria-expanded', 'false');
+        if (returnFocus) scopeTrigger.focus();
+      };
+      const openScope = () => {
+        scopePopup.hidden = false;
+        scopeTrigger.setAttribute('aria-expanded', 'true');
+        const selected = scopeOptions.find((option) => option.getAttribute('aria-selected') === 'true') || scopeOptions[0];
+        scopeOptions.forEach((option) => { option.tabIndex = option === selected ? 0 : -1; });
+        requestAnimationFrame(() => selected.focus());
+      };
+      scopeTrigger.addEventListener('click', (event) => {
+        event.stopPropagation();
+        scopePopup.hidden ? openScope() : closeScope(true);
+      });
+      scopeTrigger.addEventListener('keydown', (event) => {
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        if (scopePopup.hidden) openScope();
+      });
+      scopeOptions.forEach((option) => option.addEventListener('click', () => {
+        scopeOptions.forEach((item) => {
+          const selected = item === option;
+          item.setAttribute('aria-selected', String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+        document.querySelector('[data-scope-value]').textContent = option.dataset.scopeOption;
+        closeScope(true);
+      }));
+      scopePopup.addEventListener('keydown', (event) => {
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const current = Math.max(0, scopeOptions.indexOf(document.activeElement));
+        const next = event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? scopeOptions.length - 1
+            : event.key === 'ArrowDown'
+              ? (current + 1) % scopeOptions.length
+              : (current - 1 + scopeOptions.length) % scopeOptions.length;
+        scopeOptions.forEach((option, index) => { option.tabIndex = index === next ? 0 : -1; });
+        scopeOptions[next].focus();
+      });
+      document.addEventListener('click', (event) => {
+        if (!scopePopup.hidden && !scopePopup.contains(event.target) && !scopeTrigger.contains(event.target)) closeScope(false);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !scopePopup.hidden) {
+          event.preventDefault();
+          closeScope(true);
+        }
+      });
+
+      const wrapStage = document.querySelector('[data-wrap-stage]');
+      const widthToggle = document.querySelector('[data-width-toggle]');
+      widthToggle.addEventListener('click', () => {
+        const narrow = wrapStage.classList.toggle('narrow');
+        widthToggle.setAttribute('aria-pressed', String(narrow));
+        widthToggle.textContent = narrow ? '恢复自适应' : '切换窄容器';
+        document.querySelector('[data-width-result]').textContent = narrow ? '300px 窄容器' : '自适应宽度';
+      });
+
+      document.querySelectorAll('[data-number-input]').forEach((input) => {
+        const syncNumber = () => {
+          const value = Number(input.value);
+          if (Number.isFinite(value)) input.setAttribute('aria-valuenow', String(value));
+        };
+        input.addEventListener('input', syncNumber);
+        input.addEventListener('keydown', (event) => {
+          if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+          event.preventDefault();
+          const next = (Number(input.value) || 0) + (event.key === 'ArrowUp' ? 1 : -1);
+          input.value = String(next);
+          syncNumber();
+        });
+      });
+
+      const searchForm = document.querySelector('[data-search-form]');
+      searchForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        document.querySelector('[data-search-result]').textContent = searchForm.elements.keyword.value.trim() || '全部内容';
+      });
+      document.querySelector('[data-copy-address]').addEventListener('click', (event) => {
+        const button = event.currentTarget;
+        button.textContent = '已复制';
+        setTimeout(() => { button.textContent = '复制'; }, 1200);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+{
+  "schema_version": "3.2.2",
+  "status": "active-runtime-derivation",
+  "master": "./design-system-contract.json",
+  "authoring_contract": "./paradigm-authoring-contract.json",
+  "purpose": "把唯一 Web D Design System 派生到全部 Ant Design Web 组件族；不定义第二套 Token，也不代表单个组件可跳过正式范式读取。",
+  "family_archetype_map": {
+    "web": {
+      "foundations": "foundation-board",
+      "layout": "application-shell-frame",
+      "navigation": "navigation-hierarchy",
+      "actions": "atomic-control-matrix",
+      "data-entry": "form-state-matrix",
+      "data-display": "data-structure-scenario",
+      "feedback-overlays": "overlay-specimen-runtime",
+      "media": "media-gesture-stage",
+      "data-visualization": "data-visualization-content",
+      "utilities": "atomic-control-matrix"
+    },
+    "component_overrides": {
+      "web.app-shell": "application-shell-frame",
+      "web.page-layout": "application-shell-frame",
+      "web.divider": "data-structure-scenario",
+      "web.flex": "data-structure-scenario",
+      "web.grid": "foundation-board",
+      "web.scrollbar": "data-structure-scenario",
+      "web.space": "data-structure-scenario",
+      "web.splitter": "data-structure-scenario",
+      "web.alert": "feedback-state-board",
+      "web.empty": "feedback-state-board",
+      "web.message": "feedback-state-board",
+      "web.notification": "overlay-specimen-runtime",
+      "web.progress": "feedback-state-board",
+      "web.result": "feedback-state-board",
+      "web.skeleton": "feedback-state-board",
+      "web.spin": "feedback-state-board",
+      "web.tour": "overlay-specimen-runtime"
+    }
+  },
+  "global_constraints": [
+    "组件只能引用 master 中的颜色、字体、间距、圆角、表面、边框、层级、动效与滚动规则。",
+    "组件可增加官方语义所需的局部尺寸和结构，但不得重新定义主色、页面画布、模块表面、字体阶梯或应用外壳。",
+    "白底文字、实心操作、图表编码和控件边界分别使用 master 的语义文字、solid_action、data_palette 与 control_border 角色，不得用同一个主色值兼任。",
+    "组件 HTML 只展示当前组件、组件家族或明确页面模式；来源、commit、QA、回归用例和开发证据不得进入运行页面。",
+    "组件 JSON 使用组件专属字段；design_mapping 只负责说明母规范引用与组件族，不强制其他组件使用同一 schema。",
+    "组件重新验证时声明 artifact_role、validation_profile 与 applicable_states，并从 authoring_contract 取得呈现和验收边界。",
+    "本文件的 family-mapped 只说明已建立风格派生入口；逐组件 JSON、HTML、交互和浏览器验收完成后才能标记组件完成。"
+  ],
+  "required_component_mapping": {
+    "master": "./design-system-contract.json",
+    "required_fields": [
+      "platform",
+      "family",
+      "master_tokens",
+      "component_specific_tokens",
+      "state_coverage",
+      "responsive_behavior"
+    ]
+  },
+  "platforms": {
+    "web": {
+      "profile": "web-d",
+      "inventory": {
+        "official": "./component-paradigms/ant-design-web/official-inventory.json",
+        "composite": "./component-paradigms/ant-design-web/composite-inventory.json"
+      },
+      "family_rules": {
+        "foundations": {
+          "components": [
+            "app",
+            "color-system",
+            "config-provider",
+            "global",
+            "icon",
+            "typography",
+            "typography-system"
+          ],
+          "rules": [
+            "系统字体栈、正文 14px、字距 0；组件正文不得引入在线字体。",
+            "图标遵循 Ant Design Icons 语义，熟悉操作优先图标按钮并提供 Tooltip 与可访问名称。",
+            "所有 CSS 变量由 master 映射，原型内不创建同义 Token。",
+            "白底小字号链接和状态文字使用 master 的 primary.text 与 semantic_text_colors，填充色不直接兼作正文色。",
+            "长 token 使用 min-inline-size:0 与 overflow-wrap:anywhere；紧凑标签单行且有可聚焦的完整内容披露。",
+            "所有焦点目标完整可见，不被固定框架遮挡；异步状态使用一个带上下文的原子 live region。"
+          ]
+        },
+        "layout": {
+          "components": [
+            "app-shell",
+            "divider",
+            "flex",
+            "grid",
+            "layout",
+            "page-layout",
+            "scrollbar",
+            "space",
+            "splitter"
+          ],
+          "rules": [
+            "页面画布为浅灰，业务模块为纯白；普通内容通过边框和分隔线组织，不堆叠装饰卡片。",
+            "应用根不滚动，workspace 是唯一主纵向滚动区；局部区域只有内容真实溢出时滚动。",
+            "布局间距只使用 4、8、12、16、24px 基础阶梯及其明确组合。"
+          ]
+        },
+        "navigation": {
+          "components": [
+            "affix",
+            "anchor",
+            "back-to-top",
+            "breadcrumb",
+            "dropdown",
+            "main-sidenav",
+            "menu",
+            "page-header",
+            "pagination",
+            "segmented",
+            "sidenav",
+            "steps",
+            "tab",
+            "tab-bar",
+            "tabs"
+          ],
+          "rules": [
+            "应用级导航服从 196/56px 侧栏、48px 顶栏和 40px 系统页签；组件级导航不得改变外壳。",
+            "选中状态使用主色、浅色表面或 2px 指示线，不使用大面积深色填充。",
+            "层级、当前位置、返回和关闭路径始终可见；图标入口必须有 Tooltip。"
+          ]
+        },
+        "actions": {
+          "components": [
+            "button",
+            "button-responsive-actions",
+            "button-pill",
+            "float-button"
+          ],
+          "rules": [
+            "标准控件高度 32px、普通控件圆角 4px；Pill 仅用于 Tag、Badge、Switch、Segmented 或明确的圆形操作语义。",
+            "普通操作的有效点击区不小于 24x24px；视觉图形较小时由按钮本体扩大命中区。",
+            "主操作、次操作、文本、危险、禁用和加载状态保持固定优先级。",
+            "14px 白字实心主操作使用 master.primary.solid_action；白底文字操作使用 master.primary.text。",
+            "按钮内容与状态变化不得导致工具栏或模块标题栏跳动。"
+          ]
+        },
+        "data-entry": {
+          "components": [
+            "auto-complete",
+            "calendar",
+            "captcha",
+            "cascader",
+            "checkbox",
+            "color-picker",
+            "date-picker",
+            "datepicker",
+            "field-setting",
+            "form",
+            "formitem",
+            "input",
+            "input-number",
+            "mentions",
+            "multiselect",
+            "number-input",
+            "radio",
+            "rate",
+            "rating",
+            "rich-text",
+            "select",
+            "slider",
+            "switch",
+            "table-form",
+            "time-picker",
+            "toolbar-search",
+            "transfer",
+            "tree-select",
+            "upload"
+          ],
+          "rules": [
+            "默认控件高度 32px；标签、必填、帮助、错误、只读、禁用、加载和提交反馈均可见。",
+            "原生 Checkbox/Radio 可由关联 Label 承担不小于 24x24px 的整体命中区；InputNumber 分段步进器仅在保留等价键盘输入时允许显式例外。",
+            "无法由表面或形状清晰区分的控件边界使用 master.shared.surfaces.control_border，焦点使用主色环。",
+            "查询与重置属于同一右侧操作区；复杂筛选进入 Drawer，不挤压表格。",
+            "下拉、日期、级联和上传浮层遵循固定层级与关闭路径，键盘操作不被阻断。",
+            "多个错误时先聚焦可导航的顶部摘要，摘要项定位对应字段并保留内联错误。"
+          ]
+        },
+        "data-display": {
+          "components": [
+            "avatar",
+            "badge",
+            "calendar",
+            "card",
+            "collapse",
+            "descriptions",
+            "empty",
+            "list",
+            "listy",
+            "masonry",
+            "popover",
+            "qr-code",
+            "table",
+            "tag",
+            "timeline",
+            "tooltip",
+            "tour",
+            "tree"
+          ],
+          "rules": [
+            "表格头 36px、数据行 40px；表头和数据内容统一左对齐，超宽表格仅表格内部横向滚动并按需固定关键列。",
+            "卡片只用于独立重复对象或确需边界的模块，不把页面每个区块都变成卡片。",
+            "状态必须同时使用文字或图形线索，空、加载、错误和权限边界不能缺失。",
+            "紧凑 Tag、Badge 和筛选标签单行且有稳定上限；省略内容通过键盘可达入口完整披露。",
+            "独立文字操作、关闭入口和轮播指示器的有效点击区不小于 24x24px；不得因视觉紧凑而缩小命中范围。"
+          ]
+        },
+        "feedback-overlays": {
+          "components": [
+            "alert",
+            "drawer",
+            "message",
+            "modal",
+            "notification",
+            "popconfirm",
+            "result",
+            "skeleton",
+            "spin"
+          ],
+          "rules": [
+            "Modal、Drawer、Popconfirm、Message 与 Notification 按 master 的任务复杂度和位置规则选择，不得随机互换。",
+            "浮层标题和页脚固定，正文超高时独立滚动；Escape、遮罩、焦点锁定和焦点恢复完整。",
+            "加载超过 300ms 显示 Skeleton 或 Spin，错误反馈靠近触发位置并提供下一步。",
+            "重复反馈替换旧实例并取消旧定时器；快速开关浮层时以最新语义状态为准，不依赖迟到的动效结束事件。"
+          ]
+        },
+        "media": {
+          "components": [
+            "audio-viewer",
+            "carousel",
+            "image",
+            "image-viewer",
+            "video-viewer"
+          ],
+          "rules": [
+            "媒体容器使用稳定宽高或 aspect-ratio，加载、失败、空内容和预览关闭状态完整。",
+            "真实媒体最终内嵌；不依赖 CDN、网络 URL、外部字体或后端服务。",
+            "轮播和预览控制可键盘访问，自动播放默认关闭并尊重 reduced-motion。"
+          ]
+        },
+        "data-visualization": {
+          "components": [
+            "metric-card",
+            "progress",
+            "statistic"
+          ],
+          "rules": [
+            "指标卡、进度和图表使用 shared.data_palette，框架主色不限制图表类别色。",
+            "数值层级、单位、比较口径、时间范围、图例和数据状态必须明确。",
+            "容器变窄时调整网格与图例，不缩小正文和关键数值到不可读。",
+            "数据图形具有可访问名称、非颜色线索、键盘等价操作和与筛选口径一致的摘要或表格替代。"
+          ]
+        },
+        "utilities": {
+          "components": [
+            "border-beam",
+            "watermark"
+          ],
+          "rules": [
+            "装饰和水印不得抢占业务层级、降低文字对比度或引入第二套视觉语言。",
+            "动态装饰默认关闭或弱化，并尊重 reduced-motion。",
+            "Web D 只禁止页面框架和内容表面的大面积渐变；BorderBeam 可在组件自身 1～3px 窄边框轨迹内使用由母合同角色派生的受控渐变，不得扩散到模块背景、按钮或导航。"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "schema_version": "15.0.0",
+  "id": "ant-design-web.tree",
+  "name": "Tree 树形控件",
+  "version": "6.6.1",
+  "platform": "web",
+  "library": "Ant Design",
+  "family": "data-display",
+  "category": "数据展示",
+  "preview": "./tree.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "组件语义保持 Ant Design Tree；视觉、尺寸、展开、选择与勾选状态只从 Web D 派生。"
+  },
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "selected",
+    "multiple",
+    "checkable",
+    "check-strictly",
+    "half-checked",
+    "disabled-node",
+    "disable-checkbox",
+    "selectable-false",
+    "expanded",
+    "auto-expand-parent",
+    "field-names",
+    "search-highlight",
+    "show-line",
+    "show-icon",
+    "custom-switcher",
+    "block-node",
+    "async-loading",
+    "load-error",
+    "loaded-keys",
+    "virtual",
+    "height",
+    "scroll-to",
+    "use-tree-path",
+    "draggable",
+    "allow-drop",
+    "directory-tree",
+    "range-selection",
+    "semantic-dom",
+    "keyboard",
+    "rtl",
+    "long-content",
+    "reduced-motion"
+  ],
+  "purpose": "浏览、定位、选择或调整层级数据。展开、选择、勾选必须分别建模。",
+  "use_when": [
+    "数据天然具有父子层级，用户需要逐层浏览或定位",
+    "权限、栏目、组织或资源需要按层级勾选",
+    "文件目录需要整行选择、连续多选或拖拽调整"
+  ],
+  "avoid_when": [
+    "选项没有层级时使用 Select、Checkbox Group 或 Transfer",
+    "只需从层级中选值且空间有限时使用 TreeSelect",
+    "层级关系只是说明、不可交互时使用普通嵌套列表"
+  ],
+  "data_contract": {
+    "required": [
+      "key",
+      "title"
+    ],
+    "children": "children 递归表达层级；key 在增删和拖拽后仍保持稳定",
+    "field_names": "已有数据字段不一致时显式映射 title、key、children",
+    "leaf": "明确叶节点可设置 isLeaf=true；异步节点加载完成后同步 children 与 loadedKeys",
+    "node_controls": [
+      "disabled",
+      "disableCheckbox",
+      "selectable",
+      "checkable",
+      "icon"
+    ]
+  },
+  "official_contract": {
+    "source": "Ant Design 6.6.1 / @rc-component/tree 1.4.x",
+    "props": [
+      "treeData",
+      "fieldNames",
+      "expandedKeys",
+      "selectedKeys",
+      "checkedKeys",
+      "loadedKeys",
+      "multiple",
+      "selectable",
+      "checkable",
+      "disabled",
+      "loadData",
+      "onLoad",
+      "draggable",
+      "allowDrop",
+      "onDrop",
+      "height",
+      "virtual",
+      "showLine",
+      "showIcon",
+      "icon",
+      "switcherIcon",
+      "switcherLoadingIcon",
+      "titleRender",
+      "filterTreeNode",
+      "scrollTo",
+      "Tree.useTree"
+    ],
+    "callbacks": {
+      "onSelect": "onSelect(selectedKeys, info)",
+      "onCheck": "onCheck(checkedKeys | {checked,halfChecked}, info)",
+      "onLoad": "onLoad(loadedKeys, {event:'load',node})",
+      "onDrop": "onDrop({event,node,dragNode,dragNodesKeys,dropPosition,dropToGap})"
+    },
+    "defaults": [
+      "virtual=true",
+      "showIcon=false",
+      "DirectoryTree showIcon=true/blockNode/expandAction=click"
+    ],
+    "drop_indicator_boundary": "dropIndicatorRender 由 Ant 内部强制实现，不作为消费者可定制的公开能力。"
+  },
+  "visual_contract": {
+    "source": "Web D",
+    "font_size": "14px",
+    "node_min_height": "32px；多行标题随内容增长",
+    "indent": "20px/级，深层长标题不得撑破容器",
+    "switcher": "28×28px，仅非叶节点显示可操作箭头",
+    "checkbox": "16×16px，与单行或多行标题首行对齐",
+    "radius": "4px",
+    "selection": "普通 Tree 使用浅蓝背景；DirectoryTree 使用主色整行背景和白色文字",
+    "canvas": "页面浅灰、模块纯白、边界清晰，不使用大面积渐变",
+    "motion": "展开与状态反馈 150–300ms；reduced-motion 下关闭非必要动画"
+  },
+  "state_model": {
+    "expanded_keys": "控制展开节点，只由展开动作、搜索定位或外部状态更新",
+    "selected_keys": "控制当前选中节点；multiple 时支持离散与连续选择",
+    "checked_keys": "控制勾选；默认级联，checkStrictly 时独立",
+    "half_checked_keys": "默认级联中由部分子节点选中计算，不作为普通选中样式",
+    "loaded_keys": "可受控记录异步加载完成节点，避免重复请求；onLoad 回传完整 loadedKeys 与 info。",
+    "loading": "只作用于正在加载的节点 switcher，节点设置 aria-busy 并阻止重复激活，不阻塞整棵树",
+    "dragging": "同时呈现拖动节点、允许落点和拒绝落点"
+  },
+  "variants": {
+    "basic": {
+      "props": [
+        "treeData",
+        "expandedKeys",
+        "selectedKeys",
+        "blockNode"
+      ],
+      "rule": "标题负责选择，switcher 负责展开；不要让一次点击产生两个不可预期动作。"
+    },
+    "checkable": {
+      "props": [
+        "checkable",
+        "checkedKeys",
+        "checkStrictly"
+      ],
+      "rule": "默认父子级联并计算半选；disabled 是传播边界，disableCheckbox 仅禁用当前复选框。"
+    },
+    "search": {
+      "props": [
+        "filterTreeNode",
+        "expandedKeys",
+        "autoExpandParent"
+      ],
+      "rule": "filterTreeNode 只给命中节点增加高亮，不负责隐藏节点；应用层搜索计算 expandedKeys 与 autoExpandParent。无结果提示可追加，但不能伪称 Tree 自动过滤数据。"
+    },
+    "async": {
+      "props": [
+        "loadData",
+        "loadedKeys",
+        "switcherLoadingIcon"
+      ],
+      "rule": "首次展开未加载节点时调用 loadData(node)。Promise resolve 值会被忽略；调用方必须外部更新 treeData，成功后 onLoad 回传 loadedKeys。失败与重试属于应用层 UI。"
+    },
+    "directory": {
+      "props": [
+        "DirectoryTree",
+        "expandAction",
+        "multiple"
+      ],
+      "rule": "使用文件/文件夹语义和整行选中；Ctrl/Command 追加，Shift 选择可见连续区间。"
+    },
+    "draggable": {
+      "props": [
+        "draggable",
+        "allowDrop",
+        "onDrop"
+      ],
+      "rule": "使用 draggable.nodeDraggable、allowDrop 与 onDrop info；视觉区分 before/inside/after，拒绝落点提供文字提示，禁止拖入自身后代。"
+    },
+    "line_and_icon": {
+      "props": [
+        "showLine",
+        "showIcon",
+        "switcherIcon"
+      ],
+      "rule": "连接线辅助层级；showLine 可配置 showLeafIcon。showIcon 默认 false；节点 icon 表示对象，switcherIcon 只表示展开状态且自定义图标在 showLine 下不会自动旋转。"
+    },
+    "virtual": {
+      "props": [
+        "height",
+        "virtual",
+        "scrollTo"
+      ],
+      "rule": "height 开启固定树体虚拟滚动；virtual 默认 true，可显式关闭。虚拟模式不支持横向滚动或自动内容宽度。scrollTo 支持 key/align/offset/autoExpand。"
+    }
+  },
+  "interaction_contract": {
+    "mouse": [
+      "点击 switcher 展开或收起非叶节点",
+      "点击标题选中；目录树按 expandAction 决定标题是否同时展开",
+      "复选框只改变勾选状态，不误触发选择",
+      "拖拽落点使用节点上部、中央、下部对应前方、内部、后方"
+    ],
+    "keyboard": [
+      "root 使用 composite focus 与 aria-activedescendant；Tree item 不逐个进入 Tab 顺序",
+      "ArrowUp/ArrowDown 在可见节点间循环移动；Home/End 定位首尾",
+      "ArrowRight 展开或进入首个子节点；ArrowLeft 收起或回到父节点",
+      "Enter 对分支展开/收起，对叶节点勾选或选择；Space 切换勾选或选择",
+      "焦点始终可见，不创建键盘陷阱"
+    ],
+    "directory_multiple": [
+      "Ctrl/Command 点击追加或取消单个节点",
+      "Shift 点击选择上一次节点到当前节点的可见连续区间",
+      "按住 Ctrl/Command 时不得误触发标题展开"
+    ],
+    "drag_alternatives": [
+      "上移、下移、移入按钮与拖拽改变相同 children 结构，按钮在边界或 allowDrop 拒绝时禁用",
+      "固定节点拒绝拖拽，后代落点拒绝并保留原结构"
+    ]
+  },
+  "content_rules": {
+    "title": "使用可识别的对象名称；同级名称风格一致",
+    "long_title": "窄面板允许自然换行；高密度目录可单行省略并通过 title 提供完整内容",
+    "meta": "数量或状态置于行尾，只提供辅助信息，不代替标题",
+    "empty_search": "说明没有匹配结果，并提供调整关键词或清除搜索的下一步",
+    "loading": "说明正在加载哪一级数据；失败使用 Danger 语义、原因和重试，不用整页 loading 覆盖已有树"
+  },
+  "accessibility": {
+    "roles": "根为 tree 且具名、tabindex=0；节点为 treeitem，声明 aria-level/posinset/setsize/expanded/selected/checked/disabled/busy",
+    "names": "每个展开入口具名；Tree 内部 Checkbox 使用 span role=checkbox + aria-checked/disabled/labelledby，不用原生 input 或独立 Ant Checkbox 冒充",
+    "focus": "使用 composite focus + aria-activedescendant，视觉 active item 与键盘节点一致",
+    "not_color_only": "选中、半选、禁用、loading 和拖拽落点不能只依赖颜色区分",
+    "reduced_motion": "尊重 prefers-reduced-motion"
+  },
+  "semantic_dom": {
+    "allowed": [
+      "root",
+      "item",
+      "itemIcon",
+      "itemTitle",
+      "itemSwitcher"
+    ],
+    "migration": "rootStyle 仅记录废弃迁移边界，应用样式使用 styles.root。"
+  },
+  "known_boundaries": [
+    "virtual 模式固定 32px 行高并只渲染可视节点，不提供标题自动宽度或横向滚动承诺",
+    "defaultExpandAll 等 default 属性只在初始化生效；异步数据到达后使用受控 expandedKeys",
+    "Tree.useTree(...).getPath 返回从根到目标的 DataEntity[]，不是拼接好的字符串路径。"
+  ],
+  "responsive_and_scroll": {
+    "desktop": "组件宽度随容器变化，任何层级标题不得造成页面横向滚动",
+    "tree_scroll": "只有大数据或固定面板树使用内部纵向滚动",
+    "virtual_height": "固定高度后只让树体滚动，页面保持单一主滚动区",
+    "deep_levels": "超过四级时优先搜索、路径或分步浏览，不能无限压缩标题宽度"
+  },
+  "generation_recipe": [
+    "判断任务是浏览、选择、勾选、目录还是拖拽，不默认开启全部能力",
+    "建立稳定 key 和 children 层级，分别初始化 expanded、selected、checked",
+    "选择普通 Tree 或 DirectoryTree，并只启用必要的 icon、line、blockNode",
+    "数据较多时加入搜索；远程子级使用 loadData；上千可见节点使用 height 与 virtual",
+    "补齐 disabled、empty、loading、error、long-title 和 keyboard 状态",
+    "按 Web D 校验字号、缩进、圆角、颜色、焦点与滚动归属"
+  ],
+  "preview_private_helpers": {
+    "names": [
+      "createTreeSpecimen",
+      "setSearchQuery",
+      "setTreeData",
+      "updateControlled",
+      "retryLoad",
+      "getSpecimenState",
+      "createVirtualTreeSpecimen",
+      "createTreePathContext"
+    ],
+    "rule": "只用于自包含 HTML 模拟与应用层搜索/失败恢复，不是 Ant Tree API；正式生成只使用 official_contract 中的接口。"
+  },
+  "anti_patterns": [
+    "把展开、选择和勾选合并为一个状态",
+    "叶节点仍显示可点击展开箭头",
+    "disabled 节点继续向上下游传播级联勾选",
+    "异步数据到达后依赖 defaultExpandAll 再次生效",
+    "拖拽只有动画但未改变数据顺序或层级",
+    "大数据树把全部节点放入 DOM 后仅添加 overflow",
+    "长标题撑宽面板或让复选框与第二行垂直居中"
+  ],
+  "related": [
+    "./tree-select.html",
+    "./transfer.html"
+  ]
+}

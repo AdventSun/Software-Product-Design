@@ -1,0 +1,319 @@
+{
+  "index.html": {
+    "sourceHash": "2c0f5823e32a0994c13e25868d2a7ae060f406484f05eed0fa72241a78e44548",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:home",
+        "key": "home",
+        "title": "客房预订",
+        "scope": "page:home",
+        "selector": "[data-screen-id=\"home\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"home\"]",
+        "activeSelector": "[data-screen-id=\"home\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:home",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      },
+      {
+        "id": "surface:dates",
+        "title": "选择入住与离店日期",
+        "kind": "drawer",
+        "pageId": "page:home",
+        "rootSelector": "#calendar-layer",
+        "contentSelector": "#calendar-layer .sheet",
+        "openSelector": "[data-act=\"pick-stay\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "room-detail.html": {
+    "sourceHash": "940080ccc7fe161171215db21f39247b42810dbcbc247bf53e2ddbc65fd8354d",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:room",
+        "key": "room",
+        "title": "房型详情",
+        "scope": "page:room",
+        "selector": "[data-screen-id=\"room\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"room\"]",
+        "activeSelector": "[data-screen-id=\"room\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:room",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "booking-form.html": {
+    "sourceHash": "28592f2b012715b072b95d86dfc42bbeadcf4d7b0bdb13f9c159c5ab7b271281",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:book",
+        "key": "book",
+        "title": "确认预订",
+        "scope": "page:book",
+        "selector": "[data-screen-id=\"book\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"book\"]",
+        "activeSelector": "[data-screen-id=\"book\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:book",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "verify-phone.html": {
+    "sourceHash": "49715019c87349508d327324114b5164e0fa5efac08e8e502c31d59417da58f9",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:verify",
+        "key": "verify",
+        "title": "验证手机号",
+        "scope": "page:verify",
+        "selector": "[data-screen-id=\"verify\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"verify\"]",
+        "activeSelector": "[data-screen-id=\"verify\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:verify",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "booking-result.html": {
+    "sourceHash": "762305ee0c0b49fed6ee4a208717b75e6fc2b614c010a669ee1f2f808a4a5fd8",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:result",
+        "key": "result",
+        "title": "预订结果",
+        "scope": "page:result",
+        "selector": "[data-screen-id=\"result\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"result\"]",
+        "activeSelector": "[data-screen-id=\"result\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:result",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "orders.html": {
+    "sourceHash": "50b8b782ff50657284054430b7a92b1c437509df3c4491872fb4051066fb3dcd",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:orders",
+        "key": "orders",
+        "title": "我的订单",
+        "scope": "page:orders",
+        "selector": "[data-screen-id=\"orders\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"orders\"]",
+        "activeSelector": "[data-screen-id=\"orders\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:orders",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "order-detail.html": {
+    "sourceHash": "7ae24221730b34bb794006681a37120d9bf373d0660641ba94c2e48f0266964e",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:detail",
+        "key": "detail",
+        "title": "订单详情",
+        "scope": "page:detail",
+        "selector": "[data-screen-id=\"detail\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"detail\"]",
+        "activeSelector": "[data-screen-id=\"detail\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:detail",
+        "rootSelector": "#dialog-layer:is([hidden],:not(:has(.danger)))",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      },
+      {
+        "id": "surface:cancel-booking",
+        "title": "取消预订确认",
+        "kind": "modal",
+        "pageId": "page:detail",
+        "rootSelector": "body:has([data-page-actions]:not([hidden]) [data-act=\"cancel-open\"]:not([hidden])) #dialog-layer:is([hidden],:has(.danger))",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "[data-act=\"cancel-open\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "change-dates.html": {
+    "sourceHash": "15a3df9323d5770a006bb89a2d488b5f5461cf8f6f572023e8a4ae931a0e47d2",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:amend",
+        "key": "amend",
+        "title": "修改日期",
+        "scope": "page:amend",
+        "selector": "[data-screen-id=\"amend\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"amend\"]",
+        "activeSelector": "[data-screen-id=\"amend\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:amend",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      },
+      {
+        "id": "surface:dates",
+        "title": "选择入住与离店日期",
+        "kind": "drawer",
+        "pageId": "page:amend",
+        "rootSelector": "body:has([data-mobile-screen] form:not([hidden])) #calendar-layer",
+        "contentSelector": "#calendar-layer .sheet",
+        "openSelector": "[data-act=\"pick-amend\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "account.html": {
+    "sourceHash": "b8a43674d9158ca36ffcbc52d400ea75e79697e8989c5951497a3bc9fd40bcad",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:account",
+        "key": "account",
+        "title": "我的",
+        "scope": "page:account",
+        "selector": "[data-screen-id=\"account\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"account\"]",
+        "activeSelector": "[data-screen-id=\"account\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:account",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "stay-guide.html": {
+    "sourceHash": "5fa1273169a5d124bc9d6bf396d532a47ac528e00339e0937e9babf0cad044bf",
+    "platform": "mobile",
+    "pages": [
+      {
+        "id": "page:guide",
+        "key": "guide",
+        "title": "入住指南",
+        "scope": "page:guide",
+        "selector": "[data-screen-id=\"guide\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "rootSelector": "[data-screen-id=\"guide\"]",
+        "activeSelector": "[data-screen-id=\"guide\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:front-desk",
+        "title": "联系酒店前台",
+        "kind": "modal",
+        "pageId": "page:guide",
+        "rootSelector": "#dialog-layer",
+        "contentSelector": "#dialog-layer .decision",
+        "openSelector": "#mobile-action[data-act=\"contact\"]"
+      }
+    ],
+    "source": "agent"
+  }
+}

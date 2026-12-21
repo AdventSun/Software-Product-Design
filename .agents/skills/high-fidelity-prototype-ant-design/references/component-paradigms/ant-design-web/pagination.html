@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ant Design Web - Pagination 分页范式</title>
+  <style>
+    :root {
+      --primary-default:#376FE6;--primary:#376FE6;
+      --primary-action:#376FE6;--primary-hover:#2F64D8;--primary-pressed:#2859C5;
+      --primary-active:#2859C5;--primary-text:#2F64D8;--primary-soft:#F3F7FF;
+      --link-hover:#2859C5;
+      --text: #2B3447;
+      --text-secondary:#5F697C;
+      --text-disabled: #9AA7B8;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border:#C9D2DE;
+      --control-border-hover:#AAB5C4;
+      --control-border-focus:#376FE6;
+      --focus-ring:rgba(55, 111, 230, 0.14);
+      --canvas: #F6F8FB;
+      --module: #FFFFFF;
+      --primary-surface: #F3F7FF;
+      --selection-border:#A8C0FF;
+      --danger-text:#B42318;
+      --success-text:#087F5B;
+      --warning-text:#A15C00;
+      --hover-surface: #F7F9FC;
+      --radius: 4px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; margin: 0; }
+    body {
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button, input, select { font: inherit; letter-spacing: 0; }
+    button { color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+
+    .page { width: min(1360px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 40px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+    .eyebrow { display: block; margin-bottom: 4px; color: var(--primary-text); font-size: 12px; font-weight: 600; }
+    h1 { font-size: 16px; line-height: 24px; font-weight: 600; }
+    .lead { margin-top: 4px; color: var(--text-secondary); }
+    .token-strip { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .token { padding: 2px 8px; border: 1px solid var(--control-border); border-radius: var(--radius); color: var(--text-secondary); background: #fff; font-size: 12px; line-height: 20px; }
+
+    .section + .section { margin-top: 20px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+    .section-head h2 { font-size: 14px; line-height: 22px; font-weight: 600; }
+    .section-note { color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: right; }
+    .module { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--module); }
+    .module-head { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 16px; border-bottom: 1px solid var(--divider); }
+    .module-head h3 { font-size: 14px; line-height: 22px; font-weight: 600; }
+    .module-head span { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 880px; border-collapse: collapse; table-layout: fixed; }
+    th, td { height: 36px; padding: 0 16px; border-bottom: 1px solid var(--divider); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    th { height: 32px; color: var(--text-secondary); background: #F7F9FC; font-size: 13px; font-weight: 500; }
+    td { font-size: 14px; }
+    tr:last-child td { border-bottom: 0; }
+    .record-link { min-height: 24px; display: inline-flex; align-items: center; color: var(--primary-text); text-decoration: none; }
+    .record-link:hover { color: var(--primary-hover); }
+    .status { display: inline-flex; align-items: center; gap: 6px; }
+    .status::before { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); content: ""; }
+    .status--done::before { background: var(--success-text); }
+    .status--wait::before { background: var(--warning-text); }
+    .table-footer { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 16px; border-top: 1px solid var(--divider); }
+    .range-text { flex: 0 0 auto; color: var(--text-secondary); font-size: 13px; }
+
+    .specimen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .specimen { min-width: 0; padding: 16px; }
+    .specimen:nth-child(2n) { border-left: 1px solid var(--divider); }
+    .specimen:nth-child(n+3) { border-top: 1px solid var(--divider); }
+    .specimen-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .specimen-head strong { font-size: 13px; font-weight: 600; }
+    .specimen-head span { color: var(--text-secondary); font-size: 12px; }
+    .stage { min-width: 0; padding: 14px; border: 1px solid var(--divider); border-radius: var(--radius); background: #fff; }
+    .stage + .stage { margin-top: 10px; }
+    .stage-label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .compact-stage { width: min(100%, 430px); }
+    .event-line { min-height: 20px; margin-top: 9px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+
+    .pagination { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; line-height: 20px; }
+    .pagination--start { justify-content: flex-start; }
+    .pagination--center { justify-content: center; }
+    .pagination--end { justify-content: flex-end; }
+    .pagination__total { margin-right: auto; color: var(--text-secondary); white-space: nowrap; }
+    .pagination__items { min-width: 0; display: flex; align-items: center; gap: 4px; }
+    .pagination__button, .pagination__page, .pagination__jump {
+      min-width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      transition: color .16s ease, border-color .16s ease, background-color .16s ease;
+    }
+    .pagination__button { padding: 0; }
+    .pagination__button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .pagination__button:hover:not(:disabled), .pagination__page:hover:not([aria-current="page"]), .pagination__jump:hover { color: var(--primary-hover); background: var(--hover-surface); }
+    .pagination__button:active:not(:disabled), .pagination__page:active:not([aria-current="page"]), .pagination__jump:active { color: var(--primary-pressed); background: #E9EDF3; }
+    .pagination__button:focus-visible, .pagination__page:focus-visible, .pagination__jump:focus-visible, .ant-select__trigger:focus-visible, .ant-input:focus-visible, .plain-button:focus-visible, .link-command:focus-visible { outline: 0; border-color: var(--control-border-focus); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .pagination__page[aria-current="page"] { color: var(--primary-text); border-color: var(--selection-border,#A8C0FF); background: var(--primary-surface); font-weight: 600; }
+    .pagination__button:disabled, .pagination__page:disabled, .pagination__jump:disabled { color: var(--text-disabled); cursor: not-allowed; background: transparent; }
+    .pagination__jump { position: relative; color: var(--text-secondary); }
+    .pagination__jump .jump-arrow { display: none; font-size: 12px; }
+    .pagination__jump:hover .jump-ellipsis, .pagination__jump:focus-visible .jump-ellipsis { display: none; }
+    .pagination__jump:hover .jump-arrow, .pagination__jump:focus-visible .jump-arrow { display: inline; }
+    .pagination__options { display: flex; align-items: center; gap: 8px; margin-left: 6px; white-space: nowrap; }
+    .ant-select { position: relative; display: inline-flex; min-width: 84px; height: 32px; }
+    .ant-select__trigger { width: 100%; height: 32px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 9px; border: 1px solid var(--control-border); border-radius: var(--radius); color: var(--text); background: #fff; cursor: pointer; font-size: 13px; text-align: left; }
+    .ant-select__trigger:hover, .ant-select.is-open .ant-select__trigger { border-color: var(--control-border-focus); }
+    .ant-select.is-open .ant-select__trigger { box-shadow: 0 0 0 2px var(--focus-ring); }
+    .ant-select__chevron { width: 12px; height: 12px; flex: 0 0 12px; fill: none; stroke: var(--text-secondary); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; transition: transform .16s ease; }
+    .ant-select.is-open .ant-select__chevron { transform: rotate(180deg); stroke: var(--primary-default); }
+    .ant-select__popup { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 100%; padding: 4px; border: 1px solid var(--border); border-radius: 6px; background: #fff; box-shadow: 0 8px 20px rgba(16, 24, 40, 0.10); }
+    .ant-select__popup[hidden] { display: none; }
+    .ant-select__option { width: 100%; height: 32px; display: flex; align-items: center; padding: 0 8px; border: 0; border-radius: 4px; color: var(--text); background: #fff; cursor: pointer; font-size: 13px; text-align: left; }
+    .ant-select__option:hover, .ant-select__option[aria-selected="true"] { color: var(--primary-text); background: var(--primary-surface); }
+    .ant-input { width: 48px; height: 32px; padding: 0 7px; border: 1px solid var(--control-border); border-radius: var(--radius); color: var(--text); background: #fff; text-align: center; font-size: 13px; }
+    .ant-input:hover, .ant-input:focus { border-color: var(--control-border-focus); outline: 0; }
+    .ant-input:focus { box-shadow: 0 0 0 2px var(--focus-ring); }
+    .pagination__input { width: 48px; height: 32px; padding: 0 7px; border: 1px solid var(--control-border); border-radius: var(--radius); color: var(--text); background: #fff; text-align: center; font-size: 13px; }
+    .pagination__input:hover, .pagination__input:focus { border-color: var(--control-border-focus); outline: 0; }
+    .pagination__quick { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+    .plain-button { height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--radius); color: var(--text); background: #fff; cursor: pointer; font-size: 13px; }
+    .plain-button:hover { color: var(--primary-hover); border-color: var(--control-border-hover); }
+    .pagination--small .pagination__button, .pagination--small .pagination__page, .pagination--small .pagination__jump { min-width: 24px; height: 24px; padding: 0 5px; }
+    .pagination--large .pagination__button, .pagination--large .pagination__page, .pagination--large .pagination__jump { min-width: 40px; height: 40px; }
+    .pagination--large .ant-select, .pagination--large .ant-select__trigger, .pagination--large .ant-input, .pagination--large .plain-button { height: 40px; }
+    .pagination--disabled { color: var(--text-disabled); }
+    .pagination--disabled .ant-select__trigger, .pagination--disabled .ant-input { color: var(--text-disabled); background: #F2F4F7; cursor: not-allowed; }
+    .pagination--loading .pagination__button::after { width: 12px; height: 12px; border: 2px solid var(--control-border); border-top-color: var(--primary-default); border-radius: 50%; animation: pagination-spin .75s linear infinite; content: ""; }
+    .pagination--loading .pagination__button svg { display: none; }
+    .pagination--simple { flex-wrap: nowrap; }
+    .simple-pager { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .simple-pager .ant-input { width: 44px; }
+    .pagination--rtl { direction: rtl; }
+    .jump-arrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .quick-error { min-height: 18px; margin-top: 6px; color: var(--danger-text); font-size: 12px; line-height: 18px; }
+    .quick-error[hidden] { display: none; }
+    @keyframes pagination-spin { to { transform: rotate(360deg); } }
+
+    .control-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .control-row label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12px; }
+    .control-row input { width: 58px; height: 32px; padding: 0 8px; border: 1px solid var(--control-border); border-radius: var(--radius); }
+    .boundary-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .boundary-item { min-width: 0; padding: 16px; }
+    .boundary-item + .boundary-item { border-left: 1px solid var(--divider); }
+    .boundary-item h3 { margin-bottom: 4px; font-size: 13px; line-height: 20px; }
+    .boundary-item p { min-height: 36px; margin-bottom: 12px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .empty-pagination { min-height: 32px; display: flex; align-items: center; color: var(--text-secondary); font-size: 13px; }
+
+    @media (max-width: 1040px) {
+      .pagination[data-responsive="true"] .pagination__options { display: none; }
+      .pagination[data-responsive="true"] .pagination__page--near-edge { display: none; }
+      .pagination[data-responsive="true"], .pagination[data-responsive="true"] .pagination__button, .pagination[data-responsive="true"] .pagination__page, .pagination[data-responsive="true"] .pagination__jump { min-height: 24px; height: 24px; }
+    }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 24px, 1360px); padding-top: 18px; }
+      .page-head { display: block; }
+      .token-strip { justify-content: flex-start; margin-top: 10px; }
+      .section-head { display: block; }
+      .section-note { margin-top: 2px; text-align: left; }
+      .specimen-grid, .boundary-row { grid-template-columns: 1fr; }
+      .specimen:nth-child(2n), .boundary-item + .boundary-item { border-left: 0; }
+      .specimen + .specimen, .boundary-item + .boundary-item { border-top: 1px solid var(--divider); }
+      .table-footer { align-items: flex-start; flex-direction: column; }
+      .table-footer .pagination { width: 100%; justify-content: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .link-command{min-height:24px;display:inline-flex;align-items:center;padding:0;border:0;background:transparent;color:var(--primary-text);font:inherit;text-align:inherit;cursor:pointer}.link-command:hover{color:var(--link-hover);text-decoration:underline}</style>
+</head>
+<body>
+  <main class="page" data-ant-component="Pagination+Input" data-platform="web" data-style="web-d" data-ant-pagination-paradigm data-proto-app data-proto-platform="web">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">NAVIGATION · PAGINATION</span>
+        <h1>Pagination 分页</h1>
+        <p class="lead">控制长列表的页码、每页条数与跳转；窄容器使用 small 或 simple。</p>
+      </div>
+      <div class="token-strip" aria-label="关键视觉规则">
+        <span class="token">正文 14px</span><span class="token">控件 32px</span><span class="token">圆角 4px</span><span class="token">页内无横向滚动</span>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="table-title">
+      <div class="section-head"><h2 id="table-title">表格底部分页</h2><p class="section-note">分页紧邻数据；总量在左，条数与页码在右</p></div>
+      <div class="module">
+        <div class="module-head"><h3>服务记录</h3><span id="table-summary">显示第 1-5 条，共 28 条</span></div>
+        <div class="table-wrap">
+          <table data-ant-component="Table" class="ant-table" aria-label="服务记录表格">
+            <thead><tr><th style="width:18%">编号</th><th style="width:30%">事项名称</th><th style="width:16%">负责人</th><th style="width:18%">状态</th><th style="width:18%">更新时间</th></tr></thead>
+            <tbody id="record-body"><tr><td><button type="button" class="record-link link-command">REC-128</button></td><td>客户回访计划</td><td>林然</td><td><span class="status">处理中</span></td><td>2026-08-12 10:00</td></tr><tr><td><button type="button" class="record-link link-command">REC-127</button></td><td>活动资源盘点</td><td>周言</td><td><span class="status status--done">已完成</span></td><td>2026-08-12 11:07</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span class="range-text" id="table-range">共 28 条</span><div id="table-pagination"><nav class="pagination pagination--end pagination--medium" data-ant-component="pagination" aria-label="服务记录分页"><div class="pagination__items"><button type="button" class="pagination__button" aria-label="上一页" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><button type="button" class="pagination__page" aria-label="第 1 页" aria-current="page">1</button><button type="button" class="pagination__page" aria-label="第 2 页">2</button><button type="button" class="pagination__page" aria-label="第 3 页">3</button><button type="button" class="pagination__page" aria-label="第 4 页">4</button><button type="button" class="pagination__page" aria-label="第 5 页">5</button><button type="button" class="pagination__page" aria-label="第 6 页">6</button><button type="button" class="pagination__button" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div><div class="pagination__options"><div class="ant-select" data-ant-component="Select"><button class="ant-select__trigger" type="button" role="combobox" aria-expanded="false" aria-controls="table-size-options" aria-label="每页条数"><span class="ant-select__label">5 条/页</span><svg class="ant-select__chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg></button><div class="ant-select__popup" id="table-size-options" role="listbox" hidden><button class="ant-select__option" type="button" role="option" aria-selected="true">5 条/页</button><button class="ant-select__option" type="button" role="option">10 条/页</button></div></div></div></nav></div></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="window-title">
+      <div class="section-head"><h2 id="window-title">页码与窗口</h2><p class="section-note">页数较多时保留首尾页、当前页附近窗口和跨页入口</p></div>
+      <div class="module specimen-grid">
+        <article class="specimen"><div class="specimen-head"><strong>基础页码</strong><span>默认 5 页</span></div><div class="stage" id="basic-pagination"><nav class="pagination pagination--start pagination--medium" data-ant-component="pagination" aria-label="基础分页"><div class="pagination__items"><button type="button" class="pagination__button" aria-label="上一页" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><button type="button" class="pagination__page" aria-label="第 1 页" aria-current="page">1</button><button type="button" class="pagination__page" aria-label="第 2 页">2</button><button type="button" class="pagination__page" aria-label="第 3 页">3</button><button type="button" class="pagination__page" aria-label="第 4 页">4</button><button type="button" class="pagination__page" aria-label="第 5 页">5</button><button type="button" class="pagination__button" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div></nav></div><p class="event-line" id="basic-log">当前第 1 页</p></article>
+        <article class="specimen"><div class="specimen-head"><strong>大量页码</strong><span>省略项可跨 5 页</span></div><div class="stage" id="window-pagination"><nav class="pagination pagination--start pagination--medium" aria-label="大量页码静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1" aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><button type="button" class="pagination__page" tabindex="-1">1</button><button type="button" class="pagination__jump" tabindex="-1">…</button><button type="button" class="pagination__page" tabindex="-1">16</button><button type="button" class="pagination__page" tabindex="-1">17</button><button type="button" class="pagination__page" tabindex="-1" aria-current="page">18</button><button type="button" class="pagination__page" tabindex="-1">19</button><button type="button" class="pagination__page" tabindex="-1">20</button><button type="button" class="pagination__jump" tabindex="-1">…</button><button type="button" class="pagination__page" tabindex="-1">50</button><button type="button" class="pagination__button" tabindex="-1" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div></nav></div><p class="event-line" id="window-log">当前第 18 页，共 50 页</p></article>
+        <article class="specimen"><div class="specimen-head"><strong>紧凑窗口</strong><span>showLessItems · 跨 3 页</span></div><div class="stage" id="less-pagination"><nav class="pagination pagination--start pagination--medium" aria-label="紧凑页码静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1" aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><button type="button" class="pagination__page" tabindex="-1">1</button><button type="button" class="pagination__jump" tabindex="-1">…</button><button type="button" class="pagination__page" tabindex="-1">17</button><button type="button" class="pagination__page" tabindex="-1" aria-current="page">18</button><button type="button" class="pagination__page" tabindex="-1">19</button><button type="button" class="pagination__jump" tabindex="-1">…</button><button type="button" class="pagination__page" tabindex="-1">50</button><button type="button" class="pagination__button" tabindex="-1" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div></nav></div><p class="event-line" id="less-log">当前第 18 页，共 50 页</p></article>
+        <article class="specimen"><div class="specimen-head"><strong>容器对齐</strong><span>start / center / end</span></div><div class="stage"><span class="stage-label">Start</span><div id="align-start"></div></div><div class="stage"><span class="stage-label">Center</span><div id="align-center"></div></div><div class="stage"><span class="stage-label">End</span><div id="align-end"></div></div></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="options-title">
+      <div class="section-head"><h2 id="options-title">条数、跳页与受控状态</h2><p class="section-note">切换条数后修正越界页；快速跳页只接受有效数字</p></div>
+      <div class="module specimen-grid">
+        <article class="specimen"><div class="specimen-head"><strong>完整控制</strong><span>总量 + pageSize + quick jumper</span></div><div class="stage" id="options-pagination"><nav class="pagination pagination--end pagination--medium" data-ant-component="pagination" aria-label="完整分页控制"><span class="pagination__total">31-40 / 126 条</span><div class="pagination__items"><button type="button" class="pagination__button" aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><button type="button" class="pagination__page" aria-label="第 1 页">1</button><button type="button" class="pagination__jump" aria-label="向前 5 页">...</button><button type="button" class="pagination__page" aria-label="第 3 页">3</button><button type="button" class="pagination__page" aria-label="第 4 页" aria-current="page">4</button><button type="button" class="pagination__page" aria-label="第 5 页">5</button><button type="button" class="pagination__jump" aria-label="向后 5 页">...</button><button type="button" class="pagination__page" aria-label="第 13 页">13</button><button type="button" class="pagination__button" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div><div class="pagination__options"><div class="ant-select" data-ant-component="Select"><button class="ant-select__trigger" type="button" role="combobox" aria-expanded="false" aria-controls="options-size-options" aria-label="每页条数"><span class="ant-select__label">10 条/页</span><svg class="ant-select__chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg></button><div class="ant-select__popup" id="options-size-options" role="listbox" hidden><button class="ant-select__option" type="button" role="option" aria-selected="true">10 条/页</button><button class="ant-select__option" type="button" role="option">20 条/页</button></div></div><label class="pagination__quick">跳至<input class="ant-input" data-ant-component="Input" inputmode="numeric" aria-label="跳转页码">页</label></div></nav></div><p class="event-line" id="options-log">当前第 4 页 · 10 条/页</p></article>
+        <article class="specimen"><div class="specimen-head"><strong>确定按钮跳页</strong><span>失焦不提交</span></div><div class="stage" id="go-pagination"></div><p class="event-line" id="go-log">输入页码后按 Enter 或点击确定</p></article>
+        <article class="specimen"><div class="specimen-head"><strong>受控页码</strong><span>外部状态是唯一事实源</span></div><div class="control-row"><button class="plain-button" id="controlled-minus" type="button">上一页</button><label>外部 current <input id="controlled-input" class="ant-input" data-ant-component="Input" value="3" inputmode="numeric" aria-label="外部 current"></label><button class="plain-button" id="controlled-plus" type="button">下一页</button></div><div class="stage" id="controlled-pagination"></div><p class="event-line" id="controlled-log">外部 current = 3</p></article>
+        <article class="specimen"><div class="specimen-head"><strong>动态总量</strong><span>缩减后夹取到新末页</span></div><div class="control-row"><button class="plain-button" id="shrink-total" type="button">总量改为 36</button><button class="plain-button" id="restore-total" type="button">恢复 126 条</button></div><div class="stage" id="dynamic-pagination"></div><p class="event-line" id="dynamic-log">当前第 9 页，共 126 条</p></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="mode-title">
+      <div class="section-head"><h2 id="mode-title">尺寸与简洁模式</h2><p class="section-note">medium 为默认；窄容器使用 small 或 simple</p></div>
+      <div class="module specimen-grid">
+        <article class="specimen"><div class="specimen-head"><strong>三种尺寸</strong><span>24 / 32 / 40px</span></div><div class="stage"><span class="stage-label">Small</span><div id="small-pagination"><nav class="pagination pagination--start pagination--small" aria-label="小型分页静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1">1</button><button type="button" class="pagination__page" tabindex="-1" aria-current="page">2</button><button type="button" class="pagination__page" tabindex="-1">3</button></div></nav></div></div><div class="stage"><span class="stage-label">Medium</span><div id="medium-pagination"><nav class="pagination pagination--start pagination--medium" aria-label="中型分页静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1">1</button><button type="button" class="pagination__page" tabindex="-1" aria-current="page">2</button><button type="button" class="pagination__page" tabindex="-1">3</button></div></nav></div></div><div class="stage"><span class="stage-label">Large</span><div id="large-pagination"><nav class="pagination pagination--start pagination--large" aria-label="大型分页静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1">1</button><button type="button" class="pagination__page" tabindex="-1" aria-current="page">2</button><button type="button" class="pagination__page" tabindex="-1">3</button></div></nav></div></div></article>
+        <article class="specimen"><div class="specimen-head"><strong>Simple</strong><span>可编辑 / 只读 / 禁用</span></div><div class="stage compact-stage"><span class="stage-label">Editable</span><div id="simple-pagination"><nav class="pagination pagination--simple" aria-label="可编辑简单分页静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1" aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><span class="simple-pager"><input class="pagination__input" value="2" tabindex="-1"><span>/</span><span>5</span></span><button type="button" class="pagination__button" tabindex="-1" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div></nav></div></div><div class="stage compact-stage"><span class="stage-label">Read only</span><div id="simple-readonly"><nav class="pagination pagination--simple" aria-label="只读简单分页静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1" aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><span class="simple-pager"><span>2</span><span>/</span><span>5</span></span><button type="button" class="pagination__button" tabindex="-1" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div></nav></div></div><div class="stage compact-stage"><span class="stage-label">Disabled</span><div id="simple-disabled"><nav class="pagination pagination--simple pagination--disabled" aria-label="禁用简单分页静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" disabled aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><span class="simple-pager"><input class="pagination__input" value="2" disabled><span>/</span><span>5</span></span><button type="button" class="pagination__button" disabled aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div></nav></div></div></article>
+        <article class="specimen"><div class="specimen-head"><strong>整体禁用</strong><span>所有操作同时禁用</span></div><div class="stage" id="disabled-pagination"><nav class="pagination pagination--disabled" aria-label="整体禁用分页静态样本" aria-hidden="true"><span class="pagination__total">共 126 条</span><div class="pagination__items"><button type="button" class="pagination__button" disabled aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><button type="button" class="pagination__page" disabled aria-current="page">4</button><button type="button" class="pagination__button" disabled aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div><div class="pagination__options"><div class="ant-select is-disabled" data-static-sample aria-disabled="true"><button class="ant-select__trigger" type="button" role="combobox" aria-expanded="false" aria-label="每页条数" disabled><span class="ant-select__label">10 条/页</span><svg class="ant-select__chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg></button></div></div></nav></div><p class="event-line">保留当前结构，不触发页码、条数或跳页变化</p></article>
+        <article class="specimen"><div class="specimen-head"><strong>响应式容器</strong><span>缩窄窗口观察 options 隐藏</span></div><div class="stage" id="responsive-pagination"><nav class="pagination pagination--start pagination--medium" data-responsive="true" aria-label="响应式分页静态样本" aria-hidden="true"><span class="pagination__total">共 126 条</span><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1" aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><button type="button" class="pagination__page" tabindex="-1">1</button><button type="button" class="pagination__page" tabindex="-1" aria-current="page">4</button><button type="button" class="pagination__page" tabindex="-1">13</button><button type="button" class="pagination__button" tabindex="-1" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div><div class="pagination__options"><div class="ant-select" data-static-sample aria-hidden="true"><button class="ant-select__trigger" type="button" role="combobox" tabindex="-1" aria-expanded="false" aria-label="每页条数"><span class="ant-select__label">10 条/页</span><svg class="ant-select__chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg></button></div></div></nav></div><p class="event-line">窄容器不增加页面横向滚动</p></article>
+        <article class="specimen"><div class="specimen-head"><strong>加载中</strong><span>loading 时保留结构并禁用操作</span></div><div class="stage" id="loading-pagination"><nav class="pagination pagination--loading" aria-label="加载中分页静态样本" aria-busy="true" aria-hidden="true"><span class="pagination__total">共 126 条</span><div class="pagination__items"><button type="button" class="pagination__button" disabled></button><button type="button" class="pagination__page" disabled aria-current="page">4</button><button type="button" class="pagination__button" disabled></button></div></nav></div><p class="event-line">使用 aria-busy 标识异步状态</p></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="boundary-title">
+      <div class="section-head"><h2 id="boundary-title">边界与方向</h2><p class="section-note">空数据、单页隐藏和 RTL 都保持同一分页语义</p></div>
+      <div class="module boundary-row">
+        <article class="boundary-item"><h3>空数据</h3><p>total=0 不是错误状态，显示总量并禁用翻页。</p><div id="zero-pagination"><nav class="pagination" aria-label="空数据分页静态样本" aria-hidden="true"><span class="pagination__total">共 0 条</span><div class="pagination__items"><button type="button" class="pagination__button" disabled aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button><button type="button" class="pagination__button" disabled aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button></div></nav></div></article>
+        <article class="boundary-item"><h3>单页隐藏</h3><p>hideOnSinglePage 不保留空白分页栏。</p><div id="single-pagination" class="empty-pagination">分页已隐藏</div></article>
+        <article class="boundary-item"><h3>RTL</h3><p>方向与箭头镜像，页码含义不变。</p><div id="rtl-pagination"><nav class="pagination pagination--rtl" dir="rtl" aria-label="RTL分页静态样本" aria-hidden="true"><div class="pagination__items"><button type="button" class="pagination__button" tabindex="-1" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></button><button type="button" class="pagination__page" tabindex="-1">1</button><button type="button" class="pagination__page" tabindex="-1" aria-current="page">2</button><button type="button" class="pagination__page" tabindex="-1">3</button><button type="button" class="pagination__button" tabindex="-1" aria-label="上一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"></path></svg></button></div></nav></div></article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+      const svg = (direction) => {
+        const paths = {
+          left: 'M10 3.5 5.5 8 10 12.5',
+          right: 'm6 3.5 4.5 4.5L6 12.5',
+          'double-left': 'm8.5 3.5L4 8l4.5 4.5M12 3.5 7.5 8l4.5 4.5',
+          'double-right': 'm7.5 3.5L12 8l-4.5 4.5M4 3.5 8.5 8 4 12.5'
+        };
+        return `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${paths[direction]}"></path></svg>`;
+      };
+
+      function pageWindow(count, current, compact) {
+        if (count <= (compact ? 5 : 7)) return Array.from({ length: count }, (_, index) => index + 1);
+        const buffer = compact ? 1 : 2;
+        let left = Math.max(1, current - buffer);
+        let right = Math.min(count, current + buffer);
+        if (current <= 1 + buffer) right = compact ? 4 : 5;
+        if (current >= count - buffer) left = compact ? count - 3 : count - 4;
+        const items = [];
+        if (left > 1) { items.push(1); if (left > 2) items.push('prev'); }
+        for (let page = left; page <= right; page += 1) items.push(page);
+        if (right < count) { if (right < count - 1) items.push('next'); items.push(count); }
+        return items;
+      }
+
+      function createPagination(host, input) {
+        const options = Object.assign({ total: 50, pageSize: 10, pageSizeOptions: [10, 20, 50, 100], current: 1, align: 'end', size: 'medium', showTotal: false, showSizeChanger: undefined, totalBoundaryShowSizeChanger: 50, showQuickJumper: false, showLessItems: false, simple: false, readOnly: false, disabled: false, loading: false, responsive: false, rtl: false, hideOnSinglePage: false }, input || {});
+        const state = { total: Number(options.total) || 0, pageSize: Number(options.pageSize) || 10, current: Number(options.current) || 1 };
+        let quickInput;
+        const controlled = options.controlled === true;
+        const getCount = () => state.total > 0 ? Math.floor((state.total - 1) / state.pageSize) + 1 : 0;
+        const visibleCurrent = () => clamp(state.current, 1, Math.max(getCount(), 1));
+        const emit = (next, reason) => {
+          const page = clamp(next, 1, Math.max(getCount(), 1));
+          if (!controlled) state.current = page;
+          if (typeof options.onChange === 'function') options.onChange(page, state.pageSize, reason);
+          render();
+        };
+        const makeButton = (className, label, content, disabled, action) => {
+          const button = document.createElement('button');
+          button.type = 'button'; button.className = className; button.setAttribute('aria-label', label); button.innerHTML = content;
+          button.disabled = Boolean(disabled || options.disabled || options.loading); button.setAttribute('aria-disabled', String(button.disabled));
+          button.addEventListener('click', () => { if (!button.disabled) action(); });
+          return button;
+        };
+        function render() {
+          const count = getCount();
+          state.current = visibleCurrent();
+          host.innerHTML = '';
+          if (options.hideOnSinglePage && count <= 1) { host.hidden = true; return; }
+          host.hidden = false;
+          const narrow = options.responsive && host.clientWidth > 0 && host.clientWidth < 430;
+          const effectiveSimple = options.simple || narrow;
+          const effectiveSize = options.size === 'medium' && options.responsive && host.clientWidth > 0 && host.clientWidth < 700 ? 'small' : options.size;
+          const root = document.createElement('nav');
+          root.className = ['pagination', `pagination--${options.align}`, `pagination--${effectiveSize}`, effectiveSimple ? 'pagination--simple' : '', options.disabled ? 'pagination--disabled' : '', options.loading ? 'pagination--loading' : '', options.rtl ? 'pagination--rtl' : ''].filter(Boolean).join(' ');
+          root.dataset.responsive = String(options.responsive);
+          root.dataset.mode = effectiveSimple ? 'simple' : (effectiveSize === 'small' ? 'small' : 'standard');
+          root.setAttribute('aria-busy', String(Boolean(options.loading)));
+          root.setAttribute('aria-label', options.label || '数据分页');
+          if (options.showTotal) {
+            const total = document.createElement('span'); total.className = 'pagination__total';
+            const start = state.total ? (state.current - 1) * state.pageSize + 1 : 0;
+            const end = Math.min(state.current * state.pageSize, state.total);
+            total.textContent = typeof options.showTotal === 'function' ? options.showTotal(state.total, [start, end]) : `共 ${state.total} 条`;
+            root.appendChild(total);
+          }
+          const items = document.createElement('div'); items.className = 'pagination__items';
+          const prevIcon = options.rtl ? svg('right') : svg('left');
+          const nextIcon = options.rtl ? svg('left') : svg('right');
+          items.appendChild(makeButton('pagination__button', '上一页', prevIcon, state.current <= 1 || count === 0, () => emit(state.current - 1, 'prev')));
+          if (effectiveSimple) {
+            const pager = document.createElement('span'); pager.className = 'simple-pager';
+            if (options.readOnly) {
+              const text = document.createElement('span'); text.textContent = String(state.current); pager.appendChild(text);
+            } else {
+              const input = document.createElement('input'); input.className = 'ant-input pagination__input'; input.dataset.antComponent = 'Input'; input.value = String(state.current); input.inputMode = 'numeric'; input.setAttribute('aria-label', '当前页'); input.disabled = options.disabled || options.loading; input.setAttribute('aria-disabled', String(input.disabled));
+              input.addEventListener('keydown', (event) => { if (event.key === 'Enter') { const value = Number(input.value); if (Number.isInteger(value)) emit(value, 'simple-input'); } });
+              pager.appendChild(input);
+            }
+            const slash = document.createElement('span'); slash.textContent = '/'; pager.appendChild(slash);
+            const totalPages = document.createElement('span'); totalPages.textContent = String(Math.max(count, 1)); pager.appendChild(totalPages);
+            items.appendChild(pager);
+          } else {
+            const step = options.showLessItems ? 3 : 5;
+            pageWindow(count, state.current, options.showLessItems).forEach((item, index, list) => {
+              if (typeof item === 'number') {
+                const button = makeButton('pagination__page' + ((index === 1 || index === list.length - 2) ? ' pagination__page--near-edge' : ''), `第 ${item} 页`, String(item), false, () => emit(item, 'page'));
+                if (item === state.current) button.setAttribute('aria-current', 'page');
+                items.appendChild(button);
+              } else {
+                const target = item === 'prev' ? state.current - step : state.current + step;
+                const label = item === 'prev' ? `向前 ${step} 页` : `向后 ${step} 页`;
+                items.appendChild(makeButton('pagination__jump', label, `<span class="jump-ellipsis">...</span><span class="jump-arrow">${item === 'prev' ? svg('double-left') : svg('double-right')}</span>`, false, () => emit(target, item)));
+              }
+            });
+          }
+          items.appendChild(makeButton('pagination__button', '下一页', nextIcon, state.current >= Math.max(count, 1) || count === 0, () => emit(state.current + 1, 'next')));
+          root.appendChild(items);
+          const showSizeChanger = options.showSizeChanger === true || (options.showSizeChanger == null && count > options.totalBoundaryShowSizeChanger);
+          if (!effectiveSimple && (showSizeChanger || options.showQuickJumper) && count > 1 && !narrow) {
+            const optionWrap = document.createElement('div'); optionWrap.className = 'pagination__options';
+            if (showSizeChanger) {
+              const select = document.createElement('div'); select.className = 'ant-select'; select.dataset.antComponent = 'Select';
+              const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'ant-select__trigger'; trigger.setAttribute('role', 'combobox'); trigger.setAttribute('aria-label', '每页条数'); trigger.setAttribute('aria-expanded', 'false'); trigger.disabled = options.disabled || options.loading; trigger.setAttribute('aria-disabled', String(trigger.disabled));
+              const label = document.createElement('span'); label.className = 'ant-select__label'; trigger.appendChild(label);
+              trigger.insertAdjacentHTML('beforeend', '<svg class="ant-select__chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg>');
+              const popup = document.createElement('div'); popup.className = 'ant-select__popup'; popup.id = `${host.id || 'pagination'}-size-options`; popup.setAttribute('role', 'listbox'); popup.hidden = true; trigger.setAttribute('aria-controls', popup.id);
+              const values = Array.from(new Set([...(options.pageSizeOptions || [10, 20, 50, 100]), state.pageSize])).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+              const closeSelect = () => { select.classList.remove('is-open'); popup.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
+              const openSelect = () => { if (trigger.disabled) return; document.querySelectorAll('.ant-select.is-open').forEach((node) => node.querySelector('button')?.click()); select.classList.add('is-open'); popup.hidden = false; trigger.setAttribute('aria-expanded', 'true'); };
+              trigger.addEventListener('click', () => select.classList.contains('is-open') ? closeSelect() : openSelect());
+              trigger.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeSelect(); if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') { event.preventDefault(); openSelect(); } });
+              values.forEach((value) => { const item = document.createElement('button'); item.type = 'button'; item.className = 'ant-select__option'; item.setAttribute('role', 'option'); item.textContent = `${value} 条/页`; item.setAttribute('aria-selected', String(value === state.pageSize)); item.addEventListener('click', () => { const oldCurrent = state.current; state.pageSize = value; state.current = visibleCurrent(); if (typeof options.onShowSizeChange === 'function') options.onShowSizeChange(oldCurrent, value); if (typeof options.onChange === 'function') options.onChange(state.current, value, 'page-size'); closeSelect(); render(); }); popup.appendChild(item); });
+              label.textContent = `${state.pageSize} 条/页`; select.appendChild(trigger); select.appendChild(popup); optionWrap.appendChild(select);
+            }
+            if (options.showQuickJumper) {
+              const quick = document.createElement('label'); quick.className = 'pagination__quick'; quick.append('跳至');
+              quickInput = document.createElement('input'); quickInput.className = 'ant-input pagination__input'; quickInput.dataset.antComponent = 'Input'; quickInput.inputMode = 'numeric'; quickInput.setAttribute('aria-label', '跳转页码'); quickInput.disabled = options.disabled || options.loading; quickInput.setAttribute('aria-disabled', String(quickInput.disabled)); quick.appendChild(quickInput); quick.append('页');
+              const quickError = document.createElement('span'); quickError.className = 'quick-error'; quickError.hidden = true; quickError.setAttribute('role', 'alert'); quickError.id = `${host.id || 'pagination'}-quick-error`; quickInput.setAttribute('aria-describedby', quickError.id);
+              const submit = () => { if (!quickInput.value.trim()) return; const value = Number(quickInput.value); if (Number.isInteger(value) && value > 0) { quickInput.removeAttribute('aria-invalid'); quickError.hidden = true; emit(value, 'quick-jump'); } else { quickInput.setAttribute('aria-invalid', 'true'); quickError.textContent = '请输入正整数页码'; quickError.hidden = false; } };
+              quickInput.addEventListener('keydown', (event) => { if (event.key === 'Enter') submit(); });
+              if (options.showQuickJumper === 'button') {
+                const go = document.createElement('button'); go.type = 'button'; go.className = 'plain-button'; go.textContent = '确定'; go.disabled = options.disabled || options.loading; go.setAttribute('aria-disabled', String(go.disabled)); go.addEventListener('click', submit); quick.appendChild(go);
+              } else {
+                quickInput.addEventListener('blur', (event) => { if (!root.contains(event.relatedTarget)) submit(); });
+              }
+              optionWrap.appendChild(quick); optionWrap.appendChild(quickError);
+            }
+            root.appendChild(optionWrap);
+          }
+          host.appendChild(root);
+        }
+        const api = {
+          setCurrent(value) { state.current = Number(value) || 1; render(); },
+          setTotal(value) { state.total = Math.max(0, Number(value) || 0); state.current = visibleCurrent(); render(); },
+          getState() { return { total: state.total, pageSize: state.pageSize, current: state.current, pageCount: getCount() }; }
+        };
+        let responsiveMode = '';
+        const resizeObserver = options.responsive && 'ResizeObserver' in window ? new ResizeObserver(() => {
+          const nextMode = host.clientWidth < 430 ? 'simple' : host.clientWidth < 700 ? 'small' : 'standard';
+          if (nextMode !== responsiveMode) { responsiveMode = nextMode; render(); }
+        }) : null;
+        render(); resizeObserver?.observe(host); return api;
+      }
+
+      const records = Array.from({ length: 28 }, (_, index) => ({
+        id: `REC-${String(128 - index).padStart(3, '0')}`,
+        title: ['客户回访计划', '活动资源盘点', '服务质量抽检', '内容发布复核', '月度数据归档', '渠道规则更新', '用户反馈整理'][index % 7],
+        owner: ['林然', '周言', '陈卓', '李明'][index % 4],
+        status: ['处理中', '已完成', '待确认'][index % 3],
+        time: `2026-08-${String(12 - Math.floor(index / 4)).padStart(2, '0')} ${String(10 + index % 7).padStart(2, '0')}:${String((index * 7) % 60).padStart(2, '0')}`
+      }));
+      let tablePageSize = 5;
+      function renderRecords(page, pageSize) {
+        tablePageSize = pageSize; const start = (page - 1) * pageSize; const rows = records.slice(start, start + pageSize);
+        document.getElementById('record-body').innerHTML = rows.map((item) => `<tr><td><button type="button" class="record-link link-command">${item.id}</button></td><td title="${item.title}">${item.title}</td><td>${item.owner}</td><td><span class="status ${item.status === '已完成' ? 'status--done' : item.status === '待确认' ? 'status--wait' : ''}">${item.status}</span></td><td>${item.time}</td></tr>`).join('');
+        const end = Math.min(start + pageSize, records.length); document.getElementById('table-summary').textContent = `显示第 ${start + 1}-${end} 条，共 ${records.length} 条`;
+      }
+      const tableApi = createPagination(document.getElementById('table-pagination'), { total: records.length, pageSize: tablePageSize, showSizeChanger: true, responsive: true, label: '服务记录分页', onChange: renderRecords, onShowSizeChange: () => {} });
+      renderRecords(1, tablePageSize);
+      document.getElementById('table-range').textContent = `共 ${records.length} 条`;
+
+      createPagination(document.getElementById('basic-pagination'), { total: 50, align: 'start', onChange: (page) => { document.getElementById('basic-log').textContent = `当前第 ${page} 页`; } });
+      createPagination(document.getElementById('window-pagination'), { total: 500, current: 18, align: 'start', onChange: (page) => { document.getElementById('window-log').textContent = `当前第 ${page} 页，共 50 页`; } });
+      createPagination(document.getElementById('less-pagination'), { total: 500, current: 18, align: 'start', showLessItems: true, onChange: (page) => { document.getElementById('less-log').textContent = `当前第 ${page} 页，共 50 页`; } });
+      createPagination(document.getElementById('align-start'), { total: 50, align: 'start', size: 'small' });
+      createPagination(document.getElementById('align-center'), { total: 50, align: 'center', size: 'small' });
+      createPagination(document.getElementById('align-end'), { total: 50, align: 'end', size: 'small' });
+
+      const updateOptionsLog = (page, size, reason) => { document.getElementById('options-log').textContent = `当前第 ${page} 页 · ${size} 条/页 · ${reason === 'page-size' ? '条数已更新' : '页码已更新'}`; };
+      createPagination(document.getElementById('options-pagination'), { total: 126, current: 4, showTotal: (total, range) => `${range[0]}-${range[1]} / ${total} 条`, showSizeChanger: true, showQuickJumper: true, onChange: updateOptionsLog });
+      createPagination(document.getElementById('go-pagination'), { total: 126, current: 4, showQuickJumper: 'button', onChange: (page) => { document.getElementById('go-log').textContent = `已跳至第 ${page} 页`; } });
+
+      const controlledHost = document.getElementById('controlled-pagination'); const controlledInput = document.getElementById('controlled-input'); let controlledApi;
+      const setControlled = (value) => { const page = clamp(Number(value) || 1, 1, 5); controlledInput.value = String(page); controlledApi.setCurrent(page); document.getElementById('controlled-log').textContent = `外部 current = ${page}`; };
+      controlledApi = createPagination(controlledHost, { total: 50, current: 3, controlled: true, onChange: setControlled });
+      controlledInput.addEventListener('change', () => setControlled(controlledInput.value));
+      document.getElementById('controlled-minus').addEventListener('click', () => setControlled(Number(controlledInput.value) - 1));
+      document.getElementById('controlled-plus').addEventListener('click', () => setControlled(Number(controlledInput.value) + 1));
+
+      const dynamicApi = createPagination(document.getElementById('dynamic-pagination'), { total: 126, current: 9, onChange: (page) => { document.getElementById('dynamic-log').textContent = `当前第 ${page} 页，共 ${dynamicApi.getState().total} 条`; } });
+      document.getElementById('shrink-total').addEventListener('click', () => { dynamicApi.setTotal(36); const state = dynamicApi.getState(); document.getElementById('dynamic-log').textContent = `总量缩减后夹取到第 ${state.current} 页，共 ${state.total} 条`; });
+      document.getElementById('restore-total').addEventListener('click', () => { dynamicApi.setTotal(126); const state = dynamicApi.getState(); document.getElementById('dynamic-log').textContent = `已恢复 ${state.total} 条，当前第 ${state.current} 页`; });
+
+      createPagination(document.getElementById('small-pagination'), { total: 50, size: 'small', align: 'start' });
+      createPagination(document.getElementById('medium-pagination'), { total: 50, align: 'start' });
+      createPagination(document.getElementById('large-pagination'), { total: 50, size: 'large', align: 'start' });
+      createPagination(document.getElementById('simple-pagination'), { total: 50, current: 2, simple: true, align: 'start' });
+      createPagination(document.getElementById('simple-readonly'), { total: 50, current: 2, simple: true, readOnly: true, align: 'start' });
+      createPagination(document.getElementById('simple-disabled'), { total: 50, current: 2, simple: true, disabled: true, align: 'start' });
+      createPagination(document.getElementById('disabled-pagination'), { total: 126, current: 4, disabled: true, showSizeChanger: true, showQuickJumper: true, showTotal: true, align: 'start' });
+      createPagination(document.getElementById('responsive-pagination'), { total: 126, current: 4, responsive: true, showSizeChanger: true, showQuickJumper: true, showTotal: true, align: 'start' });
+      createPagination(document.getElementById('loading-pagination'), { total: 126, current: 4, loading: true, showSizeChanger: true, showQuickJumper: true, showTotal: true, align: 'start' });
+      createPagination(document.getElementById('zero-pagination'), { total: 0, showTotal: true, align: 'start' });
+      createPagination(document.getElementById('single-pagination'), { total: 8, hideOnSinglePage: true, align: 'start' });
+      createPagination(document.getElementById('rtl-pagination'), { total: 50, current: 2, rtl: true, align: 'start' });
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.ellipsis",
+  "canonical_id": "ellipsis",
+  "name": "Ellipsis 文本省略",
+  "platform": "mobile",
+  "family": "data-display",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./ellipsis.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "collapsed",
+    "expanded",
+    "start",
+    "middle",
+    "end",
+    "multiline"
+  ],
+  "purpose": "在有限空间按头部、中部或尾部省略文本，并在需要时提供可访问的展开与收起。",
+  "choose_when": [
+    "固定区域中的长文本需要保持布局。",
+    "摘要可先折叠后按需展开。"
+  ],
+  "avoid_when": [
+    "关键信息不能隐藏。",
+    "字段值必须完整复制时提供独立查看或复制入口。"
+  ],
+  "ownership": {
+    "ellipsis": "负责content、direction、rows、展开文案和onExpand。",
+    "host": "负责是否允许隐藏、内容点击和事件冒泡策略。"
+  },
+  "anatomy": {
+    "root": "测量与显示容器。",
+    "content": "当前可见文本。",
+    "action": "展开或收起控制。"
+  },
+  "props": {
+    "content": {
+      "type": "string",
+      "required": true
+    },
+    "direction": {
+      "type": "start | middle | end",
+      "default": "end"
+    },
+    "rows": {
+      "type": "number",
+      "default": 1
+    },
+    "expandText": {
+      "type": "ReactNode",
+      "default": ""
+    },
+    "collapseText": {
+      "type": "ReactNode",
+      "default": ""
+    },
+    "defaultExpanded": {
+      "type": "boolean",
+      "default": false
+    },
+    "onExpand": {
+      "type": "(expanded,info)=>void",
+      "default": null
+    },
+    "onContentClick": {
+      "type": "MouseEvent handler",
+      "default": null
+    }
+  },
+  "value_model": {
+    "measure": "根据容器、行数、方向和操作宽度测量文本。",
+    "long_token": "连续英文或数字使用word-break:break-word。",
+    "expand": "defaultExpanded仅初值；后续由内部状态切换。",
+    "propagation": "操作按钮可按指定事件停止冒泡。"
+  },
+  "states": {
+    "collapsed": "显示省略文本。",
+    "expanded": "显示全文和收起入口。",
+    "start": "头部省略。",
+    "middle": "中部省略。",
+    "end": "尾部省略。",
+    "multiline": "按rows省略。"
+  },
+  "interaction": {
+    "expand": "展开并回调true。",
+    "collapse": "收起并回调false。",
+    "content": "内容点击与操作点击职责分开。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "随容器宽度重新测量，不固定字符数。"
+  },
+  "accessibility": {
+    "action": "使用button并提供aria-expanded和aria-controls。",
+    "content": "展开后全文进入阅读顺序。",
+    "keyboard": "Enter和Space可切换。",
+    "reflow": "窄宽与用户文本间距下仍可展开全文。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "primary": "#376FE6",
+    "surface": "#FFFFFF",
+    "border": "#E3E8EF",
+    "body_px": 14
+  },
+  "specimen_groups": [
+    {
+      "id": "direction",
+      "purpose": "start、middle和end"
+    },
+    {
+      "id": "rows",
+      "purpose": "单行和多行"
+    },
+    {
+      "id": "expand",
+      "purpose": "展开、收起和默认展开"
+    },
+    {
+      "id": "boundary",
+      "purpose": "emoji、长连续字符和窄容器"
+    }
+  ],
+  "required_variants": [
+    "start",
+    "middle",
+    "end",
+    "single-line",
+    "multi-line",
+    "long-token"
+  ],
+  "required_states": [
+    "collapsed",
+    "expanded",
+    "start",
+    "middle",
+    "end",
+    "multiline"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "toggle",
+      "selector": "button[data-interaction=ellipsis-toggle]",
+      "result": "展开或收起全文"
+    }
+  ],
+  "boundary_cases": [
+    "长连续英文数字可断行",
+    "emoji不截断代理对",
+    "无expandText时不显示动作",
+    "默认展开可收起",
+    "宽度变化重新测量",
+    "操作可阻止冒泡"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "direction",
+      "json_path": "$.props.direction",
+      "specimen_id": "middle",
+      "dom_selector": "[data-variant=middle]",
+      "browser_assertion": "三方向"
+    },
+    {
+      "capability_id": "rows",
+      "json_path": "$.props.rows",
+      "specimen_id": "rows",
+      "dom_selector": "[data-state=multiline]",
+      "browser_assertion": "多行"
+    },
+    {
+      "capability_id": "expand",
+      "json_path": "$.interaction.expand",
+      "specimen_id": "expand",
+      "dom_selector": "button[data-interaction=ellipsis-toggle]",
+      "browser_assertion": "展开收起"
+    },
+    {
+      "capability_id": "long-token",
+      "json_path": "$.value_model.long_token",
+      "specimen_id": "long-token",
+      "dom_selector": "[data-variant=long-token]",
+      "browser_assertion": "连续字符断行"
+    },
+    {
+      "capability_id": "reflow",
+      "json_path": "$.responsive.layout",
+      "specimen_id": "narrow",
+      "dom_selector": "[data-variant=narrow]",
+      "browser_assertion": "窄容器"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=ellipsis]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=ellipsis-root]",
+      "[data-component-anatomy=content]",
+      "[data-component-anatomy=action]"
+    ],
+    "state_selectors": [
+      "[data-state=collapsed]",
+      "[data-state=expanded]",
+      "[data-state=start]",
+      "[data-state=middle]",
+      "[data-state=end]",
+      "[data-state=multiline]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=ellipsis-toggle]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.more"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 4
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.ellipsis"
+  ],
+  "audit_components": [
+    "ellipsis"
+  ],
+  "acceptance": [
+    "方向、行数、展开和连续字符边界均有实物。",
+    "展开动作可聚焦并同步aria-expanded。",
+    "内容按容器测量而非固定截字。",
+    "横竖屏无不可恢复的裁切。"
+  ]
+}

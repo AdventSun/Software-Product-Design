@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "fdeb44af246e6a731129f27039e490432f569213e8d2c09df72da2835c65aa50",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T13:38:01.395Z",
+  "pages": [
+    {
+      "id": "page:order-detail",
+      "title": "订单详情",
+      "scope": "page:order-detail",
+      "selector": "[data-proto-scope^=\"page:order-detail\"]",
+      "key": "order-detail",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:dialog-layer",
+      "title": "dialog layer",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "#dialog-layer",
+      "activeSelector": "#dialog-layer.active,#dialog-layer.is-open,#dialog-layer[aria-hidden=\"false\"]",
+      "openSelector": "[data-proto-route=\"dialog:front-desk\"]"
+    }
+  ]
+}

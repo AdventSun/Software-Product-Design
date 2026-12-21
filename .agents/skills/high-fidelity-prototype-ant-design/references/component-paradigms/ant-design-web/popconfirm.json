@@ -1,0 +1,383 @@
+{
+  "schema_version": "2.0.0",
+  "id": "ant-design-web.popconfirm",
+  "name": "Popconfirm 气泡确认框",
+  "platform": "web",
+  "library": "Ant Design Web 6.6.1",
+  "family": "feedback-overlays",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "presentation_archetype": "overlay-specimen-runtime",
+  "applicable_states": [
+    "closed",
+    "open",
+    "hover",
+    "focus-visible",
+    "disabled-trigger",
+    "danger-confirm",
+    "async-loading",
+    "async-resolved",
+    "async-rejected",
+    "long-content",
+    "controlled",
+    "condition-bypass",
+    "no-icon",
+    "single-action"
+  ],
+  "purpose": "在危险但轻量、上下文明确的单步操作旁进行二次确认。",
+  "preview": "./popconfirm.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "profile": "web-d",
+    "rule": "Popconfirm 气泡确认框 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 feedback-overlays 组件族规则派生。",
+    "platform": "web-d",
+    "family": "feedback-overlays",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.spacing_px",
+      "shared.surfaces",
+      "shared.semantic_colors",
+      "platforms.web.typography",
+      "platforms.web.radius_px",
+      "platforms.web.control_height_px",
+      "platforms.web.overlays.popconfirm",
+      "platforms.web.z_index.floating"
+    ],
+    "component_specific_tokens": {
+      "width_px": 240,
+      "content_padding_px": 12,
+      "message_gap_px": 8,
+      "message_margin_bottom_px": 8,
+      "description_margin_top_px": 4,
+      "button_gap_px": 8,
+      "button_height_px": 24,
+      "icon_size_px": 14,
+      "trigger_gap_px": 10,
+      "arrow_size_px": 8,
+      "z_index": 120,
+      "motion_ms": 160
+    },
+    "state_coverage": [
+      "closed",
+      "open",
+      "disabled",
+      "confirm-loading",
+      "promise-resolved",
+      "promise-rejected",
+      "conditional-bypass",
+      "long-content",
+      "no-icon",
+      "single-action"
+    ],
+    "responsive_behavior": "Web D 最低支持 1280px；浮层固定 240px，不随视口缩放。空间不足时按 placement 规则翻转或偏移。"
+  },
+  "selection": {
+    "use_popconfirm": [
+      "操作具有破坏性或不可轻易恢复",
+      "用户只需要确认或取消，不需要填写信息",
+      "操作对象与触发控件已经清楚可见",
+      "确认内容可以在 240px 浮层内简短说明"
+    ],
+    "use_modal_instead": [
+      "需要解释复杂后果、展示大量详情或要求用户输入",
+      "需要在多个方案之间作出选择",
+      "确认属于阻断式流程节点而非局部轻操作"
+    ],
+    "execute_directly": "操作低风险、可撤销，或已经通过明确前置条件授权时直接执行，并使用 Message 或局部状态反馈结果。",
+    "avoid": "不要为普通跳转、保存、查询或无风险切换增加二次确认。"
+  },
+  "official_baseline": {
+    "trigger": "click",
+    "placement": "top",
+    "arrow": true,
+    "show_cancel": true,
+    "disabled": false,
+    "ok_type": "primary",
+    "icon": "ExclamationCircleFilled",
+    "auto_adjust_overflow": true,
+    "semantic_nodes": [
+      "root",
+      "container",
+      "icon",
+      "title",
+      "content",
+      "arrow"
+    ],
+    "placement_count": 12,
+    "component_token": {
+      "name": "zIndexPopup",
+      "official_default": "zIndexPopupBase + 60"
+    },
+    "mapping_note": "以上为 Ant Design 6.6.1 官方公开语义；正式原型使用下方 Web D 映射，不把两套默认值混写。"
+  },
+  "preview_supporting_components": [
+    "Button",
+    "Switch"
+  ],
+  "web_d_mapping": {
+    "width_px": 240,
+    "radius_px": 10,
+    "z_index": 120,
+    "background": "#FFFFFF",
+    "border": "#E3E8EF",
+    "text": "#2B3447",
+    "secondary_text": "#5F697C",
+    "warning": "#F2A51A",
+    "danger": "#F04455",
+    "control_height_px": 32,
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "popup_button_height_px": 24,
+    "gradient": false,
+    "shadow": "0 6px 20px rgba(16, 24, 40, 0.10)"
+  },
+  "anatomy": {
+    "trigger": "承载原操作的原生 Button 或可正确透传 ref 与交互事件的自定义触发组件。",
+    "root": "绝对或固定定位的浮层根节点，负责方位、层级、变换原点和打开状态。",
+    "arrow": "指向触发目标的箭头；默认显示，可按需求隐藏或指向目标中心。",
+    "container": "固定 240px 的白色浮层容器，承载内容和操作。",
+    "icon": "可选状态图标；默认使用警告图标，不能作为唯一语义线索。",
+    "title": "必须可以独立理解的确认问题；数字 0 等可渲染值不得被错误丢弃。",
+    "content": "可选说明，补充影响、范围或下一步，不重复标题。",
+    "actions": "取消在左，确认在右；默认显示两个 small Button。"
+  },
+  "content": {
+    "title": {
+      "required": true,
+      "form": "使用明确的动作对象和问句，例如“删除当前规则？”",
+      "renderable": "支持 ReactNode 或返回 ReactNode 的函数；0 是有效内容。",
+      "avoid": [
+        "确认操作",
+        "是否继续",
+        "提示"
+      ]
+    },
+    "description": {
+      "required": false,
+      "form": "说明不可恢复后果、影响范围或处理条件。",
+      "length": "优先 1 至 2 行；长内容在 240px 内换行，不扩大为对话框。"
+    },
+    "button_labels": {
+      "cancel": "默认使用“取消”；允许按任务语义自定义。",
+      "confirm": "使用结果型动词，如“删除”“停用”“继续发布”，避免笼统的“确定”。",
+      "empty_value": "空字符串按官方语言包回退，不生成无名称按钮。"
+    }
+  },
+  "variants": {
+    "standard": "标题、说明、默认警告图标、取消和确认。",
+    "title_only": "只有标题时使用常规字重，避免视觉过重。",
+    "custom_icon": "使用 Ant Design Icons 中与任务语义一致的图标，并保留文本说明。",
+    "no_icon": "icon=null 时移除图标，文本仍须表达完整语义。",
+    "single_action": "showCancel=false 仅用于没有取消分支的明确动作；Escape 和点击外部仍可关闭。",
+    "danger": "危险确认按钮使用 danger 语义，不能只通过红色表达风险。"
+  },
+  "placements": {
+    "values": [
+      "topLeft",
+      "top",
+      "topRight",
+      "leftTop",
+      "left",
+      "leftBottom",
+      "rightTop",
+      "right",
+      "rightBottom",
+      "bottomLeft",
+      "bottom",
+      "bottomRight"
+    ],
+    "default": "top",
+    "gap_px": 10,
+    "center_placements": {
+      "values": [
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ],
+      "overflow": "主轴空间不足时 flip；交叉轴空间不足时 shift，并同步调整箭头。"
+    },
+    "edge_aligned_placements": {
+      "values": [
+        "topLeft",
+        "topRight",
+        "bottomLeft",
+        "bottomRight",
+        "leftTop",
+        "leftBottom",
+        "rightTop",
+        "rightBottom"
+      ],
+      "overflow": "只沿主轴 flip，不把对齐方位改造成中心方位。"
+    },
+    "point_at_center": "需要箭头严格指向触发控件中心时使用 arrow.pointAtCenter。",
+    "no_auto_adjust": "autoAdjustOverflow=false 只用于边界已经由宿主保证的固定画布。"
+  },
+  "open_control": {
+    "uncontrolled": "使用 defaultOpen 设置初始状态，由组件维护后续开合。",
+    "controlled": "使用 open 与 onOpenChange 维护唯一状态源；onOpenChange 只接收一个 open 参数。",
+    "disabled": "disabled=true 时点击、键盘和程序触发均不得打开。",
+    "conditional": "在 onOpenChange 前判断条件；条件满足时直接执行，否则写入受控 open。",
+    "one_at_a_time": "同一区域一次只保留一个轻确认浮层，打开新实例前关闭旧实例。"
+  },
+  "confirmation": {
+    "sync": "onConfirm 返回普通值时执行后关闭。",
+    "manual_async": "通过受控 open 和 okButtonProps.loading 管理异步处理；pending 期间锁定重复确认。",
+    "promise": {
+      "pending": "确认按钮显示 loading，取消和重复确认按任务风险决定是否锁定。",
+      "resolve": "关闭浮层、恢复触发点焦点，并反馈成功结果。",
+      "reject": "保持浮层打开、解除 loading，在浮层附近显示错误与可执行下一步。",
+      "throw": "按 reject 处理，不能让浮层进入永久 loading。"
+    },
+    "callbacks": {
+      "on_confirm": "确认事件只触发一次；异步完成前禁止重复提交。",
+      "on_cancel": "取消先关闭浮层，再执行取消回调。",
+      "on_popup_click": "浮层内部点击可被监听，但不得冒泡为触发器再次开合。"
+    }
+  },
+  "close_paths": {
+    "cancel_button": true,
+    "confirm_success": true,
+    "trigger_toggle": true,
+    "outside_pointer": true,
+    "escape": true,
+    "disabled_during_loading": "异步 pending 时取消路径按业务风险明确；本体系默认锁定两个动作直到 Promise settle。",
+    "focus_restore": "取消、确认成功和 Escape 关闭后把焦点恢复到触发控件。"
+  },
+  "trigger_contract": {
+    "default": "click",
+    "keyboard": "原生 Button 的 Enter 与 Space 产生 click 并打开；仅 Tab 聚焦不得自动打开。",
+    "custom_child": "自定义触发组件必须接收 ref，并透传 pointer、mouse、focus 与 click 事件。",
+    "additional_official_triggers": [
+      "hover",
+      "focus",
+      "contextMenu"
+    ],
+    "generation_rule": "确认操作默认只使用 click；不要把 hover 或 focus 设为产品原型默认触发。"
+  },
+  "semantic_customization": {
+    "slots": [
+      "root",
+      "container",
+      "icon",
+      "title",
+      "content",
+      "arrow"
+    ],
+    "class_names": "支持对象或基于 props 的函数；只做当前结构的必要适配。",
+    "styles": "支持对象或基于 props 的函数；不得覆盖 Web D 的主色、字体、圆角、宽度和层级。",
+    "config_provider": "组件实例属性优先于 Popconfirm 全局配置；Tooltip 的配置不得泄漏到 Popconfirm。",
+    "public_only": "生成业务原型只使用公开 API；内部 PurePanel 只用于静态规范预览，不能作为运行时入口。"
+  },
+  "lifecycle": {
+    "default_cache": "关闭后默认缓存内容；重新打开时沿用缓存结果。",
+    "fresh": "内容必须在每次打开时重新计算才使用 fresh。",
+    "destroy_on_hidden": "关闭后必须释放内部状态或重型节点时使用 destroyOnHidden。",
+    "force_render": "确需在首次打开前准备 DOM 时使用；不得作为默认值。",
+    "after_open_change": "打开或关闭动画完成后执行，不替代 onOpenChange。",
+    "motion": "160ms，使用 opacity 与 transform；prefers-reduced-motion 下取消可感知位移。"
+  },
+  "accessibility": {
+    "popup_role": "tooltip",
+    "association": "打开时由触发器 aria-describedby 指向浮层 container；关闭时移除关联。",
+    "trigger_name": "触发控件必须有可访问名称；图标按钮使用 aria-label。",
+    "button_names": "取消和确认按钮必须始终有可读名称。",
+    "keyboard": [
+      "Enter/Space 打开",
+      "Tab 可到达动作",
+      "Escape 关闭",
+      "关闭后恢复焦点"
+    ],
+    "icon": "图标 aria-hidden，风险和结果同时通过标题、说明和按钮文案表达。",
+    "announcement": "页面只保留一个全局 status live region；行内 output 仅作为可见状态，避免重复播报。",
+    "contrast": "正文、辅助文字、边框和按钮状态使用 Web D 固定 Token，不以颜色作为唯一提示。"
+  },
+  "container_and_positioning": {
+    "default_container": "挂载到应用统一浮层容器或 document.body，使用 fixed 定位。",
+    "custom_container": "返回有明确定位上下文的 DOM 节点；宿主必须处理 overflow 和层级。",
+    "scroll_resize": "打开期间监听相关滚动容器和 resize，并重新计算位置。",
+    "rtl": "RTL 下逻辑方向和按钮顺序跟随 Ant Design 国际化规则。",
+    "long_content": "固定 240px，使用正常换行与 overflow-wrap；不得产生横向滚动条。"
+  },
+  "generation_contract": {
+    "required": [
+      "明确触发对象",
+      "明确确认标题",
+      "正确的取消与确认文案",
+      "240px 宽度",
+      "10px 浮层圆角（Web D overlay）",
+      "z-index 120",
+      "click 与键盘触发",
+      "Escape、外部点击和焦点恢复",
+      "异步重复提交保护"
+    ],
+    "forbidden": [
+      "渐变背景",
+      "把 Popconfirm 放在页面中央冒充 Modal",
+      "在浮层内放表单、表格或多步骤流程",
+      "复制底层或实验 API 到生成代码",
+      "用文本字符替代 Ant Design Icons",
+      "为不同页面随机改变宽度、圆角、层级或按钮顺序",
+      "仅聚焦触发器就自动弹出确认"
+    ],
+    "self_contained_html": "交付为单个自包含 HTML，不依赖 CDN、外部字体、网络图片或外部运行时。"
+  },
+  "coverage_presentation": {
+    "visual_specimens": [
+      "standard-danger",
+      "title-only",
+      "custom-icon",
+      "no-icon",
+      "single-action",
+      "twelve-placements",
+      "sync-confirm",
+      "async-resolve",
+      "async-reject",
+      "conditional-bypass",
+      "disabled",
+      "title-zero",
+      "long-content"
+    ],
+    "contract_only": [
+      "controlled-open",
+      "defaultOpen",
+      "hover-trigger",
+      "focus-trigger",
+      "contextMenu-trigger",
+      "fresh",
+      "destroyOnHidden",
+      "forceRender",
+      "ConfigProvider",
+      "RTL"
+    ],
+    "rule": "首屏展示产品经理可直接理解的组件实物；高级 API 只进入生成合同，不把页面变成测试控制台。"
+  },
+  "acceptance_contract": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "static_checks": [
+      "JSON 可解析",
+      "只使用相对路径",
+      "无外部资源",
+      "无渐变",
+      "无横向页面溢出",
+      "六个 Semantic DOM 可识别"
+    ],
+    "interaction_checks": [
+      "默认 click/top/arrow/取消/确认",
+      "Enter/Space 打开且仅 Tab 不打开",
+      "Escape、外部点击与焦点恢复",
+      "Promise resolve 关闭",
+      "Promise reject 保持打开并解除 loading",
+      "disabled 不打开",
+      "条件满足时直接执行",
+      "12 方位、flip 与 shift",
+      "长中英文不溢出",
+      "resize 与滚动重新定位"
+    ]
+  }
+}

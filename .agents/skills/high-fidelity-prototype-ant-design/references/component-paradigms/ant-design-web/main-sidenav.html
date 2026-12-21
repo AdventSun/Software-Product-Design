@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Main Sidenav 主侧边导航 - Ant Design Web D</title>
+  <style>
+    :root {
+      --primary-default:#376FE6;--primary:#376FE6;--primary-hover:#2F64D8;--primary-text:#2F64D8;
+      --primary-bg: #F3F7FF;
+      --text: #2B3447;
+      --secondary:#5F697C;
+      --tertiary:#667085;
+      --disabled-text:#9AA7B8;
+      --border: #E3E8EF;
+      --split: #E9EDF3;
+      --canvas: #F6F8FB;
+      --surface: #fff;
+      --sider-width: 196px;
+      --sider-collapsed: 56px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--canvas); font-size: 14px; line-height: 1.5; }
+    button, input { font: inherit; letter-spacing: 0; }
+    button:focus-visible, a:focus-visible { outline: 2px solid rgba(55,111,230,.14); outline-offset: 2px; }
+    .skip-link { position: fixed; left: 16px; top: -44px; z-index: 100; padding: 7px 12px; color: #fff; border-radius: 4px; background:#376FE6; text-decoration: none; }
+    .skip-link:focus { top: 12px; }
+    .page { width: min(1220px, calc(100% - 32px)); margin: 20px auto 40px; }
+    .page-head { margin-bottom: 16px; }
+    .page-head h1 { margin: 0 0 4px; font-size: 18px; line-height: 26px; }
+    .page-head p { margin: 0; color: var(--secondary); }
+    .demo-frame { height: 650px; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+    .shell { position: relative; height: 100%; min-width: 0; display: flex; overflow: hidden; background: var(--canvas); }
+    .sider { position: relative; z-index: 5; width: var(--sider-width); min-width: var(--sider-width); max-width: var(--sider-width); flex: 0 0 var(--sider-width); display: flex; flex-direction: column; color: var(--text); border-right: 1px solid var(--split); background: var(--surface); transition: width 180ms ease, min-width 180ms ease, max-width 180ms ease, flex-basis 180ms ease, transform 180ms ease; }
+    .brand { height: 48px; flex: 0 0 48px; padding: 0 12px; display: flex; align-items: center; gap: 9px; overflow: hidden; border-bottom: 1px solid var(--split); white-space: nowrap; }
+    .brand-mark { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; color: #fff; border-radius: 4px; background:#376FE6; font-weight: 700; }
+    .brand-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .nav-scroll { min-height: 0; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 8px 6px; scrollbar-width: thin; }
+    .menu, .submenu, .footer-menu { margin: 0; padding: 0; list-style: none; }
+    .menu-row { position: relative; width: 100%; height: 40px; margin-bottom: 4px; padding: 0 8px; display: flex; align-items: center; gap: 8px; overflow: hidden; color: var(--text); border: 0; border-radius: 4px; background: transparent; text-align: left; white-space: nowrap; cursor: pointer; }
+    .menu-row:hover { background: #F2F5F9; }
+    .menu-row[aria-current="page"] { color: var(--primary-text); background: var(--primary-bg); font-weight: 600; }
+    .menu-row[aria-disabled="true"] { color: var(--disabled-text); cursor: not-allowed; }
+    .menu-row[aria-disabled="true"]:hover { background: transparent; }
+    .group.in-path > .menu-row { color: var(--primary-text); font-weight: 600; }
+    .menu-icon { width: 18px; height: 18px; flex: 0 0 18px; display: grid; place-items: center; color: currentColor; }
+    .menu-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .menu-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .menu-extra { height: 18px; min-width: 18px; flex: 0 0 auto; padding: 0 5px; display: grid; place-items: center; color:#B42318; border-radius: 9px; background: #FFF2F3; font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
+    .chevron { width: 14px; height: 14px; flex: 0 0 14px; display: grid; place-items: center; color: var(--tertiary); transition: transform 160ms ease; }
+    .chevron svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .group.open > .menu-row .chevron { transform: rotate(90deg); }
+    .submenu { display: none; }
+    .group.open > .submenu { display: block; }
+    .level-2 > .menu-row { padding-left: 28px; }
+    .level-3 > .menu-row { padding-left: 48px; }
+    .level-4 > .menu-row { padding-left: 68px; }
+    .sider-footer { flex: 0 0 auto; padding: 6px; border-top: 1px solid var(--split); }
+    .collapse-row { margin-top: 4px; border-top: 1px solid var(--split); padding-top: 4px; }
+    .collapse-icon { display: inline-block; transition: transform 160ms ease; }
+    .workspace { min-width: 0; min-height: 0; flex: 1; display: grid; grid-template-rows: 0 minmax(0, 1fr); }
+    .app-header { height: 0; padding: 0; display: flex; align-items: center; gap: 12px; position: relative; z-index: 6; background: transparent; }
+    .narrow-trigger { width: 36px; height: 36px; padding: 0; display: none; place-items: center; position: absolute; top: 12px; left: 12px; color: var(--text); border: 1px solid var(--border); border-radius: 4px; background: #fff; cursor: pointer; }
+    .narrow-trigger svg, .header-action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .global-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--secondary); }
+    .header-spacer { flex: 1; }
+    .header-action { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; color: var(--secondary); border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+    .header-action:hover { color: var(--primary-text); background: #F2F4F7; }
+    .workspace-scroll { min-width: 0; min-height: 0; overflow: auto; padding: 24px; }
+    .breadcrumb { margin-bottom: 10px; color: var(--secondary); font-size: 12px; }
+    .content-head { margin-bottom: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .content-head h2 { margin: 0 0 3px; font-size: 18px; }
+    .content-head p { margin: 0; color: var(--secondary); }
+    .primary-button { height: 32px; padding: 0 12px; color: #fff; border: 0; border-radius: 4px; background:#376FE6; cursor: pointer; }
+    .primary-button:hover { background:#2F64D8; }
+    .panel { overflow: hidden; border: 1px solid var(--split); border-radius: 6px; background: var(--surface); }
+    .panel-head { height: 42px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--split); }
+    .panel-head strong { font-size: 15px; }
+    .panel-head span { color: var(--secondary); font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 680px; border-collapse: collapse; }
+    th, td { height: 44px; padding: 0 14px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--split); }
+    th { color: var(--secondary); background: #F7F9FC; font-weight: 600; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .status { display: inline-flex; align-items: center; gap: 6px; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #12A06A; }
+    .scrim { position: absolute; inset: 0; z-index: 4; padding: 0; border: 0; background: rgba(16, 24, 40, 0.42); }
+    .popup { position: absolute; z-index: 10; width: 208px; max-height: calc(100% - 80px); overflow-y: auto; padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14); }
+    .popup-title { padding: 7px 9px; color: var(--secondary); font-size: 12px; }
+    .popup .menu-row { padding-left: 10px; }
+    .popup .popup-depth-2 { padding-left: 24px; }
+    .popup .popup-depth-3 { padding-left: 38px; }
+    .tooltip { position: fixed; z-index: 20; max-width: 250px; min-height: 30px; padding: 4px 8px; display: grid; place-items: center; color: #fff; border-radius: 10px; background:#172033; font-size: 12px; line-height: 22px; pointer-events: none; }
+    .tooltip-sample { display: inline-flex; min-height: 30px; align-items: center; padding: 4px 8px; color: #fff; border-radius: 10px; background: #172033; font-size: 12px; line-height: 22px; }
+    .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+    .shell[data-collapsed="true"] .sider { width: var(--sider-collapsed); min-width: var(--sider-collapsed); max-width: var(--sider-collapsed); flex-basis: var(--sider-collapsed); }
+    .shell[data-collapsed="true"] .brand { padding-inline: 13px; }
+    .shell[data-collapsed="true"] .brand-name, .shell[data-collapsed="true"] .menu-label, .shell[data-collapsed="true"] .menu-extra, .shell[data-collapsed="true"] .chevron { display: none; }
+    .shell[data-collapsed="true"] .submenu { display: none !important; }
+    .shell[data-collapsed="true"] .menu-row { padding: 0 13px; justify-content: center; }
+    .shell[data-collapsed="true"] .collapse-icon { transform: rotate(180deg); }
+
+    @media (max-width: 991px) {
+      .sider, .shell[data-collapsed="true"] .sider { position: absolute; inset-block: 0; inset-inline-start: 0; width: min(280px, 86vw); min-width: min(280px, 86vw); max-width: min(280px, 86vw); flex-basis: min(280px, 86vw); transform: translateX(-102%); box-shadow: 12px 0 32px rgba(16, 24, 40, 0.14); }
+      .shell[data-narrow-open="true"] .sider { transform: translateX(0); }
+      .shell[data-collapsed="true"] .brand { padding-inline: 12px; }
+      .shell[data-collapsed="true"] .brand-name, .shell[data-collapsed="true"] .menu-label, .shell[data-collapsed="true"] .menu-extra, .shell[data-collapsed="true"] .chevron { display: initial; }
+      .shell[data-collapsed="true"] .submenu { display: none !important; }
+      .shell[data-collapsed="true"] .group.open > .submenu { display: block !important; }
+      .shell[data-collapsed="true"] .menu-row { justify-content: flex-start; }
+      .shell[data-collapsed="true"] .level-2 > .menu-row { padding-left: 28px; }
+      .shell[data-collapsed="true"] .level-3 > .menu-row { padding-left: 48px; }
+      .shell[data-collapsed="true"] .level-4 > .menu-row { padding-left: 68px; }
+      .narrow-trigger { display: grid; }
+      .collapse-row { display: none; }
+      .popup { display: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sider, .chevron, .collapse-icon { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#workspace-content">跳到主要内容</a>
+  <main class="page" data-paradigm-root data-proto-platform="web" data-ant-component="Layout.Sider+Menu" data-component="main-sidenav" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-head">
+      <h1>主侧边导航</h1>
+      <p>父栏目负责展开，叶子页面负责选中；一至四级共用同一导航状态。</p>
+      <span class="tooltip-sample" data-ant-component="Tooltip" role="tooltip">收起后悬停或聚焦可查看完整名称</span>
+    </header>
+    <section class="demo-frame" aria-label="主侧边导航可操作示例">
+      <div class="shell" data-shell data-collapsed="false" data-narrow-open="false">
+        <button class="scrim" type="button" data-scrim aria-label="关闭导航" hidden></button>
+        <aside class="sider" id="main-sidenav-panel" aria-label="应用主导航">
+          <div class="brand"><span class="brand-mark" aria-hidden="true">N</span><span class="brand-name">导航示例</span></div>
+          <nav class="nav-scroll" aria-label="主菜单">
+            <ul class="menu" role="menu">
+              <li><button class="menu-row" type="button" role="menuitem" data-nav="dashboard" data-label="总览"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span class="menu-label">总览</span></button></li>
+              <li class="group open in-path level-1" data-group="operations">
+                <button class="menu-row" type="button" role="menuitem" data-group-trigger="operations" aria-haspopup="true" aria-expanded="true" aria-controls="submenu-operations" data-label="资源目录"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span><span class="menu-label">资源目录</span><span class="menu-extra" data-ant-component="Badge" aria-label="8 个待处理事项">8</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span></button>
+                <ul class="submenu" id="submenu-operations" role="group">
+                  <li class="group open in-path level-2" data-group="content-operations">
+                    <button class="menu-row" type="button" role="menuitem" data-group-trigger="content-operations" aria-haspopup="true" aria-expanded="true" aria-controls="submenu-content-operations" data-label="资料分类"><span class="menu-label">资料分类</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span></button>
+                    <ul class="submenu" id="submenu-content-operations" role="group">
+                      <li class="group open in-path level-3" data-group="campaigns">
+                        <button class="menu-row" type="button" role="menuitem" data-group-trigger="campaigns" aria-haspopup="true" aria-expanded="true" aria-controls="submenu-campaigns" data-label="条目管理"><span class="menu-label">条目管理</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span></button>
+                        <ul class="submenu" id="submenu-campaigns" role="group">
+                          <li class="level-4"><button class="menu-row" type="button" role="menuitem" data-nav="campaign-list" data-label="条目列表" aria-current="page"><span class="menu-label">条目列表</span></button></li>
+                          <li class="level-4"><button class="menu-row" type="button" role="menuitem" data-nav="coupon-template" data-label="模板配置"><span class="menu-label">模板配置</span></button></li>
+                        </ul>
+                      </li>
+                      <li class="level-3"><button class="menu-row" type="button" role="menuitem" data-nav="channel-management" data-label="渠道管理"><span class="menu-label">渠道管理</span></button></li>
+                    </ul>
+                  </li>
+                  <li class="level-2"><button class="menu-row" type="button" role="menuitem" data-nav="user-operations" data-label="成员目录"><span class="menu-label">成员目录</span></button></li>
+                </ul>
+              </li>
+              <li class="group level-1" data-group="analytics">
+                <button class="menu-row" type="button" role="menuitem" data-group-trigger="analytics" aria-haspopup="true" aria-expanded="false" aria-controls="submenu-analytics" data-label="统计视图"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/><path d="M3 19h18"/></svg></span><span class="menu-label">统计视图</span><span class="chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span></button>
+                <ul class="submenu" id="submenu-analytics" role="group">
+                  <li class="level-2"><button class="menu-row" type="button" role="menuitem" data-nav="realtime-dashboard" data-label="实时看板"><span class="menu-label">实时看板</span></button></li>
+                  <li class="level-2"><button class="menu-row" type="button" role="menuitem" data-nav="conversion-analysis" data-label="转化分析"><span class="menu-label">转化分析</span></button></li>
+                </ul>
+              </li>
+              <li><button class="menu-row" type="button" role="menuitem" data-nav="project-center" data-label="项目列表"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3"/></svg></span><span class="menu-label">项目列表</span></button></li>
+              <li><button class="menu-row" type="button" role="menuitem" aria-disabled="true" disabled data-label="受限入口，暂不可用"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="9" rx="1"/></svg></span><span class="menu-label">受限入口</span></button></li>
+            </ul>
+          </nav>
+          <div class="sider-footer">
+            <ul class="footer-menu" role="menu">
+              <li><button class="menu-row" type="button" role="menuitem" data-nav="help" data-label="使用帮助"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.8 1.7c-.9.7-1.6 1.1-1.6 2.3"/><path d="M12 16h.01"/></svg></span><span class="menu-label">使用帮助</span></button></li>
+              <li><button class="menu-row" type="button" role="menuitem" data-nav="settings" data-label="偏好设置"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.3 2.7a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2 1.2l.3 2.7h4.4l.3-2.7a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg></span><span class="menu-label">偏好设置</span></button></li>
+            </ul>
+            <div class="collapse-row"><button class="menu-row" type="button" data-ant-component="Button" data-collapse aria-expanded="true" aria-controls="main-sidenav-panel" aria-label="收起导航" data-label="收起导航"><span class="menu-icon collapse-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></span><span class="menu-label">收起导航</span></button></div>
+          </div>
+        </aside>
+        <section class="workspace">
+          <header class="app-header">
+            <button class="narrow-trigger" type="button" data-ant-component="Button" data-narrow-trigger aria-expanded="false" aria-controls="main-sidenav-panel" aria-label="打开导航"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          </header>
+          <main class="workspace-scroll" id="workspace-content" tabindex="-1">
+            <div class="breadcrumb" data-breadcrumb>资源目录 / 资料分类 / 条目管理 / 条目列表</div>
+            <div class="content-head"><div><h2 data-page-title>条目列表</h2><p data-page-description>浏览和维护当前空间中的结构化条目。</p></div><button class="primary-button" type="button">新增条目</button></div>
+            <section class="panel" aria-labelledby="records-title">
+              <header class="panel-head"><strong id="records-title">条目记录</strong><span>共 3 项</span></header>
+              <div class="table-wrap"><table data-ant-component="Table"><thead><tr><th>条目名称</th><th>类型</th><th>状态</th><th>更新时间</th></tr></thead><tbody><tr><td>基础资料</td><td>目录</td><td><span class="status">已启用</span></td><td>今天 10:32</td></tr><tr><td>操作说明</td><td>文档</td><td><span class="status">已启用</span></td><td>今天 09:45</td></tr><tr><td>归档清单</td><td>列表</td><td><span class="status">已配置</span></td><td>昨天 17:20</td></tr></tbody></table></div>
+            </section>
+          </main>
+        </section>
+        <div class="popup" data-popup role="menu" aria-label="折叠导航子菜单" hidden></div>
+        <div class="tooltip" data-tooltip role="tooltip" hidden></div>
+        <div class="live" data-live aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const shell = document.querySelector('[data-shell]');
+      const sider = document.querySelector('.sider');
+      const workspace = document.querySelector('.workspace');
+      const collapseButton = document.querySelector('[data-collapse]');
+      const narrowTrigger = document.querySelector('[data-narrow-trigger]');
+      const scrim = document.querySelector('[data-scrim]');
+      const popup = document.querySelector('[data-popup]');
+      const tooltip = document.querySelector('[data-tooltip]');
+      const live = document.querySelector('[data-live]');
+      const mq = matchMedia('(max-width: 991px)');
+      let collapsed = false;
+      let narrowOpen = false;
+      let selected = 'campaign-list';
+      let openGroups = new Set(['operations', 'content-operations', 'campaigns']);
+      let cachedOpenGroups = new Set(openGroups);
+      let popupTrigger = null;
+      let tooltipTrigger = null;
+
+      const pages = {
+        dashboard: ['总览', '总览', '查看当前空间的关键状态和待办。'],
+        'campaign-list': ['资源目录 / 资料分类 / 条目管理 / 条目列表', '条目列表', '浏览和维护当前空间中的结构化条目。'],
+        'coupon-template': ['资源目录 / 资料分类 / 条目管理 / 模板配置', '模板配置', '管理可复用的条目结构和字段。'],
+        'channel-management': ['资源目录 / 资料分类 / 分类目录', '分类目录', '维护条目的分类和归属关系。'],
+        'user-operations': ['资源目录 / 成员目录', '成员目录', '查看空间成员及其可见范围。'],
+        'realtime-dashboard': ['统计视图 / 实时视图', '实时视图', '查看当前数据的实时变化。'],
+        'conversion-analysis': ['统计视图 / 趋势分析', '趋势分析', '比较不同时间范围的变化趋势。'],
+        'project-center': ['项目列表', '项目列表', '查看空间中的项目与状态。'],
+        help: ['使用帮助', '使用帮助', '查找常见操作说明。'],
+        settings: ['偏好设置', '偏好设置', '管理当前页面的显示偏好。']
+      };
+
+      function isMobile() { return mq.matches; }
+      function setLive(message) { live.textContent = message; }
+      function pathForLeaf(button) {
+        const mainMenu = button.closest('.menu');
+        if (!mainMenu) return [];
+        return [...mainMenu.querySelectorAll('.group')].filter(group => group.contains(button)).map(group => group.dataset.group);
+      }
+      function closeTooltip() { tooltip.hidden = true; if (tooltipTrigger) tooltipTrigger.removeAttribute('aria-describedby'); tooltipTrigger = null; }
+      function showTooltip(button) {
+        if (!collapsed || isMobile()) return;
+        if (tooltipTrigger && tooltipTrigger !== button) tooltipTrigger.removeAttribute('aria-describedby');
+        const rect = button.getBoundingClientRect();
+        tooltip.textContent = button.dataset.label || button.getAttribute('aria-label');
+        tooltip.style.left = `${Math.round(rect.right + 8)}px`;
+        tooltip.style.top = `${Math.round(rect.top + (rect.height - 30) / 2)}px`;
+        tooltip.hidden = false;
+        tooltip.id = 'main-sidenav-tooltip';
+        button.setAttribute('aria-describedby', tooltip.id);
+        tooltipTrigger = button;
+      }
+
+      function render() {
+        shell.dataset.collapsed = String(collapsed);
+        shell.dataset.narrowOpen = String(narrowOpen);
+        collapseButton.setAttribute('aria-expanded', String(!collapsed));
+        collapseButton.setAttribute('aria-label', collapsed ? '展开导航' : '收起导航');
+        collapseButton.dataset.label = collapsed ? '展开导航' : '收起导航';
+        collapseButton.querySelector('.menu-label').textContent = collapsed ? '展开导航' : '收起导航';
+        narrowTrigger.setAttribute('aria-expanded', String(narrowOpen));
+        narrowTrigger.setAttribute('aria-label', narrowOpen ? '关闭导航' : '打开导航');
+        scrim.hidden = !narrowOpen;
+        workspace.inert = narrowOpen;
+        document.querySelectorAll('[data-group]').forEach(group => {
+          const open = openGroups.has(group.dataset.group);
+          group.classList.toggle('open', open);
+          group.querySelector(':scope > [data-group-trigger]').setAttribute('aria-expanded', String(open));
+        });
+        document.querySelectorAll('[data-nav]').forEach(button => {
+          if (button.dataset.nav === selected) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+        document.querySelectorAll('[data-group]').forEach(group => group.classList.toggle('in-path', group.querySelector(`[data-nav="${selected}"]`) !== null));
+      }
+
+      function updatePage(key) {
+        const page = pages[key];
+        if (!page) return;
+        selected = key;
+        document.querySelector('[data-breadcrumb]').textContent = page[0];
+        document.querySelector('[data-page-title]').textContent = page[1];
+        document.querySelector('[data-page-description]').textContent = page[2];
+        const leaf = document.querySelector(`[data-nav="${key}"]`);
+        if (leaf) {
+          const path = pathForLeaf(leaf);
+          path.forEach(group => openGroups.add(group));
+          cachedOpenGroups = new Set(openGroups);
+        }
+        render();
+        setLive(`已进入${page[1]}`);
+      }
+
+      function closePopup(returnFocus = false) {
+        popup.hidden = true;
+        popup.replaceChildren();
+        if (returnFocus && popupTrigger) popupTrigger.focus();
+        popupTrigger = null;
+      }
+
+      function openCollapsedPopup(groupName, trigger) {
+        const group = document.querySelector(`[data-group="${groupName}"]`);
+        const rect = trigger.getBoundingClientRect();
+        const leaves = [...group.querySelectorAll('[data-nav]')];
+        popup.replaceChildren();
+        const title = document.createElement('div');
+        title.className = 'popup-title';
+        title.textContent = trigger.dataset.label;
+        popup.append(title);
+        leaves.forEach(leaf => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'menu-row';
+          const depth = leaf.closest('li').className.match(/level-(\d)/)?.[1] || 1;
+          if (Number(depth) > 2) button.classList.add(`popup-depth-${Math.min(3, Number(depth) - 1)}`);
+          button.role = 'menuitem';
+          button.dataset.popupNav = leaf.dataset.nav;
+          button.textContent = leaf.dataset.label;
+          if (leaf.dataset.nav === selected) button.setAttribute('aria-current', 'page');
+          button.addEventListener('click', () => { updatePage(leaf.dataset.nav); closePopup(); });
+          popup.append(button);
+        });
+        popup.style.left = `${Math.round(rect.right + 6 - shell.getBoundingClientRect().left)}px`;
+        popup.style.top = `${Math.max(54, Math.round(rect.top - shell.getBoundingClientRect().top))}px`;
+        popup.hidden = false;
+        popupTrigger = trigger;
+        popup.querySelector('button')?.focus();
+      }
+
+      function toggleGroup(groupName, trigger) {
+        if (collapsed && !isMobile()) { closeTooltip(); openCollapsedPopup(groupName, trigger); return; }
+        const group = document.querySelector(`[data-group="${groupName}"]`);
+        const level = group.className.match(/level-(\d)/)?.[1];
+        const willOpen = !openGroups.has(groupName);
+        if (willOpen && level === '1') {
+          document.querySelectorAll('.level-1[data-group]').forEach(item => {
+            if (item.dataset.group !== groupName) {
+              openGroups.delete(item.dataset.group);
+              item.querySelectorAll('[data-group]').forEach(child => openGroups.delete(child.dataset.group));
+            }
+          });
+        }
+        if (willOpen) openGroups.add(groupName);
+        else {
+          openGroups.delete(groupName);
+          group.querySelectorAll('[data-group]').forEach(child => openGroups.delete(child.dataset.group));
+        }
+        cachedOpenGroups = new Set(openGroups);
+        render();
+      }
+
+      function setCollapsed(next) {
+        collapsed = next;
+        closeTooltip();
+        closePopup();
+        if (collapsed) { cachedOpenGroups = new Set(openGroups); openGroups = new Set(); }
+        else openGroups = new Set(cachedOpenGroups);
+        render();
+        setLive(collapsed ? '导航已收起' : '导航已展开');
+      }
+
+      function closeMobile(returnFocus = true) {
+        if (!narrowOpen) return;
+        narrowOpen = false;
+        render();
+        if (returnFocus) narrowTrigger.focus();
+      }
+
+      document.querySelectorAll('[data-group-trigger]').forEach(button => button.addEventListener('click', () => toggleGroup(button.dataset.groupTrigger, button)));
+      document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        updatePage(button.dataset.nav);
+        if (isMobile()) closeMobile();
+      }));
+      document.querySelectorAll('.menu-row').forEach(button => {
+        button.addEventListener('mouseenter', () => showTooltip(button));
+        button.addEventListener('mouseleave', closeTooltip);
+        button.addEventListener('focus', () => showTooltip(button));
+        button.addEventListener('blur', () => { if (!popup.contains(document.activeElement)) closeTooltip(); });
+      });
+      collapseButton.addEventListener('click', () => setCollapsed(!collapsed));
+      narrowTrigger.addEventListener('click', () => {
+        narrowOpen = !narrowOpen;
+        render();
+        if (narrowOpen) requestAnimationFrame(() => sider.querySelector('.menu-row:not([aria-disabled="true"])').focus());
+      });
+      scrim.addEventListener('click', () => closeMobile());
+      popup.addEventListener('keydown', event => {
+        const items = [...popup.querySelectorAll('[role="menuitem"]')];
+        const index = items.indexOf(document.activeElement);
+        let next = null;
+        if (event.key === 'ArrowDown') next = items[(index + 1) % items.length];
+        if (event.key === 'ArrowUp') next = items[(index - 1 + items.length) % items.length];
+        if (event.key === 'Home') next = items[0];
+        if (event.key === 'End') next = items.at(-1);
+        if (next) { event.preventDefault(); next.focus(); }
+      });
+
+      document.addEventListener('keydown', event => {
+        const active = document.activeElement;
+        if (event.key === 'Escape') {
+          if (!popup.hidden) { event.preventDefault(); closePopup(true); return; }
+          if (narrowOpen) { event.preventDefault(); closeMobile(); return; }
+          if (!collapsed && active?.dataset?.groupTrigger && openGroups.has(active.dataset.groupTrigger)) {
+            event.preventDefault(); toggleGroup(active.dataset.groupTrigger, active); return;
+          }
+          closeTooltip();
+        }
+        if (!active?.classList.contains('menu-row') || !sider.contains(active)) return;
+        const currentMenu = active.closest('[role="menu"]');
+        if (!currentMenu) return;
+        const visible = [...currentMenu.querySelectorAll('.menu-row:not([aria-disabled="true"])')].filter(node => node.offsetParent !== null);
+        const index = visible.indexOf(active);
+        let next = null;
+        if (event.key === 'ArrowDown') next = visible[(index + 1) % visible.length];
+        if (event.key === 'ArrowUp') next = visible[(index - 1 + visible.length) % visible.length];
+        if (event.key === 'Home') next = visible[0];
+        if (event.key === 'End') next = visible.at(-1);
+        if (next) { event.preventDefault(); next.focus(); }
+        if (event.key === 'ArrowRight' && active.dataset.groupTrigger && !collapsed) { event.preventDefault(); if (!openGroups.has(active.dataset.groupTrigger)) toggleGroup(active.dataset.groupTrigger, active); }
+        if (event.key === 'ArrowLeft' && active.dataset.groupTrigger && !collapsed) { event.preventDefault(); if (openGroups.has(active.dataset.groupTrigger)) toggleGroup(active.dataset.groupTrigger, active); }
+      });
+
+      mq.addEventListener('change', () => { narrowOpen = false; closePopup(); render(); });
+      render();
+    })();
+  </script>
+</body>
+</html>

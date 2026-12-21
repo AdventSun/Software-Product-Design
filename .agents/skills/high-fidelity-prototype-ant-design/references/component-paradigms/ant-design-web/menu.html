@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ant Design Menu 导航菜单</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-text: #2F64D8;
+      --primary-soft: #F3F7FF;
+      --selection-border: #A8C0FF;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --text-strong: #172033;
+      --text: #2B3447;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --disabled: #9AA7B8;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-bg: #FFF2F3;
+      --danger-border: #F5C2C9;
+      --focus: rgba(55, 111, 230, .14);
+      --shadow: 0 12px 32px rgba(16, 24, 40, .14);
+      --radius-control: 4px;
+      --radius-module: 6px;
+      --radius-overlay: 10px;
+      --item-h: 40px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); }
+    body { margin: 0; background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button, input, select { font: inherit; letter-spacing: 0; }
+    button { color: inherit; }
+    .page { width: min(1180px, calc(100% - 32px)); margin: 24px auto 48px; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .page-head h1 { margin: 0 0 4px; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-head p { margin: 0; color: var(--secondary); }
+    .page-chip { flex: none; margin-top: 2px; padding: 3px 8px; border: 1px solid var(--selection-border); border-radius: var(--radius-control); background: var(--primary-soft); color: var(--primary-text); font-size: 12px; }
+    .spec-section { margin-bottom: 16px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--surface); overflow: visible; }
+    .section-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .section-head h2 { margin: 0; color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .section-head span { color: var(--secondary); font-size: 12px; text-align: right; }
+    .section-body { padding: 16px; }
+    .button { min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); font-weight: 500; cursor: pointer; }
+    .button:hover { border-color: var(--control-border-hover); color: var(--primary-text); }
+    .button:active { border-color: var(--primary-active); color: var(--primary-active); background: var(--primary-soft); }
+    .button:focus-visible, .segmented button:focus-visible {
+      border-color: var(--primary);
+      outline: 0;
+      box-shadow: 0 0 0 2px var(--focus);
+    }
+    .menu-action:focus-visible, .overflow-trigger:focus-visible {
+      outline: 0;
+      box-shadow: inset 0 0 0 1px var(--primary), inset 0 0 0 3px var(--focus);
+    }
+    .button.primary { border-color: var(--primary); background: var(--primary); color: var(--surface); }
+    .button.primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); color: var(--surface); }
+    .button.primary:active { border-color: var(--primary-active); background: var(--primary-active); color: var(--surface); }
+    .button.danger { border-color: var(--danger-border); color: var(--danger-text); }
+    .button.danger:hover { border-color: var(--danger); color: var(--danger-text); background: var(--danger-bg); }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar .spacer { flex: 1; }
+    .segmented { display: inline-flex; padding: 2px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--sunken); }
+    .segmented button { min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-control); background: transparent; cursor: pointer; }
+    .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--primary-text); box-shadow: 0 6px 20px rgba(16, 24, 40, 0.10); }
+    .live { min-height: 22px; color: var(--secondary); font-size: 12px; }
+    .icon { width: 18px; height: 18px; flex: none; display: inline-grid; place-items: center; color: currentColor; }
+    .icon svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .icon .collapse-collapsed { display: none; }
+    .arrow { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--supporting); transition: transform .16s ease; transform-origin: center; }
+    .arrow svg { width: 14px; height: 14px; display: block; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    [aria-expanded="true"] > .arrow { transform: rotate(90deg); }
+    .menu-list { margin: 0; padding: 0; list-style: none; outline: none; }
+    .menu-list[role="menu"] { position: relative; }
+    .menu-row { position: relative; list-style: none; }
+    .menu-action { width: 100%; min-height: var(--item-h); display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; border-radius: var(--radius-control); background: transparent; text-align: left; cursor: pointer; white-space: nowrap; }
+    .menu-action:hover { background: var(--sunken); }
+    .menu-action:active { color: var(--primary-active); background: var(--primary-soft); }
+    .menu-action[aria-current="page"], .menu-action.is-selected { background: var(--primary-soft); color: var(--primary-text); font-weight: 500; }
+    .menu-action.is-ancestor { color: var(--primary-text); }
+    .menu-action[aria-disabled="true"] { color: var(--disabled); cursor: not-allowed; }
+    .menu-action[aria-disabled="true"]:hover { background: transparent; }
+    .menu-action.is-danger { color: var(--danger-text); }
+    .menu-action.is-danger:hover { background: var(--danger-bg); }
+    .menu-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .menu-extra { max-width: 72px; flex: none; color: var(--secondary); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+    .submenu[hidden] { display: none; }
+    .group-title { min-height: 32px; display: flex; align-items: center; padding: 4px 12px; color: var(--supporting); font-size: 12px; }
+    .divider { height: 1px; margin: 6px 10px; background: var(--divider); }
+
+    .sidebar-demo { display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 488px; border: 1px solid var(--border); border-radius: var(--radius-module); overflow: hidden; transition: grid-template-columns .18s ease; }
+    .sidebar-demo.is-collapsed { grid-template-columns: 56px minmax(0, 1fr); }
+    .sider { min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); background: var(--surface); overflow: hidden; }
+    .sider-head { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--divider); }
+    .brand { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: var(--radius-control); background: var(--primary); color: var(--surface); font-weight: 700; }
+    .brand-name { min-width: 0; overflow: hidden; white-space: nowrap; font-weight: 600; }
+    .sider-scroll { min-height: 0; flex: 1; padding: 8px 6px; overflow: auto; scrollbar-width: thin; }
+    .sider-foot { height: 40px; flex: none; display: flex; align-items: center; border-top: 1px solid var(--divider); padding: 0 6px; }
+    .sider-foot .menu-action { justify-content: flex-start; }
+    .sider .level-2 > .menu-action { padding-left: 32px; }
+    .sider .level-3 > .menu-action { padding-left: 52px; }
+    .sider .level-4 > .menu-action { padding-left: 72px; }
+    .sidebar-demo.is-collapsed .brand-name,
+    .sidebar-demo.is-collapsed .menu-label,
+    .sidebar-demo.is-collapsed .menu-extra,
+    .sidebar-demo.is-collapsed .arrow,
+    .sidebar-demo.is-collapsed .submenu,
+    .sidebar-demo.is-collapsed .group-title,
+    .sidebar-demo.is-collapsed .divider { display: none !important; }
+    .sidebar-demo.is-collapsed .sider-head { justify-content: center; padding-inline: 0; }
+    .sidebar-demo.is-collapsed .menu-action { justify-content: center; padding-inline: 0; }
+    .sidebar-demo.is-collapsed .collapse-expanded { display: none; }
+    .sidebar-demo.is-collapsed .collapse-collapsed { display: block; }
+    .workspace { min-width: 0; background: var(--canvas); }
+    .workspace-bar { height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .workspace-bar strong { font-size: 14px; }
+    .workspace-body { padding: 16px; }
+    .path { margin-bottom: 12px; color: var(--secondary); font-size: 12px; }
+    .content-panel { border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--surface); }
+    .content-title { min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid var(--divider); font-weight: 600; }
+    .content-lines { padding: 14px; }
+    .content-line { height: 10px; margin: 10px 0; border-radius: var(--radius-control); background: var(--sunken); }
+    .content-line:nth-child(2) { width: 82%; }
+    .content-line:nth-child(3) { width: 64%; }
+
+    .horizontal-shell { position: relative; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--surface); }
+    .horizontal-bar { min-width: 0; height: 48px; display: flex; align-items: stretch; padding: 0 8px; border-bottom: 1px solid var(--border); overflow: hidden; }
+    .horizontal-bar .menu-row { flex: none; }
+    .horizontal-bar .menu-action { position: relative; width: auto; height: 47px; padding-inline: 14px; border-radius: 0; }
+    .horizontal-bar .menu-action.is-selected::after { position: absolute; right: 12px; bottom: 0; left: 12px; height: 2px; background: var(--primary); content: ""; }
+    .horizontal-shell.is-compact [data-overflow-item] { display: none; }
+    .horizontal-shell:not(.is-compact) .overflow-row { display: none; }
+    .overflow-trigger { min-width: 42px; height: 47px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: var(--surface); color: var(--secondary); cursor: pointer; }
+    .overflow-trigger svg { width: 18px; height: 18px; display: block; fill: currentColor; }
+    .popup { position: absolute; z-index: 60; min-width: 180px; max-width: 360px; max-height: calc(100vh - 24px); padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-overlay); background: var(--surface); box-shadow: var(--shadow); overflow: auto; }
+    .popup[hidden] { display: none; }
+    .horizontal-popup { top: 47px; left: 0; }
+    .overflow-popup { top: 47px; right: 8px; }
+    .popup .menu-action { min-height: 36px; }
+    .popup .submenu-trigger .arrow { transform: none; }
+    .popup .nested-popup { top: -7px; left: calc(100% + 6px); }
+    .popup.flip-inline { right: calc(100% + 6px); left: auto; }
+    .horizontal-popup.flip-block, .overflow-popup.flip-block { top: auto; bottom: 47px; }
+    .vertical-menu > .menu-row > .popup.flip-block { top: auto; bottom: 0; }
+    .horizontal-content { min-height: 116px; padding: 16px; color: var(--secondary); }
+
+    .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .mode-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-module); overflow: hidden; }
+    .mode-card-head { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--divider); }
+    .mode-card-head strong { font-size: 14px; }
+    .mode-card-head span { color: var(--secondary); font-size: 12px; }
+    .mode-card-body { padding: 6px; }
+    .mode-card-body .menu-action { min-height: 36px; }
+    .theme-dark { border-color: var(--text-strong); background: var(--text-strong); }
+    .theme-dark .mode-card-head { border-bottom-color: var(--secondary); color: var(--surface); }
+    .theme-dark .mode-card-head span { color: var(--control-border); }
+    .theme-dark .menu-action { color: var(--surface); }
+    .theme-dark .menu-action:hover { background: var(--primary-active); color: var(--surface); }
+    .theme-dark .menu-action.is-selected { background: var(--primary); color: var(--surface); }
+    .theme-dark .menu-extra { color: var(--control-border); }
+
+    .popup-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .vertical-menu { position: relative; width: 280px; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--surface); }
+    .vertical-menu .popup { top: 0; left: calc(100% + 8px); }
+    .popup-preview { min-height: 258px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--canvas); }
+    .popup-preview strong { display: block; margin-bottom: 6px; }
+    .popup-preview p { margin: 0; color: var(--secondary); }
+
+    .state-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .state-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-module); overflow: hidden; }
+    .state-name { min-height: 34px; display: flex; align-items: center; padding: 0 10px; border-bottom: 1px solid var(--divider); color: var(--secondary); font-size: 12px; }
+    .state-card .menu-action { margin: 6px; width: calc(100% - 12px); }
+    .state-card .menu-action { pointer-events: none; }
+    .focus-sample { outline: 0; box-shadow: inset 0 0 0 1px var(--primary), inset 0 0 0 3px var(--focus); }
+    .state-card.multiple-state { grid-column: span 2; }
+    .multiple-state .menu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px; }
+
+    .keyboard-grid { display: grid; grid-template-columns: minmax(300px, .8fr) minmax(0, 1.2fr); gap: 16px; }
+    .keyboard-menu { padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-module); }
+    .keyboard-menu[dir="rtl"] .menu-action { text-align: right; }
+    .keyboard-menu .menu-action.is-active { outline: 0; box-shadow: inset 0 0 0 1px var(--primary), inset 0 0 0 3px var(--focus); }
+    .key-panel { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--canvas); }
+    .key-panel h3 { margin: 0 0 8px; font-size: 14px; }
+    .key-panel p { margin: 0 0 12px; color: var(--secondary); }
+    .key-list { display: flex; gap: 6px; flex-wrap: wrap; }
+    kbd { min-width: 30px; min-height: 28px; display: inline-grid; place-items: center; padding: 2px 7px; border: 1px solid var(--control-border); border-bottom-width: 2px; border-radius: var(--radius-control); background: var(--surface); font: 12px/18px ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+    .boundary-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: 16px; }
+    .dynamic-menu { min-height: 238px; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-module); }
+    .boundary-panel { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--canvas); }
+    .boundary-panel h3 { margin: 0 0 8px; font-size: 14px; }
+    .boundary-panel p { margin: 0 0 12px; color: var(--secondary); }
+    .confirm-wrap { position: relative; display: inline-flex; }
+    .confirm-pop { position: absolute; z-index: 70; top: calc(100% + 6px); left: 0; width: 240px; padding: 12px; border: 1px solid var(--danger-border); border-radius: var(--radius-overlay); background: var(--surface); box-shadow: var(--shadow); }
+    .confirm-pop[hidden] { display: none; }
+    .confirm-pop strong { display: block; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .confirm-pop p { margin: 2px 0 10px; color: var(--secondary); font-size: 12px; line-height: 18px; white-space: normal; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .menu-row .confirm-pop { top: calc(100% + 4px); right: 0; left: auto; }
+    .empty-state { min-height: 220px; display: grid; place-items: center; padding: 24px; color: var(--secondary); text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 4px; color: var(--text); }
+    .tooltip { position: fixed; z-index: 80; max-width: 220px; padding: 5px 8px; border-radius: var(--radius-control); background: rgba(16, 24, 40, 0.92); color: var(--surface); font-size: 12px; line-height: 18px; pointer-events: none; }
+    .tooltip[hidden] { display: none; }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) {
+      .page { width: min(100% - 24px, 1180px); }
+      .state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .popup-grid, .keyboard-grid, .boundary-layout { grid-template-columns: 1fr; }
+      .popup-preview { min-height: 150px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-component="Menu" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-proto-platform="web" data-component="menu">
+    <header class="page-head">
+      <div><h1>Menu 导航菜单</h1><p>用稳定层级、当前位置和受控状态组织导航入口。</p></div>
+      <span class="page-chip">组件实物 · Web D V3</span>
+    </header>
+
+    <section class="spec-section" data-section="inline-sidebar">
+      <div class="section-head"><h2>Web D 侧栏与四级栏目</h2><span>196 / 56px · 父项展开 · 叶子选中</span></div>
+      <div class="section-body">
+        <div class="sidebar-demo" data-sidebar>
+          <aside class="sider">
+            <div class="sider-head"><span class="brand">M</span><span class="brand-name">Menu 示例</span></div>
+            <div class="sider-scroll">
+              <ul class="menu-list" role="menu" aria-label="应用导航" data-inline-menu>
+                <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="0" data-leaf="workspace"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></span><span class="menu-label">工作台</span></button></li>
+                <li class="menu-row">
+                  <button type="button" class="menu-action is-ancestor" role="menuitem" aria-haspopup="true" aria-expanded="true" aria-controls="ops-sub" tabindex="-1" data-parent="operations"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9"></path><path d="M10 19V5"></path><path d="M16 19v-7"></path><path d="M22 19V3"></path></svg></span><span class="menu-label">资源导航</span><span class="menu-extra">6</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span></button>
+                  <ul class="menu-list submenu" id="ops-sub" role="menu">
+                    <li class="menu-row level-2">
+                      <button type="button" class="menu-action is-ancestor" role="menuitem" aria-haspopup="true" aria-expanded="true" aria-controls="customer-sub" tabindex="-1" data-parent="customers"><span class="menu-label">流程管理</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span></button>
+                      <ul class="menu-list submenu" id="customer-sub" role="menu">
+                        <li class="menu-row level-3"><button type="button" class="menu-action" role="menuitem" tabindex="-1" data-leaf="segments"><span class="menu-label">流程分组</span></button></li>
+                        <li class="menu-row level-3">
+                          <button type="button" class="menu-action is-ancestor" role="menuitem" aria-haspopup="true" aria-expanded="true" aria-controls="journey-sub" tabindex="-1" data-parent="journey"><span class="menu-label">流程路径</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span></button>
+                          <ul class="menu-list submenu" id="journey-sub" role="menu">
+                            <li class="menu-row level-4"><button type="button" class="menu-action" role="menuitem" aria-current="page" tabindex="-1" data-leaf="journey-monitor"><span class="menu-label">路径监控</span><span class="menu-extra">当前</span></button></li>
+                            <li class="menu-row level-4"><button type="button" class="menu-action" role="menuitem" tabindex="-1" data-leaf="touchpoints"><span class="menu-label">触点配置</span></button></li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                    <li class="menu-row level-2"><button type="button" class="menu-action" role="menuitem" tabindex="-1" data-leaf="campaigns"><span class="menu-label">活动管理</span><span class="menu-extra">12</span></button></li>
+                  </ul>
+                </li>
+                <li class="menu-row">
+                  <button type="button" class="menu-action" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="data-sub" tabindex="-1" data-parent="data"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path></svg></span><span class="menu-label">数据视图</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span></button>
+                  <ul class="menu-list submenu" id="data-sub" role="menu" hidden><li class="menu-row level-2"><button type="button" class="menu-action" role="menuitem" tabindex="-1" data-leaf="reports"><span class="menu-label">分析报表</span></button></li></ul>
+                </li>
+                <li class="menu-row"><button type="button" class="menu-action" role="menuitem" aria-disabled="true" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"></path><path d="M8 15h8"></path></svg></span><span class="menu-label">实验入口</span><span class="menu-extra">暂不可用</span></button></li>
+              </ul>
+            </div>
+            <div class="sider-foot"><button type="button" class="menu-action" data-collapse aria-label="收起导航"><span class="icon"><svg class="collapse-expanded" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path><path d="m20 6-6 6 6 6"></path></svg><svg class="collapse-collapsed" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path><path d="m4 6 6 6-6 6"></path></svg></span><span class="menu-label">收起导航</span></button></div>
+          </aside>
+          <div class="workspace">
+            <div class="workspace-bar"><strong data-workspace-title>路径监控</strong><span class="live" data-sidebar-live aria-live="polite">当前路径：资源导航 / 流程管理 / 流程路径 / 路径监控</span></div>
+            <div class="workspace-body"><div class="path" data-path>资源导航 / 流程管理 / 流程路径 / 路径监控</div><div class="content-panel"><div class="content-title"><span>运行概览</span><button type="button" class="button">查看详情</button></div><div class="content-lines"><div class="content-line"></div><div class="content-line"></div><div class="content-line"></div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" data-section="horizontal-overflow">
+      <div class="section-head"><h2>顶部导航与响应式收纳</h2><span>Flex 可收缩 · 尾项进入更多菜单</span></div>
+      <div class="section-body">
+        <div class="toolbar"><button type="button" class="button" data-compact>模拟窄宽</button><span class="live" data-horizontal-live aria-live="polite">当前展示全部入口</span></div>
+        <div class="horizontal-shell" data-horizontal-shell>
+          <ul class="menu-list horizontal-bar" role="menu" aria-orientation="horizontal" aria-label="顶部导航">
+            <li class="menu-row"><button type="button" class="menu-action is-selected" role="menuitem" aria-current="page" tabindex="0">概览</button></li>
+            <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="-1">资源</button></li>
+            <li class="menu-row" data-overflow-item><button type="button" class="menu-action" role="menuitem" tabindex="-1">订单</button></li>
+            <li class="menu-row" data-overflow-item><button type="button" class="menu-action" role="menuitem" aria-haspopup="true" aria-expanded="false" tabindex="-1" data-top-popup>分析</button><div class="popup horizontal-popup" role="menu" hidden><button type="button" class="menu-action" role="menuitem" tabindex="-1">经营分析</button><button type="button" class="menu-action" role="menuitem" tabindex="-1">渠道分析</button></div></li>
+            <li class="menu-row" data-overflow-item><button type="button" class="menu-action" role="menuitem" aria-disabled="true" tabindex="-1">实验</button></li>
+            <li class="menu-row overflow-row"><button type="button" class="overflow-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-label="更多导航" tabindex="-1" data-overflow-trigger><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="4" cy="9" r="1.4"/><circle cx="9" cy="9" r="1.4"/><circle cx="14" cy="9" r="1.4"/></svg></button></li>
+          </ul>
+          <div class="popup overflow-popup" role="menu" hidden data-overflow-popup><button type="button" class="menu-action" role="menuitem" tabindex="-1">订单</button><button type="button" class="menu-action" role="menuitem" tabindex="-1">分析</button><button type="button" class="menu-action" role="menuitem" aria-disabled="true" tabindex="-1">实验</button></div>
+          <div class="horizontal-content">当前模块：<strong data-horizontal-current>概览</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" data-section="vertical-popup">
+      <div class="section-head"><h2>垂直弹出菜单</h2><span>Hover / Click · Group · Divider · Nested Popup</span></div>
+      <div class="section-body">
+        <div class="toolbar"><div class="segmented" aria-label="弹出触发方式"><button type="button" aria-pressed="true" data-trigger-mode="click">Click</button><button type="button" aria-pressed="false" data-trigger-mode="hover">Hover</button></div><span class="live" data-popup-live aria-live="polite">点击标题打开子菜单</span></div>
+        <div class="popup-grid">
+          <ul class="menu-list vertical-menu" role="menu" aria-label="局部功能导航" data-vertical-menu>
+            <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="0">最近使用</button></li>
+            <li class="menu-row"><button type="button" class="menu-action submenu-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="create-popup" tabindex="-1" data-vertical-trigger><span class="menu-label">新建内容</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span></button><div class="popup" id="create-popup" role="menu" hidden><div class="group-title" role="presentation">基础内容</div><button type="button" class="menu-action" role="menuitem" tabindex="-1">文章</button><button type="button" class="menu-action" role="menuitem" tabindex="-1">页面</button><div class="divider" role="separator"></div><button type="button" class="menu-action submenu-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="template-popup" tabindex="-1" data-nested-trigger><span class="menu-label">从模板创建</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span></button><div class="popup nested-popup" id="template-popup" role="menu" hidden data-nested-popup><button type="button" class="menu-action" role="menuitem" tabindex="-1">项目计划</button><button type="button" class="menu-action" role="menuitem" tabindex="-1">运营复盘</button></div></div></li>
+            <li class="menu-row"><button type="button" class="menu-action" role="menuitem" aria-disabled="true" tabindex="-1">导入归档</button></li>
+            <li class="divider" role="separator"></li>
+            <li class="menu-row"><button type="button" class="menu-action is-danger" role="menuitem" aria-haspopup="dialog" aria-expanded="false" aria-controls="clear-recent-confirm" tabindex="-1" data-danger-menu>清空最近记录</button><div class="confirm-pop" id="clear-recent-confirm" role="dialog" aria-label="确认清空最近记录" hidden data-danger-confirm><strong>清空最近记录？</strong><p>只移除最近入口，不影响已创建内容。</p><div class="confirm-actions"><button type="button" class="button" data-confirm-cancel>取消</button><button type="button" class="button danger" data-confirm-ok>确认清空</button></div></div></li>
+          </ul>
+          <div class="popup-preview"><strong data-popup-result>等待选择</strong><p>弹层关闭后焦点返回触发标题；禁用项不会执行。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" data-section="selection-theme">
+      <div class="section-head"><h2>选择模式与主题</h2><span>selectable=false · theme · selectedKeys / openKeys</span></div>
+      <div class="section-body">
+        <div class="mode-grid">
+          <article class="mode-card">
+            <div class="mode-card-head"><strong>只导航，不选中</strong><span>selectable=false</span></div>
+            <div class="mode-card-body">
+              <ul class="menu-list" role="menu" aria-label="不可选择菜单" aria-multiselectable="false" data-selectable-menu data-selectable="false">
+                <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="0" data-menu-key="overview"><span class="menu-label">总览入口</span></button></li>
+                <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="-1" data-menu-key="settings"><span class="menu-label">设置入口</span></button></li>
+                <li class="menu-row"><button type="button" class="menu-action" role="menuitem" aria-disabled="true" tabindex="-1" data-menu-key="disabled"><span class="menu-label">暂不可用</span></button></li>
+              </ul>
+              <div class="live" data-selectable-live aria-live="polite">点击入口只触发导航，不写入 selectedKeys。</div>
+            </div>
+          </article>
+          <article class="mode-card theme-dark">
+            <div class="mode-card-head"><strong>局部深色主题</strong><span>theme=dark</span></div>
+            <div class="mode-card-body">
+              <ul class="menu-list" role="menu" aria-label="深色主题菜单" data-theme-menu data-theme="dark">
+                <li class="menu-row"><button type="button" class="menu-action is-selected" role="menuitem" aria-current="page" tabindex="0"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"></path><path d="M4 9h16"></path></svg></span><span class="menu-label">当前工作区</span></button></li>
+                <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9"></path><path d="M10 19V5"></path><path d="M16 19v-7"></path><path d="M22 19V3"></path></svg></span><span class="menu-label">数据视图</span><span class="menu-extra">6</span></button></li>
+                <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="-1"><span class="menu-label">更多栏目</span></button></li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" data-section="item-states">
+      <div class="section-head"><h2>菜单项状态与内容边界</h2><span>文字、图标、extra 与箭头保持稳定</span></div>
+      <div class="section-body">
+        <div class="state-grid">
+          <article class="state-card"><div class="state-name">Default</div><button type="button" class="menu-action" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"></path><path d="M4 9h16"></path></svg></span><span class="menu-label">普通入口</span></button></article>
+          <article class="state-card"><div class="state-name">Focus</div><button type="button" class="menu-action focus-sample" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle></svg></span><span class="menu-label">键盘焦点</span></button></article>
+          <article class="state-card"><div class="state-name">Selected</div><button type="button" class="menu-action is-selected" aria-current="page" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg></span><span class="menu-label">当前页面</span></button></article>
+          <article class="state-card"><div class="state-name">Disabled</div><button type="button" class="menu-action" aria-disabled="true" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="m7 7 10 10"></path></svg></span><span class="menu-label">不可用入口</span></button></article>
+          <article class="state-card"><div class="state-name">Danger</div><button type="button" class="menu-action is-danger" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="m7 7 1 13h8l1-13"></path></svg></span><span class="menu-label">清除记录</span></button></article>
+          <article class="state-card"><div class="state-name">Extra</div><button type="button" class="menu-action" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"></path><path d="M10 19h4"></path></svg></span><span class="menu-label">待处理</span><span class="menu-extra">18</span></button></article>
+          <article class="state-card"><div class="state-name">Long label</div><button type="button" class="menu-action" title="跨层级流程配置与状态分析" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9"></path><path d="M10 19V5"></path><path d="M16 19v-7"></path><path d="M22 19V3"></path></svg></span><span class="menu-label">跨层级流程配置与状态分析</span><span class="menu-extra">更新</span></button></article>
+          <article class="state-card"><div class="state-name">SubMenu</div><button type="button" class="menu-action static-preview" tabindex="-1" aria-haspopup="true" aria-expanded="false"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v6H5z"></path><path d="M13 13h6v6h-6z"></path><path d="M11 8h5v5"></path></svg></span><span class="menu-label">多级栏目</span><span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span></button></article>
+          <article class="state-card multiple-state"><div class="state-name">Multiple · 局部选择</div><div class="menu-list" role="menu" aria-multiselectable="true" aria-label="多选菜单示例"><button type="button" class="menu-action is-selected" role="menuitemcheckbox" aria-checked="true" tabindex="-1"><span class="menu-label">可见字段</span></button><button type="button" class="menu-action is-selected" role="menuitemcheckbox" aria-checked="true" tabindex="-1"><span class="menu-label">固定操作列</span></button></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" data-section="keyboard-rtl">
+      <div class="section-head"><h2>键盘导航与 RTL</h2><span>Roving tabindex · Home / End · Escape</span></div>
+      <div class="section-body">
+        <div class="toolbar"><button type="button" class="button" data-direction>切换 RTL</button><span class="live" data-keyboard-live aria-live="polite">方向：LTR，焦点：概览</span></div>
+        <div class="keyboard-grid">
+          <ul class="menu-list keyboard-menu" role="menu" aria-label="键盘导航示例" data-keyboard-menu>
+            <li class="menu-row"><button type="button" class="menu-action is-active" role="menuitem" tabindex="0"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"></path></svg></span><span class="menu-label">概览</span></button></li>
+            <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"></path><path d="M8 9h8M8 13h8M8 17h5"></path></svg></span><span class="menu-label">任务中心</span></button></li>
+            <li class="menu-row"><button type="button" class="menu-action" role="menuitem" aria-disabled="true" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="m7 7 10 10"></path></svg></span><span class="menu-label">禁用入口</span></button></li>
+            <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="-1"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1A7 7 0 0 0 15 6l-.3-2.6h-4L10.4 6a7 7 0 0 0-1.5.9l-2.4-1-2 3.4 2 1.5a7 7 0 0 0 0 2.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.5.9l.3 2.6h4l.3-2.6a7 7 0 0 0 1.5-.9l2.4 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z"></path></svg></span><span class="menu-label">设置</span></button></li>
+          </ul>
+          <div class="key-panel"><h3>当前焦点保持在菜单项</h3><p>禁用项会被跳过，Enter 选中当前项，Home / End 定位首尾。</p><div class="key-list"><kbd>↑</kbd><kbd>↓</kbd><kbd>Home</kbd><kbd>End</kbd><kbd>Enter</kbd><kbd>Esc</kbd></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" data-section="dynamic-boundaries">
+      <div class="section-head"><h2>动态数据与空状态</h2><span>稳定 key · 删除当前项 · 未知 key · 空 items</span></div>
+      <div class="section-body">
+        <div class="toolbar"><button type="button" class="button primary" data-add-item>新增入口</button><span class="confirm-wrap"><button type="button" class="button danger" aria-haspopup="dialog" aria-expanded="false" aria-controls="remove-current-confirm" data-remove-current>删除当前项</button><div class="confirm-pop" id="remove-current-confirm" role="dialog" aria-label="确认删除当前导航项" hidden data-remove-confirm><strong>删除当前导航项？</strong><p>删除后自动回退到最近可用入口。</p><div class="confirm-actions"><button type="button" class="button" data-confirm-cancel>取消</button><button type="button" class="button danger" data-confirm-ok>确认删除</button></div></div></span><button type="button" class="button" data-unknown-key>设置未知 key</button><button type="button" class="button" data-clear-items>模拟空 items</button><button type="button" class="button" data-reset-items>重置</button><span class="live" data-dynamic-live aria-live="polite">当前：协作空间</span></div>
+        <div class="boundary-layout">
+          <div class="dynamic-menu" data-dynamic-menu>
+            <ul class="menu-list" role="menu" aria-label="动态导航示例">
+              <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="0" data-dynamic-key="workspace"><span class="menu-label">工作台</span></button></li>
+              <li class="menu-row"><button type="button" class="menu-action is-selected" role="menuitem" aria-current="page" tabindex="-1" data-dynamic-key="collab"><span class="menu-label">协作空间</span><span class="menu-extra">8</span></button></li>
+              <li class="menu-row"><button type="button" class="menu-action" role="menuitem" tabindex="-1" data-dynamic-key="reports"><span class="menu-label">分析报表</span></button></li>
+            </ul>
+          </div>
+          <aside class="boundary-panel"><h3>状态回退</h3><p data-boundary-copy>删除当前叶子后，自动选择最近有效入口。</p><div class="content-line"></div><div class="content-line"></div><div class="content-line"></div></aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="tooltip" role="tooltip" hidden data-tooltip></div>
+  <script>
+    (() => {
+      const q = (s, root = document) => root.querySelector(s);
+      const nodes = (s, root = document) => [...root.querySelectorAll(s)];
+      const setExpanded = (button, open) => {
+        button.setAttribute('aria-expanded', String(open));
+        const target = document.getElementById(button.getAttribute('aria-controls') || '');
+        if (target) target.hidden = !open;
+      };
+
+      const sidebar = q('[data-sidebar]');
+      const collapse = q('[data-collapse]');
+      const savedOpen = new Set(nodes('[data-inline-menu] [data-parent][aria-expanded="true"]').map((item) => item.dataset.parent));
+      collapse.addEventListener('click', () => {
+        const collapsed = sidebar.classList.toggle('is-collapsed');
+        q('[data-tooltip]').hidden = true;
+        collapse.setAttribute('aria-label', collapsed ? '展开导航' : '收起导航');
+        q('.menu-label', collapse).textContent = collapsed ? '展开导航' : '收起导航';
+        q('[data-sidebar-live]').textContent = collapsed ? '导航已收起，当前路径保持不变' : '导航已展开，并恢复原展开路径';
+      });
+      nodes('[data-inline-menu] [data-parent]').forEach((button) => button.addEventListener('click', () => {
+        if (sidebar.classList.contains('is-collapsed')) return;
+        const willOpen = button.getAttribute('aria-expanded') !== 'true';
+        const level = button.closest('.menu-row')?.className.match(/level-(\d)/)?.[1] || '1';
+        nodes('[data-inline-menu] [data-parent]').forEach((other) => {
+          const otherLevel = other.closest('.menu-row')?.className.match(/level-(\d)/)?.[1] || '1';
+          if (other !== button && otherLevel === level) setExpanded(other, false);
+        });
+        setExpanded(button, willOpen);
+        if (willOpen) savedOpen.add(button.dataset.parent); else savedOpen.delete(button.dataset.parent);
+      }));
+      const paths = {
+        workspace: ['工作台'], segments: ['资源导航', '流程管理', '流程分组'], journeyMonitor: ['资源导航', '流程管理', '流程路径', '路径监控'],
+        touchpoints: ['资源导航', '流程管理', '流程路径', '触点配置'], campaigns: ['资源导航', '活动管理'], reports: ['数据视图', '分析报表']
+      };
+      nodes('[data-inline-menu] [data-leaf]').forEach((button) => button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        nodes('[data-inline-menu] [data-leaf]').forEach((item) => item.removeAttribute('aria-current'));
+        button.setAttribute('aria-current', 'page');
+        const camel = button.dataset.leaf.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+        const path = paths[camel] || [q('.menu-label', button).textContent.trim()];
+        q('[data-workspace-title]').textContent = path.at(-1);
+        q('[data-path]').textContent = path.join(' / ');
+        q('[data-sidebar-live]').textContent = `当前路径：${path.join(' / ')}`;
+      }));
+
+      const horizontalShell = q('[data-horizontal-shell]');
+      const compact = q('[data-compact]');
+      compact.addEventListener('click', () => {
+        const active = horizontalShell.classList.toggle('is-compact');
+        compact.textContent = active ? '恢复宽屏' : '模拟窄宽';
+        q('[data-horizontal-live]').textContent = active ? '尾部 3 个入口已进入更多菜单' : '当前展示全部入口';
+        q('[data-overflow-trigger]').tabIndex = active ? 0 : -1;
+      });
+      const closePopup = (trigger, popup, restore = false) => {
+        trigger.setAttribute('aria-expanded', 'false');
+        popup.hidden = true;
+        popup.classList.remove('flip-inline', 'flip-block');
+        if (restore) trigger.focus();
+      };
+      const placePopup = (trigger, popup) => {
+        popup.classList.remove('flip-inline', 'flip-block');
+        let rect = popup.getBoundingClientRect();
+        if (rect.right > window.innerWidth - 8) popup.classList.add('flip-inline');
+        rect = popup.getBoundingClientRect();
+        if (rect.bottom > window.innerHeight - 8 && trigger.getBoundingClientRect().top > rect.height) popup.classList.add('flip-block');
+      };
+      const wirePopup = (trigger, popup) => {
+        trigger.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const open = popup.hidden;
+          nodes('.popup').forEach((panel) => { if (panel !== popup) panel.hidden = true; });
+          nodes('[aria-expanded="true"]').forEach((item) => { if (item !== trigger && item.matches('[data-top-popup],[data-overflow-trigger]')) item.setAttribute('aria-expanded', 'false'); });
+          popup.hidden = !open;
+          trigger.setAttribute('aria-expanded', String(open));
+           if (open) { placePopup(trigger, popup); q('[role="menuitem"]:not([aria-disabled="true"])', popup)?.focus(); }
+        });
+        trigger.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            if (popup.hidden) trigger.click();
+          }
+        });
+        popup.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') { event.preventDefault(); closePopup(trigger, popup, true); }
+          const items = nodes('[role="menuitem"]:not([aria-disabled="true"])', popup);
+          const current = event.target.closest('[role="menuitem"]');
+          const index = items.indexOf(current);
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+            items[next]?.focus();
+          }
+        });
+        popup.addEventListener('click', (event) => {
+          const item = event.target.closest('[role="menuitem"]');
+          if (!item || item.getAttribute('aria-disabled') === 'true' || item.getAttribute('aria-haspopup') === 'true') return;
+          q('[data-horizontal-current]')?.replaceChildren(document.createTextNode(item.textContent.trim()));
+          closePopup(trigger, popup, true);
+        });
+      };
+      wirePopup(q('[data-top-popup]'), q('[data-top-popup]').nextElementSibling);
+      wirePopup(q('[data-overflow-trigger]'), q('[data-overflow-popup]'));
+      nodes('.horizontal-bar .menu-action:not([aria-haspopup])').forEach((button) => button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        nodes('.horizontal-bar .menu-action').forEach((item) => { item.classList.remove('is-selected'); item.removeAttribute('aria-current'); });
+        button.classList.add('is-selected'); button.setAttribute('aria-current', 'page'); q('[data-horizontal-current]').textContent = button.textContent.trim();
+      }));
+
+      let popupMode = 'click';
+      nodes('[data-trigger-mode]').forEach((button) => button.addEventListener('click', () => {
+        popupMode = button.dataset.triggerMode;
+        nodes('[data-trigger-mode]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        q('[data-popup-live]').textContent = popupMode === 'click' ? '点击标题打开子菜单' : '悬停标题打开子菜单';
+      }));
+      const verticalTrigger = q('[data-vertical-trigger]');
+      const verticalPopup = q('#create-popup');
+      let closeTimer;
+      const openVertical = () => { clearTimeout(closeTimer); verticalPopup.hidden = false; verticalTrigger.setAttribute('aria-expanded', 'true'); placePopup(verticalTrigger, verticalPopup); q('[data-popup-live]').textContent = '新建内容菜单已打开'; };
+      const closeVertical = (restore = false) => { verticalPopup.hidden = true; verticalTrigger.setAttribute('aria-expanded', 'false'); q('[data-nested-popup]').hidden = true; q('[data-nested-trigger]').setAttribute('aria-expanded', 'false'); if (restore) verticalTrigger.focus(); };
+      verticalTrigger.addEventListener('click', () => { if (popupMode === 'click') verticalPopup.hidden ? openVertical() : closeVertical(true); });
+      verticalTrigger.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          event.stopPropagation();
+          openVertical();
+          q('[role="menuitem"]:not([aria-disabled="true"])', verticalPopup)?.focus();
+        }
+      });
+      verticalTrigger.addEventListener('mouseenter', () => { if (popupMode === 'hover') openVertical(); });
+      q('[data-vertical-menu]').addEventListener('mouseleave', () => { if (popupMode === 'hover') closeTimer = setTimeout(() => closeVertical(false), 100); });
+      verticalPopup.addEventListener('mouseenter', () => clearTimeout(closeTimer));
+      const nestedTrigger = q('[data-nested-trigger]');
+      const nestedPopup = q('[data-nested-popup]');
+      const setNestedOpen = (open, moveFocus = false) => {
+        nestedPopup.hidden = !open;
+        nestedTrigger.setAttribute('aria-expanded', String(open));
+        if (open) {
+          placePopup(nestedTrigger, nestedPopup);
+          if (moveFocus) q('[role="menuitem"]:not([aria-disabled="true"])', nestedPopup)?.focus();
+        }
+      };
+      nestedTrigger.addEventListener('click', (event) => { event.stopPropagation(); setNestedOpen(nestedPopup.hidden, nestedPopup.hidden); });
+      nestedTrigger.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          event.stopPropagation();
+          setNestedOpen(true, true);
+        }
+      });
+      nestedPopup.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          event.stopPropagation();
+          setNestedOpen(false);
+          nestedTrigger.focus();
+        }
+      });
+      nodes('#create-popup [role="menuitem"]:not([aria-haspopup])').forEach((button) => button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        q('[data-popup-result]').textContent = `已选择：${button.textContent.trim()}`; closeVertical(true);
+      }));
+      q('[data-vertical-menu]').addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !verticalPopup.hidden) { event.preventDefault(); closeVertical(true); }
+      });
+
+      const wireConfirm = (trigger, panel, onConfirm) => {
+        const cancel = q('[data-confirm-cancel]', panel);
+        const confirm = q('[data-confirm-ok]', panel);
+        const close = (restore = true) => { panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); if (restore) trigger.focus(); };
+        trigger.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const open = panel.hidden;
+          panel.hidden = !open;
+          trigger.setAttribute('aria-expanded', String(open));
+          if (open) cancel.focus();
+        });
+        cancel.addEventListener('click', () => close(true));
+        confirm.addEventListener('click', () => { onConfirm(); close(true); });
+        panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); close(true); } });
+        document.addEventListener('click', (event) => { if (!panel.hidden && !panel.contains(event.target) && event.target !== trigger) close(false); });
+      };
+      wireConfirm(q('[data-danger-menu]'), q('[data-danger-confirm]'), () => {
+        q('[data-popup-result]').textContent = '最近记录已清空，可继续使用其他入口';
+        q('[data-popup-live]').textContent = '已清空最近记录';
+      });
+
+      const wireRovingMenu = (menu, orientation = 'vertical') => {
+        const items = () => nodes('[role="menuitem"]', menu).filter((item) => item.offsetParent !== null && item.getAttribute('aria-disabled') !== 'true');
+        const activate = (target) => {
+          nodes('[role="menuitem"]', menu).forEach((item) => { if (item.offsetParent !== null) item.tabIndex = -1; });
+          target.tabIndex = 0;
+          target.focus();
+        };
+        menu.addEventListener('keydown', (event) => {
+          const list = items();
+          const current = event.target.closest('[role="menuitem"]');
+          let index = list.indexOf(current);
+          const previousKey = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
+          const nextKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
+          if ([previousKey, nextKey, 'Home', 'End'].includes(event.key)) event.preventDefault();
+          if (event.key === previousKey) activate(list[(index - 1 + list.length) % list.length]);
+          if (event.key === nextKey) activate(list[(index + 1) % list.length]);
+          if (event.key === 'Home') activate(list[0]);
+          if (event.key === 'End') activate(list[list.length - 1]);
+          if ((event.key === 'Enter' || event.key === ' ') && current) { event.preventDefault(); current.click(); }
+          if (orientation === 'vertical' && event.key === 'ArrowRight' && current?.getAttribute('aria-expanded') === 'false') { event.preventDefault(); current.click(); }
+          if (orientation === 'vertical' && event.key === 'ArrowLeft' && current?.getAttribute('aria-expanded') === 'true') { event.preventDefault(); current.click(); }
+        });
+      };
+      wireRovingMenu(q('[data-inline-menu]'));
+      wireRovingMenu(q('.horizontal-bar'), 'horizontal');
+      wireRovingMenu(q('[data-vertical-menu]'));
+      wireRovingMenu(q('[data-selectable-menu]'));
+      const selectableMenu = q('[data-selectable-menu]');
+      selectableMenu.addEventListener('click', (event) => {
+        const item = event.target.closest('[role="menuitem"]');
+        if (!item || item.getAttribute('aria-disabled') === 'true') return;
+        q('[data-selectable-live]').textContent = `已触发导航：${q('.menu-label', item).textContent.trim()}；selectable=false，不写入 selectedKeys`;
+      });
+
+      const keyboardMenu = q('[data-keyboard-menu]');
+      let rtl = false;
+      const enabledKeyboardItems = () => nodes('[role="menuitem"]:not([aria-disabled="true"])', keyboardMenu);
+      const setKeyboardActive = (index, focus = true) => {
+        const items = enabledKeyboardItems(); const normalized = (index + items.length) % items.length;
+        nodes('[role="menuitem"]', keyboardMenu).forEach((item) => { item.tabIndex = -1; item.classList.remove('is-active'); });
+        const target = items[normalized]; target.tabIndex = 0; target.classList.add('is-active'); if (focus) target.focus();
+        q('[data-keyboard-live]').textContent = `方向：${rtl ? 'RTL' : 'LTR'}，焦点：${q('.menu-label', target).textContent.trim()}`;
+      };
+      keyboardMenu.addEventListener('keydown', (event) => {
+        const items = enabledKeyboardItems(); let index = items.indexOf(document.activeElement);
+        if (['ArrowDown','ArrowUp','Home','End','Enter',' '].includes(event.key)) event.preventDefault();
+        if (event.key === 'ArrowDown') setKeyboardActive(index + 1);
+        if (event.key === 'ArrowUp') setKeyboardActive(index - 1);
+        if (event.key === 'Home') setKeyboardActive(0);
+        if (event.key === 'End') setKeyboardActive(items.length - 1);
+        if (event.key === 'Enter' || event.key === ' ') { nodes('.is-selected', keyboardMenu).forEach((item) => item.classList.remove('is-selected')); document.activeElement.classList.add('is-selected'); }
+        if (event.key === 'Escape') keyboardMenu.blur();
+      });
+      q('[data-direction]').addEventListener('click', () => { rtl = !rtl; keyboardMenu.dir = rtl ? 'rtl' : 'ltr'; q('[data-direction]').textContent = rtl ? '切换 LTR' : '切换 RTL'; setKeyboardActive(0, false); });
+
+      let dynamicItems;
+      let dynamicSelected;
+      let sequence = 4;
+      const resetDynamic = () => { dynamicItems = [{ key:'workspace', label:'工作台' }, { key:'collab', label:'协作空间', extra:'8' }, { key:'reports', label:'分析报表' }]; dynamicSelected = 'collab'; };
+      const renderDynamic = (message) => {
+        const host = q('[data-dynamic-menu]'); host.replaceChildren();
+        if (!dynamicItems.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const body = document.createElement('div');
+          const title = document.createElement('strong');
+          title.textContent = '暂无导航入口';
+          const copy = document.createElement('span');
+          copy.textContent = '请新增入口或恢复默认菜单';
+          body.append(title, copy);
+          empty.append(body);
+          host.append(empty);
+        } else {
+          const list = document.createElement('ul'); list.className = 'menu-list'; list.setAttribute('role','menu'); list.setAttribute('aria-label','动态导航');
+          dynamicItems.forEach((item, index) => { const li=document.createElement('li'); li.className='menu-row'; const button=document.createElement('button'); button.type='button'; button.className='menu-action'; button.setAttribute('role','menuitem'); button.tabIndex=index===0?0:-1; button.dataset.dynamicKey=item.key; if(item.key===dynamicSelected){button.classList.add('is-selected');button.setAttribute('aria-current','page');} const label=document.createElement('span');label.className='menu-label';label.textContent=item.label;button.append(label);if(item.extra){const extra=document.createElement('span');extra.className='menu-extra';extra.textContent=item.extra;button.append(extra);} button.addEventListener('click',()=>{dynamicSelected=item.key;renderDynamic(`当前：${item.label}`)});li.append(button);list.append(li); }); host.append(list);
+        }
+        q('[data-dynamic-live]').textContent = message || (dynamicSelected ? `当前：${dynamicItems.find((item)=>item.key===dynamicSelected)?.label || '无有效入口'}` : '当前无选中入口');
+      };
+      resetDynamic(); renderDynamic();
+      q('[data-add-item]').addEventListener('click', () => { const item={key:`custom-${sequence}`,label:`自定义入口 ${sequence}`};sequence+=1;dynamicItems.push(item);renderDynamic(`已新增：${item.label}`); });
+      wireConfirm(q('[data-remove-current]'), q('[data-remove-confirm]'), () => { if(!dynamicSelected){renderDynamic('当前没有可删除的选中项');return;} const index=dynamicItems.findIndex((item)=>item.key===dynamicSelected);const removed=dynamicItems[index];dynamicItems.splice(index,1);dynamicSelected=dynamicItems[Math.min(index,dynamicItems.length-1)]?.key || null;renderDynamic(`已删除 ${removed.label}，${dynamicSelected?'已回退到有效入口':'当前无可用入口'}`); });
+      q('[data-unknown-key]').addEventListener('click', () => { dynamicSelected='missing-key';renderDynamic('未知 key 已忽略，未伪造选中项'); });
+      q('[data-clear-items]').addEventListener('click', () => { dynamicItems=[];dynamicSelected=null;renderDynamic('导航已清空'); });
+      q('[data-reset-items]').addEventListener('click', () => { resetDynamic();renderDynamic('已恢复默认菜单'); });
+
+      const tooltip = q('[data-tooltip]');
+      const showCollapsedTooltip = (target) => {
+        if (!target) return;
+        const label = q('.menu-label', target)?.textContent || target.getAttribute('aria-label');
+        if (!label) return;
+        const rect = target.getBoundingClientRect();
+        tooltip.textContent = label;
+        tooltip.style.left = `${rect.right + 8}px`;
+        tooltip.style.top = `${rect.top + (rect.height - 28) / 2}px`;
+        tooltip.hidden = false;
+      };
+      document.addEventListener('pointerover', (event) => {
+        const target = event.target.closest('.sidebar-demo.is-collapsed .menu-action');
+        showCollapsedTooltip(target);
+      });
+      document.addEventListener('pointerout', (event) => { if (event.target.closest('.sidebar-demo.is-collapsed .menu-action')) tooltip.hidden = true; });
+      document.addEventListener('focusin', (event) => showCollapsedTooltip(event.target.closest('.sidebar-demo.is-collapsed .menu-action')));
+      document.addEventListener('focusout', (event) => { if (event.target.closest('.sidebar-demo.is-collapsed .menu-action')) tooltip.hidden = true; });
+      const repositionOpenPopups = () => {
+        const pairs = [
+          [q('[data-top-popup]'), q('[data-top-popup]').nextElementSibling],
+          [q('[data-overflow-trigger]'), q('[data-overflow-popup]')],
+          [verticalTrigger, verticalPopup],
+          [nestedTrigger, nestedPopup]
+        ];
+        pairs.forEach(([trigger, popup]) => { if (trigger && popup && !popup.hidden) placePopup(trigger, popup); });
+      };
+      window.addEventListener('resize', repositionOpenPopups);
+      document.addEventListener('scroll', repositionOpenPopups, true);
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-top-popup], [data-overflow-trigger], .popup')) { closePopup(q('[data-top-popup]'), q('[data-top-popup]').nextElementSibling); closePopup(q('[data-overflow-trigger]'), q('[data-overflow-popup]')); }
+      });
+    })();
+  </script>
+</body>
+</html>

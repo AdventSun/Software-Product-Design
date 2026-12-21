@@ -1,0 +1,254 @@
+{
+  "schema_version": "4.1.0",
+  "id": "ant-design-web.divider",
+  "name": "Divider 分割线",
+  "platform": "web",
+  "preview": "./divider.html",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "horizontal",
+    "vertical",
+    "title-start",
+    "title-center",
+    "title-end",
+    "plain",
+    "small",
+    "medium",
+    "large",
+    "solid",
+    "dashed",
+    "dotted",
+    "long-title",
+    "rtl",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "profile": "web-d",
+    "family": "layout",
+    "rule": "Divider 的视觉、间距、方向和文本层级从唯一 Web D 母规范及 layout 组件族规则派生，不保存第二套色值。",
+    "contract": "../../design-system-contract.json",
+    "platform_node": "platforms.web",
+    "style_id": "web-d",
+    "body": "shared.typography.web_d.roles.body",
+    "helper": "shared.typography.web_d.roles.helper",
+    "surface": "shared.surfaces.module",
+    "divider": "shared.surfaces.divider",
+    "border": "shared.surfaces.border",
+    "radius": "platforms.web.radius_px.standard"
+  },
+  "version": "Ant Design 6.6.1",
+  "category": "布局",
+  "description": "用于区分章节、信息组和单行操作的轻量结构组件。",
+  "selection": {
+    "horizontal": "区分上下两个内容组、文章章节或模块内部的信息层级。",
+    "vertical": "只分隔同一行中的文字、链接、元数据或低频操作。",
+    "not_for": [
+      "不表达成功、警告、错误等业务状态",
+      "不代替模块标题、页面标题或 Tabs",
+      "不作为可点击控件"
+    ]
+  },
+  "structure": {
+    "without_title": [
+      "root_and_rail"
+    ],
+    "with_title": [
+      "root",
+      "rail_start",
+      "content",
+      "rail_end"
+    ],
+    "vertical": [
+      "root_and_rail"
+    ],
+    "semantic_parts": {
+      "root": "承载方向、间距、线型与 role=separator。",
+      "rail": "绘制实际分隔线；带标题时拆为前后两段。",
+      "content": "仅在水平且存在标题时出现。"
+    }
+  },
+  "horizontal_patterns": {
+    "plain_line": {
+      "use": "常规内容组之间",
+      "title": false,
+      "default_spacing": "large"
+    },
+    "with_title": {
+      "title": true,
+      "placements": {
+        "start": "按阅读顺序展开的分组标签",
+        "center": "两个对等内容段之间的标题",
+        "end": "低频总结或附加说明"
+      },
+      "default_placement": "center"
+    },
+    "plain_title": {
+      "font": "14px/22px 400",
+      "use": "弱化标题层级的记录、附注和补充信息"
+    }
+  },
+  "spacing": {
+    "small": {
+      "margin_block_px": 8,
+      "use": "紧凑字段组"
+    },
+    "medium": {
+      "margin_block_px": 16,
+      "use": "常规内容组"
+    },
+    "large": {
+      "margin_block_px": 24,
+      "use": "独立章节或默认无标题分隔"
+    },
+    "with_title_px": 16
+  },
+  "line_variants": {
+    "solid": {
+      "default": true,
+      "use": "明确但中性的结构边界"
+    },
+    "dashed": {
+      "use": "较弱或临时的内容边界"
+    },
+    "dotted": {
+      "use": "最轻量的辅助分隔"
+    },
+    "rule": "线型只表达边界强弱，不映射业务状态。"
+  },
+  "title_rules": {
+    "default_font": "16px/24px 500",
+    "plain_font": "14px/22px 400",
+    "padding_inline": "1em",
+    "start_end_short_rail_percent": 5,
+    "long_title": "窄容器中保持单行省略，并通过 title 或 Tooltip 提供完整内容。",
+    "forbidden": [
+      "标题替代真实章节标题",
+      "垂直分割线携带标题",
+      "标题造成横向滚动"
+    ]
+  },
+  "vertical_rules": {
+    "height": "0.9em",
+    "margin_inline_px": 8,
+    "placement": "与单行文字基线对齐",
+    "examples": [
+      "查看｜编辑｜更多",
+      "版本｜更新时间｜负责人"
+    ],
+    "forbidden": "多行文字、卡片分栏或大段内容之间不得使用 vertical Divider。"
+  },
+  "direction": {
+    "placement_values": [
+      "start",
+      "center",
+      "end"
+    ],
+    "rtl": "start/end 必须随阅读方向变化；不得用物理 left/right 固化位置。"
+  },
+  "responsive": {
+    "desktop_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "narrow_container": "允许示例矩阵转单列；Divider 本身保持容器宽度且不产生横向滚动。",
+    "long_content": "标题宽度受容器限制，正文正常换行。"
+  },
+  "accessibility": {
+    "role": "separator",
+    "aria_orientation": {
+      "horizontal": "horizontal",
+      "vertical": "vertical"
+    },
+    "color": "不能只依赖颜色表达内容关系。",
+    "focus": "Divider 本身不可聚焦；分隔的链接和操作保持各自焦点能力。"
+  },
+  "html_examples": [
+    "#basic",
+    "#title-placement",
+    "#variants",
+    "#vertical",
+    "#boundaries",
+    "#rules"
+  ],
+  "generation_checks": [
+    "是否确有两个需要区分的内容组",
+    "方向是否与内容关系一致",
+    "标题位置是否使用逻辑 start/end",
+    "垂直分割是否只处于单行内容",
+    "线型是否没有被当作业务状态",
+    "窄容器和长标题是否无横向溢出",
+    "HTML 与 JSON 是否引用同一套 Web D Token"
+  ],
+  "tokens": {
+    "source": "../../design-system-contract.json",
+    "body_type": "#/shared/typography/web_d/roles/body",
+    "helper_type": "#/shared/typography/web_d/roles/helper",
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module",
+    "border": "#/shared/surfaces/border",
+    "split": "#/shared/surfaces/divider",
+    "text": "#/shared/surfaces/text",
+    "secondary_text": "#/shared/surfaces/secondary_text",
+    "link": "#/platforms/web/primary/text",
+    "focus": "#/shared/control_states/focus",
+    "radius": "#/shared/radius/medium"
+  },
+  "gradient_rule": "本组件不需要渐变。Web D 仅禁止页面框架、导航、系统页签、模块和普通控件表面的大面积渐变；其他组件的局部功能渐变由各自合同决定。",
+  "official_api": {
+    "orientation": [
+      "horizontal",
+      "vertical"
+    ],
+    "title_placement": [
+      "start",
+      "center",
+      "end"
+    ],
+    "size_horizontal_only": [
+      "small",
+      "medium",
+      "large"
+    ],
+    "variant": [
+      "solid",
+      "dashed",
+      "dotted"
+    ],
+    "plain": "标题使用正文样式而非标题样式",
+    "deprecated": [
+      "type 使用 orientation 替代；orientationMargin 使用样式或 Token 替代"
+    ],
+    "semantic_dom": [
+      "root",
+      "rail",
+      "content"
+    ]
+  },
+  "component_boundary": {
+    "use_for": [
+      "两个明确内容组之间的水平边界",
+      "同一行文字、链接或元数据之间的垂直边界"
+    ],
+    "avoid": [
+      "每个字段或列表行重复加线",
+      "用颜色或线型表达业务状态",
+      "垂直分隔多行内容或卡片分栏"
+    ],
+    "deprecated": {
+      "type": "使用 orientation",
+      "orientationMargin": "使用样式或 Token"
+    }
+  },
+  "design_guidance": [
+    "保持 h1→h2→h3 连续标题层级",
+    "链接提供可见 Hover 与 focus-visible 反馈",
+    "分割线仅表达信息层级，不以颜色或线型表达业务状态",
+    "长标题在窄容器内省略并保留完整可访问文本"
+  ]
+}

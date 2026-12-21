@@ -1,0 +1,292 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.typography",
+  "name": "Typography 排版",
+  "platform": "web",
+  "family": "foundations",
+  "version": "6.6.1",
+  "status": "canonical",
+  "preview": "./typography.html",
+  "presentation_archetype": "foundation-board",
+  "artifact_role": "foundation-specimen",
+  "validation_profile": "foundation-reference",
+  "applicable_states": [
+    "title-level-1-5",
+    "paragraph",
+    "text-types",
+    "decorations",
+    "link",
+    "actions-start",
+    "actions-end",
+    "copy-idle",
+    "copy-loading",
+    "copy-success",
+    "copy-error",
+    "editable",
+    "editable-empty",
+    "editable-accessibility-override",
+    "ime",
+    "ellipsis-single",
+    "ellipsis-multi",
+    "ellipsis-controlled",
+    "ellipsis-middle",
+    "ellipsis-suffix",
+    "tooltip-real-overflow",
+    "semantic-dom",
+    "native-document",
+    "local-scroll",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+    "profile": "web-d",
+    "rule": "Typography 只从唯一 Web D 字体、表面、文字、语义色、边界、焦点和动效角色派生，不得创建局部全局色板或第二套字体阶梯。"
+  },
+  "purpose": "为应用内标题、正文、辅助信息、链接以及复制、编辑和内容省略提供稳定、可读、可操作的排版合同。",
+  "official_contract": {
+    "version": "6.6.1",
+    "capabilities": [
+      "Typography container",
+      "Title level 1-5 mapped to h1-h5",
+      "Text semantic types and decorations",
+      "Paragraph copyable, editable and ellipsis",
+      "Link target rel safety",
+      "Copy actions placement start/end",
+      "Semantic slots root/actions/action/textarea"
+    ],
+    "source_scope": "官方 Typography 文档、Title/Text/Paragraph/Link、Base、CopyBtn、Ellipsis、EllipsisTooltip、Editable 与 basic/copyable/editable/ellipsis/controlled/middle/suffix/semantic Demo 能力"
+  },
+  "official_semantics": {
+    "Typography": "成组文档内容容器，不替代应用页面外壳",
+    "Title": {
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "elements": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5"
+      ]
+    },
+    "Text": {
+      "types": [
+        "default",
+        "secondary",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "decorations": [
+        "strong",
+        "underline",
+        "delete",
+        "code",
+        "mark",
+        "keyboard",
+        "italic"
+      ]
+    },
+    "Paragraph": [
+      "copyable",
+      "editable",
+      "ellipsis"
+    ],
+    "Link": "使用原生链接语义；新窗口必须包含 noopener noreferrer"
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json",
+    "roles": {
+      "page_title": "#/shared/typography/web_d/roles/page_title",
+      "section_title": "#/shared/typography/web_d/roles/section_title",
+      "subsection_title": "#/shared/typography/web_d/roles/subsection_title",
+      "body": "#/shared/typography/web_d/roles/body",
+      "control": "#/shared/typography/web_d/roles/control",
+      "helper": "#/shared/typography/web_d/roles/helper",
+      "text_strong": "#/shared/surfaces/text_strong",
+      "text": "#/shared/surfaces/text",
+      "secondary_text": "#/shared/surfaces/secondary_text",
+      "supporting_text": "#/shared/surfaces/supporting_text",
+      "disabled_text": "#/shared/surfaces/disabled_text",
+      "semantic_colors": "#/shared/semantic_colors",
+      "canvas": "#/shared/surfaces/canvas",
+      "module": "#/shared/surfaces/module",
+      "border": "#/shared/surfaces/border",
+      "control_border": "#/shared/surfaces/control_border",
+      "focus": "#/platforms/web/primary/focus"
+    },
+    "resolved_type_roles": {
+      "title_level_1": "18px/26px 600；映射 page_title",
+      "title_level_2": "16px/24px 600；映射 section_title",
+      "title_level_3": "14px/22px 600；映射 subsection_title",
+      "title_level_4": "14px/22px 500；低层级分组标题",
+      "title_level_5": "14px/22px 400；最低标题层级，语义级别不用于放大文字",
+      "body": "14px/22px 400",
+      "helper": "12px/18px 400"
+    },
+    "fixed_rules": [
+      "Web 正文、常规控件和表格文字以 14px 为基础",
+      "真实可见文字不得低于 12px",
+      "字距固定为 0，不随视口连续缩放字号",
+      "状态默认使用中性文字、语义色圆点和明确状态词",
+      "页面画布浅灰、内容模块纯白；Web 页面框架和普通表面禁用大面积渐变，功能性组件内部允许受控局部渐变"
+    ]
+  },
+  "title_contract": {
+    "semantic_order": "每页仅一个 h1；子标题连续递进，禁止只为改变字号而跳级",
+    "application_mapping": "默认使用 Web D 的 page_title、section_title 和 subsection_title；Title level 4–5 保留语义层级但不创造新的大字号",
+    "article_exception": "确有长篇文档模式时仍应从唯一字体角色组合，不在组件文件内新增字体阶梯"
+  },
+  "semantic_text": {
+    "routine_status": "使用中性正文、语义色圆点或图标和明确状态词；不得整行使用高饱和色",
+    "Text_type": "success、warning、danger 仅用于简短反馈或必要强调，不替代常规业务状态模式",
+    "warning_danger": "必须使用不同色相、图形和文字含义",
+    "disabled": "使用原生 disabled 或 aria-disabled，不能只靠低透明度",
+    "color_only_forbidden": true
+  },
+  "copyable": {
+    "source_priority": [
+      "显式 text",
+      "异步 text() 结果",
+      "当前 children 纯文本"
+    ],
+    "states": [
+      "idle",
+      "loading",
+      "copied",
+      "error"
+    ],
+    "entry": "图标按钮紧邻目标内容，accessible name 必须说明复制对象；支持 actions placement start/end",
+    "loading": "只锁定当前复制按钮并保持稳定占位，不阻塞页面其他内容",
+    "feedback": "使用 aria-live=polite 输出带上下文的处理中、成功和失败结果",
+    "failure_recovery": "Web D accessibility/product override：官方复制能力之外增加带上下文的失败说明和可执行重试路径，不冒充 Ant 默认反馈",
+    "reset_ms": 3000,
+    "focus": "结果反馈不移动焦点，触发按钮保持可继续操作",
+    "live_region": "页面仅保留一个空闲的 aria-live=status 区域，动态结果带有内容上下文"
+  },
+  "editable": {
+    "official_default": [
+      "Editable 使用内部 TextArea，但 onChange 会移除换行符",
+      "无修饰键 Enter 保存；Shift+Enter 不触发保存但换行仍不会被保留",
+      "Escape 取消，blur 保存，IME 组合期间不响应提交"
+    ],
+    "web_d_accessibility_override": [
+      "示例额外提供显式保存和取消按钮",
+      "空值保存时保留原值并说明恢复方式",
+      "结束编辑后焦点返回实际触发入口"
+    ],
+    "entry": [
+      "编辑图标",
+      "明确的文字触发入口"
+    ],
+    "input": "继承正文 14px/22px；进入编辑后不产生布局跳动",
+    "keyboard": {
+      "Enter": "无修饰键时保存",
+      "Shift+Enter": "不触发保存，但官方 Editable 会移除换行；需要多行时改用独立 Input.TextArea",
+      "Escape": "取消并恢复原值",
+      "IME": "compositionstart 至 compositionend 期间不响应 Enter 提交"
+    },
+    "blur": "焦点离开整个编辑区域时自动保存；保存与取消按钮不得重复触发 blur 提交",
+    "focus": "进入编辑时聚焦内容末尾，结束后恢复到编辑触发入口",
+    "empty": "空值不覆盖原内容，并使用可理解的错误反馈",
+    "max_length": "展示当前长度和上限；达到上限后保留已有内容"
+  },
+  "ellipsis": {
+    "api_boundary": {
+      "Text": "支持 boolean 或移除 expandable、rows、onExpand 后的 EllipsisConfig；不得传多行展开能力",
+      "Link": "只支持 boolean ellipsis",
+      "Paragraph": "支持完整 EllipsisConfig，包括 rows、expandable、expanded、onExpand、suffix、symbol 与 tooltip",
+      "Title": "支持完整 EllipsisConfig；仍须保持真实 h1-h5 语义"
+    },
+    "single_line": "紧凑名称可单行省略；完整值可由悬停和键盘聚焦获得",
+    "multi_line": "摘要可限制行数并提供可操作的展开/收起按钮",
+    "middle": "文件名、路径、哈希和编号保留首尾辨识段",
+    "suffix": "固定状态、单位或扩展名位于省略内容之外并始终可见",
+    "tooltip": "仅在真实 scrollWidth/clientWidth 或 scrollHeight/clientHeight 溢出时出现，不承载唯一信息",
+    "essential_text": "标题、错误、安全说明和关键操作优先换行或展示详情，不为整齐而强制截断",
+    "long_token": "文字子项允许收缩，标识符使用 overflow-wrap:anywhere，普通段落不得使用 break-all"
+  },
+  "native_document_content": {
+    "required_elements": [
+      "article",
+      "p",
+      "ul",
+      "ol",
+      "li",
+      "blockquote",
+      "pre",
+      "code",
+      "table",
+      "thead",
+      "tbody",
+      "th",
+      "td"
+    ],
+    "lists": "使用原生列表结构，不用手写字符模拟序号或项目符号",
+    "blockquote": "仅用于引用或重要原文，不作为普通提示卡",
+    "code": "代码区保留空白，超宽时只允许自身横向滚动",
+    "table": "表头使用 th/scope，超宽时只在表格容器内部横向滚动"
+  },
+  "interaction_contract": {
+    "pointer": [
+      "复制、编辑、展开和收起入口紧邻作用内容",
+      "Tooltip 仅在真实溢出时出现，移出后关闭",
+      "链接具有可识别的 Hover 与下划线反馈"
+    ],
+    "keyboard": [
+      "Tab 顺序与视觉顺序一致，全部入口保留明显 focus-visible",
+      "编辑遵循官方 Enter、Shift+Enter、Escape 与中文输入法组合边界；多行内容使用 Input.TextArea",
+      "聚焦溢出内容时可以读取完整 Tooltip，失焦后关闭"
+    ],
+    "observable_results": [
+      "复制的 loading、成功和失败均有可见文字",
+      "编辑保存、取消、空值和自动保存均有可见文字",
+      "展开按钮同步 aria-expanded 和可见标签",
+      "根、操作组、操作按钮与编辑 textarea 直接标注语义槽位"
+    ]
+  },
+  "responsive_and_scroll": {
+    "default_viewport": "1280x720",
+    "supplemental_boundary": "390x844 用于验证长内容换行和局部滚动；本范式不承担完整应用外壳验收",
+    "page": "不得产生页面级横向滚动",
+    "table": "宽表仅在表格容器内部横向滚动",
+    "code": "长代码仅在 pre 内部横向滚动",
+    "reflow": "窄桌面将双列变为单列，不缩小正文或控件"
+  },
+  "anti_patterns": [
+    "用标题级别控制视觉大小而破坏语义顺序",
+    "在组件文件中恢复 24px/20px 的第二套应用标题阶梯",
+    "将正文缩小到 12px 以提高密度",
+    "状态文字整行使用高饱和红、黄、绿",
+    "使用字符、Emoji 或其他图标库代替 Ant Design Icons 语义",
+    "为所有文字默认添加复制或编辑入口",
+    "复制没有 loading、成功、失败和恢复状态",
+    "编辑忽略 Escape、blur、空值、中文输入法和焦点返回",
+    "未发生溢出也强制显示 Tooltip",
+    "详情正文默认折叠或关键操作被省略",
+    "长代码、路径或表格撑出页面级横向滚动",
+    "在范式中展示 API 墙、源码、QA 或调试信息"
+  ],
+  "required_qa": [
+    "一个页面主标题和连续标题层级",
+    "正文 14px、辅助 12px、无低于 12px 的真实文字",
+    "同步、异步和失败复制状态及 3000ms 恢复",
+    "编辑进入、Enter 保存、Shift+Enter 不保留换行、Escape、blur、空值和焦点返回",
+    "单行、多行、中间、后缀省略及真实溢出 Tooltip",
+    "语义状态同时使用文字和非颜色线索",
+    "原生文档语义及代码、表格局部滚动",
+    "标准视口及长内容补充边界无根横向溢出、遮挡、Console 或外部请求"
+  ],
+  "related": [
+    "./button.html",
+    "./tooltip.html",
+    "./input.html",
+    "./table.html"
+  ]
+}

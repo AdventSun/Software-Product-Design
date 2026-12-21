@@ -1,0 +1,284 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.descriptions",
+  "name": "Descriptions",
+  "name_zh": "描述列表",
+  "platform": "web",
+  "category": "data-display",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "borderless",
+    "bordered",
+    "horizontal",
+    "vertical",
+    "large",
+    "medium",
+    "small",
+    "column-responsive",
+    "span-number",
+    "span-filled",
+    "span-responsive",
+    "colon",
+    "no-colon",
+    "normal",
+    "empty",
+    "zero",
+    "loading",
+    "error",
+    "permission-limited",
+    "long-content",
+    "nested-local-scroll",
+    "semantic-dom",
+    "rtl",
+    "responsive"
+  ],
+  "description": "在详情页中按稳定的标签和值关系展示一组只读字段。",
+  "preview": "./descriptions.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "profile": "web-d",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "family": "data-display",
+    "rule": "Descriptions 只从唯一 V3 基准与 data-display 组件族规则派生，不保存第二套色值或页面框架。",
+    "inherited": {
+      "canvas": "../../design-system-contract.json#/shared/surfaces/canvas",
+      "surface": "../../design-system-contract.json#/shared/surfaces/module",
+      "label_surface": "../../design-system-contract.json#/shared/surfaces/canvas",
+      "border": "../../design-system-contract.json#/shared/surfaces/border",
+      "divider": "../../design-system-contract.json#/shared/surfaces/divider",
+      "text": "../../design-system-contract.json#/shared/surfaces/text",
+      "secondary_text": "../../design-system-contract.json#/shared/surfaces/secondary_text",
+      "primary_action": "../../design-system-contract.json#/platforms/web/primary/solid_action",
+      "semantic_colors": "../../design-system-contract.json#/shared/semantic_colors",
+      "typography": "../../design-system-contract.json#/shared/typography/web_d",
+      "spacing": "../../design-system-contract.json#/shared/spacing",
+      "radius": "../../design-system-contract.json#/shared/radius",
+      "motion": "../../design-system-contract.json#/shared/motion"
+    },
+    "component_specific": {
+      "large_cell_padding": "14px 16px",
+      "medium_cell_padding": "10px 16px",
+      "small_cell_padding": "6px 12px",
+      "title_gap_bottom_px": 14,
+      "colon_margin_left_px": 2,
+      "colon_margin_right_px": 8
+    }
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "defaults": {
+      "bordered": false,
+      "colon": true,
+      "column": 3,
+      "layout": "horizontal",
+      "size": "large",
+      "item_span": 1
+    },
+    "public_capabilities": [
+      "items 数组字段组",
+      "title 与 extra 页头",
+      "数字、filled 与响应式 span",
+      "语义 classNames/styles 区域"
+    ],
+    "semantic_dom": [
+      "root",
+      "header",
+      "title",
+      "extra",
+      "label",
+      "content"
+    ],
+    "responsive_column_requirement": "column 使用响应式对象时，按官方文档与 bordered=true 配合；xs/sm/md 等断点值随当前容器生效。"
+  },
+  "application_override": {
+    "basis": "Web D 组件合同与 data-display 族规则",
+    "values": {
+      "responsive_columns": {
+        "desktop": 3,
+        "compact": 2,
+        "narrow": 1
+      },
+      "responsive_column_map": "{ xs: 1, sm: 2, md: 3 }，bordered=true",
+      "body_text": "14px/22px",
+      "message": {
+        "top_px": 20,
+        "z_index": 160,
+        "duration_ms": 2400
+      }
+    }
+  },
+  "purpose": {
+    "use_for": [
+      "详情页的基础属性",
+      "订单、客户、项目、资源等对象的只读摘要",
+      "弹窗或抽屉中提交后的结果复核",
+      "需要标签和值稳定对应的多字段信息"
+    ],
+    "do_not_use_for": [
+      "需要编辑和校验的字段，改用 Form",
+      "需要排序、筛选或逐行操作的数据集，改用 Table 或 List",
+      "只有一个数值且强调趋势的场景，改用 Statistic",
+      "把互不相关的页面模块强行包成一张详情表"
+    ]
+  },
+  "anatomy": {
+    "root": "描述列表根容器",
+    "header_optional": {
+      "title": "当前详情对象或字段组标题",
+      "extra": "与当前详情直接相关的轻量操作，位于右上角"
+    },
+    "view": "承载字段行的表格视图",
+    "row": "按 column 与 span 计算后的字段行",
+    "item": {
+      "label": "字段名称，使用次级文字色",
+      "content": "只读字段值，使用正文色并允许换行"
+    }
+  },
+  "data_model": {
+    "recommended": "使用 items 数组；每项包含稳定 key、label、children，并按需声明 span。",
+    "item": {
+      "key": "稳定且唯一的字段标识",
+      "label": "可见字段名称",
+      "children": "文本、数字、状态、Tag、链接或确有必要的嵌套内容",
+      "span": "数字、filled 或响应式断点映射"
+    },
+    "empty_value": "缺失数据统一显示 --；业务值 0、false 和空字符串必须按真实含义处理，不能都转成空值。",
+    "order": "按用户决策顺序排列：身份与状态优先，业务属性其次，说明和复杂内容最后。"
+  },
+  "layout_decision": {
+    "horizontal": {
+      "use_when": "标签较短、值较短，用户需要沿行快速扫描。",
+      "borderless": "轻量详情或已有明确父容器边界时使用。",
+      "bordered": "字段边界、分组或跨列关系需要更清晰时使用。"
+    },
+    "vertical": {
+      "use_when": "标签较长、值较长，或需要让多个值在同一起点比较。",
+      "row_pair": "每组由标签行和内容行组成，跨列关系在两行中保持一致。"
+    },
+    "colon": {
+      "default": true,
+      "scope": "主要用于无边框横向布局。",
+      "disabled": "关闭冒号时仍要通过间距保持标签和值的可读边界。"
+    }
+  },
+  "columns_and_span": {
+    "default_columns": {
+      "desktop": 3,
+      "small_container": 2,
+      "narrow_container": 1
+    },
+    "column_rule": "列数按容器与内容密度选择，不按字段数量机械铺满；窄容器减少列数，不缩小字体。",
+    "numeric_span": "明确占用当前行的若干逻辑列。",
+    "filled_span": "占满当前行剩余列，适合备注、地址、说明和嵌套内容。",
+    "responsive_span": "不同断点可采用不同跨列值，并与当前断点 column 同时计算。",
+    "last_item": "当前行不足时最后一项扩展至行尾，避免残留不可解释空洞。",
+    "invalid_combination": "同一行 span 总和不得超过 column；不要把官方开发警告场景作为正式原型。"
+  },
+  "variants": {
+    "borderless_horizontal": "最轻量的默认详情，标签和值同一行呈现。",
+    "bordered_horizontal": "标签单元格使用浅灰底，内容单元格使用纯白底。",
+    "borderless_vertical": "标签在上、值在下，以间距而不是装饰卡片区分字段。",
+    "bordered_vertical": "标签行与内容行明确分层，适合长标签和对比阅读。"
+  },
+  "density": {
+    "large": {
+      "cell_padding": "14px 16px",
+      "use_for": "独立详情页或低密度信息区"
+    },
+    "medium": {
+      "cell_padding": "10px 16px",
+      "use_for": "常规详情抽屉、弹窗或连续工作区"
+    },
+    "small": {
+      "cell_padding": "6px 12px",
+      "use_for": "高密度辅助信息，不用于触控主界面"
+    },
+    "invariant": "三档密度只改变留白，不缩放 14px 正文，不改变标签和值层级。"
+  },
+  "content_types": {
+    "plain_text": "默认类型，允许自然换行。",
+    "number": "金额、比例和计数使用稳定格式；0 必须显示。",
+    "status": "使用颜色点、图标或 Tag 时必须同时显示状态文字。",
+    "link_or_action": "只承载复制、查看等与当前字段直接相关的轻量操作。",
+    "tags": "多个标签允许换行，不能扩大行高后遮挡相邻字段。",
+    "multiline": "说明、地址和备注优先 span 到整行。",
+    "nested_content": "确有必要时可嵌套小型 Table、List 或代码块；嵌套区自主管理横向滚动，不让页面横向溢出。"
+  },
+  "visual_contract": {
+    "surface": "使用唯一合同中的纯白模块表面；本组件无需渐变。Web D 只禁止页面框架、导航、系统页签、模块和普通控件表面的大面积渐变，不禁止有明确功能的组件局部受控渐变。",
+    "border": "边界与分隔线分别引用 shared.surfaces.border 和 shared.surfaces.divider，不写局部 Hex。",
+    "radius": "完整带边框视图使用组件小圆角；不把每个字段包装成卡片。",
+    "title": "14px/22px 600，单行省略，不能挤压 extra。",
+    "label": "14px/22px 400，使用次级文字色，左对齐。",
+    "content": "14px/22px 400，使用正文色，左对齐并允许长词换行。",
+    "extra": "与标题同层右对齐，标准控制高度 32px。",
+    "alignment": "标签和值默认左对齐；金额和数字使用 tabular-nums 稳定位数，但不随意改成右对齐。"
+  },
+  "responsive": {
+    "desktop": "通常 3 列，超宽业务说明可用 span。",
+    "compact": "降为 2 列，先减少并列字段，不压缩标签和值。",
+    "narrow": "降为 1 列；长文本换行，组件自身不制造页面横向滚动。",
+    "container_rule": "组件应响应实际容器，不只依赖浏览器视口。",
+    "nested_overflow": "只有确实超宽的嵌套表格可在自身区域横向滚动。",
+    "rtl": "使用 dir=rtl 或 ConfigProvider direction=rtl；标签、值、标题 extra、冒号和边界使用逻辑方向。"
+  },
+  "states": {
+    "normal": "标签和值清晰可读。",
+    "empty": "显示 -- 或明确的未配置文案。",
+    "zero": "显示 0，不按空值处理。",
+    "loading": "保持字段网格和行高，值区域使用骨架占位。",
+    "error": "说明详情加载失败并提供重新加载；不要把整组字段留空。",
+    "permission_limited": "保留字段名称，值显示无权限并提供适当说明，不伪装成无数据。"
+  },
+  "header_and_extra": {
+    "title_optional": "已有页面标题且字段组无需重复命名时可以省略。",
+    "extra_optional": "只放与当前详情对象直接相关的查看、编辑、复制等轻量操作。",
+    "layout": "标题 flex:1，extra 固定在右侧并保留 16px 间距。",
+    "forbidden": "不要在 extra 中堆放页面级批量操作、筛选器或多行工具栏。"
+  },
+  "interaction": {
+    "copy": "复制按钮使用原生 button，保留字段值可选择复制，并以单一 live region 给出 2400ms 结果提示。",
+    "retry": "错误值旁提供重新加载按钮；触发后保持字段网格，不抢占焦点。",
+    "focus": "extra、复制和重载按 DOM 顺序可键盘到达；使用主色边界与 2px 柔和外环，不叠加硬 Outline。"
+  },
+  "accessibility": {
+    "table_semantics": "带边框模式使用 th/td 表达标签和值；纵向模式维持标签行与内容行的对应关系。",
+    "label_relationship": "标签和值必须可被辅助技术按同一字段理解。",
+    "native_attributes": "根节点允许透传 id、role、data-* 与 aria-*。",
+    "focus": "Descriptions 本身不进入 Tab 顺序；extra、链接和复制按钮按 DOM 顺序获得焦点。",
+    "status": "状态不只靠颜色表达。",
+    "long_content": "缩放至 200% 时文字仍可换行且不被裁切。",
+    "rtl": "不使用物理 left/right 间距；RTL 下视觉顺序与内容阅读方向保持一致。"
+  },
+  "generation_rules": [
+    "先判断是否为只读字段组；可编辑内容使用 Form。",
+    "再选择 horizontal 或 vertical、borderless 或 bordered。",
+    "根据容器宽度和字段长度确定 column，再为说明类字段设置 span。",
+    "标题与 extra 只在确有字段组名称或局部操作时生成。",
+    "状态、Tag、金额、空值和长文本按真实语义渲染，不用占位符掩盖边界。",
+    "所有字段和值左对齐；数值只使用 tabular-nums 保持位数稳定。",
+    "最终 HTML 自包含，不依赖 CDN、网络字体或外部运行时。"
+  ],
+  "pitfalls": [
+    "把 Descriptions 做成可编辑表单或配置控制台。",
+    "所有字段都独立包卡片，破坏标签和值的连续扫描。",
+    "列数过多导致标签和值被压缩，仍不响应式降列。",
+    "span 总和超过 column，造成错行或不可预测补齐。",
+    "把 0、false 和空值都转成 --。",
+    "长 URL、编号或英文单词撑破容器。",
+    "用颜色点表达状态却没有状态文字。",
+    "extra 挤压标题或承载页面级批量操作。",
+    "嵌套宽表让页面产生横向滚动。",
+    "在可见 HTML 中放入 API、Token 调试器、源码链接、事件日志或测试统计。"
+  ],
+  "official_version": "6.6.1",
+  "design_guidance": [
+    "状态同时使用文字与语义色，不只靠颜色表达",
+    "长文本允许自然换行或由明确操作展开，不裁切内容",
+    "只读信息保持清晰的标签和值层级，减少无意义装饰",
+    "可交互操作具备清晰 hover、focus-visible 和结果反馈",
+    "使用逻辑方向属性完整支持 RTL 的顺序、间距和文字对齐"
+  ]
+}

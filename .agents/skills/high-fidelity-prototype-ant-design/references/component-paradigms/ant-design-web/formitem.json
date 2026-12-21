@@ -1,0 +1,264 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.formitem-composition",
+  "name": "Form.Item 跨控件字段组合",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "data-entry",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "horizontal",
+    "vertical",
+    "inline",
+    "required",
+    "optional",
+    "help",
+    "extra",
+    "default",
+    "hover",
+    "focus",
+    "read-only",
+    "validating",
+    "success",
+    "warning",
+    "error",
+    "disabled",
+    "input",
+    "select",
+    "date-picker",
+    "radio-group",
+    "checkbox-group",
+    "input-number",
+    "textarea",
+    "upload",
+    "switch",
+    "rate",
+    "submit-failure",
+    "submit-success",
+    "reset",
+    "responsive",
+    "semantic-dom"
+  ],
+  "category": "数据录入",
+  "preview": "./formitem.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "这是跨控件 Form.Item 组合；表单语义、状态、尺寸与反馈只从官方合同和 Web D 派生。"
+  },
+  "purpose": "统一标签、控件、说明、校验和数据绑定，使不同录入组件在同一表单中保持稳定节奏。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "official_components": [
+      "Form",
+      "Form.Item",
+      "Input",
+      "Select",
+      "DatePicker",
+      "Radio.Group",
+      "Checkbox.Group",
+      "InputNumber",
+      "Input.TextArea",
+      "Upload",
+      "Switch",
+      "Rate",
+      "Button"
+    ],
+    "boundary": "本文件只定义跨控件的字段容器组合，不新增组件 API；单个控件细节继续读取其同名合同。",
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+      "./form.json",
+      "./input.json",
+      "./select.json",
+      "./date-picker.json",
+      "./radio.json",
+      "./checkbox.json",
+      "./input-number.json",
+      "./upload.json",
+      "./switch.json",
+      "./rate.json",
+      "./button.json"
+    ]
+  },
+  "anatomy": {
+    "label": "字段名称；必填标记只表达视觉，不替代 rules。",
+    "control": "由 Form.Item 注入受控值与收集事件。",
+    "extra": "长期可见的格式、范围或业务说明。",
+    "help": "当前校验结果；错误消失后同步清除。",
+    "feedback": "仅在校验过程确有价值时显示，不为所有字段常驻成功图标。"
+  },
+  "layout_contract": {
+    "horizontal": {
+      "use_when": "桌面中后台、短标签、多字段编辑。",
+      "label_width": 120,
+      "gap": 16,
+      "label_alignment": "right-top",
+      "control_max_width": 520
+    },
+    "vertical": {
+      "use_when": "长标签、局部表单、窄容器或强调填写节奏。",
+      "label_control_gap": 6,
+      "field_gap": 16,
+      "control_width": "100%"
+    },
+    "inline": {
+      "use_when": "字段较少且说明很短的筛选栏。",
+      "forbidden": "包含长 help、复杂依赖或多行控件时不得使用。"
+    },
+    "responsive": "容器不足 760px 时 horizontal 必须转为 vertical，标签允许换行且不得裁切。"
+  },
+  "control_bindings": [
+    {
+      "control": "Input",
+      "value_prop": "value",
+      "event": "onChange",
+      "shown_state": "required + error + extra"
+    },
+    {
+      "control": "Select",
+      "value_prop": "value",
+      "event": "onChange",
+      "shown_state": "required + placeholder"
+    },
+    {
+      "control": "DatePicker",
+      "value_prop": "value",
+      "event": "onChange",
+      "shown_state": "optional + disabledDate boundary"
+    },
+    {
+      "control": "Radio.Group",
+      "value_prop": "value",
+      "event": "onChange",
+      "shown_state": "fieldset + legend"
+    },
+    {
+      "control": "Checkbox.Group",
+      "value_prop": "value[]",
+      "event": "onChange",
+      "shown_state": "fieldset + legend + wrapping"
+    },
+    {
+      "control": "InputNumber",
+      "value_prop": "value",
+      "event": "onChange",
+      "shown_state": "min/max + step"
+    },
+    {
+      "control": "Input.TextArea",
+      "value_prop": "value",
+      "event": "onChange",
+      "shown_state": "showCount + maxlength"
+    },
+    {
+      "control": "Upload",
+      "value_prop": "fileList",
+      "event": "getValueFromEvent",
+      "shown_state": "file row + remove"
+    },
+    {
+      "control": "Switch",
+      "value_prop": "checked",
+      "event": "onChange",
+      "shown_state": "valuePropName=checked"
+    },
+    {
+      "control": "Rate",
+      "value_prop": "value",
+      "event": "onChange",
+      "shown_state": "keyboard + readable score"
+    }
+  ],
+  "validation_contract": {
+    "timing": {
+      "typing": "不在首次按键后立刻报错。",
+      "blur": "字段失焦后校验当前字段。",
+      "submit": "校验全部可见字段，保留用户输入并聚焦首个错误。",
+      "async": "只接纳最后一次请求对应的结果，旧请求不得覆盖新输入。"
+    },
+    "states": [
+      "default",
+      "hover",
+      "focus",
+      "read-only",
+      "validating",
+      "success",
+      "warning",
+      "error",
+      "disabled"
+    ],
+    "message_rule": "说明具体原因和修复方式，不只写“输入有误”。",
+    "help_extra_rule": "help 表达当前结果，extra 表达长期规则，两者可同时出现但使用独立 id。"
+  },
+  "interaction_contract": {
+    "submit_failure": [
+      "阻止提交",
+      "保留已填内容和字段级错误",
+      "滚动并聚焦顶部错误摘要",
+      "摘要链接定位真实错误字段",
+      "通过 role=alert 宣告错误"
+    ],
+    "submit_success": [
+      "显示明确成功反馈",
+      "不自动清空表单",
+      "防止重复提交"
+    ],
+    "reset": "恢复初始值、清除错误和临时上传列表，并把联动字段恢复到初始可见状态。",
+    "dependencies": "校验联动优先 dependencies；显示联动使用 shouldUpdate/useWatch；同一 Item 不混用冲突机制。"
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json#/shared",
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "control_text_px": 14,
+    "control_height_px": 32,
+    "radius_px": 4,
+    "module_radius_px": 6,
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module",
+    "primary": "#/shared/interaction_roles/action_default",
+    "focus": "#/shared/control_states/focus",
+    "semantic_states": {
+      "validating": "processing",
+      "success": "success",
+      "warning": "warning",
+      "error": "danger"
+    },
+    "gradient": "forbidden",
+    "scroll": "page-only"
+  },
+  "accessibility": [
+    "label 的 for 与控件 id 一一对应；无可见标签的控制使用 aria-label。",
+    "必填控件同时设置 required 或 aria-required，不只显示红色星号。",
+    "错误控件设置 aria-invalid，并用 aria-describedby 关联 help 与 extra。",
+    "Radio 与 Checkbox 组使用 fieldset/legend 或等价的可读组名。",
+    "Rate 的每个分值可通过键盘选择并提供可读名称。",
+    "焦点环持续可见；提交失败后焦点进入 tabindex=-1 的错误摘要，摘要项再定位首个错误字段。",
+    "静态状态样本使用稳定 DOM，不能接收真实指针或键盘状态。"
+  ],
+  "generation_rules": [
+    "先选 layout，再逐字段选择对应官方控件，不用 Input 冒充 Select、DatePicker 或 InputNumber。",
+    "字段必须同时给出 label、name、初始值来源、rules、说明与绑定属性。",
+    "Checkbox 和 Switch 写明 valuePropName=checked；Upload 写明 fileList 与 getValueFromEvent。",
+    "错误信息放在字段附近；页面顶部汇总不能代替字段级错误。",
+    "horizontal 在窄容器自动转 vertical，不压缩标签和帮助文字。",
+    "同一 HTML 只保留一个真实表单，不引入 Form.List、Form.Provider、Modal 或整表范式。",
+    "只使用 Web D token，不为当前页面发明新的字体、圆角、渐变或状态色。",
+    "主要状态和控件实物直接在 HTML 静态 DOM 中，JavaScript 只负责真实状态变化。"
+  ],
+  "pitfalls": [
+    "只设置 required 星号但没有 rules，导致空值仍可提交。",
+    "把错误写进 extra，导致错误文字长期常驻。",
+    "Switch 或 Checkbox 继续绑定 value，状态无法进入表单值。",
+    "Upload 只显示按钮，没有 fileList、移除和失败状态。",
+    "带 name 的 Form.Item 内继续使用 defaultValue。",
+    "异步校验的旧结果覆盖新输入。",
+    "提交失败只显示顶部消息，未聚焦首个错误。",
+    "所有字段常驻绿色成功图标，形成视觉噪声。",
+    "把静态 Hover 或 Focus 样本做成可交互控件，导致状态叠加。"
+  ]
+}

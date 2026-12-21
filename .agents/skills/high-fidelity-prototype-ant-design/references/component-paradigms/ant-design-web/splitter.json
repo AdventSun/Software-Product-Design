@@ -1,0 +1,229 @@
+{
+  "schema_version": "9.0.0",
+  "id": "ant-design-web.splitter",
+  "name": "Splitter 分隔面板",
+  "platform": "web",
+  "family": "layout",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "preview": "./splitter.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "profile": "web-d",
+    "rule": "视觉、尺寸、状态和交互由唯一 Web D 母规范及 layout 组件族派生。",
+    "family": "layout"
+  },
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "horizontal",
+    "vertical",
+    "default-size",
+    "controlled-size",
+    "percent-size",
+    "pixel-size",
+    "min-max",
+    "resizable-disabled",
+    "collapsible-start",
+    "collapsible-end",
+    "collapsible-icon-auto",
+    "collapse-motion",
+    "double-click",
+    "lazy",
+    "destroy-on-hidden",
+    "dragging",
+    "keyboard",
+    "rtl",
+    "nested-content"
+  ],
+  "purpose": "让用户持续调整相邻工作区的空间占比，并为关键 Panel 提供尺寸约束、折叠和延迟提交能力。",
+  "anatomy": [
+    "root",
+    "Splitter.Panel",
+    "dragger.default",
+    "dragger.active",
+    "collapse.start",
+    "collapse.end"
+  ],
+  "official_contract": {
+    "root_props": {
+      "prefixCls": "string",
+      "className": "string",
+      "rootClassName": "string",
+      "style": "CSSProperties",
+      "children": "ReactNode",
+      "orientation": {
+        "type": "horizontal | vertical",
+        "default": "horizontal",
+        "behavior": "horizontal 调整宽度，vertical 调整高度。"
+      },
+      "vertical": {
+        "type": "boolean",
+        "behavior": "兼容方向布尔值；与 orientation 一起由官方方向解析规则决定。"
+      },
+      "destroyOnHidden": {
+        "type": "boolean",
+        "default": false,
+        "behavior": "根级默认值；Panel 可覆盖。"
+      },
+      "draggerIcon": {
+        "type": "ReactNode",
+        "behavior": "自定义拖拽标识，保留 separator 语义。"
+      },
+      "collapsible": {
+        "type": "object",
+        "fields": {
+          "motion": "boolean",
+          "icon.start": "ReactNode",
+          "icon.end": "ReactNode"
+        }
+      },
+      "onDraggerDoubleClick": "index => void",
+      "onResizeStart": "sizes => void",
+      "onResize": "sizes => void",
+      "onResizeEnd": "sizes => void",
+      "onCollapse": "(collapsed, sizes) => void",
+      "lazy": {
+        "type": "boolean",
+        "behavior": "拖动中只移动受约束预览线，松开后提交尺寸。"
+      },
+      "classNames": {
+        "root": "string",
+        "panel": "string",
+        "dragger": {
+          "default": "string",
+          "active": "string"
+        }
+      },
+      "styles": {
+        "root": "CSSProperties",
+        "panel": "CSSProperties",
+        "dragger": {
+          "default": "CSSProperties",
+          "active": "CSSProperties"
+        }
+      }
+    },
+    "panel_props": {
+      "className": "string",
+      "style": "CSSProperties",
+      "min": "number | string",
+      "max": "number | string",
+      "size": "number | string",
+      "defaultSize": "number | string",
+      "collapsible": {
+        "type": "boolean | object",
+        "object_fields": {
+          "start": "boolean",
+          "end": "boolean",
+          "showCollapsibleIcon": "boolean | auto"
+        }
+      },
+      "resizable": "boolean",
+      "destroyOnHidden": "boolean"
+    },
+    "ref": {
+      "type": "SplitterRef",
+      "nativeElement": "HTMLDivElement"
+    }
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=splitter，不声明为单个 Splitter。",
+    "splitter_instances": "方向、受控、折叠 lazy、嵌套外层、嵌套内层和禁用边界分别声明 Splitter。",
+    "panel_instances": "每个实际相邻面板声明 Splitter.Panel。",
+    "supporting_components": [
+      "Button",
+      "Select",
+      "Slider"
+    ]
+  },
+  "deprecated_api_migrations": {
+    "layout": {
+      "replacement": "orientation",
+      "rule": "新示例与生成规则只使用 orientation。"
+    },
+    "collapsibleIcon": {
+      "replacement": "collapsible.icon",
+      "rule": "折叠图标通过 collapsible.icon.start/end 表达。"
+    }
+  },
+  "size_model": {
+    "units": [
+      "px number",
+      "percent string"
+    ],
+    "controlled": "Panel.size 与 onResize 配合，外部状态是尺寸来源。",
+    "uncontrolled": "Panel.defaultSize 只定义初始尺寸，后续由组件维护。",
+    "automatic": "未指定尺寸的 Panel 分配剩余空间。",
+    "constraints": "拖动只改变相邻两块，必须同时满足相邻 Panel 的 min 和 max；任一相邻 Panel resizable=false 时分隔条不可调整。",
+    "controlled_example": "纵向示例使用 24%/32% min 与 68%/76% max，使 Slider 和 separator 的 24–68% 完全一致。"
+  },
+  "interaction_contract": {
+    "pointer": [
+      "mouse",
+      "single-touch"
+    ],
+    "keyboard": [
+      "separator 聚焦后支持方向键微调",
+      "Home 与 End 到达当前边界",
+      "Enter 与 Space 操作折叠入口"
+    ],
+    "double_click": "onDraggerDoubleClick 返回当前分隔条索引；范式以双击恢复当前层默认尺寸。",
+    "collapse": "折叠优先恢复缓存尺寸；不满足约束时回退到 min/max。",
+    "motion": "collapsible.motion 控制折叠过渡，并遵循 prefers-reduced-motion。",
+    "rtl": "横向 RTL 反转拖动偏移，纵向方向不变。",
+    "nested": "内层 Splitter 只管理自己的相邻 Panel。"
+  },
+  "accessibility": [
+    "dragger 使用 role=separator，并同步 aria-disabled、aria-orientation、aria-valuenow、aria-valuemin、aria-valuemax。",
+    "separator 和折叠入口均可聚焦，提供明确 accessible name 与可见 focus。",
+    "禁用状态同时使用 aria-disabled、文本和边界表达，不只依赖颜色。",
+    "拖拽具备键盘等价操作；动画支持 reduced motion。"
+  ],
+  "design_rules": {
+    "visible_line_px": 2,
+    "hit_area_px": 12,
+    "draggable_mark_px": 20,
+    "custom_dragger_icon_px": 24,
+    "family": "layout",
+    "token_source": "../../design-system-contract.json",
+    "surface_roles": "../../design-system-contract.json#/shared/surfaces",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "motion": "../../design-system-contract.json#/shared/motion",
+    "rule": "组件只保存Splitter专属几何，颜色、字体、圆角和动效从唯一Web D合同派生。"
+  },
+  "generation_rules": [
+    "只有用户需要持续调整相邻区域时使用 Splitter；固定比例使用 Grid/Flex，临时辅助内容使用 Drawer。",
+    "为目录、编辑、结果等关键 Panel 设置可用 min/max。",
+    "持久化或外部控制使用 size 与 onResize；普通初始布局使用 defaultSize。",
+    "高成本内容使用 lazy；折叠后需保留状态时 Panel.destroyOnHidden=false。",
+    "多面板和嵌套结构必须明确每条分隔条管理的相邻区域。",
+    "组件 HTML 展示真实 Panel、separator、折叠入口和常用状态，不展示算法测试或内部日志。",
+    "最终原型自包含，不依赖网络资源或外部运行时。"
+  ],
+  "forbidden": [
+    "用 Splitter 替代固定 Grid/Flex 布局。",
+    "没有最小可用尺寸就允许面板拖到不可操作。",
+    "相邻任一面板不可调整时仍让分隔条可拖动。",
+    "lazy 模式持续重绘高成本内容。",
+    "把尺寸算法、参数全集或内部校验记录显示在运行页面。",
+    "用第二套 Token、旧视觉身份或大面积渐变覆盖 Web D。"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "vertical、RTL、嵌套、lazy和折叠只验证组件舞台，不承担完整app-shell职责",
+      "Panel内容应在样本舞台内尽量无多重滚动；真实溢出时各Panel可独立滚动"
+    ],
+    "browser": [
+      "拖拽与方向键均遵守相邻Panel的min/max",
+      "showCollapsibleIcon=auto在悬停或focus-within显示",
+      "destroyOnHidden=true真正移除并重建内容，Panel=false覆盖时保留DOM",
+      "separator公开orientation/value/min/max/disabled且Focus可见",
+      "reduced-motion下取消折叠与焦点动效"
+    ]
+  }
+}

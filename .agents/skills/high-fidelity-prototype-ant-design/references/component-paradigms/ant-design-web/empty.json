@@ -1,0 +1,280 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.empty",
+  "name": "Empty 空状态",
+  "component": "Empty",
+  "platform": "web",
+  "library": "Ant Design Web 6.6.1",
+  "preview": "./empty.html",
+  "presentation_archetype": "feedback-state-board",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "default-image",
+    "simple-image",
+    "custom-image",
+    "description",
+    "no-description",
+    "footer-none",
+    "footer-one",
+    "footer-two",
+    "first-use",
+    "filter-empty",
+    "table-empty",
+    "popup-empty",
+    "list-empty",
+    "dynamic-recovery",
+    "rtl",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "Empty 的组件语义与 API 服从 Ant Design 6.6.1；颜色、字体、边界、插画、圆角、阴影与动效只从唯一 V3 Web D 合同派生。",
+    "contract": "../../design-system-contract.json",
+    "platform_node": "platforms.web",
+    "style_id": "web-d",
+    "family": "data-display",
+    "body": "shared.typography.web_d.roles.body",
+    "surface": "shared.surfaces.module",
+    "radius": "platforms.web.radius_px.standard",
+    "border": "shared.surfaces.border",
+    "control_border": "shared.surfaces.control_border",
+    "gradient": "Empty 的普通表面与插画不使用渐变；其他组件的局部功能渐变是否允许，必须回到唯一 master 合同判断，不能由本文件全局禁止。",
+    "component_token": "Empty 没有公开 Component Token；插画、说明和间距从全局语义与 Web D 派生。"
+  },
+  "purpose": "在内容确实为空时说明原因，并在可恢复或首次使用场景提供明确下一步。",
+  "official_api_6_6_1": {
+    "properties": {
+      "description": "ReactNode；传 false 时不渲染描述节点及其间距",
+      "image": "ReactNode；可使用 PRESENTED_IMAGE_DEFAULT、PRESENTED_IMAGE_SIMPLE 或自包含离线图形",
+      "children": "ReactNode；作为 footer 渲染下一步内容，按钮或链接不应塞入 description",
+      "classNames": "Record<SemanticDOM, string>；只扩展公开语义位置",
+      "styles": "Record<SemanticDOM, CSSProperties>；只扩展公开语义位置"
+    },
+    "semantic_dom": [
+      "root",
+      "image",
+      "description",
+      "footer"
+    ],
+    "deprecated": {
+      "imageStyle": "改用 styles.image"
+    },
+    "constants": [
+      "Empty.PRESENTED_IMAGE_DEFAULT",
+      "Empty.PRESENTED_IMAGE_SIMPLE"
+    ]
+  },
+  "official_examples": {
+    "basic": "默认 PRESENTED_IMAGE_DEFAULT，使用独立 description",
+    "choose_image": "PRESENTED_IMAGE_SIMPLE，用于更紧凑的数据容器",
+    "customize": "image 自定义图形、styles.image 高度、description 富文本与 children 操作",
+    "config_provider": "ConfigProvider.renderEmpty 统一影响 Select、TreeSelect、Cascader、Transfer、Table 与兼容 List；新建列表使用 Listy，并在 items 为空时显式组合 Empty",
+    "semantic_styling": "classNames/styles 的对象与函数写法覆盖 root、image、description、footer",
+    "no_description": "description=false 时只保留 image，不生成 description 节点"
+  },
+  "state_boundary": {
+    "use_empty": [
+      "页面或模块当前没有可展示的数据",
+      "首次使用，需要引导用户创建第一条内容",
+      "筛选或搜索条件导致结果为空",
+      "Select、TreeSelect、Cascader、Transfer、Table 等数据组件内部为空，或 Listy 的 items 已确认为空"
+    ],
+    "use_result_instead": [
+      "提交成功、操作失败、无权限、404 或其他明确结果页"
+    ],
+    "use_skeleton_or_spin_instead": [
+      "数据仍在加载或刷新，尚不能判断是否为空"
+    ],
+    "do_not_mix": "同一区域不能同时显示 Loading 和 Empty；请求结束且确认数据为空后才进入 Empty。"
+  },
+  "anatomy": {
+    "order": [
+      "image",
+      "description",
+      "footer"
+    ],
+    "root": "居中组织插画、说明和操作，承接方向与通用属性",
+    "image": "必有的插画容器；默认、simple 或自定义离线图形",
+    "description": "可选；显式传 false 时节点和间距都消失",
+    "footer": "可选；只在存在下一步操作时生成，不得塞进 description"
+  },
+  "image_strategies": {
+    "default": {
+      "source": "Empty.PRESENTED_IMAGE_DEFAULT",
+      "use_for": "页面级、模块级和首次创建空态",
+      "intrinsic_size": "184×152",
+      "container_height": "2.5 × controlHeightLG",
+      "target_height_px": 100
+    },
+    "simple": {
+      "source": "Empty.PRESENTED_IMAGE_SIMPLE",
+      "use_for": "表格、列表、下拉层等紧凑数据区域",
+      "intrinsic_size": "64×41",
+      "container_height": "controlHeightLG",
+      "target_height_px": 40
+    },
+    "small": {
+      "use_for": "高度受限的小型数据容器",
+      "container_height": "0.875 × controlHeightLG",
+      "target_height_px": 35
+    },
+    "custom": {
+      "use_for": "需要表达具体业务原因且内置插画不足时",
+      "delivery": "必须使用内联 SVG、data URI 或已完成内嵌的本地图片",
+      "rule": "图形语义必须与 description 一致；禁止网络 URL、装饰性渐变和组织专属素材"
+    },
+    "color": "从 Web D 白色表面、中性色和少量主色点缀派生；图形使用实色，不给整个 Empty 降低 opacity。"
+  },
+  "reason_patterns": [
+    {
+      "reason": "first_use",
+      "title": "尚未创建内容",
+      "description": "说明创建后能获得什么",
+      "footer": "一个明确主操作，例如“新建项目”"
+    },
+    {
+      "reason": "no_records",
+      "title": "暂无记录",
+      "description": "说明当前数据源为空",
+      "footer": "仅在用户能主动补充数据时提供操作"
+    },
+    {
+      "reason": "filter_no_match",
+      "title": "没有符合条件的结果",
+      "description": "提示调整关键词、日期或筛选条件",
+      "footer": "清除筛选或返回全部数据"
+    },
+    {
+      "reason": "empty_collection",
+      "title": "列表为空",
+      "description": "在表格/列表容器内使用 simple 插画",
+      "footer": "通常不提供操作，保留表头或字段上下文"
+    },
+    {
+      "reason": "no_description",
+      "title": null,
+      "description": false,
+      "footer": null,
+      "rule": "只在容器上下文已经充分说明原因时使用；不得留下描述占位"
+    }
+  ],
+  "description_rules": {
+    "default": "文案必须说明为什么为空，避免所有场景统一写“暂无数据”",
+    "length": "优先一行，最多两行；不要在 Empty 中写操作手册",
+    "locale": "未提供 description 时使用当前语言环境默认值；自定义业务原因时显式传入中文文案",
+    "false": "description=false 时完全移除节点和对应间距",
+    "rich_text": "允许短链接或强调文本，但主要操作仍放 footer"
+  },
+  "footer_actions": {
+    "zero": "纯展示型空态不创建 footer",
+    "one": "首选一个主操作",
+    "two": "确有两条恢复路径时使用主按钮+次按钮，顺序与页面其他操作一致",
+    "forbidden": [
+      "无权限时显示诱导创建按钮",
+      "加载未完成时显示重试按钮",
+      "把危险操作作为 Empty 主操作",
+      "在 description 中嵌套按钮"
+    ]
+  },
+  "data_component_context": {
+    "consumers": [
+      "Select",
+      "TreeSelect",
+      "Cascader",
+      "Transfer",
+      "Table",
+      "List（兼容）"
+    ],
+    "provider": "ConfigProvider.renderEmpty 可统一插画和基础语气；本范式同步五类现行消费者及官方兼容 List，Listy 需在 items 为空时显式组合 Empty",
+    "provider_consumer_matrix": [
+      "Select 下拉层",
+      "TreeSelect 树选择层",
+      "Cascader 级联层",
+      "Transfer 双栏列表",
+      "Table 表体内容区",
+      "List 兼容内容区；Listy 使用条件分支组合 Empty"
+    ],
+    "local_override": "不同页面的空原因和恢复动作仍由当前组件决定",
+    "table": "保留表头和列宽，只在 tbody 内容区展示 simple Empty",
+    "popup": "紧凑弹层使用 simple/small，不把默认大插画塞进下拉层",
+    "scroll": "Empty 随内容区域定位，不创建新的页面级或局部滚动条"
+  },
+  "semantic_slots": {
+    "root": "整体排版、方向和容器语义",
+    "image": "插画高度、图形与下方间距",
+    "description": "说明文字颜色与排版",
+    "footer": "下一步操作与上方间距",
+    "extension_rule": "仅通过 classNames/styles 对四个公开位置扩展，不依赖内部 SVG path 或私有类名"
+  },
+  "direction": {
+    "ltr": "默认居中布局",
+    "rtl": "添加 RTL 方向语义；插画、文案、按钮次序和图标方向共同适配",
+    "rule": "RTL 不创建第二套尺寸或颜色合同"
+  },
+  "responsive": {
+    "desktop": "组件在父容器中水平居中，保持可读文本宽度，不用固定页面宽度",
+    "narrow_container": "缩小插画与左右留白，描述自然换行；不连续缩放字号",
+    "minimum_content_height": "由页面/表格/弹层上下文决定，不为所有 Empty 固定同一高度",
+    "page_scroll": "Empty 本身不产生滚动，服从当前工作区唯一主纵向滚动"
+  },
+  "accessibility": {
+    "image": "内置 SVG 保留 title；自定义图形使用 role=img 和与 description 一致的 aria-label",
+    "decorative_image": "若可见 description 已完整表达且图形纯装饰，可使用 aria-hidden=true，避免重复朗读",
+    "footer": "按钮使用可见动宾短语并保留焦点环",
+    "color": "不能只靠图形颜色区分空态原因",
+    "dynamic_change": "由加载或筛选切换为空态时，使用合适的 aria-live 区域通知，但不抢占焦点"
+  },
+  "content_examples": {
+    "good": [
+      "尚未创建项目 / 创建后可统一跟踪进度和负责人 / 新建项目",
+      "没有符合条件的记录 / 尝试调整关键词或筛选条件 / 清除筛选",
+      "暂无成员 / 邀请成员后可协同处理事项 / 邀请成员"
+    ],
+    "avoid": [
+      "暂无数据",
+      "空",
+      "出错了",
+      "请稍后再试"
+    ]
+  },
+  "generation_recipe": [
+    "确认请求已结束且内容确实为空",
+    "识别 first_use、no_records、filter_no_match 或 data_component 场景",
+    "按容器选择 default、simple、small 或自定义离线插画",
+    "写明为空原因，不复用万能文案",
+    "只有存在明确下一步时才生成 footer 操作",
+    "表格/列表保留结构上下文，Empty 只替代内容区",
+    "检查无外部资源、无额外滚动、无描述占位和可访问名称"
+  ],
+  "known_pitfalls": [
+    "把加载中、错误、无权限或成功结果误用为 Empty",
+    "所有页面都使用相同的“暂无数据”",
+    "在小弹层中使用默认大插画",
+    "description=false 后仍保留空白间距",
+    "自定义插画依赖远程 URL",
+    "给整个 Empty 降低透明度导致文字和操作不可读",
+    "虚构 Empty Component Token 或复制内部 SVG path 作为业务接口"
+  ],
+  "generation_checks": [
+    "name/platform/preview 与同名 HTML 一致",
+    "正文 14px、页面框架不使用大面积渐变、内容模块纯白；组件局部功能渐变只按 master 合同判断",
+    "HTML 直接展示默认、simple、自定义、无描述和数据组件内空态",
+    "Empty/Result/Skeleton/Spin 边界清晰",
+    "操作按钮位于 footer 且使用可见动宾短语",
+    "自定义插画无网络资源并具备可访问名称",
+    "description=false 不产生节点或空白占位",
+    "表格空态保留表头，长页面只有一个主滚动区",
+    "1280×720、1366×768、1440×900 无横向溢出"
+  ],
+  "design_guidance": [
+    "Empty 必须说明为空原因，并在可恢复时提供直接下一步",
+    "搜索或筛选无结果时提供调整建议和清除条件入口",
+    "默认与常用状态以可直接阅读的静态 DOM 呈现",
+    "焦点、键盘、动态通知和 reduced-motion 均需可验证"
+  ]
+}

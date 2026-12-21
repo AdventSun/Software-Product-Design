@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.grid",
+  "canonical_id": "grid",
+  "name": "Grid 栅格",
+  "platform": "mobile",
+  "family": "foundation-layout",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./grid.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "purpose": "把同级内容分配到明确列数的二维栅格，并通过gap和Grid.Item span表达稳定的列间关系。",
+  "choose_when": [
+    "同级入口、指标或选项需要等分列布局时",
+    "单个项目需要跨越多列且顺序仍按文档流排列时"
+  ],
+  "avoid_when": [
+    "内容只是单轴排列时优先使用Space或Flex",
+    "不能为追求整齐把不等价内容强制塞入同一列数",
+    "业务表格不得用Grid模拟"
+  ],
+  "ownership": {
+    "grid_owns": [
+      "列数、横纵gap和二维排列"
+    ],
+    "item_owns": [
+      "span和可选onClick"
+    ],
+    "consumer_owns": [
+      "内容语义、交互名称和响应式列数决策"
+    ]
+  },
+  "anatomy": {
+    "root": "CSS Grid根，使用--columns和双轴gap",
+    "item": "grid-column-end按--item-span跨列的Grid.Item",
+    "content": "Grid.Item内部的业务内容"
+  },
+  "props": {
+    "columns": {
+      "type": "number",
+      "required": true,
+      "rule": "正整数"
+    },
+    "gap": {
+      "type": "number | string | [number|string, number|string]",
+      "default": 0,
+      "tuple_order": "[horizontal, vertical]"
+    },
+    "children": {
+      "type": "ReactNode",
+      "default": null
+    },
+    "item_span": {
+      "type": "number",
+      "default": 1
+    },
+    "item_onClick": {
+      "type": "MouseEvent handler",
+      "default": null
+    },
+    "native_props": {
+      "type": "className | style | data-* | aria-*",
+      "default": null
+    }
+  },
+  "value_model": {
+    "columns": "repeat(columns,minmax(0,1fr))",
+    "span": "项目从当前位置跨越span列",
+    "order": "DOM顺序即视觉填充顺序",
+    "gap": "单值同时控制双轴，数组分别控制水平和垂直"
+  },
+  "states": {
+    "default": "等分项目",
+    "spanning": "项目跨2列或全列",
+    "clickable": "Grid.Item具有onClick和可访问操作语义",
+    "pressed": "按下反馈不改变栅格几何",
+    "focus-visible": "可点击项使用唯一2px outline与2px offset",
+    "long-content": "内容在minmax(0,1fr)轨道内换行"
+  },
+  "interaction": {
+    "pointer": "点击可操作Grid.Item触发一次结果",
+    "keyboard": "增强后的可点击Item使用Enter和Space等价触发",
+    "layout": "交互状态不改变span、gap或轨道宽度"
+  },
+  "responsive": {
+    "columns": "组件不自动猜测列数；consumer按容器和内容选择",
+    "narrow": "减少列数或span，不压缩文字和触控区",
+    "landscape": "可增加列数但保持至少8px交互间距"
+  },
+  "accessibility": {
+    "static": "纯布局Grid不增加grid role",
+    "clickable": "带onClick的Item提供role=button、tabindex和名称",
+    "order": "键盘与阅读顺序保持DOM顺序",
+    "focus": "焦点框不得被Grid或相邻项目裁切"
+  },
+  "design_system_mapping": {
+    "style_id": "mobile-c",
+    "token_sources": {
+      "colors": "../../../design-system-contract.json#/shared",
+      "spacing": "../../../design-system-contract.json#/shared/spacing",
+      "focus": "../../../design-system-contract.json#/shared/component_states/rules/focus"
+    },
+    "rules": [
+      "交互项目间距不小于8px；栅格容器本身不创建卡片皮肤。"
+    ]
+  },
+  "specimen_groups": [
+    {
+      "id": "columns",
+      "purpose": "2、3、4列基础排列"
+    },
+    {
+      "id": "gap",
+      "purpose": "统一gap和双轴gap"
+    },
+    {
+      "id": "span",
+      "purpose": "单列、跨2列和全列"
+    },
+    {
+      "id": "interaction",
+      "purpose": "点击、键盘、Pressed和Focus"
+    },
+    {
+      "id": "boundary",
+      "purpose": "长内容和窄轨道"
+    }
+  ],
+  "required_variants": [
+    "2-columns",
+    "3-columns",
+    "4-columns",
+    "gap-uniform",
+    "gap-tuple",
+    "span-1",
+    "span-2",
+    "span-full"
+  ],
+  "required_states": [
+    "default",
+    "spanning",
+    "clickable",
+    "pressed",
+    "focus-visible",
+    "long-content"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "grid-item",
+      "selector": "[data-interaction=grid-item]",
+      "result": "点击、Enter和Space更新同一就近状态"
+    }
+  ],
+  "boundary_cases": [
+    "columns小于内容数自动换行",
+    "span等于columns",
+    "长文本不撑宽轨道",
+    "双轴gap顺序",
+    "可点击Item焦点不被裁切"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "2-columns",
+      "json_path": "$.props.columns",
+      "specimen_id": "columns-2",
+      "dom_selector": "[data-columns=\"2\"]",
+      "browser_assertion": "首行2个等宽轨道"
+    },
+    {
+      "capability_id": "3-columns",
+      "json_path": "$.props.columns",
+      "specimen_id": "columns-3",
+      "dom_selector": "[data-columns=\"3\"]",
+      "browser_assertion": "首行3个等宽轨道"
+    },
+    {
+      "capability_id": "4-columns",
+      "json_path": "$.props.columns",
+      "specimen_id": "columns-4",
+      "dom_selector": "[data-columns=\"4\"]",
+      "browser_assertion": "首行4个等宽轨道且无横向溢出"
+    },
+    {
+      "capability_id": "gap-uniform",
+      "json_path": "$.value_model.gap",
+      "specimen_id": "gap-uniform",
+      "dom_selector": "[data-gap=uniform]",
+      "browser_assertion": "横纵gap均为8px"
+    },
+    {
+      "capability_id": "gap-tuple",
+      "json_path": "$.props.gap",
+      "specimen_id": "gap-tuple",
+      "dom_selector": "[data-gap=tuple]",
+      "browser_assertion": "水平12px、垂直8px"
+    },
+    {
+      "capability_id": "span-1",
+      "json_path": "$.props.item_span",
+      "specimen_id": "span",
+      "dom_selector": "[data-span=\"1\"]",
+      "browser_assertion": "占1列"
+    },
+    {
+      "capability_id": "span-2",
+      "json_path": "$.states.spanning",
+      "specimen_id": "span",
+      "dom_selector": "[data-span=\"2\"]",
+      "browser_assertion": "占2列"
+    },
+    {
+      "capability_id": "span-full",
+      "json_path": "$.states.spanning",
+      "specimen_id": "span",
+      "dom_selector": "[data-span=\"3\"]",
+      "browser_assertion": "占满3列"
+    },
+    {
+      "capability_id": "clickable",
+      "json_path": "$.states.clickable",
+      "specimen_id": "clickable",
+      "dom_selector": "[data-interaction=grid-item]",
+      "browser_assertion": "点击、Enter和Space等价"
+    },
+    {
+      "capability_id": "pressed",
+      "json_path": "$.states.pressed",
+      "specimen_id": "pressed",
+      "dom_selector": "[data-state=pressed]",
+      "browser_assertion": "固定按压不改变几何"
+    },
+    {
+      "capability_id": "focus-visible",
+      "json_path": "$.states.focus-visible",
+      "specimen_id": "focus",
+      "dom_selector": "[data-state=focus-visible]",
+      "browser_assertion": "四边Focus完整可见且固定样本不可交互"
+    },
+    {
+      "capability_id": "long-content",
+      "json_path": "$.states.long-content",
+      "specimen_id": "long-content",
+      "dom_selector": "[data-state=long-content]",
+      "browser_assertion": "长内容换行且页面无横向溢出"
+    },
+    {
+      "capability_id": "default",
+      "json_path": "$.states.default",
+      "specimen_id": "columns-3",
+      "dom_selector": "[data-state=default]",
+      "browser_assertion": "默认项目等分"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=grid]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=grid-root]",
+      "[data-component-anatomy=grid-item]",
+      "[data-component-anatomy=grid-content]"
+    ],
+    "state_selectors": [
+      "[data-state=default]",
+      "[data-state=spanning]",
+      "[data-state=clickable]",
+      "[data-state=pressed]",
+      "[data-state=focus-visible]",
+      "[data-state=long-content]"
+    ],
+    "interaction_selectors": [
+      "[data-interaction=grid-item]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "[data-interaction=grid-item]"
+      ],
+      "static_state_selectors": [
+        "[data-static-state][data-state=focus-visible]"
+      ]
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".grid-cell",
+        "foreground": "#2B3447",
+        "background": "#FFFFFF",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 5,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 5
+  },
+  "required_component_ids": [
+    "mobile.grid"
+  ],
+  "audit_components": [
+    "grid"
+  ],
+  "acceptance": [
+    "columns、双轴gap和span真实改变CSS Grid几何",
+    "点击、Enter和Space等价且Focus完整",
+    "长内容和四列在窄屏无页面横向溢出",
+    "HTML自包含且只采用mobile.grid"
+  ]
+}

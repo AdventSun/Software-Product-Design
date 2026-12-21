@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209093101-b2da7522",
+  "prototypeKey": "ced39d530f9dcee8",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/account.html",
+  "sourceHash": "b8a43674d9158ca36ffcbc52d400ea75e79697e8989c5951497a3bc9fd40bcad",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:account",
+      "key": "account",
+      "title": "我的",
+      "scope": "page:account",
+      "selector": "[data-screen-id=\"account\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "rootSelector": "[data-screen-id=\"account\"]",
+      "activeSelector": "[data-screen-id=\"account\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:front-desk",
+      "title": "联系酒店前台",
+      "kind": "modal",
+      "pageId": "page:account",
+      "rootSelector": "#dialog-layer",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "#mobile-action[data-act=\"contact\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T09:31:01.525Z",
+  "updatedAt": "2026-12-09T12:59:04.437Z",
+  "server": null
+}

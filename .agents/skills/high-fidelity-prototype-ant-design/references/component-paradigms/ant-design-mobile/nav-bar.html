@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NavBar 导航栏实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-pressed: #2859C5;
+      --primary-soft: #F3F7FF;
+      --primary-soft-pressed: #E7EFFF;
+      --gradient-start: #F8FBFF;
+      --gradient-end: #EEF5FF;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius: 6px;
+      --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button { font: inherit; }
+    .board { width: min(100%, 920px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .nav-stack { display: grid; gap: 8px; }
+    .adm-navbar {
+      min-width: 0;
+      height: 52px;
+      display: grid;
+      grid-template-columns: minmax(44px, 1fr) minmax(0, auto) minmax(44px, 1fr);
+      align-items: center;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+    }
+    .nav-slot { min-width: 0; height: 100%; display: flex; align-items: center; }
+    .nav-slot.left { justify-content: flex-start; }
+    .nav-slot.right { justify-content: flex-end; }
+    .nav-title { min-width: 0; max-width: min(54vw, 420px); margin: 0; padding: 0 8px; overflow: hidden; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-action { min-width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 8px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-strong); cursor: pointer; transition: color var(--motion), background-color var(--motion); }
+    .nav-action:hover { background: var(--primary-soft); color: var(--primary-hover); }
+    .nav-action:active, .nav-action[data-state="pressed"] { background: var(--primary-soft-pressed); color: var(--primary-pressed); }
+    .nav-action:focus-visible, .nav-action[data-state="focus-visible"] { outline: 2px solid var(--primary); outline-offset: 2px; }
+    [data-static-state] { pointer-events: none; }
+    .back-icon { width: 18px; height: 18px; position: relative; flex: 0 0 18px; }
+    .back-icon::before { content: ""; position: absolute; left: 5px; top: 3px; width: 10px; height: 10px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+    .custom-back { color: var(--primary); }
+    .share-icon { width: 20px; height: 20px; position: relative; }
+    .share-icon::before, .share-icon::after { content: ""; position: absolute; left: 4px; width: 12px; height: 2px; background: currentColor; transform-origin: left center; }
+    .share-icon::before { top: 7px; transform: rotate(-28deg); }
+    .share-icon::after { top: 13px; transform: rotate(28deg); }
+    .share-icon span { position: absolute; width: 5px; height: 5px; border: 1.5px solid currentColor; border-radius: 50%; }
+    .share-icon span:nth-child(1) { left: 0; top: 8px; }
+    .share-icon span:nth-child(2) { right: 0; top: 1px; }
+    .share-icon span:nth-child(3) { right: 0; bottom: 1px; }
+    .search-icon { width: 18px; height: 18px; position: relative; border: 2px solid currentColor; border-radius: 50%; }
+    .search-icon::after { content: ""; position: absolute; right: -5px; bottom: -3px; width: 7px; height: 2px; background: currentColor; transform: rotate(45deg); }
+    .wide-left { min-width: 84px; }
+    .result { min-height: 36px; margin-top: 10px; padding: 7px 10px; border-left: 3px solid var(--primary); background: var(--primary-soft); color: var(--secondary); }
+    @media (max-width: 430px) { .board { padding: 12px; } .adm-navbar { padding-inline: 4px; } .nav-title { max-width: 48vw; } }
+    @media (orientation: landscape) and (max-height: 500px) { .board { width: 100%; padding-top: 10px; } .nav-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nav-title { max-width: 28vw; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="nav-bar">
+    <header class="board-head"><h1>NavBar 导航栏</h1><span>槽位 · 层级 · 居中 · 长标题</span></header>
+
+    <section class="specimen-group" data-specimen-group="core">
+      <h2>核心组合</h2>
+      <div class="nav-stack">
+        <header class="adm-navbar" data-specimen-id="title-only" data-first-view-specimen data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root" data-state="root-no-back"><div class="nav-slot left" data-component-anatomy="left-slot"></div><h3 class="nav-title" data-component-anatomy="title">仅标题</h3><div class="nav-slot right" data-component-anatomy="right-slot"></div></header>
+        <header class="adm-navbar" data-specimen-id="back-title" data-first-view-specimen data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root" data-state="child-back"><div class="nav-slot left" data-component-anatomy="left-slot"><button class="nav-action" data-state="pressed" data-interaction="back-default" type="button" aria-label="返回上一页"><span class="back-icon" aria-hidden="true"></span></button></div><h3 class="nav-title" data-component-anatomy="title">返回与标题</h3><div class="nav-slot right" data-component-anatomy="right-slot"></div></header>
+        <header class="adm-navbar" data-specimen-id="back-title-right" data-first-view-specimen data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root" data-state="child-back"><div class="nav-slot left" data-component-anatomy="left-slot"><button class="nav-action" data-interaction="back-default" type="button" aria-label="返回上一页"><span class="back-icon" aria-hidden="true"></span></button></div><h3 class="nav-title" data-component-anatomy="title">标题与右侧动作</h3><div class="nav-slot right" data-component-anatomy="right-slot"><button class="nav-action" inert data-static-state tabindex="-1" aria-disabled="true" data-state="focus-visible" type="button" aria-label="分享焦点状态"><span class="share-icon" aria-hidden="true"><span></span><span></span><span></span></span></button></div></header>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="boundaries">
+      <h2>内容边界</h2>
+      <div class="nav-stack">
+        <header class="adm-navbar" data-specimen-id="custom-back" data-first-view-specimen data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root"><div class="nav-slot left" data-component-anatomy="left-slot"><button class="nav-action custom-back" data-interaction="back-custom" type="button">关闭</button></div><h3 class="nav-title" data-component-anatomy="title">自定义back</h3><div class="nav-slot right" data-component-anatomy="right-slot"></div></header>
+        <header class="adm-navbar" data-specimen-id="long-title" data-first-view-specimen data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root" data-state="long-title"><div class="nav-slot left" data-component-anatomy="left-slot"><button class="nav-action" data-interaction="back-default" type="button" aria-label="返回上一页"><span class="back-icon" aria-hidden="true"></span></button></div><h3 class="nav-title" data-component-anatomy="title" title="华东区域客户订单详情与配送进度查看及异常处理记录" aria-label="华东区域客户订单详情与配送进度查看及异常处理记录">华东区域客户订单详情与配送进度查看及异常处理记录</h3><div class="nav-slot right" data-component-anatomy="right-slot"></div></header>
+        <header class="adm-navbar" data-specimen-id="unequal-sides" data-first-view-specimen data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root" data-state="unequal-sides"><div class="nav-slot left" data-component-anatomy="left-slot"><button class="nav-action wide-left" data-interaction="back-custom" type="button">取消草稿</button></div><h3 class="nav-title" data-component-anatomy="title">几何居中</h3><div class="nav-slot right" data-component-anatomy="right-slot"><button class="nav-action" data-interaction="right-action" type="button" aria-label="分享"><span class="share-icon" aria-hidden="true"><span></span><span></span><span></span></span></button></div></header>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="hierarchy">
+      <h2>页面层级与辅助内容</h2>
+      <div class="nav-stack">
+        <header class="adm-navbar" data-specimen-id="root" data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root" data-state="root-no-back"><div class="nav-slot left" data-component-anatomy="left-slot"></div><h3 class="nav-title" data-component-anatomy="title">项目概览</h3><div class="nav-slot right" data-component-anatomy="right-slot"><button class="nav-action" data-interaction="right-action" type="button" aria-label="更多操作">···</button></div></header>
+        <header class="adm-navbar" data-specimen-id="child" data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root" data-state="child-back"><div class="nav-slot left" data-component-anatomy="left-slot"><button class="nav-action" data-interaction="back-default" type="button" aria-label="返回上一页"><span class="back-icon" aria-hidden="true"></span></button></div><h3 class="nav-title" data-component-anatomy="title">订单详情</h3><div class="nav-slot right" data-component-anatomy="right-slot"></div></header>
+        <header class="adm-navbar" data-specimen-id="auxiliary" data-ant-mobile-component="nav-bar" data-component-anatomy="nav-bar-root" data-state="auxiliary-boundary"><div class="nav-slot left" data-component-anatomy="left-slot"><button class="nav-action" data-interaction="back-default" type="button" aria-label="返回上一页"><span class="back-icon" aria-hidden="true"></span></button></div><h3 class="nav-title" data-component-anatomy="title">事项记录</h3><div class="nav-slot right" data-component-anatomy="right-slot"><button class="nav-action" data-interaction="right-action" type="button" aria-label="打开搜索"><span class="search-icon" aria-hidden="true"></span></button></div></header>
+      </div>
+      <div class="result" id="nav-result" role="status" aria-live="polite">等待导航栏操作</div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      let backCount = 0;
+      let actionCount = 0;
+      const result = document.getElementById('nav-result');
+      document.querySelectorAll('[data-interaction="back-default"], [data-interaction="back-custom"]').forEach(button => button.addEventListener('click', () => {
+        backCount += 1;
+        result.textContent = `onBack ${backCount} 次`;
+      }));
+      document.querySelectorAll('[data-interaction="right-action"]').forEach(button => button.addEventListener('click', () => {
+        actionCount += 1;
+        result.textContent = `right action ${actionCount} 次；onBack仍为 ${backCount} 次`;
+      }));
+    })();
+  </script>
+</body>
+</html>

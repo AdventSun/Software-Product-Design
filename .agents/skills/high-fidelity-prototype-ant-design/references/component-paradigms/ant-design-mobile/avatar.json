@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.avatar",
+  "canonical_id": "avatar",
+  "name": "Avatar 头像",
+  "platform": "mobile",
+  "family": "data-display",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./avatar.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "loaded",
+    "fallback",
+    "error",
+    "clickable"
+  ],
+  "purpose": "以图片或占位图代表人物、组织或事物，并在列表等紧凑上下文中提供稳定识别锚点。",
+  "choose_when": [
+    "需要用稳定视觉标识区分人物或对象。",
+    "列表项、账户入口或协作成员需要快速识别。"
+  ],
+  "avoid_when": [
+    "纯装饰图片使用Image。",
+    "状态和数量分别使用Badge或Tag。"
+  ],
+  "ownership": {
+    "avatar": "负责src、fallback、fit、尺寸和图片加载回调。",
+    "host": "负责业务身份、点击去向、可访问名称和本地素材。"
+  },
+  "anatomy": {
+    "root": "固定比例头像根。",
+    "image": "使用src和fit显示的图片。",
+    "fallback": "空白、错误或空白字符src时的占位。",
+    "touch_envelope": "可点击头像的44px触控包络。"
+  },
+  "props": {
+    "src": {
+      "type": "string",
+      "required": true
+    },
+    "fallback": {
+      "type": "ReactNode",
+      "default": "default fallback"
+    },
+    "fit": {
+      "type": "contain | cover | fill | none | scale-down",
+      "default": "cover"
+    },
+    "alt": {
+      "type": "string",
+      "default": ""
+    },
+    "lazy": {
+      "type": "boolean",
+      "default": false
+    },
+    "onClick": {
+      "type": "MouseEvent handler",
+      "default": null
+    },
+    "onError": {
+      "type": "()=>void",
+      "default": null
+    },
+    "onLoad": {
+      "type": "()=>void",
+      "default": null
+    }
+  },
+  "value_model": {
+    "empty_source": "空字符串或纯空白src显示fallback。",
+    "failed_source": "加载失败显示fallback并触发onError。",
+    "media": "运行原型使用内嵌或本地素材，不依赖远程头像。",
+    "fit": "cover用于人物头像；contain用于徽标或完整图形。"
+  },
+  "states": {
+    "default": "44px、4px圆角。",
+    "loaded": "图片已加载。",
+    "fallback": "空src或自定义占位。",
+    "error": "加载失败后显示占位。",
+    "clickable": "仅明确有动作时可聚焦并具有44px热区。"
+  },
+  "interaction": {
+    "click": "点击动作由宿主定义并提供名称。",
+    "load": "onLoad可结束骨架状态。",
+    "error": "onError提供占位，不无限重试远程资源。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "尺寸固定且不因文本挤压变形；列表中保持44px基准。"
+  },
+  "accessibility": {
+    "alt": "人物或对象图片提供简短alt；旁边已有同名文字时alt可为空。",
+    "clickable": "可操作头像使用button或等价键盘语义。",
+    "fallback": "占位不替代可访问名称。",
+    "touch": "可点击头像触控区不小于44x44px。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "border": "#E3E8EF",
+    "primary": "#376FE6",
+    "radius_px": 4,
+    "default_size_px": 44
+  },
+  "specimen_groups": [
+    {
+      "id": "sizes",
+      "purpose": "32、44和64px"
+    },
+    {
+      "id": "source",
+      "purpose": "加载、空值、错误和自定义fallback"
+    },
+    {
+      "id": "fit",
+      "purpose": "cover、contain和scale-down"
+    },
+    {
+      "id": "context",
+      "purpose": "列表与可点击头像"
+    }
+  ],
+  "required_variants": [
+    "small",
+    "default",
+    "large",
+    "fallback",
+    "cover",
+    "contain"
+  ],
+  "required_states": [
+    "default",
+    "loaded",
+    "fallback",
+    "error",
+    "clickable"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "avatar-open",
+      "selector": "button[data-interaction=avatar-open]",
+      "result": "打开对象详情并回写状态"
+    }
+  ],
+  "boundary_cases": [
+    "空字符串显示fallback",
+    "纯空白src显示fallback",
+    "加载失败触发onError",
+    "列表中不缩小",
+    "可点击热区44px",
+    "图片自包含"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "sizes",
+      "json_path": "$.design_system_mapping.default_size_px",
+      "specimen_id": "default",
+      "dom_selector": "[data-size=default]",
+      "browser_assertion": "三档头像尺寸"
+    },
+    {
+      "capability_id": "fallback",
+      "json_path": "$.props.fallback",
+      "specimen_id": "fallback",
+      "dom_selector": "[data-state=fallback]",
+      "browser_assertion": "默认与自定义占位"
+    },
+    {
+      "capability_id": "error",
+      "json_path": "$.interaction.error",
+      "specimen_id": "error",
+      "dom_selector": "[data-state=error]",
+      "browser_assertion": "错误占位"
+    },
+    {
+      "capability_id": "fit",
+      "json_path": "$.props.fit",
+      "specimen_id": "contain",
+      "dom_selector": "[data-variant=contain]",
+      "browser_assertion": "三种fit实物"
+    },
+    {
+      "capability_id": "clickable",
+      "json_path": "$.interaction.click",
+      "specimen_id": "clickable",
+      "dom_selector": "button[data-interaction=avatar-open]",
+      "browser_assertion": "点击与键盘可达"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=avatar]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=avatar-root]",
+      "[data-component-anatomy=image]",
+      "[data-component-anatomy=fallback]",
+      "[data-component-anatomy=touch-envelope]"
+    ],
+    "state_selectors": [
+      "[data-state=default]",
+      "[data-state=loaded]",
+      "[data-state=fallback]",
+      "[data-state=error]",
+      "[data-state=clickable]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=avatar-open]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.avatar-action"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": {
+      "order": [
+        "small",
+        "default",
+        "large"
+      ],
+      "visual_height_px": [
+        32,
+        44,
+        64
+      ],
+      "touch_envelope_selector": "[data-touch-envelope]"
+    },
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 5
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.avatar"
+  ],
+  "audit_components": [
+    "avatar"
+  ],
+  "acceptance": [
+    "尺寸、fallback、错误、fit和列表上下文均有实物。",
+    "头像素材自包含且不被挤压。",
+    "可点击示例有44px热区、焦点和明确名称。",
+    "横竖屏无溢出或外部请求。"
+  ]
+}

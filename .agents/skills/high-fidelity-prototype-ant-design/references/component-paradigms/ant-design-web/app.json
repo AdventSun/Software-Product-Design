@@ -1,0 +1,358 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.app",
+  "name": "App 应用上下文",
+  "platform": "web",
+  "presentation_archetype": "foundation-board",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default-root",
+    "custom-root",
+    "component-false",
+    "config-provider-pair",
+    "use-app-context",
+    "nested-shallow-merge",
+    "message-max-count",
+    "notification-placement",
+    "notification-close",
+    "modal-open",
+    "modal-focus-trap",
+    "modal-focus-return",
+    "rtl",
+    "semantic-dom",
+    "global-static-holder-render",
+    "reduced-motion"
+  ],
+  "library": {
+    "name": "Ant Design",
+    "version": "6.6.1",
+    "component": "App"
+  },
+  "purpose": "为业务子树提供 Message、Notification、Modal 上下文实例，并以真实根节点承载 Ant Design 的基础字体、文本方向和 reset style。",
+  "preview": "./app.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+    "profile": "web-d",
+    "platform": "web-d",
+    "family": "foundations",
+    "rule": "App 只从唯一 Web D 母规范继承字体、方向、反馈层级、浮层状态和根节点视觉，不创建页面骨架或第二套 Token。",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.interaction_roles",
+      "shared.surfaces",
+      "shared.typography.web_d",
+      "shared.radius",
+      "shared.elevation",
+      "shared.motion",
+      "platforms.web.overlays",
+      "platforms.web.overlay_universal",
+      "platforms.web.z_index"
+    ],
+    "component_specific_tokens": {
+      "message_max_count": 3,
+      "notification_max_count": 3,
+      "message_width_max_px": 360,
+      "notification_width_px": 340,
+      "feedback_stack_gap_px": 8
+    }
+  },
+  "routing": {
+    "kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "read_after": [
+      "../../design-system-contract.json",
+      "./config-provider.json"
+    ],
+    "do_not_confuse_with": {
+      "app-shell": "全局页面骨架；App 不生成导航、顶栏、系统页签或工作区滚动。",
+      "ConfigProvider": "主题、语言、方向和组件配置来源；App 消费其上下文并提供反馈实例。",
+      "Layout": "页面区域布局组件；App 不承担版面结构。"
+    }
+  },
+  "selection": {
+    "use_when": [
+      "Web 应用需要在任意业务后代中调用 Message、Notification 或 Modal",
+      "需要统一注入三类 holder 而不在各页面重复维护 contextHolder",
+      "应用根需要 Ant Design 的基础字体、方向和 reset style"
+    ],
+    "do_not_use_when": [
+      "只需要单个页面内的普通内容容器，改用语义 section 或 Card",
+      "试图用 App 代替 ConfigProvider 的主题、语言或组件级配置",
+      "没有局部配置差异却在每个页面重复嵌套 App"
+    ]
+  },
+  "official_baseline": {
+    "current_api": {
+      "component": "ComponentType 或 false；默认 div。",
+      "message": "MessageConfig，和最近一层 AppConfig.message 做一层浅合并。",
+      "notification": "NotificationConfig，和最近一层 AppConfig.notification 做一层浅合并。",
+      "useApp": "只可在 App 后代中读取 message、notification、modal 实例。",
+      "global_static_methods": "ConfigProvider.config({ holderRender }) 只为非-hooks 的 message、notification、Modal 静态方法接入指定上下文；不改变 App.useApp 的最近上下文。"
+    },
+    "holder_dom_order": [
+      "Modal holder",
+      "Message holder",
+      "Notification holder",
+      "children"
+    ],
+    "component_false": "不生成根 DOM、ant-app 类、reset style 或 CSS Variables；className、rootClassName、style 与 ref 均不可用。",
+    "config_provider_pairing": "启用 token 或 CSS Variables 时使用 ConfigProvider → App → 业务子树。",
+    "nesting": "官方允许嵌套，但只有局部 Message 或 Notification 配置存在真实差异时才使用。",
+    "component_tokens": "无 App 专属 Component Token。",
+    "semantic_dom": {
+      "app": "App 本身不公开 Semantic DOM 槽位；其公开职责是根节点、reset style、CSS Variables 与 Context。",
+      "children": "Message、Notification、Modal 的 Semantic DOM 属于各自实例，应按对应组件合同配置，不把子组件槽位冒充为 App 槽位。"
+    },
+    "mapping_note": "本节记录 Ant Design 6.6.1 公开能力边界；视觉只从唯一 V3 Design System 派生。"
+  },
+  "provider_contract": {
+    "recommended_order": [
+      "ConfigProvider",
+      "App",
+      "business subtree"
+    ],
+    "use_app_boundary": "App.useApp 只能在 App 后代中调用，并读取最近一层 AppContext。",
+    "holder_dom_order": [
+      "modal",
+      "message",
+      "notification",
+      "children"
+    ],
+    "context_instances": [
+      "message",
+      "notification",
+      "modal"
+    ],
+    "nesting": "只在局部 message 或 notification 配置确有差异时嵌套。"
+  },
+  "global_method_boundary": {
+    "holder_render": "ConfigProvider.config({ holderRender }) 只对非-hooks 静态方法生效；holderRender 应包裹同一主题、语言与方向的 ConfigProvider/App。",
+    "hooks": "App.useApp 与 useMessage/useNotification 的 Context 实例不依赖 holderRender，必须在对应 Provider 后代读取。",
+    "selection": "默认优先 Context hooks；只有入口无法自然位于 React 子树时才使用已配置 holderRender 的静态方法。"
+  },
+  "root_contract": {
+    "default": {
+      "component": "div",
+      "class": "ant-app",
+      "dom": true,
+      "reset_style": true,
+      "css_variables": true,
+      "ref": true
+    },
+    "custom_component": {
+      "example": "section",
+      "dom": true,
+      "class_style_ref_target": "真实根节点",
+      "rule": "只在页面语义确实需要时替换。"
+    },
+    "component_false": {
+      "dom": false,
+      "context": true,
+      "reset_style": false,
+      "css_variables": false,
+      "ref": false,
+      "forbidden_when": [
+        "启用 CSS Variables",
+        "依赖 .ant-app reset style",
+        "需要根节点 ref"
+      ]
+    },
+    "rtl": "根节点增加 ant-app-rtl，文本方向与三类反馈实例跟随 ConfigProvider。"
+  },
+  "config_merge_contract": {
+    "configurable_scopes": [
+      "message",
+      "notification"
+    ],
+    "modal_prop_config": false,
+    "merge_depth": "每类配置执行一层浅合并",
+    "priority": "最近一层 App 的显式字段优先，未声明字段继承外层",
+    "example": {
+      "outer": {
+        "message": {
+          "maxCount": 2,
+          "top": 16
+        },
+        "notification": {
+          "placement": "topRight",
+          "maxCount": 3
+        }
+      },
+      "inner": {
+        "message": {
+          "maxCount": 1
+        },
+        "notification": {
+          "placement": "bottomLeft"
+        }
+      },
+      "resolved_inner": {
+        "message": {
+          "maxCount": 1,
+          "top": 16
+        },
+        "notification": {
+          "placement": "bottomLeft",
+          "maxCount": 3
+        }
+      }
+    }
+  },
+  "feedback_contract": {
+    "message": {
+      "responsibility": "轻量、非阻断、无需持续阅读的结果",
+      "default_prototype": {
+        "placement": "top-center",
+        "maxCount": 3,
+        "duration_ms": 2400
+      },
+      "details": "./message.json"
+    },
+    "notification": {
+      "responsibility": "包含标题和说明、允许持续阅读的异步结果",
+      "default_prototype": {
+        "placement": "topRight",
+        "maxCount": 3,
+        "width_px": 340
+      },
+      "details": "./notification.json"
+    },
+    "modal": {
+      "responsibility": "需要用户决策或完成短任务的阻断流程",
+      "default_prototype": {
+        "confirm_width_px": 420,
+        "focus_return": true
+      },
+      "details": "./modal.json"
+    },
+    "selection_rule": "依据是否阻断、是否需要持续阅读和是否需要决策选择实例，禁止随机互换。"
+  },
+  "visual_contract": {
+    "app_visible_shell": "App 本身无独立业务外观；只表现真实根节点、业务子树和被调用的反馈组件。",
+    "root_inherits": [
+      "colorText",
+      "fontSize",
+      "lineHeight",
+      "fontFamily",
+      "direction"
+    ],
+    "component_token": "Ant Design 无 App 专属 Component Token；原型中的反馈视觉必须继续读取各自组件合同与唯一 Design System。",
+    "web_d": {
+      "typography": "../../design-system-contract.json#/shared/typography/web_d",
+      "surfaces": "../../design-system-contract.json#/shared/surfaces",
+      "interaction": "../../design-system-contract.json#/shared/interaction_roles",
+      "radius": "../../design-system-contract.json#/platforms/web/radius_px",
+      "overlays": "../../design-system-contract.json#/platforms/web/overlays",
+      "z_index": "../../design-system-contract.json#/platforms/web/z_index",
+      "gradient": false,
+      "rule": "App 示例页使用 18px 页面标题、14px 正文与控件、12px 辅助文字、32px 标准按钮、4px Message 圆角、6px 模块圆角、10px Notification 与 Modal 圆角。"
+    }
+  },
+  "prototype_scenarios": [
+    "默认 App 中分别调用 Message、Notification 和 Modal",
+    "外层 App 验证 message.maxCount 与 notification placement",
+    "内层 App 验证按字段浅合并和最近上下文",
+    "RTL App 验证根节点与反馈方向",
+    "div、语义根元素和 component=false 三种根节点边界"
+  ],
+  "interaction_contract": {
+    "message_max_count": "超出数量时移除最早一条，新消息继续进入。",
+    "notification_close": "提供可访问的关闭按钮；自动关闭仅在业务允许时启用。",
+    "modal_focus": "打开后焦点进入弹窗，Tab 保持在弹窗内，Escape 按规则关闭，关闭后返回触发按钮。",
+    "modal_scroll_lock": "阻断浮层打开时锁定背景滚动，关闭时恢复打开前的 overflow 值。",
+    "duration_source": "Message 读取 platforms.web.overlays.message.duration_ms；Notification 读取 platforms.web.overlays.notification.duration_ms，不在本文件另设冲突默认值。",
+    "clear_feedback": "开发示例可提供清空入口，正式业务页按任务需要决定。",
+    "reduced_motion": "prefers-reduced-motion 下关闭位移动画和长过渡。"
+  },
+  "accessibility": {
+    "message": "使用一个稳定的 holder 作为 aria-live=polite / role=status 区域；新增 Message 本身不再嵌套第二层 live region，避免重复播报，也不抢占焦点。",
+    "notification": "使用稳定的 aria-labelledby 与 aria-describedby 关联标题和说明，关闭按钮必须有 aria-label。",
+    "modal": "使用 role=dialog、aria-modal、标题关联、焦点约束与焦点返回。",
+    "rtl": "DOM direction、视觉顺序和反馈内容方向保持一致。"
+  },
+  "generation_contract": {
+    "required_decisions": [
+      "App 根位置",
+      "是否需要局部嵌套",
+      "message 配置",
+      "notification 配置",
+      "根元素模式",
+      "RTL"
+    ],
+    "required_html": [
+      "真实 ant-app 根或明确的 component=false",
+      "业务子树",
+      "三类 holder",
+      "可操作的反馈触发入口"
+    ],
+    "required_interactions": [
+      "Message 数量边界",
+      "Notification 位置与关闭",
+      "Modal 焦点闭环",
+      "嵌套浅合并",
+      "RTL",
+      "holderRender 与静态方法边界"
+    ],
+    "forbidden": [
+      "配置器首屏",
+      "整份 API 表",
+      "源码文件清单",
+      "测试日志",
+      "外部运行时",
+      "App 独立视觉卡片库",
+      "第二套 Token",
+      "把独立 App 组件 Preview 标成完整 Web D 原型壳，或为每条 Message 创建竞争的嵌套 live region"
+    ]
+  },
+  "acceptance_contract": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "visual": [
+      "H1 18px",
+      "正文 14px",
+      "辅助文字 12px",
+      "标准按钮 32px",
+      "普通模块圆角 6px",
+      "Message 圆角 4px，Notification 圆角 10px",
+      "阻断浮层圆角 10px",
+      "无渐变",
+      "页面无横向溢出"
+    ],
+    "structure": [
+      "App 根唯一",
+      "holder 顺序固定",
+      "component=false 无伪根节点",
+      "无重复 id"
+    ],
+    "interaction": [
+      "默认三类反馈",
+      "外层和内层数量边界",
+      "位置覆盖",
+      "Modal 键盘与焦点返回",
+      "Modal 背景滚动锁定与恢复",
+      "RTL",
+      "App 无自有 Semantic DOM，反馈子实例语义槽位可识别",
+      "holderRender 仅桥接非-hooks 静态方法",
+      "reduced motion"
+    ],
+    "runtime": [
+      "单个自包含 HTML",
+      "无网络资源",
+      "控制台零错误零警告"
+    ]
+  },
+  "design_guidance": [
+    "App 预览只说明上下文边界和真实反馈调用，不伪装成第二套应用框架。",
+    "Message 短暂且不抢焦点，Notification 可手动关闭，Modal 锁定背景滚动并完成焦点闭环。",
+    "状态图标使用 Ant Design Icons 语义的内联 SVG，不用字符或 Emoji 代替控件图标。",
+    "默认配置、嵌套浅合并、RTL 和根节点模式都以直接可读的静态 DOM 呈现。",
+    "所有动效仅使用 opacity 与 transform，并提供 reduced-motion 降级。",
+    "静态方法边界单独说明 holderRender 仅桥接非-hooks 调用，避免将全局配置误认为 App.useApp 的替代品。"
+  ]
+}

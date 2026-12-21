@@ -1,0 +1,408 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.carousel",
+  "name": "Carousel 走马灯",
+  "platform": "web",
+  "family": "media",
+  "presentation_archetype": "media-gesture-stage",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "scrollx",
+    "fade",
+    "vertical",
+    "top-dots",
+    "bottom-dots",
+    "start-dots",
+    "end-dots",
+    "counter",
+    "finite-start",
+    "finite-end",
+    "autoplay",
+    "paused",
+    "hover-paused",
+    "focus-paused",
+    "offscreen-paused",
+    "reduced-motion",
+    "adaptive-height",
+    "rtl",
+    "drag",
+    "keyboard"
+  ],
+  "category": "数据展示",
+  "preview": "./carousel.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/media",
+    "profile": "web-d",
+    "rule": "组件语义保持 Ant Design Carousel；颜色、字体、媒体边界、状态与交互只从唯一 V3 合同派生。"
+  },
+  "summary": "在固定区域内连续浏览一组同层级媒体或信息；默认手动切换，自动播放只用于非关键内容。",
+  "design_contract": {
+    "canonical": "../../design-system-contract.json",
+    "platform_profile": "../../design-systems/profiles/ant-design.md",
+    "style_id": "web-d",
+    "rule": "颜色、字体、间距、圆角、边框和焦点统一继承 Web D；本文件只定义 Carousel 专属结构与行为。"
+  },
+  "design_system": {
+    "name": "V3 独立设计体系",
+    "library": "Ant Design Web",
+    "component": "Carousel",
+    "style": "web-d",
+    "contract": "../../design-system-contract.json"
+  },
+  "official_semantics": {
+    "library_version": "6.6.1",
+    "purpose": "在有限区域按顺序展示一组同层级图片、卡片或信息，并通过箭头、指示点和公开方法控制当前项。",
+    "current_api": [
+      "adaptiveHeight",
+      "afterChange",
+      "arrows",
+      "autoplay",
+      "autoplaySpeed",
+      "beforeChange",
+      "dotPlacement",
+      "dots",
+      "draggable",
+      "easing",
+      "effect",
+      "fade",
+      "infinite",
+      "speed",
+      "waitForAnimate"
+    ],
+    "methods": [
+      "goTo",
+      "next",
+      "prev"
+    ],
+    "deprecated_boundary": [
+      "dotPosition 改用 dotPlacement"
+    ],
+    "official_defaults": {
+      "arrows": false,
+      "autoplay": false,
+      "autoplaySpeed": 3000,
+      "adaptiveHeight": false,
+      "draggable": false,
+      "infinite": true,
+      "speed": 500,
+      "effect": "scrollx"
+    },
+    "token_mapping_rule": "官方 Token 只用于确认箭头、指示点和区域职责；实际颜色、控件高度、圆角、焦点和动效只映射到唯一 V3 合同，不保存第二套官方色值。"
+  },
+  "use_when": [
+    "图片、作品、商品媒体或方案预览属于同一层级且无法同时完整展示",
+    "用户需要按顺序浏览一组同优先级信息",
+    "有限内容需要通过箭头明确前后关系",
+    "非关键展示内容允许自动播放且保留暂停入口"
+  ],
+  "avoid_when": [
+    "内容必须同时比较或不能错过",
+    "需要承载导航、系统页签、步骤条、表单、宽表或关键告警",
+    "每张内容层级、任务优先级或交互方式不同",
+    "隐藏内容仍需持续可见、可操作或被辅助技术读取"
+  ],
+  "anatomy": {
+    "root": {
+      "required": true,
+      "rule": "使用可读名称与 carousel 语义，承载方向、效果、循环和播放状态。"
+    },
+    "viewport": {
+      "required": true,
+      "rule": "只裁切轮播自身，不创建页面级滚动；媒体优先固定比例或固定高度。"
+    },
+    "track": {
+      "required": true,
+      "rule": "scrollx 使用横向或纵向位移；fade 使用重叠透明度，不能同时出现两种运动。"
+    },
+    "slide": {
+      "required": true,
+      "rule": "每张保持完整内容结构；只有当前 slide 可交互，其他 slide 标记为隐藏。"
+    },
+    "arrows": {
+      "required": false,
+      "rule": "使用 32px SVG 图标按钮并确保图形水平、垂直居中；有限模式在首尾隐藏不可用方向，纵向模式改为上下箭头。"
+    },
+    "dots": {
+      "required": false,
+      "rule": "默认 16×3px，激活长度 24px，间距 4px；当前项必须有可访问状态。"
+    },
+    "numeric_counter": {
+      "required": false,
+      "rule": "内容超过 5 张且不适合密集 dots 时使用 current/total；计数使用等宽数字并随当前索引同步。"
+    },
+    "play_control": {
+      "required": "autoplay=true 时必需",
+      "rule": "提供独立的播放/暂停图标按钮，状态、名称和视觉必须同步。"
+    },
+    "status": {
+      "required": true,
+      "rule": "向辅助技术播报当前序号，不在页面中显示开发事件日志。"
+    }
+  },
+  "visual": {
+    "token_roles": {
+      "canvas": "#/shared/surfaces/canvas",
+      "module": "#/shared/surfaces/module",
+      "module_subtle": "#/shared/surfaces/module_subtle",
+      "border": "#/shared/surfaces/border",
+      "control_border": "#/shared/surfaces/control_border",
+      "control_border_hover": "#/shared/surfaces/control_border_hover",
+      "text": "#/shared/surfaces/text",
+      "secondary_text": "#/shared/surfaces/secondary_text",
+      "action": "#/shared/interaction_roles/action_default",
+      "action_hover": "#/shared/interaction_roles/action_hover",
+      "focus": "#/shared/interaction_roles/focus_ring",
+      "media_overlay": "#/shared/surfaces/media_preview/control_surface_hover",
+      "categorical_fill": "#/shared/data_palette/categorical",
+      "categorical_scope": {
+        "source": "../../design-system-contract.json#/shared/data_palette/categorical",
+        "usage": "仅用于信息 slide 与媒体局部标记，不作为页面或组件的第二套应用 Token。",
+        "allowed_ids": [
+          "blue",
+          "teal",
+          "orange",
+          "purple",
+          "green",
+          "amber"
+        ]
+      }
+    },
+    "control_height": 32,
+    "control_radius": 4,
+    "arrow_size": 16,
+    "arrow_offset": 8,
+    "dot_width": 16,
+    "dot_active_width": 24,
+    "dot_height": 3,
+    "dot_gap": 4,
+    "dot_offset": 12,
+    "transition_ms": 320,
+    "media_ratio": "16:9 或由业务素材统一确定",
+    "surface": "媒体可使用 V3 media_preview 的局部半透明文字承载层；信息 slide 使用 V3 浅色分类表面。页面框架和大面积内容背景不使用装饰渐变，但 Carousel 内明确表达进度、媒体或状态的局部功能渐变可以使用。",
+    "contrast": "箭头和指示点必须在当前内容上保持清晰；浅色内容使用深色指示点或白色承载面",
+    "caption": "标题 16–18px、说明 14px；文字保持可选择，不烧录进图片"
+  },
+  "variants": [
+    {
+      "name": "scrollx",
+      "axis": "x",
+      "use": "默认媒体、信息和同层级方案浏览",
+      "behavior": "track 按整张宽度移动，保留前后空间关系"
+    },
+    {
+      "name": "fade",
+      "axis": "none",
+      "use": "单一视觉焦点、内容尺寸一致且无需表达前后方向",
+      "behavior": "slides 原位叠放，只有当前项可见和可交互"
+    },
+    {
+      "name": "vertical",
+      "axis": "y",
+      "use": "容器具有稳定纵向空间，或指示点位于 start/end",
+      "behavior": "内容、指示点、箭头和键盘方向必须同时改为纵向"
+    }
+  ],
+  "dot_placements": [
+    {
+      "name": "bottom",
+      "axis": "horizontal",
+      "default": true,
+      "rule": "位于底部中央，适合绝大多数媒体和信息轮播。"
+    },
+    {
+      "name": "top",
+      "axis": "horizontal",
+      "default": false,
+      "rule": "只在底部被标题、操作或安全区占用时使用。"
+    },
+    {
+      "name": "start",
+      "axis": "vertical",
+      "default": false,
+      "rule": "位于逻辑开始侧，并同步启用纵向切换。"
+    },
+    {
+      "name": "end",
+      "axis": "vertical",
+      "default": false,
+      "rule": "位于逻辑结束侧，并同步启用纵向切换。"
+    }
+  ],
+  "indicator_selection": {
+    "two_to_five": "优先使用 dots，直接表达当前位置和可切换数量。",
+    "more_than_five": "优先使用数字计数器，避免 dots 过密；仍保留箭头、键盘或滑动入口。",
+    "mutual_exclusion": "同一实例只保留一套主要位置指示器，不同时堆叠 dots 与数字计数器。"
+  },
+  "modes": {
+    "loop": {
+      "default": true,
+      "rule": "适合同层级媒体连续浏览；首尾切换保持同一方向感。"
+    },
+    "finite": {
+      "default": false,
+      "rule": "用于步骤、方案或有明确首尾的内容；到边界后隐藏对应箭头，不从末张跳回首张。"
+    },
+    "adaptive_height": {
+      "default": false,
+      "rule": "只有 slide 高度确有差异时启用；高度变化限制在 viewport 内，不能引起页面横向滚动或双滚动。"
+    },
+    "rtl": {
+      "default": false,
+      "rule": "横向时反转前后方向和箭头语义；纵向内容顺序不反转，布局使用逻辑方向属性。"
+    }
+  },
+  "autoplay": {
+    "default": false,
+    "allowed_for": "同层级、非关键、可重复浏览的展示内容",
+    "recommended_interval_ms": "4000–6000",
+    "progress": "只有带时长提示的自动播放显示进度；普通 dots 不伪装进度",
+    "pause_on": [
+      "鼠标悬停",
+      "焦点进入",
+      "页面不可见",
+      "组件离开可视区域",
+      "用户点击暂停",
+      "prefers-reduced-motion"
+    ],
+    "resume": "只清除对应暂停原因；仍存在其他暂停原因时不得重新计时",
+    "manual_action": "点击箭头或指示点后从当前内容重新计时，不并发创建多个计时器",
+    "boundary": "finite 到达末张后停止，不自动越界"
+  },
+  "interaction": {
+    "arrow": "上一张和下一张使用同一状态入口，切换后同步 slide、dots、边界和播报。",
+    "dot": "点击第 N 个指示点直接切换到第 N 张，当前项使用 aria-current=true。",
+    "keyboard_horizontal": [
+      "ArrowLeft：上一张",
+      "ArrowRight：下一张",
+      "Home：第一张",
+      "End：最后一张"
+    ],
+    "keyboard_vertical": [
+      "ArrowUp：上一张",
+      "ArrowDown：下一张",
+      "Home：第一张",
+      "End：最后一张"
+    ],
+    "pointer": "桌面拖拽或触摸滑动的位移超过 36px 后切换；横向手势不得阻断页面纵向滚动。",
+    "rapid_commands": "连续切换以最后一个有效目标为准，不强制等待中间动画。",
+    "dynamic_content": "异步内容首次出现时应用指定 initialSlide；更新数据时保持仍然有效的当前索引。",
+    "callbacks": "每次有效切换在实例上派发 beforeChange（current、next）与 afterChange（current）事件；不在范式页面显示开发日志。"
+  },
+  "states": [
+    {
+      "name": "current",
+      "visible": true,
+      "interactive": true,
+      "rule": "当前 slide、dot 与状态播报使用同一索引。"
+    },
+    {
+      "name": "hidden",
+      "visible": false,
+      "interactive": false,
+      "rule": "aria-hidden=true，不接收 pointer events，内部交互元素不进入焦点顺序。"
+    },
+    {
+      "name": "finite-start",
+      "rule": "第一张时隐藏上一箭头，下一箭头保持可用。"
+    },
+    {
+      "name": "finite-end",
+      "rule": "最后一张时隐藏下一箭头，上一箭头保持可用。"
+    },
+    {
+      "name": "playing",
+      "rule": "播放按钮为按下状态，当前 dot 可显示剩余时长。"
+    },
+    {
+      "name": "paused",
+      "rule": "停止计时与进度动画，保留手动箭头和 dots。"
+    },
+    {
+      "name": "reduced-motion",
+      "rule": "关闭自动播放、位移和渐显动画，保留即时手动切换。"
+    }
+  ],
+  "content": {
+    "homogeneity": "同一 Carousel 内的 slide 必须属于同一业务层级、拥有相近的信息密度和相同主操作语义。",
+    "media": "图片离线内嵌并提供准确 alt；同组素材统一比例、焦点和裁切策略。",
+    "caption": "标题和说明独立于图片，保持可选择、可缩放和可读。",
+    "critical_information": "关键结果、告警和必须完成的操作不得只存在于非当前 slide。",
+    "count": "2–5 张使用 dots；6–9 张可使用数字计数器；更多内容改用列表、画廊或分页浏览。",
+    "empty": "无内容时不渲染空 Carousel，改用对应业务空状态。"
+  },
+  "accessibility": {
+    "root": "使用 aria-roledescription=carousel 和业务可读名称。",
+    "slides": "使用 role=group、序号标签与 aria-hidden；只有当前项可操作。",
+    "arrows": "原生 button，拥有上一张/下一张名称；自定义图标不得替代可读名称。",
+    "dots": "原生 button，名称为转到第 N 张；当前项使用 aria-current=true。",
+    "play_control": "播放和暂停名称、title、aria-pressed 与图标同步。",
+    "focus": "所有按钮保留 Web D 可见焦点环；切换内容不强行移动用户焦点。",
+    "announcement": "通过页面唯一且初始为空的共享 live region 播报当前实例名称与序号，不连续朗读隐藏内容。",
+    "motion": "尊重 prefers-reduced-motion，关闭自动播放和非必要动画；data-autoplay 实例默认开始计时，播放按钮同步显示用户播放意图与悬停、焦点、页面不可见、离屏等暂停原因，不能声称仍在播放。"
+  },
+  "responsive": {
+    "desktop": "媒体 viewport 固定比例；箭头覆盖内容边缘，dots 保持 12px 安全距离。",
+    "narrow": "减少外围内距并保持组件完整；不缩小可点击控件，不产生页面横向滚动。",
+    "content_reflow": "说明区可换行，图片继续 object-fit:cover；自适应高度只改变局部 viewport。"
+  },
+  "recipes": [
+    {
+      "id": "media-carousel",
+      "purpose": "三张真实媒体连续浏览",
+      "configuration": "scrollx + loop + arrows + bottom dots + fixed ratio"
+    },
+    {
+      "id": "placement-carousel",
+      "purpose": "四种指示点位置与多内容计数器",
+      "configuration": "top/bottom 横向；start/end 纵向；超过 5 张使用 counter"
+    },
+    {
+      "id": "transition-carousel",
+      "purpose": "切换效果与首尾边界",
+      "configuration": "fade + horizontal finite + vertical finite"
+    },
+    {
+      "id": "autoplay-carousel",
+      "purpose": "非关键摘要自动播放",
+      "configuration": "4200ms + progress dots + pause control"
+    },
+    {
+      "id": "adaptive-carousel",
+      "purpose": "局部内容高度变化",
+      "configuration": "adaptive height + finite + arrows"
+    }
+  ],
+  "anti_patterns": [
+    "用参数 Playground、API 表、源码路径或事件日志代替组件实物",
+    "使用同一组数字色块代表所有业务场景",
+    "start/end 只移动 dots，却仍横向移动内容或保留左右箭头",
+    "普通自动播放伪装进度，或没有可见暂停入口",
+    "finite 到末张后仍跳回首张",
+    "非当前 slide 仍可点击、聚焦或被当作当前内容朗读",
+    "每张内容比例不同却不固定 viewport，造成页面持续跳动",
+    "在 Carousel 内放表格、长表单、关键告警或系统导航"
+  ],
+  "acceptance_checks": [
+    "HTML 源码直接包含全部 slide、arrows、dots 和播放按钮，不依赖脚本生成组件 DOM",
+    "第一屏可直接看到真实媒体 Carousel，图片离线可用且没有外部资源",
+    "四向位置、fade、横向 finite、纵向 finite、自动播放进度和 adaptive height 均有独立实物",
+    "内容超过 5 张时使用数字计数器而不是密集 dots，计数与当前 slide 同步",
+    "当前 slide、当前 dot、箭头边界与状态播报始终一致",
+    "自动播放按 autoplay 语义默认开始，并在悬停、焦点、页面隐藏、组件离屏、用户暂停和减少动态效果时停止；控制名称同步暂停原因",
+    "有限模式不会越界，纵向模式的内容、dots、箭头和键盘方向一致",
+    "只有页面纵向主滚动，不出现异常横向滚动、双滚动或内容遮挡",
+    "JSON 与 HTML 的模块、状态、尺寸和交互一致，不包含研发证据和整份 API"
+  ],
+  "design_guidance": [
+    "自动播放默认关闭；启用时必须有上一张、下一张与播放/暂停入口，并在悬停、焦点、页面隐藏、离屏和 reduced-motion 时暂停",
+    "根节点、箭头、Dots 和播放按钮均使用原生或明确语义，并支持方向键、Home、End 与可见焦点",
+    "自动播放和非必要位移必须停止，状态名称、图标与真实运行状态同步",
+    "媒体固定比例并使用 object-fit；局部 viewport 裁切不能制造页面横向滚动",
+    "当前 Slide、当前 Dot、有限边界、数字计数与播报使用同一索引",
+    "媒体舞台比例稳定",
+    "当前项、总数、前后控制和键盘路径一致",
+    "媒体离线内嵌并保留替代文本"
+  ]
+}

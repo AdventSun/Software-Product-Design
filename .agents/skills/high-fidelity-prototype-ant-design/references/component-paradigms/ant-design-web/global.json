@@ -1,0 +1,245 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.global",
+  "name": "Global 应用级根配置",
+  "platform": "web",
+  "presentation_archetype": "foundation-board",
+  "artifact_role": "foundation-specimen",
+  "validation_profile": "foundation-reference",
+  "applicable_states": [
+    "root-provider",
+    "app-context",
+    "locale",
+    "ltr",
+    "rtl",
+    "component-disabled",
+    "compact",
+    "standard",
+    "large",
+    "popup-container",
+    "message",
+    "field-error",
+    "empty",
+    "keyboard",
+    "focus-visible"
+  ],
+  "category": "全局基础",
+  "preview": "./global.html",
+  "purpose": "固定唯一 ConfigProvider 与 App 上下文，明确主题、语言、方向、默认尺寸、局部禁用、浮层挂载与反馈边界。",
+  "authority": {
+    "official_components": [
+      "ConfigProvider",
+      "App",
+      "Form.Item",
+      "Input",
+      "Select",
+      "DatePicker",
+      "Button",
+      "Empty",
+      "Message"
+    ],
+    "references": [
+      "../../design-system-contract.json#/shared",
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+      "./config-provider.json",
+      "./app.json",
+      "./form.json",
+      "./select.json",
+      "./date-picker.json",
+      "./empty.json",
+      "./message.json"
+    ],
+    "boundary": "global 是应用级组合合同；ConfigProvider 与 App 的单组件属性和 API 继续由同名组件合同负责。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+    "family": "foundations",
+    "profile": "web-d",
+    "rule": "所有视觉角色同时读取唯一合同 shared 与 platforms.web；局部 ConfigProvider 禁止创建第二套 Token。"
+  },
+  "root_scope": {
+    "count": 1,
+    "owns": [
+      "theme token mapping",
+      "locale",
+      "direction",
+      "componentSize",
+      "variant",
+      "renderEmpty",
+      "App feedback context"
+    ],
+    "provider_order": [
+      "ConfigProvider",
+      "App",
+      "application routes"
+    ],
+    "forbidden": [
+      "per-page root provider",
+      "user-selectable random theme",
+      "duplicate feedback holder"
+    ]
+  },
+  "locale_and_direction": {
+    "locale": "Ant 内置文案由 ConfigProvider locale 处理；业务文案仍由产品国际化层提供。",
+    "ltr": "默认方向。",
+    "rtl": "同步 html dir、Menu、Breadcrumb、图标、浮层 placement 与键盘方向，不只修改 text-align。"
+  },
+  "local_scope": {
+    "use_when": [
+      "只读审计区",
+      "紧凑工具栏",
+      "嵌入模块",
+      "独立滚动容器"
+    ],
+    "inherits": [
+      "theme",
+      "locale",
+      "direction"
+    ],
+    "may_override": [
+      "componentDisabled",
+      "componentSize",
+      "getPopupContainer"
+    ],
+    "must_document": [
+      "boundary",
+      "inherited values",
+      "overrides",
+      "recovery path"
+    ]
+  },
+  "size_profiles": [
+    {
+      "name": "compact",
+      "height_px": "../../design-system-contract.json#/platforms/web/control_height_px/compact",
+      "text_px": "../../design-system-contract.json#/shared/typography/web_d/roles/control/size",
+      "use_when": "高密度表格工具栏或内联操作；不可成为整页默认。"
+    },
+    {
+      "name": "standard",
+      "height_px": "../../design-system-contract.json#/platforms/web/control_height_px/standard",
+      "text_px": "../../design-system-contract.json#/shared/typography/web_d/roles/control/size",
+      "use_when": "Web D 页面默认。"
+    },
+    {
+      "name": "large",
+      "height_px": "../../design-system-contract.json#/platforms/web/control_height_px/table_header",
+      "text_px": "../../design-system-contract.json#/shared/typography/web_d/roles/control/size",
+      "use_when": "关键单任务或低密度入口；不可混入普通后台列表。"
+    }
+  ],
+  "disabled_scope": {
+    "rule": "componentDisabled 只禁用当前边界内支持该上下文的录入控件。",
+    "keep_available_when_authorized": [
+      "说明",
+      "返回",
+      "导出",
+      "帮助"
+    ],
+    "explanation_required": true
+  },
+  "popup_layer": {
+    "default_container": "document.body",
+    "local_container_use_when": "Drawer、局部滚动区或嵌入模块确有裁切或定位边界。",
+    "null_trigger_fallback": "document.body",
+    "close_paths": [
+      "option select",
+      "outside pointer",
+      "Escape"
+    ],
+    "focus_return": true
+  },
+  "feedback_context": {
+    "source": "App hooks",
+    "message_duration_ms": 2400,
+    "async_threshold_ms": 300,
+    "duplicate_submit_blocked": true,
+    "result_encoding": [
+      "neutral text",
+      "semantic icon",
+      "explicit status word"
+    ],
+    "static_api_use_when": "仅在 holderRender 已接入同一主题、语言和层级上下文时。"
+  },
+  "field_error": {
+    "wrapper": "control、help 与 extra 位于同一 Form.Item 或字段 wrapper。",
+    "margin_top_px": 4,
+    "text_px": 12,
+    "content": "说明原因和修复方式；修复并复验后清除旧错误。",
+    "accessibility": "aria-invalid + aria-describedby；不得只显示红色边框。"
+  },
+  "empty_behavior": {
+    "source": "ConfigProvider.renderEmpty only owns shared visual rhythm",
+    "business_copy": "页面说明无数据原因，并只提供当前用户有权限执行的下一步。",
+    "forbidden": [
+      "all data views share one sentence",
+      "permission state exposes create action"
+    ]
+  },
+  "visual_contract": {
+    "authority": "../../design-system-contract.json#/shared + #/platforms/web",
+    "canvas": "../../design-system-contract.json#/shared/surfaces/canvas",
+    "surface": "../../design-system-contract.json#/shared/surfaces/module",
+    "text": "../../design-system-contract.json#/shared/surfaces/text",
+    "text_secondary": "../../design-system-contract.json#/shared/surfaces/secondary_text",
+    "border": "../../design-system-contract.json#/shared/surfaces/border",
+    "divider": "../../design-system-contract.json#/shared/surfaces/divider",
+    "control_border": "../../design-system-contract.json#/shared/surfaces/control_border",
+    "control_border_hover": "../../design-system-contract.json#/shared/surfaces/control_border_hover",
+    "primary_action": "../../design-system-contract.json#/shared/interaction_roles/action_default",
+    "primary_hover": "../../design-system-contract.json#/shared/interaction_roles/action_hover",
+    "primary_active": "../../design-system-contract.json#/shared/interaction_roles/action_pressed",
+    "primary_text": "../../design-system-contract.json#/shared/interaction_roles/link",
+    "body_font_px": "../../design-system-contract.json#/shared/typography/web_d/roles/body/size",
+    "control_text_px": "../../design-system-contract.json#/shared/typography/web_d/roles/control/size",
+    "helper_text_px": "../../design-system-contract.json#/shared/typography/web_d/roles/helper/size",
+    "compact_height_px": "../../design-system-contract.json#/platforms/web/control_height_px/compact",
+    "standard_height_px": "../../design-system-contract.json#/platforms/web/control_height_px/standard",
+    "large_height_px": "../../design-system-contract.json#/platforms/web/control_height_px/table_header",
+    "module_header_height_px": "../../design-system-contract.json#/platforms/web/density/module_header_height_px",
+    "module_radius_px": "../../design-system-contract.json#/platforms/web/radius_px/standard",
+    "control_radius_px": "../../design-system-contract.json#/platforms/web/radius_px/small",
+    "overlay_radius_px": "../../design-system-contract.json#/platforms/web/radius_px/overlay",
+    "floating_shadow": "../../design-system-contract.json#/shared/elevation/floating",
+    "overlay_shadow": "../../design-system-contract.json#/shared/elevation/overlay",
+    "gradient": "页面画布、全局导航、系统页签、普通模块和普通控件不得使用大面积渐变；仅 ColorPicker、图表填充、媒体蒙层等具有功能语义的组件内部可使用受控局部渐变。"
+  },
+  "interaction_contract": [
+    "locale 变化同步 html lang、日期、分页、上传等内置文案。",
+    "direction 变化同步 html dir、组件方向、图标和浮层 placement。",
+    "超过 300ms 的提交显示 loading，并保持按钮宽度稳定。",
+    "Select 等浮层必须支持选择、外部点击、Escape 和焦点返回。",
+    "Message 在 2400ms 后关闭，失败反馈提供可执行恢复路径。"
+  ],
+  "accessibility": [
+    "输入保留可见 label 与 for/id 关联。",
+    "可见文字最小 12px；Web 正文和控件文字 14px。",
+    "禁用同时改变交互语义，并在邻近位置解释原因。",
+    "全局反馈使用 aria-live；字段错误使用 aria-describedby。",
+    "所有键盘交互保留可见 focus-visible。"
+  ],
+  "generation_rules": [
+    "应用入口只创建一个根 ConfigProvider，并在内部创建 App 上下文。",
+    "先读取唯一 Design System shared 与 platforms.web，再映射 Ant 组件 Token。",
+    "局部覆盖只声明业务必要差异，不可覆盖主色、字体或通用圆角。",
+    "页面级需求不重复声明全局 Token、locale、direction 或默认尺寸。",
+    "浮层容器与页面唯一滚动区一起确定，避免裁切、穿透和滚动漂移。"
+  ],
+  "pitfalls": [
+    "每个页面重复创建根 Provider。",
+    "把 componentSize 当成随机密度开关。",
+    "误认为 locale 会自动翻译业务文案。",
+    "RTL 只反转文字，不处理导航、图标和浮层。",
+    "局部 Provider 创建第二套主色、圆角或字体。",
+    "字段错误离开字段 wrapper，被外层 gap 放大。"
+  ],
+  "acceptance": [
+    "预览直接展示 LTR、locale、RTL、局部禁用、28/32/36 尺寸、Select、Message、字段错误和 Empty。",
+    "Web 1280/1366/1440 视口无根横向溢出。",
+    "正文和控件 14px，辅助说明与错误 12px。",
+    "输入默认、hover、focus 三态分别映射 control_border、control_border_hover、primary。",
+    "弹层关闭路径、反馈时长、焦点返回和 reduced-motion 均可验证。"
+  ]
+}

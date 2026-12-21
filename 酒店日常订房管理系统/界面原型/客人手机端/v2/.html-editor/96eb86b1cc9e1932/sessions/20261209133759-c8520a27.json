@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209133759-c8520a27",
+  "prototypeKey": "96eb86b1cc9e1932",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/room-detail.html",
+  "sourceHash": "531a08b41a0a0e799d67c4b7af110e69632611266d45588392e3c88fa68d2a7a",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:room-detail",
+      "title": "填写预订信息",
+      "scope": "page:room-detail",
+      "selector": "[data-proto-scope^=\"page:room-detail\"]",
+      "key": "room-detail",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {},
+  "status": "active",
+  "createdAt": "2026-12-09T13:37:59.686Z",
+  "updatedAt": "2026-12-09T13:37:59.693Z",
+  "server": {
+    "pid": 28698,
+    "url": "http://127.0.0.1:56499/"
+  }
+}

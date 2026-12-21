@@ -1,0 +1,255 @@
+{
+  "schema_version": "3.1.0",
+  "id": "ant-design-web.tab-bar",
+  "name": "系统页签组合范式",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "navigation",
+  "category": "导航 / 应用工作区",
+  "preview": "./tab-bar.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "系统页签组合范式的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 navigation 组件族规则派生。"
+  },
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "home-pinned",
+    "active",
+    "inactive",
+    "dirty",
+    "closable",
+    "overflow",
+    "tab-list-open",
+    "close-menu-open",
+    "refreshing",
+    "fullscreen",
+    "open-in-new-window",
+    "unsaved-confirming",
+    "focus-return",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "purpose": "为 Web 后台应用稳定管理已打开页面，统一固定首页、切换、刷新、关闭范围、页签列表、全屏、未保存确认和溢出行为。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "official_components": [
+      "Tabs",
+      "Dropdown",
+      "Button",
+      "Modal",
+      "Message",
+      "Tooltip"
+    ],
+    "references": [
+      "../../design-system-contract.json#/platforms/web/system_tabs",
+      "./tabs.json",
+      "./dropdown.json",
+      "./button.json",
+      "./modal.json",
+      "./message.json",
+      "./tooltip.json",
+      "./app-shell.json"
+    ],
+    "official_boundary": "Ant Design Web 没有独立 TabBar 组件；使用 Tabs editable-card 的 items、activeKey、onChange 和 onEdit，页面路由、刷新、批量关闭、持久化与全屏属于应用层。"
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=tab-bar 标识系统页签组合，不把整个 app-shell 声明成 Tabs。",
+    "tabs_root": "实际 workspace 声明 Tabs，并落 root、header、item、remove、indicator、body、content 与 popup.root Semantic DOM。",
+    "supporting_components": [
+      "Dropdown",
+      "Button",
+      "Modal",
+      "Message",
+      "Tooltip"
+    ],
+    "initial_markup": "初始 TabList、Dropdown 菜单和当前 TabPanel 必须直接存在于 HTML；JavaScript 只更新状态，不依赖空挂载容器生成主要实物。"
+  },
+  "responsibility_boundary": {
+    "system_tabs": "管理应用内已打开的业务页面和页面生命周期。",
+    "content_tabs": "管理单个页面或模块内的平级内容，读取 tab.json。",
+    "primary_navigation": "切换业务域或叶子页面，固定读取 app-shell 与 main-sidenav；页面内容区局部导航按需使用 Menu。",
+    "forbidden": [
+      "替代主导航",
+      "替代页面内容 Tabs",
+      "将系统页签工具放入页面标题栏",
+      "让页面自己创造关闭规则",
+      "同一应用出现两套系统页签"
+    ]
+  },
+  "visual_contract": {
+    "theme": "light-only",
+    "bar_height_px": 40,
+    "tab_width_px": 148,
+    "tab_height_px": 40,
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "tool_button_px": 32,
+    "radius_px": 4,
+    "indicator_px": 2,
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "bar_surface": "#F7F9FC",
+    "primary": "#376FE6",
+    "gradient": "page-and-system-tab-surface-forbidden",
+    "shadows": {
+      "popup_and_modal": "0 12px 32px rgba(16, 24, 40, 0.14)",
+      "message_and_tooltip": "0 6px 20px rgba(16, 24, 40, 0.10)"
+    },
+    "rule": "全系统只使用这一套 40px 系统页签；不得切换尺寸、主题、圆角或页签样式。",
+    "application_override": {
+      "tab_width_px": 148,
+      "basis": "为避免固定宽度历史样本并为窄容器保留真实局部横滚，应用页签宽度采用紧凑矩形 148px；栏高、字号、圆角与指示器仍继承 Web D。"
+    }
+  },
+  "anatomy": {
+    "bar": "40px 系统页签栏，位于 48px 顶栏下方、页面 workspace 上方。",
+    "viewport": "单行可视窗口，只展示容量范围内的页签。",
+    "tab": "148px 单行标题、可选 16px 图标、未保存标记和关闭按钮。",
+    "home": "固定第一个页签，不显示关闭按钮。",
+    "global_tools": "页签列表、刷新当前、全屏、独立打开和更多关闭操作，独立占据最右侧，不消耗业务页签宽度。",
+    "tab_list": "列出全部已打开页，标记当前与未保存状态，并允许选择。",
+    "close_menu": "关闭当前、关闭左侧、关闭右侧、关闭其他、关闭全部；刷新当前使用独立工具按钮。",
+    "confirm": "关闭范围包含未保存页面时使用 420px Modal 二次确认。",
+    "message": "刷新完成后按 Web D 母合同在顶部居中显示 2400ms Message。"
+  },
+  "state_machine": {
+    "home": {
+      "pinned": true,
+      "closable": false,
+      "fallback": "关闭全部可关闭页后激活首页"
+    },
+    "selection": "活动页签始终唯一，同时同步 activeKey、aria-selected、roving tabindex、页面标题与页签列表。",
+    "open": "点击未打开的导航叶子创建页签；已存在相同 routeKey 时复用并激活。",
+    "refresh": "只刷新活动页签；保持页签尺寸，按钮 aria-busy=true，完成后 Message 反馈。",
+    "close_active": "关闭活动页签后优先激活原索引位置的右侧页签；无右侧时激活左侧；最终回退首页。",
+    "close_inactive": "关闭非活动页签不改变 activeKey。",
+    "dirty": "关闭范围包含 dirty 页面时先确认；取消后保留全部页签、表单和焦点。",
+    "restore": "刷新应用时按 routeKey 恢复允许访问的页签与 activeKey；无效或无权限 key 丢弃。"
+  },
+  "required_actions": {
+    "switch": "点击页签、页签列表或键盘切换。",
+    "refresh_current": "始终可用；正在刷新时临时禁用并保持占位。",
+    "close_current": "当前页可关闭时启用。",
+    "close_left": "左侧存在可关闭页时启用，固定首页保留。",
+    "close_right": "右侧存在可关闭页时启用。",
+    "close_other": "除当前外存在可关闭页时启用，固定首页保留。",
+    "close_all": "存在任意可关闭页时启用，最后保留固定首页。",
+    "tab_list": "始终可用，列出全部页签并同步当前状态。",
+    "fullscreen": "始终可用；全屏状态有可见退出按钮且 Escape 可退出。"
+  },
+  "close_scope_contract": {
+    "pinned": "任何范围关闭都过滤 closable=false 页签。",
+    "current": "只处理 activeKey。",
+    "left_right": "按当前页签在完整 tabs 数组中的索引计算，不按可见窗口计算。",
+    "other": "保留当前页和全部 pinned 页。",
+    "all": "关闭全部 closable 页，激活固定首页。",
+    "dirty_batch": "一次确认展示关闭总数与未保存页数，确认后原子完成，不逐页弹窗。",
+    "disabled": "目标范围不存在可关闭页时禁用菜单项。"
+  },
+  "overflow_contract": {
+    "single_line": true,
+    "strategy": "根据可用宽度保留一个包含活动页的连续窗口，其他页仍保存在页签列表。",
+    "active_visibility": "切换页签列表中的项目后，重新计算窗口并保证活动页签可见。",
+    "long_title": "单行省略并通过 title 与可访问名称提供完整标题。",
+    "forbidden": [
+      "换行",
+      "压缩为只剩图标",
+      "让整页横向滚动",
+      "只保留不可发现的滚动条"
+    ]
+  },
+  "keyboard_contract": {
+    "tabs": "ArrowLeft/ArrowRight 循环切换并激活；Home/End 到首尾；Delete/Backspace 关闭可关闭当前页。",
+    "menus": "ArrowUp/ArrowDown 移动；Enter/Space 执行；Escape 关闭并返回触发按钮。",
+    "dialog": "打开后焦点进入取消按钮；取消返回原触发器；确认后焦点进入新的活动页签。",
+    "fullscreen": "Escape 退出全屏，且不影响活动页签。"
+  },
+  "accessibility": {
+    "roles": [
+      "tablist",
+      "tab",
+      "tabpanel",
+      "menu",
+      "menuitem",
+      "dialog",
+      "status"
+    ],
+    "relations": "tab 的 aria-controls 指向 panel，panel 的 aria-labelledby 指向活动 tab。",
+    "dirty": "使用可见状态点与屏幕阅读器文本，不只靠颜色。",
+    "icon_buttons": "页签列表、刷新、全屏、更多、关闭均有明确 aria-label。",
+    "focus": "同组只有活动 tab 为 tabindex=0，关闭或菜单完成后焦点有稳定落点。"
+  },
+  "responsive_contract": {
+    "formal_viewports": [
+      "1920x1080",
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "container": "所有 flex/grid 祖先设置 min-width:0，工具区固定在右侧。",
+    "capacity": "按容器宽度调整可见页签数量，不调整页签高度、文字大小或工具顺序。",
+    "page_scroll": "系统页签固定在应用壳层；workspace 是唯一页面级纵向滚动区。"
+  },
+  "generation_rules": [
+    "Web 后台应用默认生成且只生成一套系统页签。",
+    "栏高固定 40px，页签宽 148px，正文 14px，圆角 4px，无渐变。",
+    "首页固定在第一项且永远不可关闭。",
+    "每个业务页使用稳定 routeKey，不用显示标题作为唯一标识。",
+    "最右侧工具顺序固定为页签列表、刷新当前、全屏、独立打开、更多关闭操作。",
+    "关闭左侧、右侧、其他、全部按完整 tabs 数组计算，不按当前可见窗口计算。",
+    "批量关闭中的固定页自动保留，dirty 页统一一次确认。",
+    "关闭当前后优先右侧、再左侧、最终首页。",
+    "页签列表必须列出全部页面并标记当前与未保存状态。",
+    "刷新只刷新当前页，使用 aria-busy 和 Message 反馈。",
+    "全屏有可见退出路径且 Escape 可退出。",
+    "内容 Tabs、主导航和系统页签必须使用不同文件与样式职责。",
+    "页面标题栏不得重复放置刷新或页签关闭命令。",
+    "输出为单个自包含 HTML，不依赖外部运行时。"
+  ],
+  "pitfalls": [
+    "首页可关闭或关闭全部后没有落点",
+    "缺少关闭左侧、关闭右侧、关闭其他或关闭全部",
+    "工具按钮放入页面标题栏",
+    "每个页面随机改变页签样式、尺寸或顺序",
+    "只关闭可见页签而遗漏列表中的隐藏页签",
+    "活动页签隐藏在溢出窗口外",
+    "未保存页面无确认直接关闭",
+    "批量关闭为每个 dirty 页连续弹窗",
+    "刷新整个应用而不是当前页",
+    "关闭当前后 activeKey 指向已经关闭的页面",
+    "页签列表不标记当前项或未保存状态",
+    "全屏没有退出入口或 Escape 无效",
+    "把系统页签当内容 Tabs 或一级主导航",
+    "依赖外部 CDN、字体、图标或运行时"
+  ],
+  "output_contract": {
+    "single_file": true,
+    "self_contained": true,
+    "external_runtime": false,
+    "paths": "Skill 内仅使用相对路径。"
+  },
+  "validation_requirements": {
+    "formal_viewports": [
+      "1920x1080",
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "browser": [
+      "40px 栏高、148px 页签、32px 工具按钮、唯一活动页签和固定首页",
+      "Tabs/Dropdown/Button/Modal/Message/Tooltip 真实身份与 Semantic DOM 完整",
+      "ArrowLeft/ArrowRight/Home/End/Delete、菜单键盘、Escape 和稳定回焦",
+      "dirty 单页与批量关闭只出现一次 420px Modal，取消保留状态，确认原子关闭",
+      "页签列表包含全部页面，活动页切换后始终进入可见窗口",
+      "刷新只作用于当前页，aria-busy 与 2400ms Message 正确",
+      "全屏有可见退出路径且 Escape 恢复",
+      "页面无横向溢出，tab viewport 允许局部横向滚动，workspace 是唯一纵向主滚动区",
+      "无 Console Error、外部请求和大面积渐变"
+    ]
+  }
+}

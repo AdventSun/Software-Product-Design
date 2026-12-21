@@ -1,0 +1,291 @@
+{
+  "schema_version": "11.0.0",
+  "id": "ant-design-web.affix",
+  "name": "Affix 固钉",
+  "platform": "web",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "purpose": "在明确的纵向滚动范围内，让关键操作持续出现在可视边界，并以等尺寸占位保持布局稳定。",
+  "preview": "./affix.html",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "top",
+    "bottom",
+    "offset-top",
+    "offset-bottom",
+    "window-target",
+    "container-target",
+    "affixed",
+    "released",
+    "on-change",
+    "focus-visible",
+    "reduced-motion",
+    "narrow-container"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "Affix 固钉 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 navigation 组件族规则派生。",
+    "platform": "web-d",
+    "family": "navigation",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.spacing_px",
+      "shared.surfaces",
+      "platforms.web.typography",
+      "platforms.web.radius_px",
+      "platforms.web.control_height_px",
+      "platforms.web.z_index",
+      "platforms.web.responsive"
+    ],
+    "component_specific_tokens": {
+      "window_offset_top_px": 12,
+      "local_offset_px": 8,
+      "z_index_ref": "../../design-system-contract.json#/platforms/web/z_index/navigation",
+      "fixed_shadow_ref": "../../design-system-contract.json#/shared/elevation/floating",
+      "small_viewport_disable_below_px": 760
+    },
+    "state_coverage": [
+      "normal",
+      "affixed-top",
+      "affixed-bottom",
+      "window-target",
+      "local-target",
+      "onChange",
+      "placeholder",
+      "resize-remeasure",
+      "focus-visible",
+      "reduced-motion"
+    ],
+    "application_override": {
+      "target": "应用内默认绑定唯一主滚动工作区；本独立长页样本使用 Window 以展示官方默认目标。",
+      "offset": "示例一次只选择 offsetTop 或 offsetBottom；12px 与 8px 仅用于展示边界，不作为生成默认。",
+      "basis": "Web D 外壳的唯一滚动归属与 navigation 固钉族规则。"
+    }
+  },
+  "routing": {
+    "kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "read_after": [
+      "../../design-system-contract.json",
+      "./app-shell.json"
+    ],
+    "use_when": [
+      "纵向滚动区域中的关键导航或操作必须持续可见",
+      "目标容器、方向、偏移与遮挡边界可以明确计算"
+    ],
+    "web_d_target_priority": [
+      "workspace-content",
+      "明确存在的局部纵向滚动容器",
+      "仅独立长页才使用 Window 默认目标"
+    ],
+    "do_not_route_for": [
+      "普通固定顶栏或系统页签",
+      "表格固定表头、固定列或水平滚动",
+      "回到顶部浮动按钮"
+    ]
+  },
+  "selection": {
+    "use_affix": [
+      "页面或局部容器纵向内容较长，关键操作或目录需要持续可见",
+      "固定目标、顶部或底部偏移以及遮挡边界可以明确计算",
+      "需要 onChange 获取固定状态，或需要动态 target、底部偏移和尺寸重算"
+    ],
+    "use_sticky_instead": "只需简单吸顶且不依赖动态 target、底部偏移、状态回调或运行时重算时，可以使用原生 position: sticky。",
+    "use_table_fixed_instead": "表格列、表头或水平滚动区域使用 Table 的固定能力，不用 Affix 修正 left。",
+    "avoid": [
+      "固定层会遮挡顶栏、系统页签、表头、错误提示或主要正文",
+      "滚动区域同时存在水平和垂直二维位移",
+      "页面已经有另一个承担相同职责的固定操作区",
+      "窄视口没有足够空间容纳固定内容"
+    ]
+  },
+  "official_baseline": {
+    "props": [
+      "offsetTop",
+      "offsetBottom",
+      "target",
+      "onChange"
+    ],
+    "default_target": "() => window",
+    "default_offset": "offsetTop 与 offsetBottom 都未提供时，offsetTop 按 0 处理",
+    "component_token": {
+      "name": "zIndexPopup",
+      "default": "zIndexBase + 10"
+    },
+    "events": [
+      "resize",
+      "scroll",
+      "touchstart",
+      "touchmove",
+      "touchend",
+      "pageshow",
+      "load"
+    ],
+    "ref": "updatePosition 触发节流后的重新测量；5.10.0 起不再依赖旧 class 实例方法",
+    "onTestUpdatePosition": "仅在测试环境调用的内部更新通知，不是公开AffixProps，不进入业务生成规则。",
+    "direction_limit": "官方只支持垂直滚动容器；水平滚动使用原生 sticky 或对应组件能力",
+    "mapping_note": "本节记录 Ant Design 6.6.1 官方行为；视觉与层级只从唯一 V3 Design System 派生，不保存官方色卡或第二套主题。"
+  },
+  "web_d_mapping": {
+    "token_source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/web",
+    "component_family_source": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "typography_roles": {
+      "body": "../../design-system-contract.json#/shared/typography/web_d/roles/body",
+      "button": "../../design-system-contract.json#/shared/typography/web_d/roles/button",
+      "helper": "../../design-system-contract.json#/shared/typography/web_d/roles/helper"
+    },
+    "surface_roles": [
+      "../../design-system-contract.json#/shared/surfaces/canvas",
+      "../../design-system-contract.json#/shared/surfaces/module",
+      "../../design-system-contract.json#/shared/surfaces/module_subtle",
+      "../../design-system-contract.json#/shared/surfaces/border",
+      "../../design-system-contract.json#/shared/surfaces/divider",
+      "../../design-system-contract.json#/shared/surfaces/control_border"
+    ],
+    "interaction_roles": "../../design-system-contract.json#/shared/interaction_roles",
+    "fixed_elevation": "../../design-system-contract.json#/shared/elevation/floating",
+    "fixed_layer": "../../design-system-contract.json#/platforms/web/z_index/navigation",
+    "control_height": "../../design-system-contract.json#/platforms/web/control_height_px/standard",
+    "control_radius": "../../design-system-contract.json#/platforms/web/radius_px/small",
+    "module_radius": "../../design-system-contract.json#/platforms/web/radius_px/standard",
+    "overlay_radius": "../../design-system-contract.json#/platforms/web/radius_px/overlay",
+    "gradient": false,
+    "application_offset_rule": "Web D 应用内默认 target 为唯一 workspace-content，offset 以该滚动容器可视边界计算；只有独立长页才使用 Window。",
+    "small_viewport": "空间不足或固定层遮挡正文时，先收起次要操作；仍不成立则取消 Affix。"
+  },
+  "anatomy": {
+    "outer": "始终保留在文档流中的外层容器，接收 className、style 与通用 root 属性。",
+    "placeholder": "只在固定态出现的等宽等高占位，aria-hidden=true，防止内容跳动。",
+    "fixed_node": "承载原 children；固定时获得 position:fixed、偏移、原宽、原高、ant-affix 和 Web D 层级。",
+    "target_boundary": "Window 或显式纵向滚动 HTMLElement 的可视边界。",
+    "children": "真实业务导航或操作；固定前后保持同一 DOM、语义和焦点顺序。"
+  },
+  "measurement_contract": {
+    "target_rect": "Window 使用 top=0、bottom=innerHeight；HTMLElement 使用 getBoundingClientRect()。",
+    "top_formula": "placeholder.top 进入 target.top + offsetTop 以上时，fixed.top = target.top + offsetTop。",
+    "bottom_formula": "placeholder.bottom 进入 target.bottom - offsetBottom 以下时，fixed.bottom = viewportBottom - target.bottom + offsetBottom。",
+    "precedence": "同时存在 offsetTop 和 offsetBottom 时，顶部条件先判断；生成原型时一次只选择一个方向。",
+    "fixed_size": "固定节点宽高取进入固定前的 placeholder 矩形，ResizeObserver 变化后重新测量。",
+    "invalid_rect": "placeholder 的 top、left、width、height 全为 0 时跳过更新，避免隐藏内容产生错误位置。",
+    "target_null": "target 返回 null 时保持普通文档流，不创建固定节点或占位。"
+  },
+  "state_contract": {
+    "normal": "未达到阈值；placeholder 不占位，fixed node 保持普通文档流。",
+    "affixed_top": "达到顶部阈值；创建等尺寸 placeholder，fixed node 固定在 target.top + offsetTop。",
+    "affixed_bottom": "达到底部阈值；创建等尺寸 placeholder，fixed node 固定在 target.bottom - offsetBottom。",
+    "on_change": "只在 normal 与 affixed 布尔状态真正变化时触发，不随每个滚动帧重复触发。",
+    "target_changed": "target、offsetTop 或 offsetBottom 变化后立即重新绑定事件并重新测量。",
+    "resized": "outer 或 children 尺寸变化后重新计算占位、宽高和偏移。"
+  },
+  "target_contract": {
+    "window": "只用于不采用 Web D 应用壳的独立长页；不得越过固定顶栏和系统页签。",
+    "workspace": "Web D 应用内默认绑定唯一 workspace-content 主滚动区，offset 相对该容器计算。",
+    "local": "只在抽屉正文、长列表或局部工作区确有独立纵向滚动职责时使用；target 必须返回真实滚动容器。",
+    "listener_scope": "官方为性能只监听 target 的滚动和通用触发事件；目标容器外布局改变时由业务调用 updatePosition 或提供额外监听。",
+    "single_scroll": "Web D 页面只保留一个主纵向滚动区；局部滚动仅在组件职责确有需要时建立，不再套第二层页面级滚动。"
+  },
+  "content_and_layout": {
+    "preferred_content": [
+      "批量操作栏",
+      "长表单操作区",
+      "文档目录",
+      "当前筛选摘要"
+    ],
+    "surface": "固定内容必须有纯白背景和清晰边框，避免下方内容透出。",
+    "width": "固定态严格保持原内容宽度，不擅自扩展到视口或容器全宽。",
+    "height": "固定态严格保持原内容高度；占位与 fixed node 同高。",
+    "actions": "优先保留一个主操作和必要次操作；窄视口先收起次要操作，再决定取消固定。",
+    "absolute_child": "Affix children 不使用 position:absolute；确需绝对定位时设置 Affix 外层，而不是破坏测量节点。"
+  },
+  "interaction": {
+    "scroll": "滚动只触发测量和状态切换，不改变业务内容或选中状态。",
+    "buttons": "children 内的 Button 保持原事件、禁用和 loading 行为，固定前后都能键盘触发。",
+    "focus": "进入或离开固定态不主动抢焦点；当前焦点仍留在同一 children DOM。",
+    "callback": "onChange 接收 affixed 布尔值，可用于轻量状态同步，不在回调中制造重复滚动。",
+    "update_position": "内容尺寸、外部布局或 target 边界变化后调用公开 updatePosition 重新测量。"
+  },
+  "accessibility": {
+    "placeholder": "placeholder 设置 aria-hidden=true，不进入辅助技术树和键盘顺序。",
+    "same_dom": "固定前后使用同一 children DOM，不克隆可聚焦控件，不产生重复 id。",
+    "visibility": "固定层不得遮挡页面标题、错误信息、表头、主要内容或其他关键操作。",
+    "focus": "固定状态变化不移动焦点；键盘顺序仍按文档流中的原位置理解。",
+    "motion": "Affix 不依赖动画表达状态；reduced motion 下直接切换定位。",
+    "zoom": "浏览器缩放或字体放大后重新测量；空间不足时取消固定。"
+  },
+  "generation_contract": {
+    "required": [
+      "先确认纵向滚动目标和固定内容确实需要持续可见",
+      "一次只选择 offsetTop 或 offsetBottom",
+      "Web D 应用内默认绑定 workspace-content；独立长页才使用 Window",
+      "按目标容器实际可视边界计算 offset，不复制示例值",
+      "固定态创建与 children 等宽等高的 aria-hidden 占位",
+      "固定节点保持原 children、宽高、语义和焦点顺序",
+      "只在固定布尔状态变化时调用 onChange",
+      "target、offset 或尺寸变化后重新测量",
+      "小视口遮挡正文时取消固定或收起次要操作",
+      "单 HTML 自包含运行"
+    ],
+    "forbidden": [
+      "把 Affix 当作普通固定顶栏、弹层、FloatButton 或表格固定列",
+      "同时设置顶部和底部并让 AI 随机决定方向",
+      "进入固定态时克隆一套可聚焦 children 或生成重复 id",
+      "省略 placeholder 导致内容跳动",
+      "在水平滚动容器中用 Affix 修正 left",
+      "让固定层覆盖系统页签、表头、错误提示或主要正文",
+      "使用渐变、随机层级或不同页面自行创造圆角",
+      "在 HTML 中加入属性配置器、完整 API 表或开发审计说明",
+      "依赖 CDN、外部字体、网络图片或外部运行时"
+    ],
+    "self_contained_html": "交付为单个自包含 HTML；样式、测量和交互全部内联。"
+  },
+  "coverage_presentation": {
+    "visual_specimens": [
+      "window-offset-top",
+      "local-target-top",
+      "local-target-bottom",
+      "placeholder-stability",
+      "onChange-state",
+      "fixed-actions"
+    ],
+    "contract_only": [
+      "target-null",
+      "hidden-zero-rect",
+      "target-function-change",
+      "ResizeObserver",
+      "updatePosition-ref",
+      "ConfigProvider className/style",
+      "RTL logical layout"
+    ],
+    "rule": "HTML 直接展示三个真实滚动场景，不提供方向、偏移或 target 配置器；低频实现和边界只进入 JSON。"
+  },
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "Affix真实涉及局部滚动和小视口取消固定，因此增加760px容器边界；不承担application-shell三视口责任。"
+    ],
+    "static_checks": [
+      "JSON 可解析且 preview 指向同名相对路径",
+      "无外部资源、绝对路径、组织专属标识、业务或路径或开发审计正文",
+      "无渐变、页面横向溢出或重复 id",
+      "Normal、Affixed Top、Affixed Bottom 三个静态状态实物存在",
+      "Window、局部顶部和局部底部三个真实 Affix 实例均存在",
+      "每个实例只有一个 children DOM 和一个 aria-hidden placeholder"
+    ],
+    "interaction_checks": [
+      "Window 滚过原位置后固定在 12px，回滚后恢复 normal",
+      "局部顶部滚动后固定在 target.top+8px",
+      "局部底部初始固定在 target.bottom-8px，滚到原位置后恢复 normal",
+      "固定前后 placeholder 与 fixed node 宽高一致且页面不跳动",
+      "onChange 只在布尔状态变化时更新",
+      "固定后的 Button 可键盘触发并产生就近反馈",
+      "正文和按钮14px、辅助文字12px、按钮32px、控件圆角4px、模块圆角6px、层级20",
+      "reduced motion 下状态变化仍完整可理解"
+    ]
+  }
+}

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Global 应用级根配置 - Ant Design Web D</title>
+  <style>
+    :root {
+      --ds-primary: #376FE6;
+      --ds-primary-action: #376FE6;
+      --ds-primary-hover: #2F64D8;
+      --ds-primary-active: #2859C5;
+      --ds-primary-text: #2F64D8;
+      --ds-primary-soft: #F3F7FF;
+      --ds-primary-border: #A8C0FF;
+      --ds-action-text: #FFFFFF;
+      --ds-text: #2B3447;
+      --ds-text-strong: #172033;
+      --ds-text-secondary: #5F697C;
+      --ds-supporting: #667085;
+      --ds-disabled-text: #9AA7B8;
+      --ds-border: #E3E8EF;
+      --ds-divider: #E9EDF3;
+      --ds-control-border: #C9D2DE;
+      --ds-control-border-hover: #AAB5C4;
+      --ds-canvas: #F6F8FB;
+      --ds-surface: #FFFFFF;
+      --ds-surface-subtle: #FCFDFE;
+      --ds-sunken: #F2F5F9;
+      --ds-disabled: #F2F4F7;
+      --ds-success: #12A06A;
+      --ds-success-text: #087F5B;
+      --ds-success-soft: #F0FBF6;
+      --ds-success-border: #B8ECD6;
+      --ds-danger: #F04455;
+      --ds-danger-text: #B42318;
+      --ds-danger-soft: #FFF2F3;
+      --ds-danger-border: #F5C2C9;
+      --ds-focus-ring: rgba(55, 111, 230, 0.14);
+      --ds-danger-ring: rgba(240, 68, 85, 0.12);
+      --ds-radius-small: 4px;
+      --ds-radius: 6px;
+      --ds-radius-overlay: 10px;
+      --ds-shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+      --ds-shadow-overlay: 0 12px 32px rgba(16, 24, 40, 0.14);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--ds-text);
+      font-size: 14px;
+      line-height: 22px;
+      letter-spacing: 0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body { overflow-x: hidden; background: var(--ds-canvas); color: var(--ds-text); }
+    button, input, select { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    [hidden] { display: none !important; }
+    svg { display: block; flex: none; }
+    :where(button, input, select, [tabindex]:not([tabindex="-1"]), [role="option"]):focus-visible { outline: 0; border-color: var(--ds-primary); box-shadow: 0 0 0 2px var(--ds-focus-ring); }
+
+    .page { width: min(1440px, calc(100% - 40px)); margin: 20px auto 40px; }
+    .hero { display: flex; min-height: 58px; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
+    .hero h1 { margin: 0; color: var(--ds-text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .hero p { margin: 2px 0 0; color: var(--ds-text-secondary); }
+    .tokens { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .token { display: inline-flex; height: 28px; align-items: center; padding: 0 9px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); color: var(--ds-text-secondary); font-size: 12px; white-space: nowrap; }
+
+    .band { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); }
+    .band-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--ds-divider); }
+    .band-head h2 { margin: 0; color: var(--ds-text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .band-head span { color: var(--ds-supporting); font-size: 12px; }
+    .band-body { padding: 16px; }
+    .scope-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .scope { min-width: 0; overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); }
+    .scope-title { display: flex; height: 40px; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--ds-divider); background: var(--ds-surface-subtle); }
+    .scope-title strong { color: var(--ds-text-strong); font-weight: 600; }
+    .scope-title span { color: var(--ds-supporting); font-size: 12px; }
+    .scope-body { padding: 14px 12px; }
+    .field { min-width: 0; margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; margin-bottom: 4px; color: var(--ds-text); font-weight: 500; }
+    .control { width: 100%; height: 32px; min-width: 0; padding: 0 10px; border: 1px solid var(--ds-control-border); border-radius: var(--ds-radius-small); outline: 0; background: var(--ds-surface); color: var(--ds-text); transition: border-color 120ms ease, box-shadow 120ms ease; }
+    .control:hover { border-color: var(--ds-control-border-hover); }
+    .control:focus { border-color: var(--ds-primary); box-shadow: 0 0 0 2px var(--ds-focus-ring); }
+    .control::placeholder { color: var(--ds-supporting); }
+    .control:disabled { border-color: var(--ds-border); background: var(--ds-sunken); color: var(--ds-disabled-text); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid var(--ds-control-border); border-radius: var(--ds-radius-small); background: var(--ds-surface); color: var(--ds-text); font-weight: 500; white-space: nowrap; transition: border-color 120ms ease, color 120ms ease, background 120ms ease; }
+    .btn:hover { border-color: var(--ds-control-border-hover); background: var(--ds-surface-subtle); }
+    .btn:active { background: var(--ds-sunken); }
+    .btn.primary { border-color: var(--ds-primary-action); background: var(--ds-primary-action); color: var(--ds-action-text); }
+    .btn.primary:hover { border-color: var(--ds-primary-hover); background: var(--ds-primary-hover); }
+    .btn.primary:active { border-color: var(--ds-primary-active); background: var(--ds-primary-active); }
+    .btn:disabled { border-color: var(--ds-border); background: var(--ds-sunken); color: var(--ds-disabled-text); }
+    .note { display: block; margin-top: 4px; color: var(--ds-supporting); font-size: 12px; line-height: 18px; }
+
+    .local-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 16px; }
+    .readonly { padding: 14px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); }
+    .readonly-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .readonly-head strong { color: var(--ds-text-strong); font-weight: 600; }
+    .tag { display: inline-flex; height: 24px; align-items: center; padding: 0 8px; border-radius: 999px; background: var(--ds-sunken); color: var(--ds-text-secondary); font-size: 12px; }
+    .readonly-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .reason { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--ds-primary-border); border-radius: var(--ds-radius); background: var(--ds-primary-soft); color: var(--ds-text-secondary); font-size: 12px; }
+    .action-gap { margin-top: 10px; }
+    .size-list { display: grid; align-content: start; gap: 10px; }
+    .size-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 10px; }
+    .size-row strong { color: var(--ds-text); font-weight: 500; }
+    .size-row .row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; flex-wrap: nowrap; }
+    .size-row .btn { width: 56px; padding: 0; }
+    .control.compact, .btn.compact { height: 28px; }
+    .control.large, .btn.large { height: 36px; }
+
+    .feedback-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .demo { position: relative; min-height: 188px; padding: 14px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); }
+    .demo h3 { margin: 0 0 12px; color: var(--ds-text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .select-trigger { display: flex; align-items: center; justify-content: space-between; text-align: start; }
+    [dir="rtl"] .select-trigger svg { transform: scaleX(-1); }
+    .popup { position: absolute; z-index: 60; top: 50px; inset-inline: 14px; padding: 4px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-overlay); background: var(--ds-surface); box-shadow: var(--ds-shadow-overlay); }
+    .option { display: flex; width: 100%; height: 32px; align-items: center; padding-inline: 9px; border: 0; border-radius: var(--ds-radius-small); background: transparent; color: var(--ds-text); text-align: start; }
+    .option:hover, .option[aria-selected="true"] { background: var(--ds-primary-soft); color: var(--ds-primary-text); }
+    .feedback-tabs { display: inline-flex; margin-bottom: 12px; padding: 2px; border-radius: var(--ds-radius); background: var(--ds-sunken); }
+    .feedback-tab { height: 28px; padding: 0 12px; border: 0; border-radius: var(--ds-radius-small); background: transparent; color: var(--ds-text-secondary); }
+    .feedback-tab[aria-selected="true"] { background: var(--ds-surface); color: var(--ds-text-strong); box-shadow: none; }
+    .message { position: absolute; top: 20px; left: 50%; z-index: 160; display: flex; min-width: 224px; min-height: 36px; align-items: center; gap: 8px; padding: 6px 10px; transform: translateX(-50%); border: 1px solid var(--ds-divider); border-radius: var(--ds-radius-small); background: var(--ds-surface); box-shadow: var(--ds-shadow-floating); color: var(--ds-text); }
+    .message-action { margin-inline-start: auto; padding: 0; border: 0; background: transparent; color: var(--ds-primary-text); font-size: 12px; font-weight: 500; }
+    .save-btn { min-width: 88px; }
+    .message-icon { color: var(--ds-success-text); }
+    .message[data-tone="error"] .message-icon { color: var(--ds-danger-text); }
+    .error-field { width: min(100%, 380px); margin-top: 14px; }
+    .error-field .control { border-color: var(--ds-danger); }
+    .error-field .control:focus { border-color: var(--ds-danger); box-shadow: 0 0 0 2px var(--ds-danger-ring); }
+    .error { display: block; margin-top: 4px; color: var(--ds-danger-text); font-size: 12px; line-height: 18px; }
+    .empty { display: grid; min-height: 150px; place-items: center; padding: 18px; border: 1px dashed var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface-subtle); text-align: center; }
+    .empty-icon { display: grid; width: 40px; height: 40px; margin: 0 auto 8px; place-items: center; border-radius: 50%; background: var(--ds-sunken); color: var(--ds-supporting); }
+    .empty strong { display: block; color: var(--ds-text-strong); font-weight: 600; }
+    .empty span { display: block; margin-top: 2px; color: var(--ds-text-secondary); font-size: 12px; }
+    .empty .btn { margin-top: 10px; }
+    .rule-list { display: grid; min-height: 150px; align-content: center; gap: 12px; padding: 4px 2px; }
+    .rule { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+    .rule strong { color: var(--ds-text-strong); font-weight: 600; }
+    .rule p { margin: 0; color: var(--ds-text-secondary); }
+    .provider-scope { display: contents; }
+    .date-picker { position: relative; min-width: 0; }
+    .date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+    .date-trigger svg { width: 14px; height: 14px; flex: 0 0 14px; }
+    .scope-select-root { position: relative; min-width: 0; }
+    .scope-select-root .select-popup { top: calc(100% + 6px); right: 0; left: 0; }
+    .scope-select-root .select-option { display: flex; width: 100%; min-height: 32px; align-items: center; padding: 4px 8px; border: 0; border-radius: var(--ds-radius-small); background: transparent; color: var(--ds-text); text-align: left; }
+    .scope-select-root .select-option[aria-selected="true"], .scope-select-root .select-option:hover { background: var(--ds-primary-soft); color: var(--ds-primary-text); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+  </style>
+</head>
+<body>
+  <main class="page" data-paradigm-root data-ant-component="ConfigProvider+App" data-component="global" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="foundation-board" data-artifact-role="foundation-specimen" data-validation-profile="foundation-reference" data-config-provider="root" data-app-context="root">
+    <header class="hero">
+      <div><h1>Global 应用级根配置</h1><p>用一个 ConfigProvider 与 App 上下文固定主题、语言、方向、尺寸和反馈边界。</p></div>
+      <div class="tokens"><span class="token">ConfigProvider → App → routes</span><span class="token">正文与控件 14px</span><span class="token">默认控件 32px</span><span class="token">模块圆角 6px</span></div>
+    </header>
+
+    <div class="provider-scope" data-provider-scope="root">
+    <section class="band" aria-labelledby="scope-title">
+      <header class="band-head"><h2 id="scope-title">语言与方向作用域</h2><span>locale 与 direction 变化，不创建第二套 Design System</span></header>
+      <div class="band-body scope-grid">
+        <article class="scope" data-scope="zh"><header class="scope-title"><strong>中文 · LTR</strong><span>默认</span></header><div class="scope-body"><div class="field" data-ant-component="Form.Item"><label for="zh-order">订单编号</label><input data-ant-component="Input" class="control" id="zh-order" placeholder="请输入订单编号"></div><div class="field" data-ant-component="Form.Item"><label for="zh-status">履约状态</label><div class="scope-select-root" data-ant-component="Select"><button class="control select-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-controls="zh-status-options" aria-expanded="false" aria-label="履约状态"><span>全部状态</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button><div class="popup select-popup" id="zh-status-options" role="listbox" hidden><button class="select-option" type="button" role="option" aria-selected="true">全部状态</button><button class="select-option" type="button" role="option" aria-selected="false">待发货</button></div></div></div><div class="row"><button class="btn primary" data-ant-component="Button" type="button">查询</button><button class="btn" data-ant-component="Button" type="button">重置</button></div></div></article>
+        <article class="scope" data-scope="en" lang="en"><header class="scope-title"><strong>English · LTR</strong><span>locale</span></header><div class="scope-body"><div class="field" data-ant-component="Form.Item"><label for="en-order">Order number</label><input data-ant-component="Input" class="control" id="en-order" placeholder="Enter order number"></div><div class="field" data-ant-component="Form.Item"><label for="en-status">Fulfilment status</label><div class="scope-select-root" data-ant-component="Select"><button class="control select-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-controls="en-status-options" aria-expanded="false" aria-label="Fulfilment status"><span>All statuses</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button><div class="popup select-popup" id="en-status-options" role="listbox" hidden><button class="select-option" type="button" role="option" aria-selected="true">All statuses</button><button class="select-option" type="button" role="option" aria-selected="false">Pending shipment</button></div></div></div><div class="row"><button class="btn primary" data-ant-component="Button" type="button">Search</button><button class="btn" data-ant-component="Button" type="button">Reset</button></div></div></article>
+        <article class="scope" data-scope="rtl" lang="ar" dir="rtl"><header class="scope-title"><strong>العربية · RTL</strong><span>direction + placement</span></header><div class="scope-body"><div class="field" data-ant-component="Form.Item"><label for="ar-order">رقم الطلب</label><input data-ant-component="Input" class="control" id="ar-order" placeholder="أدخل رقم الطلب"></div><div class="field" data-ant-component="Form.Item"><label for="ar-status">حالة التنفيذ</label><div class="scope-select-root" data-ant-component="Select"><button class="control select-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-controls="ar-status-options" aria-expanded="false" aria-label="حالة التنفيذ"><span>كل الحالات</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button><div class="popup select-popup" id="ar-status-options" role="listbox" hidden><button class="select-option" type="button" role="option" aria-selected="true">كل الحالات</button><button class="select-option" type="button" role="option" aria-selected="false">بانتظار الشحن</button></div></div></div><div class="row"><button class="btn primary" data-ant-component="Button" type="button">بحث <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m10 4-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" data-ant-component="Button" type="button">إعادة تعيين</button></div></div></article>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="local-title">
+      <header class="band-head"><h2 id="local-title">局部禁用与尺寸边界</h2><span>局部 Provider 只覆盖明确配置，其余继续继承根作用域</span></header>
+      <div class="band-body local-grid">
+        <article class="readonly" data-local-provider="componentDisabled componentSize getPopupContainer"><div class="readonly-head"><strong>局部 Provider · 已归档审计区</strong><span class="tag">componentDisabled</span></div><div class="readonly-fields"><div class="field" data-ant-component="Form.Item"><label for="audit-owner">负责人</label><input data-ant-component="Input" class="control" id="audit-owner" value="记录负责人" disabled></div><div class="field" data-ant-component="Form.Item"><label for="audit-date">归档日期</label><div class="date-picker" data-ant-component="DatePicker" aria-disabled="true"><button class="control date-trigger" data-picker-trigger type="button" aria-label="归档日期" aria-haspopup="dialog" aria-controls="audit-date-calendar" disabled><span>2026-08-13</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button><div id="audit-date-calendar" role="dialog" class="popup" hidden aria-label="归档日期日历">日期选择面板</div></div></div></div><div class="reason">边界：只读审计区。继承：主题、locale、direction；覆盖：componentDisabled。恢复：返回或导出继续可用。</div><div class="row action-gap"><button class="btn" data-ant-component="Button" type="button">返回</button><button class="btn primary" data-ant-component="Button" type="button" data-export>导出记录</button></div></article>
+        <article class="size-list" aria-label="组件尺寸"><div class="size-row"><strong>紧凑 28</strong><div class="row"><input data-ant-component="Input" class="control compact" value="工具栏" aria-label="紧凑输入"><button type="button" data-ant-component="Button" class="btn compact">筛选</button></div></div><div class="size-row"><strong>标准 32</strong><div class="row"><input data-ant-component="Input" class="control" value="页面默认" aria-label="标准输入"><button type="button" data-ant-component="Button" class="btn primary">保存</button></div></div><div class="size-row"><strong>强调 36</strong><div class="row"><input data-ant-component="Input" class="control large" value="关键任务" aria-label="大号输入"><button type="button" data-ant-component="Button" class="btn large">继续</button></div></div><span class="note">尺寸只由任务密度决定，不随视口随机变化；所有可见控件文字保持 14px。</span></article>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="feedback-title">
+      <header class="band-head"><h2 id="feedback-title">弹层、反馈、字段错误与空状态</h2><span>挂载点、关闭路径、反馈时长和错误归属统一</span></header>
+      <div class="band-body feedback-grid">
+        <article class="demo select-demo" data-ant-component="App"><h3>Select 弹层容器</h3><div data-ant-component="Select"><button class="control select-trigger" type="button" data-select role="combobox" aria-haspopup="listbox" aria-expanded="false"><span data-select-value>请选择处理队列</span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button><div class="popup" id="global-queue-popup" data-popup role="listbox" hidden><button class="option" type="button" role="option" aria-selected="true" tabindex="-1">优先队列</button><button class="option" type="button" role="option" aria-selected="false" tabindex="-1">普通队列</button><button class="option" type="button" role="option" aria-selected="false" tabindex="-1">待核验队列</button></div></div><span class="note">默认挂载 document.body；只有局部滚动边界明确时才指定容器。</span></article>
+        <article class="demo" data-ant-component="App"><h3>App 反馈上下文</h3><div class="feedback-tabs" data-ant-component="Tabs" role="tablist" aria-label="反馈结果"><button class="feedback-tab" data-ant-component="Button" type="button" role="tab" data-feedback="success" aria-selected="true" tabindex="0">成功</button><button class="feedback-tab" data-ant-component="Button" type="button" role="tab" data-feedback="error" aria-selected="false" tabindex="-1">失败</button></div><div><button class="btn primary save-btn" data-ant-component="Button" type="button" data-save>保存配置</button></div><div class="message" data-ant-component="Message" data-message data-tone="success"><svg class="message-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg><span data-message-text role="status" aria-live="polite" aria-atomic="true">保存成功：配置已更新</span><button class="message-action" data-ant-component="Button" type="button" data-retry hidden>重试</button></div><div class="error-field" data-ant-component="Form.Item"><label for="email">联系邮箱</label><input class="control" data-ant-component="Input" id="email" type="email" value="name@" aria-invalid="true" aria-describedby="email-error"><span class="error" id="email-error">邮箱格式不完整，请补充域名，例如 name@example.com。</span></div></article>
+        <article class="empty" data-ant-component="Empty"><div><span class="empty-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v11H4z"/><path d="M8 7V4h8v3M8 13h8"/></svg></span><strong>暂无符合条件的订单</strong><span>调整筛选条件，或清空日期范围后重试。</span><button class="btn" data-ant-component="Button" type="button">清空筛选</button></div></article>
+        <article class="rule-list"><div class="rule"><strong>根配置</strong><p>主题、语言、方向、默认尺寸和反馈上下文只声明一次。</p></div><div class="rule"><strong>局部覆盖</strong><p>必须声明边界、继承项、覆盖项和恢复路径。</p></div><div class="rule"><strong>禁止漂移</strong><p>页面不得随机更换主色、圆角、字号或创建第二套默认值。</p></div></article>
+      </div>
+    </section>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const root = document.querySelector('[data-paradigm-root]');
+      const select = root.querySelector('[data-select]');
+      const popup = root.querySelector('[data-popup]');
+      const options = [...popup.querySelectorAll('[role="option"]')];
+      const message = root.querySelector('[data-message]');
+      const messageText = root.querySelector('[data-message-text]');
+      let feedback = 'success';
+      let messageTimer;
+      const closePopup = (returnFocus = true) => { popup.hidden = true; select.setAttribute('aria-expanded', 'false'); if (returnFocus) select.focus(); };
+      const chooseOption = option => { options.forEach(item => item.setAttribute('aria-selected', String(item === option))); root.querySelector('[data-select-value]').textContent = option.textContent; closePopup(); };
+      select.setAttribute('aria-controls', 'global-queue-popup'); popup.id = 'global-queue-popup';
+      select.addEventListener('click', () => { const opening = popup.hidden; popup.hidden = !opening; select.setAttribute('aria-expanded', String(opening)); if (opening) options.find(item => item.getAttribute('aria-selected') === 'true').focus(); });
+      popup.addEventListener('click', event => { const option = event.target.closest('[role="option"]'); if (option) chooseOption(option); });
+      popup.addEventListener('keydown', event => { const index = options.indexOf(document.activeElement); let next; if (event.key === 'ArrowDown') next = (index + 1) % options.length; if (event.key === 'ArrowUp') next = (index - 1 + options.length) % options.length; if (event.key === 'Home') next = 0; if (event.key === 'End') next = options.length - 1; if (next !== undefined) { event.preventDefault(); options[next].focus(); } if ((event.key === 'Enter' || event.key === ' ') && index >= 0) { event.preventDefault(); chooseOption(options[index]); } });
+      document.addEventListener('pointerdown', event => { if (!popup.hidden && !event.target.closest('.select-demo')) closePopup(false); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && !popup.hidden) { event.preventDefault(); closePopup(); } });
+      const feedbackTabs = [...root.querySelectorAll('[data-feedback]')];
+      const selectFeedback = button => { feedback = button.dataset.feedback; feedbackTabs.forEach(item => { const selected = item === button; item.setAttribute('aria-selected', String(selected)); item.tabIndex = selected ? 0 : -1; }); };
+      feedbackTabs.forEach(button => {
+        button.addEventListener('click', () => selectFeedback(button));
+        button.addEventListener('keydown', event => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const index = feedbackTabs.indexOf(button);
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? feedbackTabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + feedbackTabs.length) % feedbackTabs.length;
+          selectFeedback(feedbackTabs[next]); feedbackTabs[next].focus();
+        });
+      });
+      const retry = root.querySelector('[data-retry]');
+      const showMessage = (tone, text) => { clearTimeout(messageTimer); message.dataset.tone = tone; messageText.textContent = text; retry.hidden = tone !== 'error'; message.hidden = false; messageTimer = setTimeout(() => { message.hidden = true; }, 2400); };
+      const save = () => { const button = root.querySelector('[data-save]'); button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = '保存中'; setTimeout(() => { showMessage(feedback, feedback === 'success' ? '保存成功：配置已更新' : '保存失败：请检查网络后重试'); button.disabled = false; button.removeAttribute('aria-busy'); button.textContent = '保存配置'; }, 350); };
+      root.querySelector('[data-save]').addEventListener('click', save);
+      retry.addEventListener('click', save);
+      root.querySelector('[data-export]').addEventListener('click', () => showMessage('success', '审计记录已导出'));
+    })();
+  </script>
+</body>
+</html>

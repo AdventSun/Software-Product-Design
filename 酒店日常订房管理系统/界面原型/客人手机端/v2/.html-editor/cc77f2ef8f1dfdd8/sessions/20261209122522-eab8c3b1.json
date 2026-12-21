@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209122522-eab8c3b1",
+  "prototypeKey": "cc77f2ef8f1dfdd8",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/booking-form.html",
+  "sourceHash": "93f5806d5dc0191f431f7a1b4c87d90545ca2a8cda73cc905758e7ed129174fe",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:booking-form",
+      "title": "确认预订",
+      "scope": "page:booking-form",
+      "selector": "[data-proto-scope^=\"page:booking-form\"]",
+      "key": "booking-form",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T12:25:22.772Z",
+  "updatedAt": "2026-12-09T13:37:59.930Z",
+  "server": {
+    "pid": 28699,
+    "url": "http://127.0.0.1:56507/"
+  }
+}

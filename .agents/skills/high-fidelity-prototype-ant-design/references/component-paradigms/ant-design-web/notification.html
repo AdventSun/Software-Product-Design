@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification 通知提醒 · Ant Design Web</title>
+  <style>
+    :root {
+      --action:#376FE6;--action-hover:#2F64D8;--action-pressed:#2859C5;--action-text:#FFFFFF;
+      --focus-ring:rgba(55, 111, 230, 0.14);
+      --canvas:#F6F8FB;--module:#FFFFFF;--surface-hover:#F7F9FC;--sunken:#F2F5F9;--disabled-bg:#F2F4F7;
+      --border:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;--control-hover:#AAB5C4;
+      --text:#2B3447;--text-strong:#172033;--secondary:#5F697C;--supporting:#667085;--disabled-text:#9AA7B8;
+      --info:#376FE6;--info-text:#2F64D8;--info-bg:#F3F7FF;
+      --success:#12A06A;--success-text:#087F5B;--success-bg:#F0FBF6;
+      --warning:#F2A51A;--warning-text:#A15C00;--warning-bg:#FFF8E8;
+      --danger:#F04455;--danger-text:#B42318;--danger-bg:#FFF2F3;
+      --radius:4px;--module-radius:6px;--overlay-radius:10px;
+      --shadow:0 6px 20px rgba(16, 24, 40, 0.10);
+      --duration:5000ms;--z-notification:140;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden]{display:none!important}
+    html, body { min-width: 320px; min-height: 100%; margin: 0; overflow-x: hidden; }
+    body {
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; }
+    button { position: relative; }
+    button:focus-visible { outline:0; box-shadow:none; }
+    button:focus-visible::after { content:""; position:absolute; inset:-3px; border:2px solid var(--focus-ring); border-radius:6px; pointer-events:none; }
+
+    .page { width: 100%; padding: 24px; }
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+    h1 { margin:0;font-size:18px;line-height:26px;font-weight:600;color:var(--text-strong); }
+    .lead { margin:4px 0 0;color:var(--secondary);font-size:14px;line-height:22px; }
+    .meta { display: flex; align-items: center; gap: 8px; flex: none; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      color: var(--secondary);
+      background: var(--module);
+      border: 1px solid var(--border);
+      border-radius:var(--radius);
+      font-size: 12px;
+      line-height: 22px;
+    }
+
+    .section {
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: var(--module);
+      border: 1px solid var(--border);
+      border-radius:var(--module-radius);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .section-title { margin: 0; font-size: 14px; line-height: 22px; font-weight: 600; }
+    .section-note { color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .section-body { padding: 20px 16px; }
+
+    .notification-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(340px, 1fr));
+      gap: 16px 24px;
+      max-width: 760px;
+    }
+    .notification {
+      position: relative;
+      width: 340px;
+      min-height: 96px;
+      padding: 16px 40px 16px 16px;
+      overflow: hidden;
+      color: var(--text);
+      background: var(--module);
+      border: 1px solid var(--border);
+      border-radius:var(--overlay-radius);
+      box-shadow: var(--shadow);
+    }
+    .notification.with-icon { padding-left: 48px; }
+    .notice-icon {
+      position: absolute;
+      top: 17px;
+      left: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      color:var(--notice-text,var(--info-text));
+      background:var(--notice-bg,var(--info-bg));
+      border-radius: 50%;
+    }
+    .notice-icon svg{width:14px;height:14px;display:block;stroke:currentColor}
+    .notification-title{min-height:22px;font-weight:600;color:var(--text-strong);overflow-wrap:anywhere}
+    .notification-description{margin-top:4px;color:var(--secondary);overflow-wrap:anywhere}
+    .notification-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      color: var(--secondary);
+      background: transparent;
+      border: 0;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .notification-close:hover { color:var(--text);background:var(--surface-hover); }
+    .notification-close svg{width:16px;height:16px;display:block}
+    .notification-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    .notice-progress {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      overflow: hidden;
+      background:var(--divider);
+    }
+    .notice-progress::after {
+      content: "";
+      display: block;
+      width: var(--progress, 74%);
+      height: 100%;
+      background:var(--notice-color,var(--info));
+    }
+    .type-info{--notice-color:var(--info);--notice-text:var(--info-text);--notice-bg:var(--info-bg)}
+    .type-success{--notice-color:var(--success);--notice-text:var(--success-text);--notice-bg:var(--success-bg)}
+    .type-warning{--notice-color:var(--warning);--notice-text:var(--warning-text);--notice-bg:var(--warning-bg)}
+    .type-error{--notice-color:var(--danger);--notice-text:var(--danger-text);--notice-bg:var(--danger-bg)}
+
+    .form-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 12px;
+      color: var(--text);
+      background: var(--module);
+      border:1px solid var(--control-border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size:14px;
+      line-height: 30px;
+      white-space: nowrap;
+    }
+    .btn:hover{color:var(--action-hover);border-color:var(--action)}
+    .btn:active{color:var(--action-pressed);border-color:var(--action-pressed)}
+    .btn-primary{color:var(--action-text);background:var(--action);border-color:var(--action)}
+    .btn-primary:hover{color:var(--action-text);background:var(--action-hover);border-color:var(--action-hover)}
+    .btn-primary:active{color:var(--action-text);background:var(--action-pressed);border-color:var(--action-pressed)}
+    .btn-danger{color:var(--danger-text);border-color:var(--danger);background:var(--module)}
+    .btn-danger:hover{color:var(--danger-text);border-color:var(--danger);background:var(--danger-bg)}
+    .btn:disabled{color:var(--disabled-text);border-color:var(--border);background:var(--disabled-bg)}
+    .select-wrap{position:relative;display:inline-flex;align-items:center;min-width:124px}
+    .select-trigger {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      width:100%;
+      height:32px;
+      min-width:124px;
+      padding:0 8px 0 10px;
+      color:var(--text);
+      background:var(--module);
+      border:1px solid var(--control-border);
+      border-radius:var(--radius);
+      cursor:pointer;
+    }
+    .select-trigger:hover{border-color:var(--control-hover)}
+    .select-trigger[aria-expanded="true"]{border-color:var(--action);box-shadow:0 0 0 2px var(--focus-ring)}
+    .select-arrow{width:14px;height:14px;display:block;color:var(--supporting);transition:transform .12s ease}
+    .select-trigger[aria-expanded="true"] .select-arrow{transform:rotate(180deg)}
+    .select-popup{
+      position:absolute;
+      z-index:60;
+      top:36px;
+      left:0;
+      width:100%;
+      min-width:148px;
+      padding:4px;
+      background:var(--module);
+      border:1px solid var(--divider);
+      border-radius:var(--overlay-radius);
+      box-shadow:var(--shadow);
+    }
+    .select-option{
+      display:flex;
+      align-items:center;
+      width:100%;
+      min-height:40px;
+      padding:0 8px;
+      color:var(--text);
+      background:var(--module);
+      border:0;
+      border-radius:var(--radius);
+      cursor:pointer;
+      text-align:left;
+    }
+    .select-option:hover,.select-option.is-active{background:var(--surface-hover)}
+    .select-option[aria-selected="true"]{color:var(--action-hover);background:var(--info-bg)}
+    .switch-label{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+    .ant-switch{
+      position:relative;
+      width:36px;
+      height:20px;
+      padding:0;
+      flex:none;
+      border:0;
+      border-radius:10px;
+      background:var(--control-hover);
+      cursor:pointer;
+      transition:background .12s ease;
+    }
+    .ant-switch::before{
+      content:"";
+      position:absolute;
+      top:2px;
+      left:2px;
+      width:16px;
+      height:16px;
+      border-radius:50%;
+      background:var(--module);
+      border:1px solid var(--divider);
+      transition:transform .12s ease;
+    }
+    .ant-switch[aria-checked="true"]{background:var(--action)}
+    .ant-switch[aria-checked="true"]::before{transform:translateX(16px)}
+    .helper { margin-top: 10px; color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .demo-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
+      margin-top: 16px;
+      padding: 20px;
+      background:var(--sunken);
+      border:1px dashed var(--control-border);
+      border-radius:var(--module-radius);
+    }
+    .stage-placeholder{color:var(--secondary);font-size:14px}
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 0;
+    }
+    .rule { min-height: 86px; padding: 16px; border-right: 1px solid var(--divider); }
+    .rule:last-child { border-right: 0; }
+    .rule strong { display: block; margin-bottom: 4px; font-size: 14px; line-height: 22px; }
+    .rule span { color: var(--secondary); font-size: 12px; line-height: 18px; }
+
+    .runtime-region {
+      position: fixed;
+      z-index:var(--z-notification);
+      display: flex;
+      width: 340px;
+      max-height: calc(100vh - 48px);
+      flex-direction: column;
+      gap: 8px;
+      pointer-events:auto;
+      overflow-y:auto;
+      overscroll-behavior:contain;
+      scrollbar-gutter: stable;
+    }
+    .runtime-region > [data-semantic="listContent"] { display: contents; }
+    .runtime-region[data-placement^="top"] { top: 24px; }
+    .runtime-region[data-placement^="bottom"] { bottom: 24px; flex-direction: column-reverse; }
+    .runtime-region[data-placement$="Left"] { left: 24px; }
+    .runtime-region[data-placement$="Right"] { right: 24px; }
+    .runtime-region[data-placement="top"], .runtime-region[data-placement="bottom"] { left: max(24px, calc(50% - 170px)); }
+    .runtime-region .notification{flex:none;pointer-events:auto;transition:opacity .18s ease,transform .18s ease}
+    .runtime-region.is-stacked:not(:hover):not(:focus-within) .notification:first-child { z-index: 3; }
+    .runtime-region.is-stacked:not(:hover):not(:focus-within) .notification:nth-child(2),
+    .runtime-region.is-stacked:not(:hover):not(:focus-within) .notification:nth-child(3) {
+      position: absolute;
+      right: 0;
+      left: 0;
+      pointer-events: none;
+    }
+    .runtime-region.is-stacked:not(:hover):not(:focus-within) .notification:nth-child(2) {
+      top: 8px;
+      z-index: 2;
+      transform: scale(.98);
+      opacity: .9;
+    }
+    .runtime-region.is-stacked:not(:hover):not(:focus-within) .notification:nth-child(3) {
+      top: 16px;
+      z-index: 1;
+      transform: scale(.96);
+      opacity: .76;
+    }
+    .runtime-region[data-placement^="bottom"].is-stacked:not(:hover):not(:focus-within) .notification:nth-child(2) { top: auto; bottom: 8px; }
+    .runtime-region[data-placement^="bottom"].is-stacked:not(:hover):not(:focus-within) .notification:nth-child(3) { top: auto; bottom: 16px; }
+    .runtime-region.is-stacked:not(:hover):not(:focus-within) .notification:nth-child(n+4) { display: none; }
+    .runtime-region.is-stacked:hover .notification,
+    .runtime-region.is-stacked:focus-within .notification {
+      position: relative;
+      top: auto;
+      right: auto;
+      bottom: auto;
+      left: auto;
+      display: block;
+      transform: none;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .runtime-region .notification.is-leaving { opacity: 0; transform: translateX(24px); }
+    .runtime-region[data-placement$="Left"] .notification.is-leaving { transform: translateX(-24px); }
+    .runtime-region .notice-progress::after {
+      width: 100%;
+      transform-origin: left center;
+      animation:countdown var(--duration,5000ms) linear forwards;
+    }
+    .runtime-region .notification.is-paused .notice-progress::after { animation-play-state: paused; }
+    @keyframes countdown { to { transform: scaleX(0); } }
+
+    @media (max-width: 1366px) {
+      .page { padding: 20px; }
+      .section-body { padding: 16px; }
+    }
+    @media (max-width: 760px) {
+      .notification-grid { grid-template-columns: minmax(0, 1fr); }
+      .notification { width: 340px; max-width: 100%; }
+      .section-head { display:block; }
+      .section-note { display:block; margin-top:2px; }
+      .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rule:nth-child(2) { border-right: 0; }
+      .rule:nth-child(-n+2) { border-bottom: 1px solid var(--divider); }
+    }
+    @media (max-width: 390px) {
+      .page { padding: 24px; }
+      .page-head { display: block; }
+      .meta { margin-top: 12px; flex-wrap: wrap; }
+      .notification-grid { grid-template-columns: minmax(0, 1fr); }
+      .notification { width: 340px; max-width: 100%; }
+      .runtime-region { width: 340px; max-width: calc(100vw - 48px); }
+      .runtime-region[data-placement="top"], .runtime-region[data-placement="bottom"] { left: 24px; }
+      .rules { grid-template-columns: 1fr; }
+      .rule { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .rule:last-child { border-bottom: 0; }
+    }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.switch-label{min-height:32px}
+</style>
+</head>
+<body>
+  <main class="page" data-component="notification" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="overlay-specimen-runtime" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-head">
+      <div>
+        <h1>Notification 通知提醒</h1>
+        <p class="lead">用于无需中断当前操作、但需要补充上下文与后续动作的全局反馈。</p>
+      </div>
+      <div class="meta" aria-label="规范摘要">
+        <span class="tag">宽度 340px</span>
+        <span class="tag">默认右上</span>
+        <span class="tag">Ant Design 6.6.1</span>
+        <span class="tag">层级 140</span>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">状态类型</h2>
+        <span class="section-note">状态由图标、标题和文字共同表达，不只依赖颜色</span>
+      </div>
+      <div class="section-body">
+        <div class="notification-grid">
+          <article class="notification with-icon type-info" data-ant-component="Notification" role="group" aria-label="信息通知示例">
+            <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke-width="1.3"/><path d="M8 7v4M8 4.7h.01" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <div class="notification-title">任务已进入处理队列</div>
+            <div class="notification-description">系统将在资源可用后自动开始执行。</div>
+            <button class="notification-close" type="button" aria-label="关闭通知"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </article>
+          <article class="notification with-icon type-success" data-ant-component="Notification" role="group" aria-label="成功通知示例">
+            <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke-width="1.3"/><path d="m4.8 8.2 2 2 4.4-4.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="notification-title">配置已发布</div>
+            <div class="notification-description">新规则已同步到当前项目。</div>
+            <button class="notification-close" type="button" aria-label="关闭通知"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </article>
+          <article class="notification with-icon type-warning" data-ant-component="Notification" role="group" aria-label="警告通知示例">
+            <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.3 14 13H2L8 2.3Z" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 6v3.4M8 11.7h.01" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <div class="notification-title">部分数据尚未完成校验，请先确认异常记录</div>
+            <div class="notification-description">建议完成校验后再提交审核。</div>
+            <button class="notification-close" type="button" aria-label="关闭通知"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </article>
+          <article class="notification with-icon type-error" data-ant-component="Notification" role="group" aria-label="错误通知示例">
+            <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke-width="1.3"/><path d="m5.6 5.6 4.8 4.8m0-4.8-4.8 4.8" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <div class="notification-title">同步失败</div>
+            <div class="notification-description">网络连接异常，请检查后重试。</div>
+            <button class="notification-close" type="button" aria-label="关闭通知"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">内容形态</h2>
+        <span class="section-note">仅在确有后续任务时增加操作，不把通知变成复杂表单</span>
+      </div>
+      <div class="section-body">
+        <div class="notification-grid">
+          <article class="notification with-icon type-info" data-ant-component="Notification" role="group" aria-label="带操作的信息通知示例">
+            <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke-width="1.3"/><path d="M8 7v4M8 4.7h.01" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <div class="notification-title">导出任务已创建</div>
+            <div class="notification-description">文件准备完成后会保留在下载中心。</div>
+            <div class="notification-actions">
+              <button class="btn" type="button" data-ant-component="Button" data-static-action="稍后查看">稍后查看</button>
+              <button class="btn btn-primary" type="button" data-ant-component="Button" data-static-action="打开任务">打开任务</button>
+            </div>
+            <button class="notification-close" type="button" aria-label="关闭通知"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </article>
+          <article class="notification with-icon type-success" data-ant-component="Notification" role="group" aria-label="后台成功通知示例">
+            <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke-width="1.3"/><path d="m4.8 8.2 2 2 4.4-4.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="notification-title">后台处理完成</div>
+            <div class="notification-description">结果已写入记录，无需立即操作。</div>
+            <button class="notification-close" type="button" aria-label="关闭通知"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+          </article>
+          <article class="notification with-icon type-warning" data-ant-component="Notification" role="group" aria-label="带倒计时的警告通知示例" style="--progress:60%">
+            <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.3 14 13H2L8 2.3Z" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 6v3.4M8 11.7h.01" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <div class="notification-title">将在 5 秒后自动关闭</div>
+            <div class="notification-description">悬停或聚焦通知时暂停倒计时。</div>
+            <button class="notification-close" type="button" aria-label="关闭通知"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+            <span class="notice-progress" aria-hidden="true"></span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">交互演示</h2>
+        <span class="section-note">默认右上；同 key 更新原通知；堆叠与最大数量分别控制</span>
+      </div>
+      <div class="section-body">
+        <div class="form-row">
+          <button class="btn" type="button" data-ant-component="Button" data-open="info">信息</button>
+          <button class="btn" type="button" data-ant-component="Button" data-open="success">成功</button>
+          <button class="btn" type="button" data-ant-component="Button" data-open="warning">警告</button>
+          <button class="btn" type="button" data-ant-component="Button" data-open="error">错误</button>
+          <button class="btn btn-primary" type="button" data-ant-component="Button" id="update-key">同 key 更新</button>
+          <button class="btn" type="button" data-ant-component="Button" id="open-stack">连续打开 5 条</button>
+          <button class="btn" type="button" data-ant-component="Button" id="open-persistent">常驻通知</button>
+          <button class="btn btn-danger" type="button" data-ant-component="Button" id="destroy-all">关闭全部</button>
+          <span class="select-wrap" data-ant-component="Select">
+            <button class="select-trigger" id="placement" type="button" role="combobox" aria-label="通知位置" aria-haspopup="listbox" aria-controls="placement-listbox" aria-expanded="false" data-value="topRight">
+              <span data-select-value>右上</span><svg class="select-arrow" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="select-popup" id="placement-listbox" role="listbox" aria-label="通知位置选项" hidden>
+              <button class="select-option" type="button" role="option" aria-selected="true" data-value="topRight">右上</button>
+              <button class="select-option" type="button" role="option" aria-selected="false" data-value="topLeft">左上</button>
+              <button class="select-option" type="button" role="option" aria-selected="false" data-value="bottomRight">右下</button>
+              <button class="select-option" type="button" role="option" aria-selected="false" data-value="bottomLeft">左下</button>
+              <button class="select-option" type="button" role="option" aria-selected="false" data-value="top">顶部居中</button>
+              <button class="select-option" type="button" role="option" aria-selected="false" data-value="bottom">底部居中</button>
+            </span>
+          </span>
+          <span class="switch-label"><button class="ant-switch" id="stack-enabled" type="button" role="switch" aria-checked="true" aria-label="启用通知堆叠" data-ant-component="Switch"></button><span>堆叠</span></span>
+          <span class="switch-label"><button class="ant-switch" id="limit-enabled" type="button" role="switch" aria-checked="false" aria-label="最多显示三条通知" data-ant-component="Switch"></button><span>最多 3 条</span></span>
+        </div>
+        <p class="helper" id="event-status" role="status">选择类型或连续打开通知，观察自动关闭、堆叠展开与限流差异。</p>
+        <div class="demo-stage" aria-hidden="true">
+          <span class="stage-placeholder">通知属于视口级反馈，将出现在所选方位</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">使用规则</h2>
+      </div>
+      <div class="rules">
+        <div class="rule"><strong>固定尺寸</strong><span>统一使用 340px 宽度，保证标题、正文与动作对齐稳定。</span></div>
+        <div class="rule"><strong>堆叠与限流</strong><span>堆叠保留历史并折叠展示；最大数量会移除超额通知。</span></div>
+        <div class="rule"><strong>常驻通知</strong><span>需要用户阅读或操作的通知不自动关闭，必须提供明确关闭入口。</span></div>
+        <div class="rule"><strong>语义反馈</strong><span>即时异常使用 alert；后台完成等非紧急结果可使用 status。</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const regions = new Map();
+      const records = new Map();
+      let sequence = 0;
+      let updateStep = 0;
+      const placementTrigger = document.getElementById('placement');
+      const placementPopup = document.getElementById('placement-listbox');
+      const placementOptions = [...placementPopup.querySelectorAll('[role="option"]')];
+
+      function setPlacementOpen(open, returnFocus = false) {
+        placementTrigger.setAttribute('aria-expanded', String(open));
+        placementPopup.hidden = !open;
+        if (open) {
+          const selected = placementOptions.find((option) => option.getAttribute('aria-selected') === 'true') || placementOptions[0];
+          placementOptions.forEach((option) => option.classList.toggle('is-active', option === selected));
+          selected.focus();
+        } else if (returnFocus) placementTrigger.focus();
+      }
+
+      function choosePlacement(option) {
+        placementTrigger.dataset.value = option.dataset.value;
+        placementTrigger.querySelector('[data-select-value]').textContent = option.textContent;
+        placementOptions.forEach((item) => item.setAttribute('aria-selected', String(item === option)));
+        setPlacementOpen(false, true);
+      }
+
+      placementTrigger.addEventListener('click', () => setPlacementOpen(placementTrigger.getAttribute('aria-expanded') !== 'true'));
+      placementTrigger.addEventListener('keydown', (event) => {
+        if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+          event.preventDefault();
+          setPlacementOpen(true);
+        }
+      });
+      placementPopup.addEventListener('click', (event) => {
+        const option = event.target.closest('[role="option"]');
+        if (option) choosePlacement(option);
+      });
+      placementPopup.addEventListener('keydown', (event) => {
+        const current = placementOptions.indexOf(document.activeElement);
+        let next = null;
+        if (event.key === 'ArrowDown') next = placementOptions[(current + 1) % placementOptions.length];
+        if (event.key === 'ArrowUp') next = placementOptions[(current - 1 + placementOptions.length) % placementOptions.length];
+        if (event.key === 'Home') next = placementOptions[0];
+        if (event.key === 'End') next = placementOptions.at(-1);
+        if (next) {
+          event.preventDefault();
+          placementOptions.forEach((option) => option.classList.toggle('is-active', option === next));
+          next.focus();
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          choosePlacement(placementOptions[Math.max(0, current)]);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          setPlacementOpen(false, true);
+        }
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (!event.target.closest('.select-wrap') && placementTrigger.getAttribute('aria-expanded') === 'true') setPlacementOpen(false);
+      });
+      document.querySelectorAll('[role="switch"]').forEach((control) => {
+        control.addEventListener('click', () => {
+          control.setAttribute('aria-checked', String(control.getAttribute('aria-checked') !== 'true'));
+        });
+      });
+
+      const icons = {
+        info:'<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke-width="1.3"/><path d="M8 7v4M8 4.7h.01" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        success:'<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke-width="1.3"/><path d="m4.8 8.2 2 2 4.4-4.4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        warning:'<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.3 14 13H2L8 2.3Z" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 6v3.4M8 11.7h.01" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        error:'<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke-width="1.3"/><path d="m5.6 5.6 4.8 4.8m0-4.8-4.8 4.8" stroke-width="1.5" stroke-linecap="round"/></svg>'
+      };
+      const closeIcon='<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      const defaults = {
+        info: ['处理已开始', '任务正在后台执行，可继续处理其他事项。'],
+        success: ['操作成功', '最新变更已保存并同步。'],
+        warning: ['需要关注', '当前记录仍有待确认内容。'],
+        error: ['操作失败', '请求未完成，请检查后重试。']
+      };
+
+      function getRegion(placement) {
+        if (regions.has(placement)) return regions.get(placement);
+        const region = document.createElement('div');
+        region.className = 'runtime-region';
+        region.dataset.placement = placement;
+        region.setAttribute('aria-label', '通知区域');
+        region.dataset.semantic = 'list';
+        region.setAttribute('role', 'region');
+        const listContent = semanticNode('div', 'listContent');
+        region.appendChild(listContent);
+        region.listContent = listContent;
+        document.body.appendChild(region);
+        regions.set(placement, region);
+        return region;
+      }
+
+      function semanticNode(tag, semantic, className) {
+        const node = document.createElement(tag);
+        node.dataset.semantic = semantic;
+        node.dataset.antSemantic = semantic;
+        if (className) node.className = className;
+        return node;
+      }
+
+      function clearRecordTimer(record) {
+        if (!record || !record.timer) return;
+        clearTimeout(record.timer);
+        record.timer = null;
+      }
+
+      function removeNotice(key, reason = 'programmatic') {
+        const record = records.get(key);
+        if (!record || record.closed) return;
+        record.closed = true;
+        clearRecordTimer(record);
+        record.node.classList.add('is-leaving');
+        setTimeout(() => {
+          record.node.remove();
+          records.delete(key);
+          refreshRegion(record.region);
+          if (typeof record.onClose === 'function') record.onClose(reason);
+          if (reason === 'close-button') {
+            if (record.source && document.contains(record.source)) record.source.focus();
+            else document.getElementById('update-key')?.focus();
+          }
+        }, 120);
+      }
+
+      function refreshRegion(region) {
+        const count = region.querySelectorAll('.notification:not(.is-leaving)').length;
+        const stack = document.getElementById('stack-enabled').getAttribute('aria-checked') === 'true';
+        region.classList.toggle('is-stacked', stack && count > 3);
+        if (!count) {
+          setTimeout(() => {
+            if (!region.querySelector('.notification')) {
+              regions.delete(region.dataset.placement);
+              region.remove();
+            }
+          }, 200);
+        }
+      }
+
+      function applyNotice(record, options) {
+        const node = record.node;
+        const type = options.type || 'info';
+
+        node.className = `notification with-icon type-${type}`;
+        node.removeAttribute('style');
+        node.setAttribute('role', options.role || 'alert');
+        node.classList.remove('is-paused', 'is-leaving');
+        node.dataset.key = record.key;
+        node.dataset.semantic = 'root';
+        record.wrapper.dataset.semantic = 'wrapper';
+
+        const freshProgress = semanticNode('span', 'progress', 'notice-progress');
+        freshProgress.setAttribute('aria-hidden', 'true');
+        record.progress.replaceWith(freshProgress);
+        record.progress = freshProgress;
+        record.icon.innerHTML = icons[type] || icons.info;
+        record.title.textContent = options.title;
+        record.description.textContent = options.description || '';
+        record.description.hidden = !options.description;
+        record.actions.replaceChildren();
+        record.actions.hidden = !options.actions?.length;
+
+        (options.actions || []).forEach((action) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.antComponent = 'Button';
+          button.className = action.primary ? 'btn btn-primary' : 'btn';
+          button.textContent = action.label;
+          button.addEventListener('click', (event) => {
+            event.stopPropagation();
+            action.onClick?.();
+            if (record.source && document.contains(record.source)) record.source.focus();
+          });
+          record.actions.appendChild(button);
+        });
+
+        const closable = options.closable === undefined ? true : Boolean(options.closable);
+        record.close.hidden = !closable;
+        record.progress.hidden = !(options.showProgress && options.duration > 0);
+        record.onClose = options.onClose;
+        record.onClick = options.onClick;
+        record.source = options.source || record.source;
+        record.pauseOnHover = options.pauseOnHover;
+        record.role = options.role || 'alert';
+        record.duration = options.duration;
+        record.remaining = options.duration;
+        record.startedAt = performance.now();
+        node.style.setProperty('--duration', `${options.duration}ms`);
+      }
+
+      function scheduleClose(record) {
+        clearRecordTimer(record);
+        if (!(record.duration > 0)) return;
+        record.remaining = record.duration;
+        record.startedAt = performance.now();
+        record.timer = setTimeout(() => removeNotice(record.key, 'timeout'), record.remaining);
+      }
+
+      function pause(record) {
+        if (!record.timer || record.closed) return;
+        clearTimeout(record.timer);
+        record.timer = null;
+        record.remaining = Math.max(0, record.remaining - (performance.now() - record.startedAt));
+        record.node.classList.add('is-paused');
+      }
+
+      function resume(record) {
+        if (record.timer || record.closed || !(record.remaining > 0)) return;
+        record.startedAt = performance.now();
+        record.node.classList.remove('is-paused');
+        record.timer = setTimeout(() => removeNotice(record.key, 'timeout'), record.remaining);
+      }
+
+      function buildRecord(key, region) {
+        const node = semanticNode('article', 'root', 'notification');
+        node.dataset.antComponent = 'Notification';
+        const wrapper = semanticNode('div', 'wrapper');
+        const icon = semanticNode('span', 'icon', 'notice-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        const section = semanticNode('div', 'section', 'notification-section');
+        const title = semanticNode('div', 'title', 'notification-title');
+        const description = semanticNode('div', 'description', 'notification-description');
+        const actions = semanticNode('div', 'actions', 'notification-actions');
+        const close = semanticNode('button', 'close', 'notification-close');
+        close.type = 'button';
+        close.setAttribute('aria-label', '关闭通知');
+        close.innerHTML = closeIcon;
+        const progress = semanticNode('span', 'progress', 'notice-progress');
+        progress.setAttribute('aria-hidden', 'true');
+        section.append(title, description, actions);
+        wrapper.append(icon, section, close, progress);
+        node.appendChild(wrapper);
+
+        const record = { key, node, wrapper, region, icon, section, title, description, actions, close, progress, timer: null, closed: false, source: null };
+        close.addEventListener('click', (event) => {
+          event.stopPropagation();
+          removeNotice(key, 'close-button');
+        });
+        node.addEventListener('mouseenter', () => { if (record.pauseOnHover) pause(record); });
+        node.addEventListener('mouseleave', () => { if (record.pauseOnHover) resume(record); });
+        node.addEventListener('focusin', () => pause(record));
+        node.addEventListener('focusout', () => resume(record));
+        node.addEventListener('click', (event) => {
+          if (event.target.closest('button')) return;
+          record.onClick?.();
+        });
+        return record;
+      }
+
+      function notify(input) {
+        const type = input.type || 'info';
+        const placement = input.placement || document.getElementById('placement').dataset.value || 'topRight';
+        const [defaultTitle, defaultDescription] = defaults[type] || defaults.info;
+        const options = {
+          title: input.title || defaultTitle,
+          description: input.description ?? defaultDescription,
+          duration:input.duration===undefined?5000:input.duration,
+          showProgress:input.showProgress===true,
+          pauseOnHover:input.pauseOnHover!==false,
+          closable: input.closable,
+          role: input.role || 'alert',
+          actions: input.actions || [],
+          onClose: input.onClose,
+          onClick:input.onClick,
+          type,
+          placement
+        };
+        options.source = input.source || document.activeElement;
+        const key = String(input.key || `notice-${++sequence}`);
+        let record = records.get(key);
+
+        if (record) {
+          clearRecordTimer(record);
+          if (record.region.dataset.placement !== placement) {
+            const previousRegion = record.region;
+            record.region = getRegion(placement);
+            record.region.listContent.prepend(record.node);
+            refreshRegion(previousRegion);
+          }
+          record.closed = false;
+          applyNotice(record, options);
+          scheduleClose(record);
+          refreshRegion(record.region);
+          return key;
+        }
+
+        const region = getRegion(placement);
+        record = buildRecord(key, region);
+        records.set(key, record);
+        applyNotice(record, options);
+        region.listContent.prepend(record.node);
+        scheduleClose(record);
+
+        if (document.getElementById('limit-enabled').getAttribute('aria-checked') === 'true') {
+          const active = Array.from(region.querySelectorAll('.notification:not(.is-leaving)'));
+          active.slice(3).forEach((node) => removeNotice(node.dataset.key, 'max-count'));
+        }
+        refreshRegion(region);
+        return key;
+      }
+
+      function destroyAll() {
+        Array.from(records.keys()).forEach((key) => removeNotice(key, 'destroy-all'));
+        document.getElementById('event-status').textContent = '已关闭全部通知。';
+      }
+
+      document.querySelectorAll('[data-open]').forEach((button) => {
+        button.addEventListener('click', (event) => notify({ type:button.dataset.open,role:['info','success'].includes(button.dataset.open)?'status':'alert',source:event.currentTarget }));
+      });
+
+      document.getElementById('update-key').addEventListener('click', () => {
+        updateStep += 1;
+        notify({
+          key: 'sync-progress',
+          type: updateStep < 3 ? 'info' : 'success',
+          title: updateStep < 3 ? `正在同步 ${updateStep}/3` : '同步完成',
+          description: updateStep < 3 ? '重复点击将更新当前通知，不创建新实例。' : '全部数据已同步到当前项目。',
+          duration:updateStep<3?0:5000,
+          showProgress: updateStep >= 3,
+          role: 'status',
+          source: document.getElementById('update-key')
+        });
+        if (updateStep >= 3) updateStep = 0;
+      });
+
+      document.getElementById('open-stack').addEventListener('click', () => {
+        ['客户资料', '订单数据', '权限配置', '消息模板', '统计报表'].forEach((item, index) => {
+          setTimeout(() => notify({
+            type: index === 4 ? 'success' : 'info',
+            title: `${item}已进入队列`,
+            description: `第 ${index + 1} 项任务等待后台处理。`,
+            duration:5000,
+            role:'status',
+            source:document.getElementById('open-stack')
+          }), index * 80);
+        });
+      });
+
+      document.getElementById('open-persistent').addEventListener('click', () => notify({
+        type: 'warning',
+        title: '发布前需要确认',
+        description: '当前版本包含 2 项未校验配置。',
+        duration: 0,
+        showProgress: false,
+        actions: [
+          { label: '稍后处理', onClick: () => { document.getElementById('event-status').textContent = '已选择稍后处理。'; } },
+          { label: '查看配置', primary: true, onClick: () => { document.getElementById('event-status').textContent = '已触发“查看配置”操作。'; } }
+        ],
+        source: document.getElementById('open-persistent'),
+        onClose: (reason) => { document.getElementById('event-status').textContent = `常驻通知已关闭（${reason}）。`; }
+      }));
+
+      document.getElementById('destroy-all').addEventListener('click', destroyAll);
+      document.querySelectorAll('[data-static-action]').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.getElementById('event-status').textContent = `已触发“${button.dataset.staticAction}”操作。`;
+        });
+      });
+      document.querySelectorAll('.notification-grid .notification-close').forEach((button) => {
+        button.addEventListener('click', () => {
+          const staticButtons = [...document.querySelectorAll('.notification-grid .notification-close')];
+          const index = staticButtons.indexOf(button);
+          button.closest('.notification').remove();
+          const remaining = [...document.querySelectorAll('.notification-grid .notification-close')];
+          (remaining[index] || remaining[index - 1] || document.getElementById('update-key'))?.focus();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

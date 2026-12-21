@@ -1,0 +1,7 @@
+{
+  "profile": "ant-design-web-d",
+  "platform": "web",
+  "canonical_source": "../../design-system-contract.json#/platforms/web",
+  "shared_source": "../../design-system-contract.json#/shared",
+  "rule": "本文件只是兼容入口，不复制 Token。生成和审查必须读取 canonical_source。"
+}

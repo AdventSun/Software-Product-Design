@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>ColorPicker 颜色选择器</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --focus: rgba(55, 111, 230, 0.14);
+      --text: #2B3447;
+      --text-secondary: #5F697C;
+      --text-tertiary: #9AA7B8;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-soft: #FCFDFE;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-hover: #AAB5C4;
+      --disabled-bg: #F2F4F7;
+      --error: #F04455;
+      --error-text: #B42318;
+      --warning: #F2A51A;
+      --warning-text: #A15C00;
+      --success: #12A06A;
+      --data-blue: #4F7DF3;
+      --data-teal: #168E84;
+      --data-orange: #D97706;
+      --data-purple: #8B6CF6;
+      --data-rose: #D94F7D;
+      --data-green: #23875C;
+      --radius: 4px;
+      --module-radius: 6px;
+      --overlay-radius: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 22px;
+    }
+
+    button,
+    input,
+    select { font: inherit; letter-spacing: 0; }
+
+    button { color: inherit; }
+
+    .page {
+      width: min(1240px, calc(100% - 32px));
+      margin: 16px auto 32px;
+    }
+
+    .page-header,
+    .spec-section {
+      border: 1px solid var(--border);
+      border-radius: var(--module-radius);
+      background: var(--surface);
+    }
+
+    .page-header { padding: 16px 20px; }
+
+    .page-header h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 26px;
+      font-weight: 600;
+    }
+
+    .page-header p,
+    .section-head p,
+    .example-note,
+    .help,
+    .rule-list { margin: 0; color: var(--text-secondary); }
+
+    main { display: grid; gap: 16px; margin-top: 16px; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+
+    .section-body { padding: 16px; }
+
+    .example-stack { display: grid; gap: 16px; }
+
+    .example-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      align-items: start;
+      gap: 16px;
+    }
+
+    .example-label {
+      padding-top: 4px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .component-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .trigger-wrap { position: relative; }
+
+    .color-trigger {
+      min-width: 32px;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 3px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    .color-trigger:not(:disabled):hover { border-color: var(--control-hover); }
+
+    .color-trigger:focus-visible,
+    .color-trigger.is-open {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--focus);
+      outline: 0;
+    }
+
+    .color-trigger.has-text { padding-inline: 3px 8px; }
+
+    .color-trigger.size-small { min-width: 28px; min-height: 28px; padding: 3px; }
+    .color-trigger.size-large { min-width: 36px; min-height: 36px; padding: 4px; }
+
+    .color-trigger:disabled {
+      border-color: var(--border);
+      background: var(--disabled-bg);
+      color: var(--text-tertiary);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .color-trigger.is-error { border-color: var(--error); }
+    .color-trigger.is-error:focus-visible { box-shadow: 0 0 0 2px rgba(240, 68, 85, 0.12); }
+    .color-trigger.is-warning { border-color: var(--warning); }
+
+    .color-trigger.is-clear { position: relative; overflow: hidden; }
+
+    .swatch,
+    .preview-swatch,
+    .preset-swatch {
+      position: relative;
+      overflow: hidden;
+      flex: none;
+      border-radius: var(--radius);
+      background-color: #FFFFFF;
+      background-image: conic-gradient(var(--divider) 25%, transparent 25% 50%, var(--divider) 50% 75%, transparent 75% 100%);
+      background-size: 8px 8px;
+      box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.08);
+    }
+
+    .swatch { width: 24px; height: 24px; }
+    .size-small .swatch { width: 20px; height: 20px; }
+    .size-large .swatch { width: 26px; height: 26px; }
+    .preview-swatch { width: 24px; height: 24px; }
+
+    .swatch::after,
+    .preview-swatch::after,
+    .preset-swatch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--swatch, var(--primary));
+    }
+
+    .is-clear .swatch::after,
+    .is-clear.preview-swatch::after { display: none; }
+
+    .color-trigger.is-clear .swatch::before,
+    .preview-swatch.is-clear::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      width: 36px;
+      height: 2px;
+      top: 0;
+      right: -1px;
+      transform: rotate(-45deg);
+      transform-origin: right center;
+      background: var(--error);
+    }
+
+    .trigger-text { white-space: nowrap; color: var(--text); }
+
+    .status-text { display: inline-flex; align-items: center; gap: 4px; color: var(--error-text); font-size: 12px; line-height: 18px; }
+    .status-text svg { width: 14px; height: 14px; flex: none; stroke: var(--error); }
+    .status-text.warning { color: var(--warning-text); }
+    .status-text.warning svg { stroke: var(--warning); }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel-example {
+      display: grid;
+      grid-template-columns: 132px 258px;
+      gap: 20px;
+      align-items: start;
+      justify-content: start;
+      min-width: 0;
+    }
+
+    .example-copy h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 600;
+    }
+
+    .example-note { font-size: 12px; line-height: 18px; }
+
+    .picker-popup {
+      width: 258px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--overlay-radius);
+      background: var(--surface);
+      box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+    }
+
+    .picker-popup.is-floating {
+      position: absolute;
+      z-index: 60;
+      top: calc(100% + 6px);
+      left: 0;
+    }
+    .picker-popup.is-floating::before { content: ""; position: absolute; top: -6px; left: 18px; width: 10px; height: 10px; border-top: 1px solid var(--border); border-left: 1px solid var(--border); background: var(--surface); transform: rotate(45deg); }
+
+    .picker-popup[hidden] { display: none; }
+
+    .picker-content { width: 234px; }
+
+    .operation-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-auto-flow: column;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius);
+      background: var(--canvas);
+    }
+
+    .segmented button {
+      height: 24px;
+      min-width: 48px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.10);
+    }
+
+    .clear-button {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .clear-button::after {
+      content: "";
+      position: absolute;
+      width: 36px;
+      height: 2px;
+      top: 0;
+      right: -1px;
+      transform: rotate(-45deg);
+      transform-origin: right center;
+      background: var(--error);
+    }
+
+    .palette {
+      position: relative;
+      display: block;
+      height: 160px;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background-color: var(--palette-color, var(--primary));
+      background-image: linear-gradient(0deg, #000000, transparent), linear-gradient(90deg, #FFFFFF, transparent);
+      box-shadow: inset 0 0 1px rgba(16, 24, 40, 0.35);
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .palette:focus-visible { outline: 0; box-shadow: inset 0 0 1px rgba(16, 24, 40, 0.35), 0 0 0 2px var(--focus); }
+
+    .palette-handle {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 64%;
+      top: 30%;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.25);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .slider-container {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .slider-group { display: grid; gap: 8px; }
+
+    .slider {
+      position: relative;
+      height: 8px;
+      border-radius: 4px;
+      box-shadow: inset 0 0 1px rgba(16, 24, 40, 0.35);
+    }
+
+    .hue-slider { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+
+    .alpha-slider {
+      background-color: #FFFFFF;
+      background-image: linear-gradient(90deg, transparent, var(--primary)), conic-gradient(var(--divider) 25%, transparent 25% 50%, var(--divider) 50% 75%, transparent 75% 100%);
+      background-size: auto, 8px 8px;
+    }
+
+    .slider-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      top: 50%;
+      left: var(--position, 62%);
+      padding: 0;
+      border: 2px solid #FFFFFF;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.25);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
+
+    .slider-handle:focus-visible {
+      box-shadow: 0 0 0 2px var(--focus);
+      outline: 0;
+    }
+
+    .input-line {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 44px;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .color-input,
+    .alpha-input,
+    .channel-input {
+      height: 24px;
+      min-width: 0;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .format-select { position: relative; min-width: 0; height: 24px; }
+    .format-select-trigger {
+      width: 100%;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      padding: 0 2px 0 6px;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .format-select-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .format-select-arrow { width: 12px; height: 12px; display: inline-grid; flex: none; place-items: center; color: var(--text-secondary); transition: transform .16s ease; }
+    .format-select-arrow svg { width: 12px; height: 12px; display: block; }
+    .format-select.is-open .format-select-arrow { transform: rotate(180deg); }
+    .format-select-popup {
+      position: absolute;
+      z-index: 70;
+      inset-block-start: calc(100% + 4px);
+      inset-inline-end: 0;
+      min-width: 68px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--overlay-radius);
+      background: var(--surface);
+      box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+    }
+    .format-select-popup[hidden] { display: none; }
+    .format-select-option {
+      width: 100%;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      padding: 3px 8px;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .format-select-option:hover,
+    .format-select-option.is-active { background: var(--surface-soft); }
+    .format-select-option[aria-selected="true"] { background: var(--selection); color: var(--primary-hover); font-weight: 600; }
+    .format-select-option:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--focus); }
+    .color-input { width: 100%; padding: 0 7px; text-transform: uppercase; }
+    .alpha-input { width: 44px; padding: 0 4px; text-align: center; }
+
+    .channel-line {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .channel-input { width: 100%; padding: 0 5px; text-align: center; }
+
+    .format-select-trigger:hover,
+    .color-input:hover,
+    .alpha-input:hover,
+    .channel-input:hover { border-color: var(--control-hover); }
+
+    .format-select-trigger:focus-visible,
+    .color-input:focus-visible,
+    .alpha-input:focus-visible,
+    .channel-input:focus-visible {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--focus);
+      outline: 0;
+    }
+
+    .color-input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 2px rgba(240, 68, 85, 0.12); }
+    .color-input-error { display: block; margin-top: 4px; color: #B42318; font-size: 12px; line-height: 18px; }
+
+    .gradient-bar {
+      position: relative;
+      height: 8px;
+      margin: 0 6px 12px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--data-blue, #4F7DF3) 0%, var(--data-purple, #8B6CF6) 48%, var(--data-teal, #168E84) 100%);
+      box-shadow: inset 0 0 1px rgba(16, 24, 40, 0.35);
+      cursor: crosshair;
+    }
+
+    .gradient-stop {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      top: 50%;
+      left: var(--position);
+      padding: 0;
+      border: 2px solid #FFFFFF;
+      border-radius: 50%;
+      background: var(--stop-color);
+      box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.28);
+      transform: translate(-50%, -50%) scale(.8);
+      cursor: pointer;
+    }
+
+    .gradient-stop.is-active,
+    .gradient-stop:focus-visible {
+      box-shadow: 0 0 0 2px var(--focus);
+      transform: translate(-50%, -50%) scale(1);
+      outline: 0;
+    }
+
+    .divider { height: 1px; margin: 8px 0; background: var(--divider); }
+
+    .preset-group + .preset-group { margin-top: 6px; }
+
+    .preset-heading {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .chevron-icon { width: 14px; height: 14px; display: block; flex: none; transition: transform .12s ease; }
+    .preset-heading[aria-expanded="false"] .chevron-icon { transform: rotate(-90deg); }
+
+    .preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 0 4px;
+    }
+
+    .preset-button {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .preset-button::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+    }
+
+    .preset-button:hover::before,
+    .preset-button:focus-visible::before { border-color: var(--border); }
+
+    .preset-button[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 10px;
+      left: 9px;
+      top: 5px;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(45deg);
+    }
+
+    .preset-swatch { display: block; width: 24px; height: 24px; }
+
+    .preset-swatch.is-gradient::after {
+      background: linear-gradient(90deg, var(--from), var(--to));
+    }
+
+    .format-board {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+    }
+
+    .format-row {
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .format-row strong { font-size: 12px; font-weight: 600; }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .state-block {
+      padding-inline-end: 16px;
+      border-inline-end: 1px solid var(--divider);
+    }
+
+    .state-block:last-child { padding-inline-end: 0; border-inline-end: 0; }
+
+    .state-block h3 { margin: 0 0 8px; font-size: 14px; line-height: 22px; }
+
+    .rule-list { padding-left: 18px; font-size: 14px; }
+    .rule-list li + li { margin-top: 4px; }
+
+    .change-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .change-step {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+    }
+
+    .change-step strong { display: block; margin-bottom: 2px; font-size: 14px; }
+    .change-step span { color: var(--text-secondary); font-size: 12px; }
+    .flow-arrow { width: 18px; height: 22px; display: grid; place-items: center; color: var(--text-secondary); }
+    .flow-arrow svg { width: 14px; height: 14px; display: block; }
+
+    @media (max-width: 980px) {
+      .panel-grid,
+      .state-grid { grid-template-columns: 1fr; }
+      .state-block { padding: 0 0 16px; border-inline-end: 0; border-bottom: 1px solid var(--divider); }
+      .state-block:last-child { padding-bottom: 0; border-bottom: 0; }
+    }
+
+    @media (max-width: 720px) {
+      .page { width: 100%; margin: 0; }
+      .page-header,
+      .spec-section { border-inline: 0; border-radius: 0; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .section-body { padding: 14px 16px; }
+      .example-row { grid-template-columns: 1fr; gap: 6px; }
+      .example-label { padding-top: 0; }
+      .panel-example { grid-template-columns: 1fr; }
+      .change-flow { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); justify-self: center; }
+      .picker-popup.is-floating { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+      .picker-popup.is-floating::before { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <article class="page" data-paradigm-root data-component="color-picker" data-ant-component="ColorPicker" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="form-state-matrix" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-header">
+      <h1>ColorPicker 颜色选择器</h1>
+      <p>用于用户确需自定义颜色的场景；默认单色、HEX、Click，预设色优先于任意取色。</p>
+    </header>
+
+    <main>
+      <section class="spec-section" aria-labelledby="trigger-title">
+        <header class="section-head">
+          <h2 id="trigger-title">触发器与状态</h2>
+          <p>Web D：Small 28px · Medium 32px · Large 36px；Popup 不随尺寸放大</p>
+        </header>
+        <div class="section-body example-stack">
+          <div class="example-row">
+            <span class="example-label">基础与文字</span>
+            <div class="component-row">
+              <span class="trigger-wrap">
+                <button class="color-trigger" type="button" aria-label="选择颜色" aria-haspopup="dialog" aria-expanded="false" aria-controls="floating-picker" data-popup-trigger>
+                  <span class="swatch" style="--swatch:#376FE6" aria-hidden="true"></span>
+                </button>
+                <span class="picker-popup is-floating" id="floating-picker" role="dialog" aria-label="颜色选择面板" hidden data-floating-picker>
+                  <span class="picker-content">
+                    <span class="palette" role="slider" tabindex="0" aria-label="饱和度与亮度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" aria-valuetext="饱和度 64%，亮度 70%"><span class="palette-handle"></span></span>
+                    <span class="slider-container"><span class="preview-swatch" style="--swatch:#376FE6"></span><span class="slider-group"><span class="slider hue-slider"><button class="slider-handle" type="button" role="slider" aria-label="色相" aria-valuemin="0" aria-valuemax="360" aria-valuenow="222" aria-valuetext="色相 222°" style="--position:61.7%"></button></span><span class="slider alpha-slider"><button class="slider-handle" type="button" role="slider" aria-label="透明度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="透明度 100%" style="--position:100%"></button></span></span></span>
+                    <span class="input-line"><span class="format-select" data-ant-component="Select" data-format-select data-value="hex"><button class="format-select-trigger" type="button" role="combobox" aria-label="颜色格式" aria-haspopup="listbox" aria-expanded="false" aria-controls="floating-format-options" data-format-trigger><span class="format-select-label" data-format-label>HEX</span><span class="format-select-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M3 4.5 6 7.5l3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><span class="format-select-popup" id="floating-format-options" role="listbox" hidden data-format-popup><button class="format-select-option" type="button" role="option" aria-selected="true" data-format-value="hex">HEX</button><button class="format-select-option" type="button" role="option" aria-selected="false" data-format-value="rgb">RGB</button><button class="format-select-option" type="button" role="option" aria-selected="false" data-format-value="hsb">HSB</button></span></span><input class="color-input" data-ant-component="Input" aria-label="颜色值" value="376FE6"><input class="alpha-input" data-ant-component="Input" aria-label="透明度" value="100%"></span>
+                  </span>
+                </span>
+              </span>
+              <button class="color-trigger has-text" type="button" aria-label="颜色 #376FE6">
+                <span class="swatch" style="--swatch:#376FE6" aria-hidden="true"></span>
+                <span class="trigger-text">#376FE6</span>
+              </button>
+              <button class="color-trigger has-text is-clear" type="button" aria-label="当前未设置颜色">
+                <span class="swatch" aria-hidden="true"></span>
+                <span class="trigger-text">透明</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="example-row">
+            <span class="example-label">三档尺寸</span>
+            <div class="component-row">
+              <button class="color-trigger size-small" type="button" aria-label="小号颜色选择器"><span class="swatch" style="--swatch:#8B6CF6" aria-hidden="true"></span></button>
+              <button class="color-trigger" type="button" aria-label="中号颜色选择器"><span class="swatch" style="--swatch:#8B6CF6" aria-hidden="true"></span></button>
+              <button class="color-trigger size-large has-text" type="button" aria-label="大号颜色选择器 #8B6CF6"><span class="swatch" style="--swatch:#8B6CF6" aria-hidden="true"></span><span class="trigger-text">#8B6CF6</span></button>
+            </div>
+          </div>
+
+          <div class="example-row">
+            <span class="example-label">禁用与校验</span>
+            <div class="component-row">
+              <button class="color-trigger has-text" type="button" disabled><span class="swatch" style="--swatch:#9AA7B8" aria-hidden="true"></span><span class="trigger-text">#9AA7B8</span></button>
+              <span><button class="color-trigger has-text is-warning" type="button" aria-describedby="color-trigger-warning"><span class="swatch" style="--swatch:#F2A51A" aria-hidden="true"></span><span class="trigger-text">#F2A51A</span></button> <span class="status-text warning" id="color-trigger-warning"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 14 13.2H2L8 2.2Z"/><path d="M8 5.5v4M8 11.8h.01"/></svg>接近对比度下限，请复核</span></span>
+              <span><button class="color-trigger has-text is-error" type="button" aria-invalid="true" aria-describedby="color-trigger-error"><span class="swatch" style="--swatch:#F04455" aria-hidden="true"></span><span class="trigger-text">#F04455</span></button> <span class="status-text" id="color-trigger-error"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.7v4.1M8 11.4h.01"/></svg>请选择允许的标签色</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="single-title">
+        <header class="section-head">
+          <h2 id="single-title">单色面板</h2>
+          <p>内容宽 234px；二维色板 160px，Hue/Alpha 轨道 8px</p>
+        </header>
+        <div class="section-body panel-grid">
+          <div class="panel-example">
+            <div class="example-copy">
+              <h3>默认取色</h3>
+              <p class="example-note">拖动实时预览，松手或合法输入完成提交；无确认按钮。</p>
+            </div>
+            <div class="picker-popup" role="group" aria-label="单色取色面板" data-single-panel>
+              <div class="picker-content">
+                <div class="palette" role="slider" tabindex="0" aria-label="饱和度与亮度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" aria-valuetext="饱和度 64%，亮度 70%" data-palette><span class="palette-handle"></span></div>
+                <div class="slider-container">
+                  <span class="preview-swatch" style="--swatch:#376FE6" aria-label="当前颜色 #376FE6" data-preview></span>
+                  <div class="slider-group">
+                    <div class="slider hue-slider"><button class="slider-handle" type="button" role="slider" aria-label="色相" aria-valuemin="0" aria-valuemax="360" aria-valuenow="222" aria-valuetext="色相 222°" style="--position:61.7%"></button></div>
+                    <div class="slider alpha-slider"><button class="slider-handle" type="button" role="slider" aria-label="透明度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="透明度 100%" style="--position:100%"></button></div>
+                  </div>
+                </div>
+                <div class="input-line">
+                  <div class="format-select" data-ant-component="Select" data-format-select data-value="hex"><button class="format-select-trigger" type="button" role="combobox" aria-label="颜色格式" aria-haspopup="listbox" aria-expanded="false" aria-controls="single-format-options" data-format-trigger><span class="format-select-label" data-format-label>HEX</span><span class="format-select-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M3 4.5 6 7.5l3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="format-select-popup" id="single-format-options" role="listbox" hidden data-format-popup><button class="format-select-option" type="button" role="option" aria-selected="true" data-format-value="hex">HEX</button><button class="format-select-option" type="button" role="option" aria-selected="false" data-format-value="rgb">RGB</button><button class="format-select-option" type="button" role="option" aria-selected="false" data-format-value="hsb">HSB</button></div></div>
+                  <input class="color-input" data-ant-component="Input" aria-label="颜色值" aria-describedby="single-color-error" value="376FE6" maxlength="18" data-color-input>
+                  <input class="alpha-input" data-ant-component="Input" aria-label="透明度" value="100%" data-alpha-input>
+                </div>
+                <span class="color-input-error" id="single-color-error" role="alert" hidden data-color-error>请输入 6 位 HEX 色值</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-example">
+            <div class="example-copy">
+              <h3>格式与透明度</h3>
+              <p class="example-note">同一时刻只显示一种格式；禁用 Alpha 时整项移除。</p>
+            </div>
+            <div class="format-board" aria-label="颜色格式对照">
+              <div class="format-row"><strong>HEX</strong><input class="color-input" data-ant-component="Input" aria-label="HEX 值" value="#376FE6"></div>
+              <div class="format-row"><strong>RGB</strong><div class="channel-line"><input class="channel-input" data-ant-component="Input" aria-label="红色通道" value="55"><input class="channel-input" data-ant-component="Input" aria-label="绿色通道" value="111"><input class="channel-input" data-ant-component="Input" aria-label="蓝色通道" value="230"></div></div>
+              <div class="format-row"><strong>HSB</strong><div class="channel-line"><input class="channel-input" data-ant-component="Input" aria-label="色相" value="222"><input class="channel-input" data-ant-component="Input" aria-label="饱和度" value="76%"><input class="channel-input" data-ant-component="Input" aria-label="亮度" value="90%"></div></div>
+              <div class="format-row"><strong>无 Alpha</strong><div class="component-row"><span class="preview-swatch" style="--swatch:#376FE6" aria-hidden="true"></span><span class="help">仅保留 Hue 与格式输入</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="gradient-title">
+        <header class="section-head">
+          <h2 id="gradient-title">渐变与预设</h2>
+          <p>Gradient 只表达 90° 线性渐变；色标至少 2 个，可新增、选中、移动和删除</p>
+        </header>
+        <div class="section-body panel-grid">
+          <div class="panel-example">
+            <div class="example-copy">
+              <h3>可切换模式</h3>
+              <p class="example-note">多模式或允许清空时显示操作栏；清空不关闭面板。</p>
+            </div>
+            <div class="picker-popup" role="group" aria-label="渐变颜色面板" data-gradient-panel>
+              <div class="picker-content">
+                <div class="operation-bar">
+                  <div class="segmented" aria-label="颜色模式">
+                    <button type="button" aria-pressed="false" data-mode="single">单色</button>
+                    <button type="button" aria-pressed="true" data-mode="gradient">渐变</button>
+                  </div>
+                  <button class="clear-button" type="button" aria-label="清空颜色" data-clear></button>
+                </div>
+                <div class="gradient-bar" role="group" aria-label="渐变色标；点击轨道新增色标" data-gradient-bar>
+                  <button class="gradient-stop" type="button" aria-label="色标 0%，#376FE6" style="--position:0%;--stop-color:#376FE6" data-percent="0" data-color="#376FE6"></button>
+                  <button class="gradient-stop is-active" type="button" aria-label="色标 48%，#8B6CF6" style="--position:48%;--stop-color:#8B6CF6" data-percent="48" data-color="#8B6CF6"></button>
+                  <button class="gradient-stop" type="button" aria-label="色标 100%，#168E84" style="--position:100%;--stop-color:#168E84" data-percent="100" data-color="#168E84"></button>
+                </div>
+                <div class="palette" role="slider" tabindex="0" aria-label="当前色标的饱和度与亮度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56" aria-valuetext="饱和度 56%，亮度 96%" style="--palette-color:#8B6CF6"><span class="palette-handle" style="left:56%;top:4%"></span></div>
+                <div class="slider-container">
+                  <span class="preview-swatch" style="--swatch:#8B6CF6" aria-label="当前色标 #8B6CF6"></span>
+                  <div class="slider-group">
+                    <div class="slider hue-slider"><button class="slider-handle" type="button" role="slider" aria-label="色相" aria-valuemin="0" aria-valuemax="360" aria-valuenow="263" aria-valuetext="色相 263°" style="--position:73%"></button></div>
+                    <div class="slider alpha-slider"><button class="slider-handle" type="button" role="slider" aria-label="透明度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="透明度 100%" style="--position:100%"></button></div>
+                  </div>
+                </div>
+                <div class="input-line"><div class="format-select" data-ant-component="Select" data-format-select data-value="hex"><button class="format-select-trigger" type="button" role="combobox" aria-label="颜色格式" aria-haspopup="listbox" aria-expanded="false" aria-controls="gradient-format-options" data-format-trigger><span class="format-select-label" data-format-label>HEX</span><span class="format-select-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M3 4.5 6 7.5l3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="format-select-popup" id="gradient-format-options" role="listbox" hidden data-format-popup><button class="format-select-option" type="button" role="option" aria-selected="true" data-format-value="hex">HEX</button><button class="format-select-option" type="button" role="option" aria-selected="false" data-format-value="rgb">RGB</button><button class="format-select-option" type="button" role="option" aria-selected="false" data-format-value="hsb">HSB</button></div></div><input class="color-input" data-ant-component="Input" aria-label="当前色标颜色" value="8B6CF6"><input class="alpha-input" data-ant-component="Input" aria-label="透明度" value="100%"></div>
+                <div class="divider"></div>
+                <div class="preset-group">
+                  <button class="preset-heading" type="button" aria-expanded="true" aria-controls="chart-preset-list" data-preset-toggle><svg class="chevron-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>品牌与图表色</button>
+                  <div class="preset-list" id="chart-preset-list">
+                    <button class="preset-button" type="button" aria-label="蓝色 #376FE6" aria-pressed="false" data-preset="#376FE6"><span class="preset-swatch" style="--swatch:#376FE6"></span></button>
+                    <button class="preset-button" type="button" aria-label="紫色 #8B6CF6" aria-pressed="true" data-preset="#8B6CF6"><span class="preset-swatch" style="--swatch:#8B6CF6"></span></button>
+                    <button class="preset-button" type="button" aria-label="青色 #168E84" aria-pressed="false" data-preset="#168E84"><span class="preset-swatch" style="--swatch:#168E84"></span></button>
+                    <button class="preset-button" type="button" aria-label="绿色 #23875C" aria-pressed="false" data-preset="#23875C"><span class="preset-swatch" style="--swatch:#23875C"></span></button>
+                    <button class="preset-button" type="button" aria-label="橙色 #D97706" aria-pressed="false" data-preset="#D97706"><span class="preset-swatch" style="--swatch:#D97706"></span></button>
+                    <button class="preset-button" type="button" aria-label="粉色 #D94F7D" aria-pressed="false" data-preset="#D94F7D"><span class="preset-swatch" style="--swatch:#D94F7D"></span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-example">
+            <div class="example-copy">
+              <h3>预设优先</h3>
+              <p class="example-note">固定业务色先给预设，再按需开放完整 Picker。</p>
+            </div>
+            <div class="format-board">
+              <div class="preset-group">
+                <button class="preset-heading" type="button" aria-expanded="true" aria-controls="semantic-preset-list" data-preset-toggle><svg class="chevron-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>状态色</button>
+                <div class="preset-list" id="semantic-preset-list">
+                  <button class="preset-button" type="button" aria-label="成功 #23875C" aria-pressed="false"><span class="preset-swatch" style="--swatch:#23875C"></span></button>
+                  <button class="preset-button" type="button" aria-label="警告 #D97706" aria-pressed="false"><span class="preset-swatch" style="--swatch:#D97706"></span></button>
+                  <button class="preset-button" type="button" aria-label="错误 #F04455" aria-pressed="false"><span class="preset-swatch" style="--swatch:#F04455"></span></button>
+                  <button class="preset-button" type="button" aria-label="信息 #376FE6" aria-pressed="true"><span class="preset-swatch" style="--swatch:#376FE6"></span></button>
+                </div>
+              </div>
+              <div class="preset-group">
+                <button class="preset-heading" type="button" aria-expanded="true" aria-controls="gradient-preset-list" data-preset-toggle><svg class="chevron-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>渐变色</button>
+                <div class="preset-list" id="gradient-preset-list">
+                  <button class="preset-button" type="button" aria-label="蓝紫渐变" aria-pressed="false"><span class="preset-swatch is-gradient" style="--from:#376FE6;--to:#8B6CF6"></span></button>
+                  <button class="preset-button" type="button" aria-label="青绿渐变" aria-pressed="false"><span class="preset-swatch is-gradient" style="--from:#168E84;--to:#23875C"></span></button>
+                  <button class="preset-button" type="button" aria-label="橙粉渐变" aria-pressed="false"><span class="preset-swatch is-gradient" style="--from:#D97706;--to:#D94F7D"></span></button>
+                </div>
+              </div>
+              <p class="help">每个预设都需可读名称；选中用对勾，不只依赖色差。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="boundary-title">
+        <header class="section-head">
+          <h2 id="boundary-title">提交、关闭与使用边界</h2>
+          <p>默认 Click；Hover 仅用于低风险预览，不能成为唯一入口</p>
+        </header>
+        <div class="section-body state-grid">
+          <div class="state-block">
+            <h3>两阶段变更</h3>
+            <div class="change-flow">
+              <div class="change-step"><strong>实时预览</strong><span>onChange · 拖动过程中更新面板</span></div>
+              <span class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div class="change-step"><strong>完成提交</strong><span>onChangeComplete · 松手或合法输入</span></div>
+            </div>
+          </div>
+          <div class="state-block">
+            <h3>关闭路径</h3>
+            <ul class="rule-list">
+              <li>再次点击 Trigger、点击外部或按 Escape 关闭。</li>
+              <li>Escape 后焦点返回 Trigger；disabled 强制关闭。</li>
+              <li>默认保留 Popup DOM 与未提交的编辑状态。</li>
+            </ul>
+          </div>
+          <div class="state-block">
+            <h3>避免误用</h3>
+            <ul class="rule-list">
+              <li>系统主色、状态语义色由 Design System 固定。</li>
+              <li>渐变必须保存 stop 数组，不能只保存 CSS 字符串。</li>
+              <li>透明、未设置和白色必须是三个不同数据状态。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </article>
+
+  <script>
+    (() => {
+      const trigger = document.querySelector('[data-popup-trigger]');
+      const floating = document.querySelector('[data-floating-picker]');
+
+      const closeFloating = (restoreFocus = false) => {
+        if (!trigger || !floating || floating.hidden) return;
+        floating.hidden = true;
+        trigger.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) trigger.focus();
+      };
+
+      trigger?.addEventListener('click', () => {
+        const willOpen = floating.hidden;
+        if (willOpen) {
+          floating.hidden = false;
+          trigger.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+        } else {
+          closeFloating();
+        }
+      });
+
+      document.addEventListener('pointerdown', (event) => {
+        if (!floating?.hidden && !floating.contains(event.target) && !trigger?.contains(event.target)) closeFloating();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeFloating(true);
+      });
+
+      const formatSelects = Array.from(document.querySelectorAll('[data-format-select]'));
+      const formatOptions = (root) => Array.from(root.querySelectorAll('[data-format-value]'));
+      const closeFormatSelect = (root, restoreFocus = false) => {
+        root.classList.remove('is-open');
+        root.querySelector('[data-format-popup]').hidden = true;
+        root.querySelector('[data-format-trigger]').setAttribute('aria-expanded', 'false');
+        formatOptions(root).forEach((option) => option.classList.remove('is-active'));
+        if (restoreFocus) root.querySelector('[data-format-trigger]').focus();
+      };
+      const openFormatSelect = (root, focusOption = false) => {
+        formatSelects.forEach((item) => { if (item !== root) closeFormatSelect(item); });
+        root.classList.add('is-open');
+        root.querySelector('[data-format-popup]').hidden = false;
+        root.querySelector('[data-format-trigger]').setAttribute('aria-expanded', 'true');
+        if (focusOption) {
+          const option = formatOptions(root).find((item) => item.getAttribute('aria-selected') === 'true') || formatOptions(root)[0];
+          option?.focus();
+        }
+      };
+      const chooseFormat = (root, option) => {
+        root.dataset.value = option.dataset.formatValue;
+        root.querySelector('[data-format-label]').textContent = option.textContent.trim();
+        formatOptions(root).forEach((item) => item.setAttribute('aria-selected', String(item === option)));
+        root.dispatchEvent(new CustomEvent('format-change', { detail: { value: option.dataset.formatValue } }));
+      };
+      const moveFormatOption = (root, current, key) => {
+        const options = formatOptions(root);
+        const index = Math.max(0, options.indexOf(current));
+        const next = key === 'Home'
+          ? options[0]
+          : key === 'End'
+            ? options.at(-1)
+            : options[(index + (key === 'ArrowUp' ? -1 : 1) + options.length) % options.length];
+        options.forEach((option) => option.classList.toggle('is-active', option === next));
+        next?.focus();
+      };
+      formatSelects.forEach((root) => {
+        const trigger = root.querySelector('[data-format-trigger]');
+        trigger.addEventListener('click', () => root.classList.contains('is-open') ? closeFormatSelect(root) : openFormatSelect(root));
+        trigger.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (root.classList.contains('is-open')) {
+              const current = formatOptions(root).find((item) => item.getAttribute('aria-selected') === 'true') || formatOptions(root)[0];
+              moveFormatOption(root, current, 'ArrowDown');
+            } else {
+              openFormatSelect(root, true);
+            }
+          }
+          if (['Enter', ' '].includes(event.key)) {
+            event.preventDefault();
+            if (!root.classList.contains('is-open')) openFormatSelect(root, true);
+          }
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            closeFormatSelect(root, true);
+          }
+        });
+        formatOptions(root).forEach((option) => {
+          option.addEventListener('click', () => {
+            chooseFormat(root, option);
+            closeFormatSelect(root, true);
+          });
+          option.addEventListener('keydown', (event) => {
+            if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+              event.preventDefault();
+              moveFormatOption(root, option, event.key);
+            }
+            if (['Enter', ' '].includes(event.key)) {
+              event.preventDefault();
+              chooseFormat(root, option);
+              closeFormatSelect(root, true);
+            }
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              closeFormatSelect(root, true);
+            }
+          });
+        });
+      });
+      document.addEventListener('pointerdown', (event) => {
+        formatSelects.forEach((root) => { if (!root.contains(event.target)) closeFormatSelect(root); });
+      });
+
+      const panel = document.querySelector('[data-single-panel]');
+      const select = panel?.querySelector('[data-format-select]');
+      const input = panel?.querySelector('[data-color-input]');
+      const preview = panel?.querySelector('[data-preview]');
+      const inputError = panel?.querySelector('[data-color-error]');
+      let currentHex = '#376FE6';
+
+      const hexToRgb = (hex) => {
+        const value = hex.replace('#', '');
+        return [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16));
+      };
+
+      const rgbToHex = (rgb) => `#${rgb.map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
+
+      const hsbToRgb = ([h, s, b]) => {
+        const hue = ((h % 360) + 360) % 360;
+        const saturation = s / 100;
+        const brightness = b / 100;
+        const chroma = brightness * saturation;
+        const offset = hue / 60;
+        const x = chroma * (1 - Math.abs((offset % 2) - 1));
+        const [r, g, blue] = offset < 1 ? [chroma, x, 0]
+          : offset < 2 ? [x, chroma, 0]
+            : offset < 3 ? [0, chroma, x]
+              : offset < 4 ? [0, x, chroma]
+                : offset < 5 ? [x, 0, chroma]
+                  : [chroma, 0, x];
+        const match = brightness - chroma;
+        return [r, g, blue].map((channel) => (channel + match) * 255);
+      };
+
+      const rgbToHsb = ([r, g, b]) => {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b); const min = Math.min(r, g, b); const delta = max - min;
+        let h = 0;
+        if (delta) {
+          if (max === r) h = 60 * (((g - b) / delta) % 6);
+          else if (max === g) h = 60 * ((b - r) / delta + 2);
+          else h = 60 * ((r - g) / delta + 4);
+        }
+        if (h < 0) h += 360;
+        return [Math.round(h), Math.round((max ? delta / max : 0) * 100), Math.round(max * 100)];
+      };
+
+      const renderFormat = () => {
+        if (!select || !input) return;
+        const rgb = hexToRgb(currentHex);
+        const hsb = rgbToHsb(rgb);
+        if (select.dataset.value === 'rgb') {
+          const rgbPrefix = ['r', 'gb('].join('');
+          input.value = [rgbPrefix, rgb.join(', '), ')'].join('');
+        }
+        else if (select.dataset.value === 'hsb') input.value = `hsb(${hsb[0]}, ${hsb[1]}%, ${hsb[2]}%)`;
+        else input.value = currentHex.slice(1).toUpperCase();
+      };
+
+      select?.addEventListener('format-change', renderFormat);
+
+      input?.addEventListener('change', () => {
+        const format = select?.dataset.value || 'hex';
+        const raw = input.value.trim();
+        let nextHex = '';
+        if (format === 'rgb') {
+          const match = raw.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i);
+          const channels = match?.slice(1).map(Number);
+          if (channels?.every((channel) => channel >= 0 && channel <= 255)) nextHex = rgbToHex(channels);
+        } else if (format === 'hsb') {
+          const match = raw.match(/^hsb\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/i);
+          const channels = match?.slice(1).map(Number);
+          if (channels && channels[0] <= 360 && channels[1] <= 100 && channels[2] <= 100) nextHex = rgbToHex(hsbToRgb(channels));
+        } else {
+          const match = raw.match(/^#?([0-9a-f]{6})$/i);
+          if (match) nextHex = `#${match[1]}`;
+        }
+        if (!nextHex) {
+          input.setAttribute('aria-invalid', 'true');
+          if (inputError) inputError.textContent = format === 'rgb' ? '请输入 RGB 三通道，范围 0–255' : format === 'hsb' ? '请输入 HSB 三通道，范围 360/100/100' : '请输入 6 位 HEX 色值';
+          inputError?.removeAttribute('hidden');
+          return;
+        }
+        currentHex = nextHex.toLowerCase();
+        input.setAttribute('aria-invalid', 'false');
+        inputError?.setAttribute('hidden', '');
+        preview?.style.setProperty('--swatch', currentHex);
+        renderFormat();
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const color = button.dataset.preset;
+          document.querySelectorAll('[data-preset]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+          currentHex = color;
+          preview?.style.setProperty('--swatch', color);
+          renderFormat();
+        });
+      });
+
+      document.querySelectorAll('[data-preset-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const list = document.getElementById(button.getAttribute('aria-controls'));
+          const expanded = button.getAttribute('aria-expanded') === 'true';
+          button.setAttribute('aria-expanded', String(!expanded));
+          if (list) list.hidden = expanded;
+        });
+      });
+
+      document.querySelectorAll('.palette[role="slider"]').forEach((palette) => {
+        palette.addEventListener('keydown', (event) => {
+          if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+          event.preventDefault();
+          const handle = palette.querySelector('.palette-handle');
+          const left = Number.parseFloat(handle?.style.left || palette.getAttribute('aria-valuenow') || '64');
+          const brightnessText = palette.getAttribute('aria-valuetext')?.match(/亮度\s*(\d+)/)?.[1];
+          const top = Number.parseFloat(handle?.style.top || String(100 - Number(brightnessText || 70)));
+          const nextLeft = Math.max(0, Math.min(100, left + (event.key === 'ArrowRight' ? 2 : event.key === 'ArrowLeft' ? -2 : 0)));
+          const nextTop = Math.max(0, Math.min(100, top + (event.key === 'ArrowDown' ? 2 : event.key === 'ArrowUp' ? -2 : 0)));
+          if (handle) { handle.style.left = `${nextLeft}%`; handle.style.top = `${nextTop}%`; }
+          palette.setAttribute('aria-valuenow', String(Math.round(nextLeft)));
+          palette.setAttribute('aria-valuetext', `饱和度 ${Math.round(nextLeft)}%，亮度 ${Math.round(100 - nextTop)}%`);
+        });
+      });
+
+      document.querySelectorAll('.slider-handle[role="slider"]').forEach((handle) => {
+        handle.addEventListener('keydown', (event) => {
+          if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const min = Number(handle.getAttribute('aria-valuemin') || '0');
+          const max = Number(handle.getAttribute('aria-valuemax') || '100');
+          const before = Number(handle.getAttribute('aria-valuenow') || '0');
+          const step = max === 360 ? 2 : 1;
+          const delta = ['ArrowRight', 'ArrowUp'].includes(event.key) ? step : -step;
+          const next = event.key === 'Home' ? min : event.key === 'End' ? max : Math.max(min, Math.min(max, before + delta));
+          handle.setAttribute('aria-valuenow', String(next));
+          handle.setAttribute('aria-valuetext', max === 360 ? `色相 ${next}°` : `透明度 ${next}%`);
+          handle.style.setProperty('--position', `${((next - min) / (max - min)) * 100}%`);
+        });
+      });
+
+      const gradientPanel = document.querySelector('[data-gradient-panel]');
+      const gradientBar = gradientPanel?.querySelector('[data-gradient-bar]');
+
+      const activateStop = (stop) => {
+        gradientBar?.querySelectorAll('.gradient-stop').forEach((item) => item.classList.toggle('is-active', item === stop));
+      };
+
+      gradientBar?.addEventListener('click', (event) => {
+        const stop = event.target.closest('.gradient-stop');
+        if (stop) {
+          activateStop(stop);
+          return;
+        }
+        const rect = gradientBar.getBoundingClientRect();
+        const percent = Math.round(Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)));
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'gradient-stop is-active';
+        next.dataset.percent = String(percent);
+        next.dataset.color = '#8B6CF6';
+        next.style.setProperty('--position', `${percent}%`);
+        next.style.setProperty('--stop-color', '#8B6CF6');
+        next.setAttribute('aria-label', `色标 ${percent}%，#8B6CF6`);
+        gradientBar.append(next);
+        activateStop(next);
+      });
+
+      gradientBar?.addEventListener('keydown', (event) => {
+        const stop = event.target.closest('.gradient-stop');
+        if (!stop) return;
+        if (['ArrowRight', 'ArrowLeft'].includes(event.key)) {
+          event.preventDefault();
+          const before = Number(stop.dataset.percent || '0');
+          const next = Math.max(0, Math.min(100, before + (event.key === 'ArrowRight' ? 1 : -1)));
+          stop.dataset.percent = String(next);
+          stop.style.setProperty('--position', `${next}%`);
+          stop.setAttribute('aria-label', `色标 ${next}%，${stop.dataset.color || '#8B6CF6'}`);
+          return;
+        }
+        if (!['Delete', 'Backspace'].includes(event.key)) return;
+        const stops = gradientBar.querySelectorAll('.gradient-stop');
+        if (stops.length <= 2) return;
+        event.preventDefault();
+        const fallback = stop.previousElementSibling || stop.nextElementSibling;
+        stop.remove();
+        if (fallback) {
+          activateStop(fallback);
+          fallback.focus();
+        }
+      });
+
+      gradientPanel?.querySelectorAll('[data-mode]').forEach((button) => {
+        button.addEventListener('click', () => {
+          gradientPanel.querySelectorAll('[data-mode]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+          gradientBar.hidden = button.dataset.mode === 'single';
+        });
+      });
+
+      gradientPanel?.querySelector('[data-clear]')?.addEventListener('click', () => {
+        const currentPreview = gradientPanel.querySelector('.preview-swatch');
+        currentPreview?.classList.add('is-clear');
+        currentPreview?.setAttribute('aria-label', '当前未设置颜色');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.color-system",
+  "name": "Color System 色彩角色",
+  "platform": "web",
+  "category": "foundation",
+  "classification": "system-foundation",
+  "preview": "./color-system.html",
+  "presentation_archetype": "foundation-board",
+  "artifact_role": "foundation-specimen",
+  "validation_profile": "foundation-reference",
+  "applicable_states": [
+    "interaction-scale",
+    "neutral-scale",
+    "surface-roles",
+    "text-roles",
+    "boundary-roles",
+    "default",
+    "hover",
+    "pressed",
+    "selected",
+    "focus",
+    "read-only",
+    "warning",
+    "error",
+    "disabled",
+    "info",
+    "success",
+    "danger",
+    "processing",
+    "neutral",
+    "categorical",
+    "sequential",
+    "diverging",
+    "non-color-encoding"
+  ],
+  "purpose": "为 Web D 提供唯一的表面、文字、边界、交互、语义与数据编码色彩入口。组件只读取角色路径，不在本文件保存第二套 Hex 或 Ant 官方完整色卡。",
+  "authority": {
+    "master": "../../design-system-contract.json#/shared",
+    "platform": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+    "theme_count": 1,
+    "theme_mode": "custom light",
+    "ant_design_boundary": "Ant Design Web 只提供组件和 Design Token 语义；具体色值全部由唯一自定义合同解析。",
+    "forbidden_sources": [
+      "Ant 官方完整色卡",
+      "组件内部临时 Hex",
+      "页面级第二主题",
+      "用户可随机切换的主题算法"
+    ]
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "shared": "../../design-system-contract.json#/shared",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+    "profile": "web-d",
+    "family": "foundations",
+    "rule": "先读取 shared 的所有色彩角色，再读取 platforms.web 的组件映射；组件不得从本文件反向创建另一套视觉值。"
+  },
+  "source_roles": {
+    "interaction_scale": "../../design-system-contract.json#/shared/interaction_scale",
+    "interaction_roles": "../../design-system-contract.json#/shared/interaction_roles",
+    "neutral_scale": "../../design-system-contract.json#/shared/neutral_scale",
+    "surfaces_text_boundaries": "../../design-system-contract.json#/shared/surfaces",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "semantic_core": "../../design-system-contract.json#/shared/semantic_colors",
+    "semantic_text": "../../design-system-contract.json#/shared/semantic_text_colors",
+    "semantic_surfaces": "../../design-system-contract.json#/shared/semantic_surfaces",
+    "status_display": "../../design-system-contract.json#/shared/status_display",
+    "contrast": "../../design-system-contract.json#/shared/contrast_contract",
+    "data_palette": "../../design-system-contract.json#/shared/data_palette"
+  },
+  "coverage_contract": {
+    "interaction_tones": 10,
+    "neutral_tones": 13,
+    "surface_roles": [
+      "canvas",
+      "canvas_quiet",
+      "module",
+      "module_subtle",
+      "sunken",
+      "selected",
+      "disabled",
+      "scrim"
+    ],
+    "text_roles": [
+      "text_strong",
+      "text",
+      "secondary_text",
+      "supporting_text",
+      "placeholder_text",
+      "disabled_text",
+      "inverse",
+      "link"
+    ],
+    "boundary_roles": [
+      "border",
+      "divider",
+      "control_border",
+      "control_border_hover",
+      "control_border_focus"
+    ],
+    "semantic_roles": [
+      "info",
+      "success",
+      "warning",
+      "danger",
+      "processing",
+      "neutral"
+    ],
+    "data_encoding": {
+      "categorical_series": 10,
+      "sequential_families": 2,
+      "diverging_families": 1,
+      "non_color_encodings": [
+        "shape",
+        "line style",
+        "legend",
+        "exact value",
+        "text summary",
+        "table or list fallback"
+      ]
+    },
+    "completeness_rule": "以产品界面所需角色、状态和数据编码完整度为准，不复制其他设计体系的色族数量、色阶命名或排列。"
+  },
+  "role_usage": {
+    "large_surfaces": {
+      "canvas": "页面内容区域",
+      "module": "内容模块、表格、卡片和浮层",
+      "rule": "大面积只使用浅灰画布与纯白模块；深色不得铺满内容区。"
+    },
+    "text": {
+      "strong": "页面标题、模块标题、关键指标",
+      "body": "正文、表格内容、控件文字",
+      "secondary": "非关键说明",
+      "supporting": "12px 帮助、时间和元数据",
+      "placeholder": "占位提示",
+      "disabled": "禁用内容；重要原因仍以正常可读文字邻近说明",
+      "rule": "不通过 opacity 继续削弱可读性。"
+    },
+    "boundaries": {
+      "module": "白色模块与浅灰画布的边界",
+      "divider": "行、区块和层级分隔",
+      "control_default": "白色控件在白色模块内的轻量轮廓",
+      "control_hover": "强于默认的悬停边界",
+      "control_focus": "主色边界与 2px 焦点环",
+      "rule": "Default 保持轻量，Hover 必须增强，Focus 必须清晰可见。"
+    },
+    "interaction": {
+      "default": "主要操作与当前选择",
+      "hover": "指针悬停",
+      "pressed": "按下与持续激活",
+      "link": "文字操作",
+      "selection": "浅色选中表面与主色文字",
+      "focus": "键盘焦点",
+      "rule": "主交互色不承担成功、警告或危险语义；同一操作区最多一个主要操作。"
+    }
+  },
+  "semantic_contract": {
+    "info": {
+      "meaning": "中性信息与说明",
+      "icon": "info-circle",
+      "master_paths": [
+        "shared.semantic_colors.info",
+        "shared.semantic_text_colors.info",
+        "shared.semantic_surfaces.info"
+      ]
+    },
+    "success": {
+      "meaning": "完成与成功结果",
+      "icon": "check-circle",
+      "master_paths": [
+        "shared.semantic_colors.success",
+        "shared.semantic_text_colors.success",
+        "shared.semantic_surfaces.success"
+      ]
+    },
+    "warning": {
+      "meaning": "可继续但需要关注",
+      "icon": "warning",
+      "master_paths": [
+        "shared.semantic_colors.warning",
+        "shared.semantic_text_colors.warning",
+        "shared.semantic_surfaces.warning"
+      ]
+    },
+    "danger": {
+      "meaning": "失败、异常与不可逆操作",
+      "icon": "close-circle",
+      "master_paths": [
+        "shared.semantic_colors.danger",
+        "shared.semantic_text_colors.danger",
+        "shared.semantic_surfaces.danger"
+      ]
+    },
+    "processing": {
+      "meaning": "进行中的过程状态",
+      "icon": "loading",
+      "text_rule": "正文使用中性色，图标或小色点使用 processing core。"
+    },
+    "neutral": {
+      "meaning": "归档、停用或无方向状态",
+      "icon": "minus-circle"
+    },
+    "status_pattern": "列表和表格默认使用中性状态文字 + 语义色点 + 明确状态词。",
+    "colored_text_when": [
+      "文本本身是可操作链接",
+      "警告或错误需要直接强调且与背景组合通过 4.5:1"
+    ],
+    "forbidden": [
+      "Warning 与 Danger 使用同一色相",
+      "整行状态文字使用高饱和色",
+      "只靠颜色表达状态",
+      "主色代替所有语义色"
+    ]
+  },
+  "data_palette_contract": {
+    "source": "../../design-system-contract.json#/shared/data_palette",
+    "categorical": {
+      "assignment": "同一产品按固定顺序分配类别，同一类别跨页面保持稳定。",
+      "chart_limit": 8,
+      "donut_limit": 5,
+      "large_dark_background": "forbidden",
+      "required_companions": [
+        "legend",
+        "category name",
+        "shape or line style",
+        "exact value",
+        "text summary"
+      ]
+    },
+    "sequential": {
+      "use_when": "强度、数量、比例等单方向连续量",
+      "required": "可见刻度或数值；不得用分类色卡替代。"
+    },
+    "diverging": {
+      "use_when": "相对基准的负向—零点—正向差异",
+      "required": "明确零点和方向含义。"
+    },
+    "fallback": "提供数据表或列表替代，Hover、Focus 或 Tap 可获得精确值。"
+  },
+  "ant_design_mapping": {
+    "ConfigProvider": {
+      "colorPrimary": "shared.interaction_roles.action_default",
+      "colorPrimaryHover": "shared.interaction_roles.action_hover",
+      "colorPrimaryActive": "shared.interaction_roles.action_pressed",
+      "colorInfo": "shared.semantic_colors.info",
+      "colorSuccess": "shared.semantic_colors.success",
+      "colorWarning": "shared.semantic_colors.warning",
+      "colorError": "shared.semantic_colors.danger",
+      "colorBgLayout": "shared.surfaces.canvas",
+      "colorBgContainer": "shared.surfaces.module",
+      "colorText": "shared.surfaces.text",
+      "colorTextSecondary": "shared.surfaces.secondary_text",
+      "colorBorder": "shared.surfaces.border",
+      "colorSplit": "shared.surfaces.divider"
+    },
+    "component_override": "只有目标组件专属合同明确要求时才使用 theme.components，并继续引用唯一角色路径。",
+    "ColorPicker_boundary": "ColorPicker 只编辑业务内容色，不得修改系统主色、语义色、导航色或可访问性关键颜色。"
+  },
+  "contrast_contract": {
+    "source": "../../design-system-contract.json#/shared/contrast_contract",
+    "normal_text": "至少 4.5:1",
+    "large_text": "至少 3:1",
+    "meaningful_graphics": "至少 3:1",
+    "focus_indicator": "至少 3:1",
+    "default_control_boundary": "允许轻量轮廓，但 Hover 与 Focus 必须逐级增强。",
+    "error_field": "错误边界 + 12px 就近说明 + aria-invalid + aria-describedby；不得只显示红框。"
+  },
+  "preview_contract": {
+    "static_dom": true,
+    "javascript_required": false,
+    "shows": [
+      "21 个表面、文字与边界角色（8 表面、8 文字、5 边界）",
+      "10 阶主交互色阶",
+      "5 个主交互状态",
+      "13 阶中性色阶",
+      "6 个语义角色与 4 个列表状态",
+      "10 个分类色和 3 组连续/发散色阶",
+      "7 个控件状态（Default、Hover、Focus、ReadOnly、Warning、Error、Disabled）",
+      "4 条使用约束"
+    ],
+    "dark_color_rule": "深色仅以小面积 swatch、线条、图标或文字出现。"
+  },
+  "generation_rules": [
+    "生成任何 Web 页面前读取唯一 Design System；只有出现色彩决策或图表时再读取本文件。",
+    "组件 CSS 变量只映射母合同角色，不允许在同名 JSON 保存另一套 Hex。",
+    "页面内容区使用浅灰画布，内容模块使用纯白背景，Web 框架不铺大面积渐变；组件局部渐变必须引用母合同允许区域并由组件合同说明。",
+    "主要交互、语义状态和数据编码使用独立职责，禁止互相替代。",
+    "深色只用于小面积图形、线条或必要文字，不作为导航、内容区或图表大面积背景。",
+    "状态、图表和错误反馈必须提供非颜色编码与文字说明。"
+  ],
+  "known_pitfalls": [
+    "把 Ant 官方色卡与自定义体系同时交给 AI 选择。",
+    "把深色阶大面积铺在规范页或业务页面，造成沉重和脏乱。",
+    "Default 与 Hover 使用相同值，导致交互无反馈。",
+    "组件 JSON 重复保存 Hex，导致母合同修改后产生第二套 Token。",
+    "所有图表只使用主色相邻颜色。",
+    "警告和异常使用同一种橙红色，或整行状态文字着色。",
+    "默认输入边界过深、Hover 与 Focus 无层级。",
+    "通过 opacity 或 11px 字号弱化辅助信息。"
+  ],
+  "acceptance": [
+    "HTML 静态直观展示完整色彩角色，不依赖空挂载节点或动态 DOM。",
+    "Web foundation-reference 在 1280×720 无根横向溢出、重叠或裁切。",
+    "正文和控件 14px，所有可见辅助文字与 Hex 标签至少 12px。",
+    "Default、Hover、Pressed、Selected、Focus 可区分，Warning 与 Danger 可区分。",
+    "分类色同时展示 stroke、浅 fill 与形状；顺序和发散色阶包含用途说明。",
+    "JSON 无重复 Hex、旧 Token、第二主题或 Ant 官方完整色卡。"
+  ]
+}

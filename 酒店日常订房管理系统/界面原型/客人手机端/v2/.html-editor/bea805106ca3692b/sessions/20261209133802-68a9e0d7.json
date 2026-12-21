@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209133802-68a9e0d7",
+  "prototypeKey": "bea805106ca3692b",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/stay-guide.html",
+  "sourceHash": "c1ee0ab795367427d3d96b6bc822232cf08404e6a0e87f30239d20ac86178d35",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:stay-guide",
+      "title": "入住指南",
+      "scope": "page:stay-guide",
+      "selector": "[data-proto-scope^=\"page:stay-guide\"]",
+      "key": "stay-guide",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:dialog-layer",
+      "title": "dialog layer",
+      "kind": "modal",
+      "pageId": "page:stay-guide",
+      "rootSelector": "#dialog-layer",
+      "activeSelector": "#dialog-layer.active,#dialog-layer.is-open,#dialog-layer[aria-hidden=\"false\"]",
+      "openSelector": "[data-proto-route=\"dialog:front-desk\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {},
+  "status": "active",
+  "createdAt": "2026-12-09T13:38:02.232Z",
+  "updatedAt": "2026-12-09T13:38:02.240Z",
+  "server": {
+    "pid": 28705,
+    "url": "http://127.0.0.1:56525/"
+  }
+}

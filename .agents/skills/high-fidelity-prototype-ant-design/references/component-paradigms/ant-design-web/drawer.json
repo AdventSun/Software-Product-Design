@@ -1,0 +1,329 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.drawer",
+  "name": "Drawer 抽屉",
+  "platform": "web",
+  "library": "Ant Design 6.6.1",
+  "family": "feedback-overlays",
+  "purpose": "在不离开当前页面的情况下完成预览、编辑或临时子任务。",
+  "presentation_archetype": "overlay-specimen-runtime",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "standard",
+    "wide",
+    "form",
+    "long-content",
+    "loading",
+    "nested",
+    "resizable",
+    "mask-close",
+    "escape",
+    "unsaved-protection",
+    "focus-trap",
+    "focus-return",
+    "body-scroll",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "when_to_use": [
+    "从列表快速查看对象详情",
+    "在当前任务中创建或编辑关联对象",
+    "承载比 Popover 更复杂、又不需要离开页面的辅助任务",
+    "保留父页面上下文并允许操作完成后返回"
+  ],
+  "when_not_to_use": [
+    "必须阻断用户并立即做出决策时使用 Modal",
+    "只有一句提示或少量操作时使用 Popover",
+    "完整跨页面流程使用独立页面",
+    "主任务需要持续并排对照时使用页面内 Split Panel"
+  ],
+  "rendering_modes": {
+    "viewport_overlay": {
+      "default_for_generation": true,
+      "container": "document.body 或应用统一浮层容器",
+      "root_position": "fixed",
+      "scroll_lock": "打开首层带遮罩 Drawer 时锁定页面主滚动；关闭最后一层后恢复。",
+      "background": "遮罩覆盖的应用内容 inert，并对辅助技术隐藏。"
+    },
+    "local_container": {
+      "default_for_generation": false,
+      "use_when": "面板只控制某个有明确边界的局部工作区，并且父工作区仍需保留可见上下文。",
+      "get_container": "getContainer=false 或返回局部容器节点",
+      "root_style": "返回 DOM 节点时必须使用 rootStyle.position=absolute，使遮罩和面板限制在容器内。",
+      "scroll_lock": "只管理局部容器，不锁定整个 document。"
+    },
+    "specimen_note": "preview HTML 使用局部画布便于同时观察背景、遮罩、嵌套与滚动，不得复制其中的场景导航和舞台外壳到业务原型。"
+  },
+  "anatomy": {
+    "root": "固定在视口或指定容器内，承载层级、打开状态和遮罩",
+    "mask": "覆盖父上下文的半透明遮罩，默认允许点击关闭",
+    "wrapper": "把面板锚定到右侧，并控制 420px 或 640px 宽度",
+    "section": "role=dialog 的纵向容器",
+    "header": "固定标题区，可包含辅助操作和右侧关闭按钮",
+    "title": "与 aria-labelledby 关联的抽屉标题",
+    "extra": "可选的头部辅助动作；默认不替代固定 Footer 中的提交操作",
+    "body": "唯一可纵向滚动的内容区",
+    "footer": "固定操作区，表单和提交型任务必须提供",
+    "dragger": "可选的内侧边缘拖拽手柄",
+    "close": "原生 button 关闭入口，提供可读名称并遵守未保存保护",
+    "nested": "可选的第二层抽屉，只用于确有父子关系的子任务"
+  },
+  "semantic_customization": {
+    "slots": [
+      "root",
+      "mask",
+      "wrapper",
+      "section",
+      "header",
+      "title",
+      "extra",
+      "body",
+      "footer",
+      "dragger",
+      "close"
+    ],
+    "class_names": "classNames 支持对象或基于 props 的函数，实例级与 ConfigProvider 配置按官方优先级合并。",
+    "styles": "styles 支持对象或函数；只能做当前组件的必要结构适配，不得覆盖 Web D 的主色、字体、圆角和默认层级。",
+    "deprecated": "不生成 bodyStyle、headerStyle、footerStyle、drawerStyle、contentWrapperStyle、maskStyle、width 或 height 等旧写法。"
+  },
+  "advanced_capabilities": {
+    "closable": {
+      "official": "支持 false，或包含 closeIcon、disabled、placement=start/end 与 aria 属性的对象。",
+      "web_d_default": "placement=end；使用原生 button；不可关闭状态仍必须提供另一条明确退出路径。",
+      "null_icon": "closeIcon 为 null 或 false 时隐藏关闭图标；closable=false 的优先级更高。"
+    },
+    "drawer_render": "仅在需要为完整面板增加错误边界或统一上下文包装时使用，不改变 Header、Body、Footer 的滚动职责。",
+    "drawer_panel": "官方内部 PurePanel/renderPanel 只用于独立面板渲染和规范预览，不作为业务运行 API。",
+    "config_provider": "允许统一配置 mask、focusable、closable 和 semantic styles；单个 Drawer 属性优先于全局配置。",
+    "container": "getContainer、rootStyle、style 和 rootClassName 的职责必须分开，不能把面板 style 当成根定位 style。"
+  },
+  "coverage_presentation": {
+    "visual_specimen": [
+      "standard",
+      "wide",
+      "form",
+      "long_content",
+      "loading",
+      "nested",
+      "resizable"
+    ],
+    "contract_only": [
+      "top",
+      "bottom",
+      "left",
+      "no_mask",
+      "blur_mask",
+      "destroyOnHidden",
+      "forceRender",
+      "afterOpenChange",
+      "drawerRender",
+      "ConfigProvider"
+    ],
+    "rule": "Web D 固定右侧和无模糊是稳定化选择；合同覆盖的官方例外不必全部挤进首屏，但不得宣称官方不支持。"
+  },
+  "tokens": {
+    "source": "../../design-system-contract.json",
+    "body_type": "#/shared/typography/web_d/roles/overlay_body",
+    "title_type": "#/shared/typography/web_d/roles/overlay_title",
+    "helper_type": "#/shared/typography/web_d/roles/helper",
+    "control_height": "#/platforms/web/control_height_px/standard",
+    "control_radius": "#/shared/radius/small",
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module",
+    "border": "#/shared/surfaces/border",
+    "control_border": "#/shared/surfaces/control_border",
+    "control_hover": "#/shared/surfaces/control_border_hover",
+    "divider": "#/shared/surfaces/divider",
+    "text": "#/shared/surfaces/text",
+    "secondary_text": "#/shared/surfaces/secondary_text",
+    "focus": "#/shared/control_states/focus",
+    "mask": "#/shared/surfaces/scrim",
+    "shadow": "#/shared/elevation/overlay",
+    "motion": "#/shared/motion",
+    "z_index": "#/platforms/web/z_index/drawer"
+  },
+  "size_contract": {
+    "standard": {
+      "width": 420,
+      "usage": "预览、筛选设置、短表单和轻量编辑",
+      "default": true
+    },
+    "wide": {
+      "width": 640,
+      "usage": "双列表单、详细信息和较长内容"
+    },
+    "custom": "仅在 420/640 无法满足真实内容时使用，必须在 360px 至视口宽度 80% 之间",
+    "small_viewport": "可用宽度不足 480px 时占满容器，并保持 Web D 字体、控件与层级。"
+  },
+  "official_contract": {
+    "version": "Ant Design 6.6.1",
+    "default_size": {
+      "default": 378,
+      "large": 736
+    },
+    "z_index": 1000,
+    "push_distance": 180,
+    "mask": {
+      "enabled": true,
+      "closable": true,
+      "blur": false
+    },
+    "note": "公开组件默认值，仅用于记录官方能力，不直接决定本范式的应用视觉覆盖。"
+  },
+  "application_override": {
+    "profile": "web-d",
+    "size": {
+      "standard": 420,
+      "wide": 640
+    },
+    "z_index": 100,
+    "push_distance": 96,
+    "reason": "Web D 组件范式统一右侧进入，并严格继承唯一 Design System 的Drawer层级100；局部遮罩使用90，低于Drawer且不占用Modal 120。"
+  },
+  "placement": {
+    "default": "right",
+    "rule": "Web D 业务抽屉统一从右侧进入，避免同一系统随机改变方向",
+    "exceptions": "top、bottom、left 仅在方向与内容空间有明确业务关系时使用，不作为普通创建或详情入口"
+  },
+  "layout": {
+    "header": "标题左对齐，关闭按钮固定在右端；同一区域最多一个主操作",
+    "body": "flex:1、min-height:0、overflow-y:auto；内容滚动不带动头尾",
+    "footer": "取消在前、主操作在后并右对齐；按钮沿用 Web D 32px 标准高度。",
+    "long_content": "只滚动 body，不滚动整个 section，也不把 footer 绝对定位覆盖正文",
+    "form": "宽抽屉可使用两列布局；错误信息就近显示，提交期间按钮进入 Loading"
+  },
+  "content_patterns": {
+    "preview": "标准 420px，使用分组字段和简短状态，不放编辑控件",
+    "form": "宽 640px，固定头尾，正文独立滚动；字段使用标准Form、Input、Input.TextArea、Select与DatePicker，禁止原生select或日期输入框冒充。",
+    "detail": "宽 640px，按主题分段，不复制父列表所有字段",
+    "long_content": "保留可见标题和底部动作，正文可连续滚动",
+    "loading": "保留标题、尺寸和操作区，body 使用 Skeleton",
+    "nested": "父抽屉先打开，子抽屉只承载明确子任务"
+  },
+  "close_contract": {
+    "close_button": "始终为原生 button，位于 Header 右端，提供 aria-label",
+    "escape": "默认关闭最上层 Drawer；嵌套时不得同时关闭父层",
+    "mask": "预览和无变更任务默认点击关闭；表单任务固定使用 mask.closable=false，不能因用户尚未改值就随机恢复遮罩关闭。",
+    "cancel": "取消按钮是明确放弃当前表单的路径；普通预览中与关闭按钮结果一致。",
+    "restore_focus": "关闭后把焦点恢复到打开该 Drawer 的触发器",
+    "unsaved": "存在未保存更改时，关闭按钮和 Escape 进入确认流程或阻止关闭并聚焦取消按钮，不直接丢弃。"
+  },
+  "focus": {
+    "initial": "打开后聚焦第一个可操作控件；无可操作控件时聚焦 section",
+    "trap": "Web D 带遮罩 Drawer 固定启用焦点陷阱；Ant Design 在 getContainer=false 的内联无遮罩场景可关闭 trap。",
+    "tab": "Tab 与 Shift+Tab 在最上层 Drawer 内循环",
+    "nested": "子 Drawer 打开后接管焦点陷阱，关闭后回到父 Drawer 的触发器",
+    "label": "有标题时使用 aria-labelledby；无标题时必须提供 aria-label"
+  },
+  "mask": {
+    "default": "enabled=true、closable=true、blur=false",
+    "no_mask": "只用于需要与父页面并行操作的局部辅助面板，必须避免遮挡父操作",
+    "blur": "Web D 默认不使用模糊遮罩",
+    "scroll_lock": "视口 Drawer 打开时锁定页面滚动，关闭最后一层后恢复"
+  },
+  "loading": {
+    "component": "Skeleton",
+    "rows": 5,
+    "rule": "loading 只替换 body，不能改变 Header、Footer 或面板宽度",
+    "interaction": "加载期间禁用依赖数据的提交动作，并保留关闭路径"
+  },
+  "nested": {
+    "limit": "默认最多两层；超过两层改为独立页面或步骤流程",
+    "push_distance": 96,
+    "rule": "子层打开时父层轻量左移并降低层级，不能完全隐藏父任务上下文",
+    "close_order": "Escape、Mask 和关闭按钮都只处理最上层",
+    "focus_return": "关闭子层后返回父层触发器"
+  },
+  "resizable": {
+    "usage": "仅用于用户确实需要持续对照主页面的详情或工具面板",
+    "handle": "位于面板左边缘，透明命中区24px、视觉线宽1px，兼顾指针与键盘。",
+    "range": "最小 360px，最大为视口宽度 80%",
+    "keyboard": "聚焦手柄后，ArrowLeft/ArrowRight 每次调整16px，Home恢复560px；恢复按钮同时保留。",
+    "avoid": "普通创建表单和固定详情不默认启用"
+  },
+  "lifecycle": {
+    "open": "受控 open 状态决定可见性",
+    "after_open_change": "进入或离开动画完成后再执行需要尺寸或焦点稳定的操作",
+    "destroy_on_hidden": "表单需要重置时可在离场完成后销毁；需要保留草稿时保留 DOM",
+    "force_render": "只用于必须预初始化的重组件，不改变打开状态",
+    "reduced_motion": "prefers-reduced-motion 时取消滑入、遮罩和 Push 动画"
+  },
+  "accessibility": [
+    "section 使用 role=dialog；有遮罩时设置 aria-modal=true",
+    "标题与 aria-labelledby 关联，关闭按钮具有可读名称",
+    "焦点始终停留在最上层 Drawer，关闭后返回触发器",
+    "遮罩本身不进入 Tab 顺序；有遮罩时父内容使用 inert 并对辅助技术隐藏，关闭后恢复",
+    "嵌套 Drawer 只暴露最上层；子层打开时父 Drawer 使用 inert 与 aria-hidden，子层关闭后恢复",
+    "Escape 关闭最上层且 keyboard=true 的 Drawer",
+    "Loading 使用 aria-busy，完成结果通过 aria-live 宣布",
+    "拖拽尺寸不能成为唯一调整方式"
+  ],
+  "compositions": {
+    "buttons": "./button.html",
+    "form": "./form.html",
+    "input": "./input.html",
+    "select": "./select.html",
+    "date_picker": "./date-picker.html",
+    "skeleton": "./skeleton.html",
+    "modal": "./modal.html",
+    "descriptions": "./descriptions.html"
+  },
+  "avoid": [
+    "同一系统随机使用不同方向和宽度",
+    "Header、Body 和 Footer 一起滚动",
+    "Footer 绝对定位遮住最后一行正文",
+    "无遮罩却保留透明层拦截父页面",
+    "关闭后不恢复触发器焦点",
+    "嵌套时 Escape 同时关闭两层",
+    "Loading 使用 Spin 或改变面板尺寸",
+    "Drawer表单使用浏览器原生select、type=date或字符箭头代替同目录Ant组件",
+    "超过两层 Drawer 继续嵌套",
+    "把 API、源码、Demo 数量或测试信息写入运行范式",
+    "为单个业务页面擅自修改主色、圆角、字体或控件高度"
+  ],
+  "preview": "./drawer.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "profile": "web-d",
+    "rule": "Drawer 抽屉 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 feedback-overlays 组件族规则派生。",
+    "style_id": "web-d"
+  },
+  "official_api": {
+    "open": "受控可见状态",
+    "placement": [
+      "top",
+      "right",
+      "bottom",
+      "left"
+    ],
+    "size": "支持default、large和自定义值；正式生成统一使用下方size_contract",
+    "focusable": "trap与focusTriggerAfterClose，当前版本默认启用Web阻断浮层焦点管理",
+    "mask": "enabled、blur、closable；Web D默认enabled=true、blur=false",
+    "closable": "支持closeIcon、disabled和placement=start/end；Web D固定end",
+    "loading": "boolean，正文使用Skeleton，不使用Spin",
+    "resizable": "支持拖拽回调；必须同时提供键盘等价操作",
+    "lifecycle": [
+      "afterOpenChange",
+      "destroyOnHidden",
+      "forceRender"
+    ],
+    "deprecated": [
+      "bodyStyle/headerStyle/footerStyle/drawerStyle/contentWrapperStyle/maskStyle改用styles",
+      "width/height改用size",
+      "destroyOnClose/destroyInactivePanel改用destroyOnHidden"
+    ]
+  },
+  "gradient_rule": "Drawer面板、遮罩、Header、Body、Footer和普通控件不使用渐变；其他组件局部功能渐变按各自合同决定。",
+  "static_preview": "默认420px预览实物直接写入HTML；复杂模式可由JS切换，但切换后仍必须渲染同目录标准Ant组件结构、状态和交互，禁止空挂载点或原生控件回退。",
+  "design_guidance": [
+    "所有浮层控件具备2px可见focus-visible",
+    "焦点陷阱、Escape、关闭后回焦与嵌套层级完整",
+    "表单未保存时阻止关闭并聚焦明确取消路径",
+    "Drawer表单组合标准Form、Input、Input.TextArea、Select和DatePicker，并为选择弹层提供键盘关闭与回焦",
+    "长内容只滚动Body，固定Header/Footer不遮挡焦点",
+    "拖拽调宽提供键盘等价操作"
+  ]
+}

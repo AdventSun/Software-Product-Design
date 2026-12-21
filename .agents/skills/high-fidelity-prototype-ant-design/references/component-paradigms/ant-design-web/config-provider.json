@@ -1,0 +1,376 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.config-provider",
+  "name": "ConfigProvider 配置作用域",
+  "platform": "web",
+  "category": "全局基础",
+  "family": "foundations",
+  "presentation_archetype": "foundation-board",
+  "artifact_role": "foundation-specimen",
+  "validation_profile": "foundation-reference",
+  "applicable_states": [
+    "root-medium",
+    "small-scope",
+    "large-scope",
+    "outlined",
+    "filled",
+    "borderless",
+    "disabled-scope",
+    "reenabled-scope",
+    "zh-CN",
+    "en-US",
+    "ltr",
+    "rtl",
+    "render-empty",
+    "popup-open",
+    "keyboard",
+    "focus-visible",
+    "theme-token",
+    "theme-component-override",
+    "wave",
+    "static-boundary",
+    "csp"
+  ],
+  "classification": "official-component",
+  "preview": "./config-provider.html",
+  "purpose": "通过一个根级 ConfigProvider 固定跨组件默认值，并在明确业务边界内做最小局部覆盖。ConfigProvider 自身不产生可见 DOM，原型必须通过真实子组件展示配置结果。",
+  "authority": {
+    "official_system": "Ant Design Web 6.6.1",
+    "official_component": "ConfigProvider",
+    "source_basis": "Ant Design 6.6.1 ConfigProviderProps、ProviderChildren、SizeContext 与 DisabledContext 合并行为",
+    "references": [
+      "../../design-system-contract.json#/shared",
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+      "./global.json",
+      "./app.json",
+      "./empty.json"
+    ],
+    "responsibility_boundary": {
+      "config_provider": "定义 Context 的跨组件默认、嵌套继承、Locale、Direction、空状态和弹层挂载边界。",
+      "global": "负责 ConfigProvider + App 的应用级组合与稳定接入。",
+      "app": "负责 Message、Notification、Modal 等反馈上下文。",
+      "component_contracts": "负责各组件自身结构、状态、交互和视觉细节。"
+    }
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "shared": "../../design-system-contract.json#/shared",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/foundations",
+    "profile": "web-d",
+    "rule": "所有可见输出必须同时读取唯一合同 shared 与 platforms.web；ConfigProvider 只映射 Token，不保存第二套主题或官方色卡。",
+    "role_mapping": {
+      "canvas": "shared.surfaces.canvas",
+      "module": "shared.surfaces.module",
+      "text": "shared.surfaces.text",
+      "text_strong": "shared.surfaces.text_strong",
+      "supporting_text": "shared.surfaces.supporting_text",
+      "border": "shared.surfaces.border",
+      "control_border": "shared.surfaces.control_border",
+      "control_border_hover": "shared.surfaces.control_border_hover",
+      "control_border_focus": "shared.surfaces.control_border_focus",
+      "primary_default": "shared.interaction_roles.action_default",
+      "primary_hover": "shared.interaction_roles.action_hover",
+      "primary_pressed": "shared.interaction_roles.action_pressed",
+      "typography": "shared.typography.web_d",
+      "control_height": "platforms.web.control_height_px",
+      "radius": "platforms.web.radius_px",
+      "overlay": "platforms.web.overlay"
+    }
+  },
+  "root_scope": {
+    "count": 1,
+    "provider_order": [
+      "ConfigProvider",
+      "App",
+      "application routes"
+    ],
+    "official_defaults": {
+      "componentSize": "undefined（各组件使用自身 medium 默认）",
+      "componentDisabled": false,
+      "direction": "ltr",
+      "variant": "outlined",
+      "virtual": true,
+      "popupOverflow": "viewport"
+    },
+    "prototype_mapping": {
+      "small": "compact 28px",
+      "medium": "standard 32px",
+      "large": "large 36px",
+      "body_text": "14px",
+      "control_text": "14px",
+      "helper_text": "12px"
+    },
+    "forbidden": [
+      "每个页面重复创建根 Provider",
+      "业务页面声明第二套主色、字体、圆角或阴影",
+      "把 ConfigProvider 画成主题编辑器、调试面板或 API 表",
+      "把 componentSize 当作随机密度开关"
+    ]
+  },
+  "scope_resolution": {
+    "merge_rule": "子 Provider 先继承父 Context；只覆盖当前层显式传入且不为 undefined 的字段。",
+    "priority_high_to_low": [
+      "组件实例显式属性",
+      "所属 Form 或组合组件显式属性",
+      "当前层组件专属配置",
+      "当前层跨组件配置",
+      "父层继承值",
+      "Ant Design 默认值"
+    ],
+    "allowed_local_overrides": [
+      {
+        "field": "componentSize",
+        "use_when": "高密度表格工具栏或明确的低密度关键录入区",
+        "must_inherit": [
+          "theme",
+          "locale",
+          "direction"
+        ]
+      },
+      {
+        "field": "componentDisabled",
+        "use_when": "完整业务区只读、锁定，或在父级禁用区内显式恢复一个授权子区",
+        "requirement": "邻近位置说明禁用原因；说明、返回、帮助和授权操作继续可达。"
+      },
+      {
+        "field": "getPopupContainer",
+        "use_when": "Drawer、局部滚动区、嵌入模块或裁切边界确实需要局部挂载",
+        "fallback": "triggerNode 不存在时回退 document.body"
+      }
+    ],
+    "theme_merge": {
+      "rule": "业务页面不执行主题算法切换；唯一 Design System 由应用根映射一次。局部 theme 默认 inherit=true，未声明 token 和组件配置继续沿父级解析。",
+      "token": "仅引用唯一合同角色，不在本文件复制 Hex；theme.token 是 Seed/Alias Token 覆盖入口。",
+      "components": "组件级覆盖只处理官方组件专属变量（例如 Button.colorPrimary），不能形成第二套通用视觉；组件实例显式属性仍优先于 Provider 配置。"
+    }
+  },
+  "official_configuration_groups": {
+    "cross_component": {
+      "componentSize": {
+        "values": [
+          "small",
+          "medium",
+          "large"
+        ],
+        "default": "undefined（Web D 根级固定 medium）",
+        "rule": "6.6.1新实现使用medium；middle已进入弃用路径。small仅用于紧凑局部，large仅用于明确强调的录入区。"
+      },
+      "componentDisabled": {
+        "type": "boolean",
+        "rule": "使用原生 disabled 或组件官方禁用语义；不得只降低透明度。"
+      },
+      "variant": {
+        "values": [
+          "outlined",
+          "filled",
+          "borderless",
+          "underlined"
+        ],
+        "default": "outlined（ConfigProvider 未传入时由组件默认决定）",
+        "rule": "6.6.1 source 的 Variants 含 underlined；由输入场景决定，同一页面不得为了装饰随机混用。"
+      },
+      "locale": {
+        "rule": "只更新 Ant 内置文案、日期、分页、上传与校验信息；业务文案由产品国际化层处理。",
+        "stability": "切换时保留输入值、选中值、分页、展开和滚动状态。"
+      },
+      "direction": {
+        "values": [
+          "ltr",
+          "rtl"
+        ],
+        "default": "ltr",
+        "rule": "同步 html.dir、逻辑间距、前后图标、复合输入顺序、分页方向与浮层 placement；数据语义不镜像。"
+      },
+      "virtual": {
+        "default": true,
+        "rule": "大数据选择和列表默认保留虚拟滚动；数据量很小且有明确理由时才关闭。"
+      },
+      "popupMatchSelectWidth": {
+        "rule": "不得仅为加宽弹层而误关虚拟滚动；弹层宽度与性能决策一起验证。"
+      },
+      "popupOverflow": {
+        "values": [
+          "viewport",
+          "scroll"
+        ],
+        "default": "viewport",
+        "rule": "只有弹层必须跟随局部滚动区时使用 scroll。"
+      }
+    },
+    "component_defaults": {
+      "scope": "ConfigProviderProps 中各官方组件配置字段",
+      "rule": "只声明跨实例的稳定默认；具体属性、Semantic DOM、状态与交互继续读取目标组件专属 JSON。",
+      "forbidden": "在 ConfigProvider 中复制全部组件 API 或用自由 style 覆盖唯一 Design System。"
+    },
+    "form": {
+      "owns": [
+        "validateMessages",
+        "requiredMark",
+        "colon",
+        "labelAlign",
+        "labelWrap",
+        "scrollToFirstError",
+        "variant"
+      ],
+      "merge": "默认语言包、ConfigProvider locale、父级表单配置和当前 Form 配置按官方顺序合并；当前 Form 显式值优先。"
+    },
+    "renderEmpty": {
+      "table_list": "常规密度 Empty",
+      "selection_components": "Select、TreeSelect、Cascader、Transfer、Mentions 使用紧凑 Empty",
+      "business_copy": "ConfigProvider 只统一基础视觉节奏；业务无数据原因与下一步由页面合同提供。"
+    },
+    "popup_container": {
+      "getPopupContainer": "默认 document.body；局部边界按触发器容器挂载。",
+      "getTargetContainer": "只为 Affix、Anchor 等定位组件指定监听容器。",
+      "focus_rule": "选择、外部点击或 Escape 关闭；适用时焦点返回触发器。"
+    },
+    "theme": {
+      "token": "theme.token 覆盖 Seed/Alias Token，并由 Ant Design 算法派生组件所需 Token；原型只展示继承关系，不复制官方色值。",
+      "components": "theme.components 按组件名提供专属 Token、classNames 或 styles；局部对象只处理对应组件，不作为全局视觉变量。",
+      "inherit": "默认 true；theme.inherit=false 才切断父主题继承，必须有明确隔离理由。",
+      "algorithm": "可传 MappingAlgorithm 或数组；页面范式不提供算法切换器。"
+    },
+    "static_api": {
+      "config": "ConfigProvider.config() 只设置 Modal、Message、Notification 静态方法的全局 prefix/theme/holderRender 边界，不作用于 hooks。",
+      "holderRender": "holderRender 用于把静态 ReactNode 包入 ConfigProvider/App；静态方法不自动继承调用点的 React Context。",
+      "app": "App/useMessage、useNotification、useModal 承接可消费当前 React Context 的反馈；ConfigProvider 不重复实现反馈时长、层级或关闭路径。"
+    },
+    "warning": {
+      "strict": "warning={{ strict: false }} 聚合废弃提示；仅开发期诊断，不作为业务告警组件。",
+      "deprecated": [
+        "autoInsertSpaceInButton",
+        "dropdownMatchSelectWidth",
+        "ConfigProvider.SizeContext",
+        "middle size"
+      ]
+    },
+    "engineering_only": {
+      "fields": [
+        "prefixCls",
+        "iconPrefixCls",
+        "csp",
+        "warning",
+        "cssVar",
+        "hashed",
+        "zeroRuntime"
+      ],
+      "rule": "仅作为工程接入约束记录，不生成产品界面、设置入口或调试卡片。",
+      "deprecated": "autoInsertSpaceInButton 不用于新实现，按官方建议使用 button.autoInsertSpace；dropdownMatchSelectWidth 改用 popupMatchSelectWidth。",
+      "prefix": "prefixCls 默认 ant、iconPrefixCls 默认 anticon；只影响 CSS/图标前缀，不是业务品牌或可见产品设置。",
+      "csp": "csp.nonce 供动态样式（例如 wave）使用；nonce 由服务端或构建链注入，不能写死敏感值。",
+      "ssr": "SSR/零运行时只属于工程交接边界：保持 prefix、cssVar、hashed、zeroRuntime 与客户端一致，不能在范式中伪造运行时 Context。"
+    }
+  },
+  "visible_specimens": [
+    {
+      "id": "cross-component-defaults",
+      "shows": [
+        "Input",
+        "Select",
+        "Checkbox",
+        "Button",
+        "Tag",
+        "small/medium/large",
+        "outlined/filled/borderless/underlined",
+        "disabled scope"
+      ],
+      "proves": "同一根级默认作用于多个真实组件，所有视觉仍来自唯一合同。"
+    },
+    {
+      "id": "nested-scope",
+      "shows": [
+        "父级 medium",
+        "局部 small",
+        "父级 disabled",
+        "局部 enabled"
+      ],
+      "proves": "未声明值继承，显式 false 可以恢复授权子区。"
+    },
+    {
+      "id": "locale-direction",
+      "shows": [
+        "zh-CN",
+        "en-US",
+        "LTR",
+        "RTL",
+        "DatePicker",
+        "Pagination",
+        "复合输入"
+      ],
+      "proves": "内置文案与逻辑方向成组变化，业务状态不重置。"
+    },
+    {
+      "id": "shared-output-boundary",
+      "shows": [
+        "常规 Empty",
+        "紧凑 Empty",
+        "Transfer Empty",
+        "局部 popup container"
+      ],
+      "proves": "共享默认保留组件家族差异，弹层挂载具有明确回退。"
+    },
+    {
+      "id": "theme-and-static-boundary",
+      "shows": [
+        "theme.token",
+        "theme.components",
+        "variant",
+        "wave",
+        "prefixCls/iconPrefixCls",
+        "warning",
+        "ConfigProvider.config",
+        "holderRender",
+        "App"
+      ],
+      "proves": "主题与组件专属覆盖保持单一 Token 来源；工程前缀、CSP、warning 和静态反馈边界不被误做成业务设置。"
+    }
+  ],
+  "interaction_contract": {
+    "popup": [
+      "触发器维护 aria-expanded 与 aria-controls。",
+      "打开后焦点进入第一个 menuitem。",
+      "ArrowUp、ArrowDown、Home、End 在菜单内移动焦点。",
+      "选择、外部点击或 Escape 关闭；选择和 Escape 后焦点返回触发器。"
+    ],
+    "configuration_change": "更新 Locale、Direction 或局部默认值时，不重挂载业务子树，不清空表单，不重置分页、选择、展开或滚动。",
+    "feedback_boundary": "Message、Notification、Modal 的时长、层级和关闭路径读取 global.json 与 app.json，不在本组件重复定义；静态 API 只有经 ConfigProvider.config({ holderRender }) 才能获得显式静态上下文。",
+    "theme_boundary": "theme.token 与 theme.components 只描述继承和局部专属覆盖；不提供第二套主题编辑器或全局 Token 表。",
+    "wave_boundary": "wave.disabled、showEffect、triggerType 仅影响交互反馈；CSP nonce 由工程环境注入。"
+  },
+  "accessibility": [
+    "可见文字最小 12px；Web 正文、控件、表格和导航均为 14px。",
+    "Locale 与 Direction 变化同步 html.lang 和 html.dir。",
+    "禁用使用原生 disabled，并提供邻近可见原因。",
+    "RTL 使用逻辑属性和真实顺序，不只修改 text-align。",
+    "图标按钮具有可访问名称，装饰 SVG 使用 aria-hidden。",
+    "减少动画偏好下关闭非必要过渡与波纹。",
+    "工程字段 prefixCls、iconPrefixCls、warning、csp 不以业务设置形式暴露。"
+  ],
+  "generation_rules": [
+    "应用入口只创建一个根 ConfigProvider，并在其内部创建 App。",
+    "生成前先读取唯一 Design System、global.json、本文件，再读取所有实际使用组件的专属 JSON。",
+    "页面级需求不得重复声明完整 theme、locale、direction 或默认尺寸。",
+    "只有出现局部密度、只读边界、局部滚动弹层、国际化或 RTL 需求时才增加局部配置。",
+    "ConfigProvider 预览只展示真实子组件输出，不展示 Context、源码、API 表、主题编辑器或工程字段。",
+    "正式原型为单个自包含 HTML，不依赖 React、CDN、外部字体、网络图片或外部运行时。"
+  ],
+  "known_pitfalls": [
+    "继续使用已弃用的 middle；Ant Design 6.6.1新实现应使用 medium。",
+    "每个页面创建一个 Provider 并复制整套 Token。",
+    "局部 Provider 整块替换父配置，导致 Locale、Direction、theme 或 popup container 丢失。",
+    "误认为 locale 会翻译业务文案，或切换时重置已有状态。",
+    "RTL 只反转文本，未处理图标、复合输入、分页和弹层位置。",
+    "所有组件共用同一空状态高度和文案。",
+    "getPopupContainer 直接读取不存在的 triggerNode.parentNode。",
+    "把 App 反馈、Modal 交互或完整 Empty 业务逻辑重复塞入 ConfigProvider。"
+  ],
+  "acceptance": [
+    "预览静态直观展示跨组件默认、28/32/36 尺寸、outlined/filled/borderless/underlined四种根级输入变体、嵌套继承、局部解除禁用、Locale、RTL、theme token/component override、wave、三类 Empty 和局部弹层。",
+    "foundation-specimen在1280×720标准视口无根横向溢出、裁切或重叠，不承担application-shell三视口验收。",
+    "正文和控件 14px，辅助说明 12px，输入默认、hover、focus 三态逐级增强。",
+    "弹层支持完整键盘路径、外部关闭与焦点恢复。",
+    "HTML 无旧色值、第二套 Token、字符图标、外部请求或运行测试钩子；工程字段只作为边界说明。",
+    "JSON 可解析，所有相对路径有效，并通过 Design System、组件合同、可读性、边界和 UI 质量门禁。"
+  ]
+}

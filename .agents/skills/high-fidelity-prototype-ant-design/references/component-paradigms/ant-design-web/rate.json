@@ -1,0 +1,262 @@
+{
+  "schema_version": "15.0.0",
+  "id": "ant-design-web.rate",
+  "name": "Rate 评分",
+  "platform": "web",
+  "family": "data-entry",
+  "component_family": "choice",
+  "preview": "./rate.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Rate 评分仅从唯一 Web D 母规范及 data-entry 组件族规则派生，评价色独立于系统主色。",
+    "style_id": "web-d"
+  },
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "controlled",
+    "uncontrolled",
+    "count",
+    "allow-clear",
+    "no-clear",
+    "allow-half",
+    "disabled",
+    "keyboard",
+    "keyboard-disabled",
+    "large",
+    "medium",
+    "small",
+    "tooltip",
+    "text-label",
+    "custom-character",
+    "character-function",
+    "hover-preview",
+    "focus",
+    "blur",
+    "ref-focus-blur",
+    "ltr",
+    "rtl",
+    "reduced-motion"
+  ],
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "purpose": "展示评价结果，或让用户快速选择少量离散等级。",
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "paired_composition": null,
+    "use_when": "默认处理 Rate 星级评分、半星、只读、清除与键盘能力。",
+    "append_composition_when": "默认保持 Ant 星形；只有业务确有领域符号时才扩展 character，并保留相同等级与键盘语义。"
+  },
+  "selection": {
+    "use_when": [
+      "用户需要在 3–7 个离散等级中快速评价，默认使用 5 级",
+      "列表、详情或统计中需要只读展示已有评价",
+      "评价等级比精确数值更重要，并且用户能够理解每一级含义"
+    ],
+    "avoid_when": [
+      "需要输入精确连续数值时使用 InputNumber 或 Slider",
+      "需要选择语义类别而非等级时使用 Radio 或 Select",
+      "评价维度很多且必须逐项解释时使用专门问卷结构，不堆叠大量 Rate"
+    ]
+  },
+  "anatomy": {
+    "group": "可聚焦的评分组，提供名称、当前值、方向和只读状态。",
+    "item": "每个等级项使用 radio 语义，声明集合位置和是否被当前值覆盖。",
+    "baseLayer": "未选中的背景字符层。",
+    "fillLayer": "激活字符层；整分占满，半分只裁切一半。",
+    "adjacentText": "可选的当前数值、评价文案或评价人数，紧邻评分组展示。"
+  },
+  "visual_tokens": {
+    "starColor": "#F2A51A",
+    "starHoverColor": "#F2A51A",
+    "starBackground": "#F2F5F9",
+    "disabledStarColor": "#9AA7B8",
+    "focusColor": "#376FE6",
+    "sizes": {
+      "small": 15,
+      "middle": 20,
+      "large": 25
+    },
+    "rule": "评价黄色卡独立于系统主色；主色只用于焦点和业务操作，不把星级统一改为主色。"
+  },
+  "variants": [
+    {
+      "name": "basic",
+      "useWhen": "默认五级快速评分，整数步进。"
+    },
+    {
+      "name": "half",
+      "useWhen": "业务允许 0.5 分差异且文案能够解释半分。"
+    },
+    {
+      "name": "with-text",
+      "useWhen": "每一级需要 Tooltip 或就近评价文案。"
+    },
+    {
+      "name": "readonly",
+      "useWhen": "列表、详情和统计中展示已有评价。"
+    },
+    {
+      "name": "custom-character",
+      "useWhen": "确有领域语义时替换字符，仍保留等级、键盘和可访问性。"
+    }
+  ],
+  "sizes": [
+    {
+      "name": "small",
+      "star_px": 15,
+      "useWhen": "表格、紧凑列表和次级信息。"
+    },
+    {
+      "name": "middle",
+      "star_px": 20,
+      "useWhen": "默认表单和详情区域。"
+    },
+    {
+      "name": "large",
+      "star_px": 25,
+      "useWhen": "独立评价任务的主要输入。"
+    }
+  ],
+  "states": [
+    {
+      "name": "zero",
+      "visual": "仅显示浅灰背景字符。"
+    },
+    {
+      "name": "hover",
+      "visual": "预览指针命中的临时值，字符使用较亮评价黄并轻微放大。"
+    },
+    {
+      "name": "focus-visible",
+      "visual": "使用主色浅焦点环，不能只靠 hover 表达。"
+    },
+    {
+      "name": "half",
+      "visual": "激活层裁切为 50%，未选半区保留背景层。"
+    },
+    {
+      "name": "full",
+      "visual": "激活层覆盖整颗字符。"
+    },
+    {
+      "name": "disabled",
+      "visual": "保留数值事实但弱化颜色，退出键盘和指针操作。"
+    }
+  ],
+  "interaction": {
+    "pointer": "整数模式点击第 n 项提交 n；半分模式按每颗字符左右半区提交 n-0.5 或 n，RTL 时方向反转。",
+    "clear": "allowClear=true 时再次点击当前值清零；false 时保持当前值。清零后的同项连续 hover 不立即恢复，离开评分组后重置。",
+    "hover": "预览值只改变临时视觉，不覆盖真实值；离开评分组恢复当前值。",
+    "keyboard": "Tab 聚焦评分组，ArrowLeft/ArrowRight 按 1 或 0.5 调整；RTL 方向反转。不得虚构 Home/End 行为。",
+    "controlled": "受控组件只发出新值，由业务层回写；未回写时视觉保持原值。",
+    "disabled": "只读态不响应点击、hover、键盘和 focus()/blur()。"
+  },
+  "composition": {
+    "form": [
+      "每个评价维度拥有独立字段标签和评分值，必填标识位于标签前。",
+      "多个维度的摘要就近更新；提交成功使用普通业务反馈，不展示事件日志。",
+      "需要补充说明时将 TextArea 放在所有评分维度之后，不能夹在星级之间。"
+    ],
+    "list": [
+      "只读 Rate 使用 small，并与数值、状态或评价人数并列。",
+      "表格文本、数字、评分、状态和操作统一左对齐；评分列必须有稳定宽度。",
+      "少量评价类型可用紧凑筛选切换，筛选不得改变列宽或制造页面横向滚动。"
+    ],
+    "detail": [
+      "详情页默认同时展示只读星级、数值和评价人数，避免只靠星形估算。",
+      "评价分布属于统计图表能力，不在单个 Rate 上叠加复杂颜色或比例。"
+    ]
+  },
+  "content_rules": [
+    "每一级的 Tooltip 文案应从负面到正面保持同一语气和递进关系。",
+    "默认使用 5 级；修改 count 前确认用户能理解首尾与中间等级。",
+    "自定义字符必须保持宽度一致，不能因字符形状导致每项点击区域不同。",
+    "只读星级旁的数值最多保留一位小数，并明确满分。"
+  ],
+  "accessibility": [
+    "评分组使用 radiogroup 或等价分组语义，并提供可访问名称和当前值说明。",
+    "每个等级项使用 radio 语义，提供 aria-checked、aria-posinset 和 aria-setsize。",
+    "键盘焦点始终可见；颜色之外同时用填充比例表达 zero、half 和 full。",
+    "disabled 退出 Tab 顺序，不保留看似可点击的 hover 和缩放反馈。",
+    "Tooltip 不是唯一说明来源，关键结果必须以相邻可见文案呈现。"
+  ],
+  "responsive": {
+    "desktop": "1440、1366、1280px 保持 Web D 桌面尺寸，不随视口整体缩放字符。",
+    "narrow_container": "星级与结果文案允许换行成两行，但单个评分组自身不拆分。",
+    "table": "表格不足时只允许表格容器横向滚动，固定评分列宽，页面本身不得横向滚动。"
+  },
+  "avoid": [
+    "使用主色替代所有评价色，导致操作主次和评价语义混淆。",
+    "用五个互不关联的普通按钮模拟评分。",
+    "半分只画出半颗星，但左右点击仍返回同一整数。",
+    "给 Rate 添加官方不存在的上下键、Home 或 End 行为。",
+    "在业务页同时展示所有尺寸、字符、Token 和事件调试信息。",
+    "只读列表仅显示星级而不提供数值或文字上下文。"
+  ],
+  "generation_rules": [
+    "先判断是输入还是只读展示，再决定是否允许清除和半分，不随机切换交互。",
+    "默认使用 5 颗中号星和独立评价黄色卡；表格使用 small，独立评价任务可使用 large。",
+    "正文 14px、圆角 4px、纯白模块、浅灰画布、无渐变；主色只承担焦点和操作反馈。",
+    "输入型 Rate 必须真实支持点击、左右键、焦点和清除策略；只读态必须禁止操作。",
+    "表单维度与摘要同步，列表评分列保持稳定宽度并统一左对齐。",
+    "页面只展示当前业务需要的 Rate 形态，不输出 API、Token、开发过程信息或黑底日志。",
+    "最终 HTML 必须自包含，不依赖 CDN、在线图片、外部字体、npm 或后端。"
+  ],
+  "official_contract": {
+    "version": "Ant Design Web 6.6.1",
+    "defaults": {
+      "count": 5,
+      "defaultValue": 0,
+      "allowClear": true,
+      "allowHalf": false,
+      "keyboard": true,
+      "size": "medium",
+      "character": "StarFilled"
+    },
+    "public_capabilities": [
+      "value/defaultValue",
+      "count",
+      "allowClear",
+      "allowHalf",
+      "disabled",
+      "keyboard",
+      "size",
+      "tooltips",
+      "character ReactNode/function",
+      "onChange",
+      "onHoverChange",
+      "onFocus",
+      "onBlur",
+      "onKeyDown",
+      "focus()",
+      "blur()",
+      "direction"
+    ],
+    "style_authority": "官方组件 Token 不作为第二套视觉来源；颜色、字号、间距和焦点只从 Web D V3 与本组件明确的评价数据色派生。"
+  },
+  "acceptance": {
+    "viewports": [
+      "1280x720"
+    ],
+    "container_boundaries": [
+      "常规表单宽度",
+      "紧凑表格评分列",
+      "评分组与相邻文案换行边界"
+    ],
+    "checks": [
+      "第一屏直接看到可操作 Rate、当前分值和半分示例",
+      "zero、hover、focus、half、full、disabled 六态清晰",
+      "三种尺寸、清除策略和自定义字符保持同一选择语义",
+      "表单提交、重置、摘要和列表筛选真实可操作",
+      "表格字段统一左对齐，无页面横向溢出、双滚动、渐变和外部请求"
+    ]
+  }
+}

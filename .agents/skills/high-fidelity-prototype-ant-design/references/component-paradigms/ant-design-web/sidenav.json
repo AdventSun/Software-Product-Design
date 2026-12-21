@@ -1,0 +1,270 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.sidenav",
+  "name": "页面内侧边导航",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "navigation",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "level-1",
+    "level-2",
+    "level-3",
+    "level-4",
+    "parent-open",
+    "parent-closed",
+    "leaf-selected",
+    "ancestor-path",
+    "disabled",
+    "expanded-196",
+    "collapsed-56",
+    "collapsed-tooltip",
+    "branch-popup",
+    "drawer-open",
+    "drawer-closed",
+    "focus-return",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "category": "导航 / 页面内组合",
+  "preview": "./sidenav.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "页面内侧边导航 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 navigation 组件族规则派生。"
+  },
+  "purpose": "为设置中心、运营域和复杂详情提供一至四级页面内导航，在不改变应用主框架的前提下保持层级、当前位置、收展和窄桌面访问稳定。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "official_components": [
+      "Menu",
+      "Button",
+      "Tooltip",
+      "Drawer"
+    ],
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+      "./menu.json",
+      "./button.json",
+      "./tooltip.json",
+      "./drawer.json",
+      "./main-sidenav.json"
+    ],
+    "rule": "Menu 是导航树的官方原子能力；本文件定义页面内次级导航。应用级品牌、底部入口和主框架必须读取 main-sidenav，不得用本文件替代。"
+  },
+  "component_adoption": {
+    "inline_tree": "Menu",
+    "collapse_and_page_actions": "Button",
+    "collapsed_label": "Tooltip",
+    "collapsed_branch": "Menu popup",
+    "narrow_overlay": "Drawer；只在 <992px 打开态写入 Drawer 身份、dialog、aria-modal=true 与 header/body/footer Semantic DOM。"
+  },
+  "responsibility_boundary": {
+    "main_sidenav": "全局应用主导航，含品牌区、主业务域、固定底部入口，并与 Header、系统页签和 workspace 共同形成应用壳层。",
+    "sidenav": "单一业务域或复杂页面内部的次级导航，不含品牌、账户、帮助或全局设置入口。",
+    "menu": "提供 items、selectedKeys、openKeys、inlineCollapsed、键盘语义和 MenuItem/SubMenu 数据结构。",
+    "forbidden": [
+      "在同一层同时出现两套应用主侧栏",
+      "页面内侧栏改变主侧栏宽度、主题或系统页签",
+      "将保存、删除、导入等页面命令混入导航",
+      "把父栏目当作当前页面"
+    ]
+  },
+  "selection": {
+    "use_when": [
+      "设置中心需要在同一业务页切换多个配置分组",
+      "运营域内部拥有稳定的一至四级信息架构",
+      "复杂详情页需要左侧章节或对象导航",
+      "页面内栏目数量较多且顶部 Tabs 不适合承载"
+    ],
+    "avoid_when": [
+      "全局业务域切换，改用 main-sidenav",
+      "只有二至五个平级短栏目，优先 Tabs 或 Segmented",
+      "一次性操作步骤，优先 Steps"
+    ]
+  },
+  "anatomy": {
+    "context": "48px 页面内上下文头，只说明当前业务域；收起后保留可识别标记。",
+    "menu": "Menu mode=inline，承载稳定 items、selectedKeys 和 openKeys。",
+    "parent": "有 children 的 SubMenu 标题，只改变 openKeys。",
+    "leaf": "代表真实页面，只有叶子进入 selectedKeys 并使用 aria-current=page。",
+    "icon": "一级栏目使用 16px 同风格线性图标，二至四级不重复图标。",
+    "extra": "可选待处理数量，不承担页面名称；收起后不撑宽导航。",
+    "collapse_trigger": "底部 42px 真实 Button，控制同一 collapsed 状态。",
+    "collapsed_popup": "收起后点击一级父栏目，展示该分支全部可达叶子。",
+    "responsive_mask": "窄桌面覆盖式访问的遮罩与关闭路径。"
+  },
+  "visual_contract": {
+    "theme": "light-only",
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "context_height_px": 48,
+    "expanded_width_px": 196,
+    "collapsed_width_px": 56,
+    "overlay_max_width_px": 280,
+    "popup_radius_px": 10,
+    "popup_z_index": 60,
+    "drawer_z_index": 100,
+    "drawer_mask_z_index": 90,
+    "tooltip_radius_px": 10,
+    "tooltip_z_index": 130,
+    "item_height_px": 40,
+    "item_gap_px": 4,
+    "indent_per_level_px": 20,
+    "icon_px": 16,
+    "radius_px": 4,
+    "module_radius_px": 6,
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "primary": "#376FE6",
+    "selected_surface": "#F3F7FF",
+    "gradient": "page-and-navigation-surface-forbidden",
+    "rule": "不提供深色主题、宽度选择或页面级样式开关；所有页面内侧栏使用同一 Web D Token。"
+  },
+  "tree_contract": {
+    "levels": {
+      "minimum": 1,
+      "maximum": 4
+    },
+    "source": "使用稳定 Menu items 和业务 key，不从显示文字临时生成 key。",
+    "level_1": "图标、文字、可选 extra 和展开箭头。",
+    "level_2_to_4": "每级增加 20px 逻辑缩进，仍保持 40px 行高和 14px 正文。",
+    "more_than_four": "重组信息架构、拆分页面或增加中间页，不继续缩进或缩小文字。",
+    "long_label": "单行省略，并通过 Tooltip 和可访问名称提供完整文字。"
+  },
+  "state_contract": {
+    "selected_keys": "始终最多一个叶子 key；父节点不得写入 selectedKeys。",
+    "open_keys": "与 selectedKeys 独立，当前叶子的祖先路径可由 keyPath 恢复。",
+    "ancestor": "当前叶子的祖先只使用主色文字或字重强调，强度低于选中叶子。",
+    "collapsed": "收起时视觉隐藏内嵌子级，但缓存 selectedKeys 和 openKeys。",
+    "disabled": "aria-disabled=true，鼠标和键盘均不更新页面。",
+    "unknown_key": "回到最近有效叶子，不制造虚假高亮。"
+  },
+  "collapse_contract": {
+    "expanded": "196px；显示一级图标、完整文字、extra、箭头和内嵌子列表。",
+    "collapsed": "56px；只显示一级图标，当前叶子和展开路径保持。",
+    "tooltip": "收起后一级叶子或父栏目 hover/focus 显示完整名称，Tooltip 不是唯一可访问名称。",
+    "popup": "收起后点击一级父栏目，以竖向 Popup 展示该分支所有可达叶子及简短路径。",
+    "restore": "重新展开后恢复收起前 openKeys，不重置到默认页面。",
+    "focus": "收展后焦点停留在收展按钮；Popup Escape 后返回触发父栏目。"
+  },
+  "responsive_contract": {
+    "formal_desktop": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "desktop": "196/56px 常驻页面内侧栏，业务内容设置 min-width:0。",
+    "overlay_breakpoint_px": 992,
+    "overlay": "产品支持窄桌面时以 min(280px,86vw) 覆盖打开，不挤压业务内容。",
+    "close_paths": [
+      "再次点击触发器",
+      "点击遮罩",
+      "Escape",
+      "选择叶子页面"
+    ],
+    "focus": "打开后焦点进入第一个可用项，关闭后返回触发按钮。"
+  },
+  "scroll_contract": {
+    "menu": "上下文头和收展按钮固定；只有栏目真实溢出时让菜单正文纵向滚动。",
+    "content": "页面业务内容拥有自己的明确滚动区；不得让 body、主侧栏、页面内侧栏和内容同时成为主滚动源。",
+    "horizontal": "侧栏和页面均不得产生横向滚动，长标签使用省略和 Tooltip。"
+  },
+  "keyboard_contract": {
+    "previous_next": [
+      "ArrowUp",
+      "ArrowDown"
+    ],
+    "first_last": [
+      "Home",
+      "End"
+    ],
+    "open": [
+      "ArrowRight",
+      "Enter",
+      "Space"
+    ],
+    "close": [
+      "ArrowLeft",
+      "Escape"
+    ],
+    "popup": "Escape 关闭并返回父栏目；方向键按竖向菜单顺序移动。",
+    "tab_order": "只使用自然 Tab 顺序和 roving focus，不创建正 tabindex。"
+  },
+  "interaction_contract": [
+    "父栏目点击只切换 openKeys；叶子点击才更新 selectedKeys、面包屑、标题和内容。",
+    "收起、展开和窄桌面 Drawer 切换不清空当前叶子及祖先路径。",
+    "收起父栏目通过 Popup 访问完整后代，选择后同步正式 Menu 状态。",
+    "收起 Tooltip 同时响应 hover 和 focus，并与触发项建立 aria-describedby。",
+    "收起全部只清空 openKeys；展开当前路径从 selectedKey 的 keyPath 恢复祖先。",
+    "禁用项阻断所有导航行为并保持当前页面。"
+  ],
+  "accessibility": [
+    "使用 aside、nav、ul/li、role=menu/menuitem 和单个业务内容地标。",
+    "父栏目同步 aria-haspopup、aria-expanded 和子菜单语义。",
+    "当前叶子使用 aria-current=page，不能只依靠颜色。",
+    "一级图标只作装饰时 aria-hidden=true，按钮仍有完整文本名称。",
+    "覆盖式导航打开时背景 inert，Escape、遮罩和选择叶子均可关闭。",
+    "焦点环不得被 overflow 裁切，禁用项不得触发路由。"
+  ],
+  "generation_rules": [
+    "先判断是应用主导航还是页面内导航；应用主导航必须使用 main-sidenav。",
+    "页面内导航固定浅色、196/56px、40px 行高、20px 每级缩进和 4px 圆角。",
+    "从真实信息架构生成稳定 key，最多四级；父栏目只展开，叶子才成为当前页面。",
+    "默认展开当前叶子祖先路径，不随机展开无关分支。",
+    "收起后保留一级图标、完整可访问名称、Tooltip 和可操作分支 Popup。",
+    "上下文头和收展按钮固定，长菜单仅正文局部滚动。",
+    "窄桌面使用覆盖式 Drawer，不把 56px 图标栏与内容强行并排。",
+    "不提供深浅主题、200/240/80 宽度选择或页面随机样式配置。",
+    "最终单 HTML 自包含，不依赖 CDN、外部字体、网络图片或外部运行时。",
+    "三个正式 Web 视口必须无页面横向溢出，并验证四级路径、收展、Tooltip、Popup 和键盘。"
+  ],
+  "pitfalls": [
+    "把页面内侧栏复制成第二套应用主侧栏，重复品牌和全局入口。",
+    "父节点和叶子同时使用完整选中背景，导致当前位置不明确。",
+    "折叠时清空 selectedKeys 或 openKeys，展开后上下文丢失。",
+    "超过四级仍缩进或缩小字号，导致可读区域不足。",
+    "只改变宽度，未同步 Menu inlineCollapsed、Tooltip 和 Popup。",
+    "使用 margin-left 缩进子项，导致 hover/selected 背景不能覆盖整行。",
+    "用深色主题、可变宽度和大圆角制造页面之间的随机差异。",
+    "长菜单使上下文头或收展按钮滚走。",
+    "窄桌面用图标栏挤压内容，没有遮罩、Escape 和焦点返回。",
+    "运行 HTML 不混入接口、源码或审查说明墙。"
+  ],
+  "acceptance_contract": {
+    "static": [
+      "JSON 可解析",
+      "路径全部相对",
+      "无外部资源",
+      "无组织专属标识、业务或路径",
+      "无渐变",
+      "无深色主题",
+      "一至四级结构可识别"
+    ],
+    "visual": [
+      "196/56px",
+      "48px 上下文头",
+      "40px 菜单项",
+      "4px 圆角",
+      "浅色选中面",
+      "三个正式视口无页面横向溢出"
+    ],
+    "interaction": [
+      "四级展开路径",
+      "叶子选中",
+      "收起与恢复",
+      "Tooltip",
+      "Popup",
+      "禁用阻断",
+      "键盘移动",
+      "覆盖式打开关闭",
+      "焦点返回",
+      "运行时 Drawer 身份与 Semantic DOM"
+    ]
+  }
+}

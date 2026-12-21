@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tabs 标签页实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --disabled-text: #9AA7B8;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --primary: #376FE6;
+      --primary-pressed: #2859C5;
+      --primary-soft: #F3F7FF;
+      --primary-soft-pressed: #E7EFFF;
+      --disabled-surface: #F2F4F7;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius: 6px;
+      --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button { font: inherit; }
+    .board { width: min(100%, 960px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .specimen-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tabs-specimen { min-width: 0; overflow: visible; border: 1px solid var(--border); background: var(--surface); }
+    .specimen-label { padding: 5px 8px; border-bottom: 1px solid var(--divider); color: var(--secondary); background: var(--surface-subtle); font-size: 12px; line-height: 18px; }
+    .tablist { position: relative; width: calc(100% + 8px); min-width: calc(100% + 8px); margin: -4px; display: flex; padding: 4px; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--divider); scrollbar-width: none; overscroll-behavior-x: contain; }
+    .tablist::-webkit-scrollbar { display: none; }
+    .tab { position: relative; min-width: 44px; height: 44px; flex: 1 1 0; padding: 10px 12px; border: 0; background: transparent; color: var(--secondary); white-space: nowrap; cursor: pointer; touch-action: manipulation; transition: color var(--motion), background-color var(--motion); }
+    .tabs-specimen[data-stretch="false"] .tab { min-width: 44px; width: max-content; flex: 0 0 auto; }
+    .tab:active, .tab[data-state="pressed"] { background: var(--primary-soft-pressed); color: var(--primary-pressed); }
+    .tab:focus { outline: none; }
+    .tab:focus-visible, .tab[data-state="focus-visible"] { position: relative; z-index: 2; outline: 2px solid var(--primary); outline-offset: 2px; }
+    .tab[data-state="active"] { color: var(--primary); font-weight: 600; }
+    .tab:disabled, .tab[data-state="disabled"] { background: var(--disabled-surface); color: var(--disabled-text); cursor: not-allowed; }
+    .active-line { position: absolute; left: 0; bottom: 0; width: 0; height: 2px; border-radius: 2px; background: var(--primary); transform: translateX(0); transition: width var(--motion), transform var(--motion); pointer-events: none; }
+    .tabpanel { min-height: 44px; padding: 10px 12px; color: var(--text); background: var(--surface); }
+    .tabpanel[hidden] { display: none; }
+    .tabpanel[data-state="empty-panel"] { color: var(--secondary); background: var(--surface-subtle); }
+    .lifecycle-status { min-height: 24px; padding: 3px 8px; border-top: 1px solid var(--divider); color: var(--secondary); font-size: 12px; line-height: 18px; }
+    [data-static-state] { pointer-events: none; }
+    @media (max-width: 760px) { .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 430px) { .board { padding: 12px; } .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } [data-specimen-id="four-tabs"] { grid-column: 1 / -1; } .tab { padding-inline: 9px; font-size: 12px; } }
+    @media (orientation: landscape) and (max-height: 500px) { .specimen-group { padding: 10px 0; } .specimen-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="tabs">
+    <header class="board-head"><h1>Tabs 标签页</h1><span>数量 · 激活线 · 滚动 · 生命周期</span></header>
+
+    <section class="specimen-group" data-specimen-group="counts">
+      <h2>2项 / 3项 / 4项</h2>
+      <div class="specimen-grid">
+        <div class="tabs-specimen" data-specimen-id="two-tabs" data-first-view-specimen data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-stretch="true"><div class="specimen-label">2项</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab" data-press-demo data-state="pressed"><span class="tab-label">待处理</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">已完成</span></button><span class="active-line" data-component-anatomy="active-line" aria-hidden="true"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">待处理面板</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>已完成面板</section></div>
+        <div class="tabs-specimen" data-specimen-id="three-tabs" data-first-view-specimen data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-stretch="true"><div class="specimen-label">3项 / stretch</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">全部</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab" inert data-static-state data-focus-demo data-state="focus-visible" tabindex="-1" aria-disabled="true"><span class="tab-label">Focus</span></button><button class="tab" type="button" role="tab" data-key="c" data-component-anatomy="tab"><span class="tab-label">已归档</span></button><span class="active-line" data-component-anatomy="active-line" aria-hidden="true"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">全部面板</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>进行中面板</section><section class="tabpanel" data-panel="c" data-component-anatomy="tabpanel" hidden>已归档面板</section></div>
+        <div class="tabs-specimen" data-specimen-id="four-tabs" data-first-view-specimen data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-stretch="true"><div class="specimen-label">4项 / disabled</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">全部</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">待办</span></button><button class="tab" type="button" role="tab" data-key="c" data-component-anatomy="tab" data-state="disabled" disabled aria-disabled="true"><span class="tab-label">协同</span></button><button class="tab" type="button" role="tab" data-key="d" data-component-anatomy="tab"><span class="tab-label">归档</span></button><span class="active-line" data-component-anatomy="active-line" aria-hidden="true"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">全部面板</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>待办面板</section><section class="tabpanel" data-panel="c" data-component-anatomy="tabpanel" hidden>Disabled面板</section><section class="tabpanel" data-panel="d" data-component-anatomy="tabpanel" hidden>归档面板</section></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="line-modes">
+      <h2>activeLineMode</h2>
+      <div class="specimen-grid">
+        <div class="tabs-specimen" data-specimen-id="line-auto" data-first-view-specimen data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-stretch="true"><div class="specimen-label">auto</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab" data-state="active"><span class="tab-label">短标题</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">较长标题</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">auto与标题同宽</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>第二面板</section></div>
+        <div class="tabs-specimen" data-specimen-id="line-full" data-first-view-specimen data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="full" data-stretch="true"><div class="specimen-label">full</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">选项一</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">选项二</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">full与wrapper同宽</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>第二面板</section></div>
+        <div class="tabs-specimen" data-specimen-id="line-fixed" data-first-view-specimen data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="fixed" data-stretch="true"><div class="specimen-label">fixed / 30px</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">选项一</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">选项二</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">fixed固定30px</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>第二面板</section></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="overflow-direction">
+      <h2>长标题与RTL</h2>
+      <div class="specimen-grid">
+        <div class="tabs-specimen" data-specimen-id="long-scroll" data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-stretch="false"><div class="specimen-label">长标题横向滚动</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">全部</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">待处理事项</span></button><button class="tab" type="button" role="tab" data-key="c" data-component-anatomy="tab"><span class="tab-label">我发起的</span></button><button class="tab" type="button" role="tab" data-key="d" data-component-anatomy="tab"><span class="tab-label">已归档</span></button><button class="tab" type="button" role="tab" data-key="e" data-component-anatomy="tab" data-interaction="tabs-long"><span class="tab-label">跨部门协同事项（试点）</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">全部面板</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>待处理面板</section><section class="tabpanel" data-panel="c" data-component-anatomy="tabpanel" hidden>我发起的面板</section><section class="tabpanel" data-panel="d" data-component-anatomy="tabpanel" hidden>已归档面板</section><section class="tabpanel" data-panel="e" data-component-anatomy="tabpanel" hidden>跨部门协同面板</section></div>
+        <div class="tabs-specimen" data-specimen-id="rtl" data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-stretch="true" dir="rtl"><div class="specimen-label">RTL键盘</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">第一项</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab" data-interaction="tabs-rtl"><span class="tab-label">第二项</span></button><button class="tab" type="button" role="tab" data-key="c" data-component-anatomy="tab"><span class="tab-label">第三项</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">第一面板</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>第二面板</section><section class="tabpanel" data-panel="c" data-component-anatomy="tabpanel" hidden>第三面板</section></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="lifecycle">
+      <h2>面板生命周期与空边界</h2>
+      <div class="specimen-grid">
+        <div class="tabs-specimen" data-specimen-id="retained" data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-lifecycle="retained"><div class="specimen-label">默认保持DOM</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">面板A</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab" data-interaction="tabs-lifecycle"><span class="tab-label">面板B</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">A已挂载</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>B已挂载</section><div class="lifecycle-status">retained: 2 panels mounted</div></div>
+        <div class="tabs-specimen" data-specimen-id="force-render" data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-lifecycle="force-render"><div class="specimen-label">forceRender</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">当前</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">预渲染</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">当前面板</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" data-force-render hidden>未激活但已挂载</section><div class="lifecycle-status">forceRender: 2 panels mounted</div></div>
+        <div class="tabs-specimen" data-specimen-id="destroy" data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto" data-lifecycle="destroy"><div class="specimen-label">destroyOnClose</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">面板A</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">面板B</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">A已挂载</section><template data-panel-template="a"><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel">A重新挂载</section></template><template data-panel-template="b"><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel">B重新挂载</section></template><div class="lifecycle-status">destroy: 1 panel mounted</div></div>
+        <div class="tabs-specimen" data-specimen-id="empty-panel" data-ant-mobile-component="tabs" data-component-anatomy="tabs-root" data-line-mode="auto"><div class="specimen-label">空面板边界</div><div class="tablist" data-component-anatomy="tablist" role="tablist"><button class="tab" type="button" role="tab" data-key="a" data-component-anatomy="tab"><span class="tab-label">空内容</span></button><button class="tab" type="button" role="tab" data-key="b" data-component-anatomy="tab"><span class="tab-label">有内容</span></button><span class="active-line" data-component-anatomy="active-line"></span></div><section class="tabpanel" data-panel="a" data-component-anatomy="tabpanel" data-state="empty-panel">当前分类暂无内容</section><section class="tabpanel" data-panel="b" data-component-anatomy="tabpanel" hidden>已有1项内容</section></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const wireAria = root => {
+        const base = `tabs-${root.dataset.specimenId}`;
+        root.querySelectorAll('.tab').forEach(tab => {
+          const panelId = `${base}-panel-${tab.dataset.key}`;
+          tab.id = `${base}-tab-${tab.dataset.key}`;
+          tab.setAttribute('aria-controls', panelId);
+        });
+        root.querySelectorAll('.tabpanel').forEach(panel => {
+          panel.id = `${base}-panel-${panel.dataset.panel}`;
+          panel.setAttribute('role', 'tabpanel');
+          panel.setAttribute('aria-labelledby', `${base}-tab-${panel.dataset.panel}`);
+        });
+      };
+      const updateLine = root => {
+        const active = root.querySelector('.tab[aria-selected="true"]');
+        const line = root.querySelector('.active-line');
+        if (!active || !line) return;
+        const mode = root.dataset.lineMode;
+        const label = active.querySelector('.tab-label');
+        let width = active.offsetWidth;
+        let x = active.offsetLeft;
+        if (mode === 'auto') { width = label.offsetWidth; x += (active.offsetWidth - width) / 2; }
+        if (mode === 'fixed') { width = 30; x += (active.offsetWidth - width) / 2; }
+        line.style.width = `${width}px`;
+        line.style.transform = `translateX(${x}px)`;
+      };
+      const activate = (root, key, moveFocus = false, ensureVisible = true) => {
+        const target = [...root.querySelectorAll('.tab')].find(tab => tab.dataset.key === key && !tab.disabled);
+        if (!target) return;
+        const lifecycle = root.dataset.lifecycle;
+        root.querySelectorAll('.tab').forEach(tab => {
+          const selected = tab === target;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          tab.dataset.state = tab.disabled ? 'disabled' : tab.hasAttribute('data-press-demo') ? 'pressed' : tab.hasAttribute('data-focus-demo') ? 'focus-visible' : selected ? 'active' : 'default';
+        });
+        if (lifecycle === 'destroy') {
+          root.querySelectorAll('.tabpanel').forEach(panel => panel.remove());
+          const template = root.querySelector(`[data-panel-template="${key}"]`);
+          template?.parentNode.insertBefore(template.content.cloneNode(true), template);
+          wireAria(root);
+        } else {
+          root.querySelectorAll('.tabpanel').forEach(panel => { panel.hidden = panel.dataset.panel !== key; });
+        }
+        const status = root.querySelector('.lifecycle-status');
+        if (status) status.textContent = `${lifecycle}: ${root.querySelectorAll('.tabpanel').length} panels mounted`;
+        if (ensureVisible) target.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
+        updateLine(root);
+        if (moveFocus) target.focus();
+      };
+      document.querySelectorAll('.tabs-specimen').forEach(root => {
+        const tabs = [...root.querySelectorAll('.tab')];
+        wireAria(root);
+        const first = tabs.find(tab => !tab.disabled && !tab.hasAttribute('data-static-state'));
+        tabs.forEach(tab => {
+          if (tab.hasAttribute('data-static-state')) return;
+          tab.addEventListener('click', () => activate(root, tab.dataset.key));
+          tab.addEventListener('keydown', event => {
+            const usable = tabs.filter(item => !item.disabled && !item.hasAttribute('data-static-state'));
+            const current = usable.indexOf(tab);
+            const rtl = root.dir === 'rtl';
+            const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+            const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+            let next = null;
+            if (event.key === nextKey) next = usable[(current + 1) % usable.length];
+            if (event.key === prevKey) next = usable[(current - 1 + usable.length) % usable.length];
+            if (next) { event.preventDefault(); activate(root, next.dataset.key, true); }
+          });
+        });
+        if (first) activate(root, first.dataset.key, false, false);
+        new ResizeObserver(() => updateLine(root)).observe(root);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "c1ee0ab795367427d3d96b6bc822232cf08404e6a0e87f30239d20ac86178d35",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T13:38:02.223Z",
+  "pages": [
+    {
+      "id": "page:stay-guide",
+      "title": "入住指南",
+      "scope": "page:stay-guide",
+      "selector": "[data-proto-scope^=\"page:stay-guide\"]",
+      "key": "stay-guide",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:dialog-layer",
+      "title": "dialog layer",
+      "kind": "modal",
+      "pageId": "page:stay-guide",
+      "rootSelector": "#dialog-layer",
+      "activeSelector": "#dialog-layer.active,#dialog-layer.is-open,#dialog-layer[aria-hidden=\"false\"]",
+      "openSelector": "[data-proto-route=\"dialog:front-desk\"]"
+    }
+  ]
+}

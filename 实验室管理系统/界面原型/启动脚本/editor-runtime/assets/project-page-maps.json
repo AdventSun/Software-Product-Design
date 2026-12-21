@@ -1,0 +1,930 @@
+{
+  "index.html": {
+    "sourceHash": "412f08bb76a81ae3f792d66399b2eca5068c7569f2583105b51a8c4b4b6bab7f",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:index",
+        "key": "index",
+        "title": "实验室工作台",
+        "scope": "page:index",
+        "selector": "[data-page-scope=\"index\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "工作空间",
+        "rootSelector": "[data-page-scope=\"index\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:index-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:index",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:index-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:index",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      }
+    ],
+    "source": "agent"
+  },
+  "projects.html": {
+    "sourceHash": "092ca1016f15cc85cc749ee718eb447ac5bcf37ddf8a42c95aedf57a7f8a196e",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:projects",
+        "key": "projects",
+        "title": "研发项目",
+        "scope": "page:projects",
+        "selector": "[data-page-scope=\"projects\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "研发协作",
+        "rootSelector": "[data-page-scope=\"projects\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:projects-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:projects",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:projects-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:projects",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:projects-newproject",
+        "title": "新建研发项目",
+        "kind": "modal",
+        "pageId": "page:projects",
+        "rootSelector": "body:has([data-proto-route=\"modal:newproject\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:newproject\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:newproject\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "project.html": {
+    "sourceHash": "6801e724da374dbc55474354b4b3d10807dcc995a56b741d4fdfd1ecbec173d4",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:project",
+        "key": "project",
+        "title": "项目工作台",
+        "scope": "page:project",
+        "selector": "[data-page-scope=\"project\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "研发协作",
+        "rootSelector": "[data-page-scope=\"project\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:project-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:project",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:project-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:project",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:project-newtask",
+        "title": "创建项目任务",
+        "kind": "modal",
+        "pageId": "page:project",
+        "rootSelector": "body:has([data-proto-route=\"modal:newtask\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:newtask\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:newtask\"]"
+      },
+      {
+        "id": "surface:project-archive",
+        "title": "归档项目",
+        "kind": "modal",
+        "pageId": "page:project",
+        "rootSelector": "body:has([data-proto-route=\"modal:archive\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:archive\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:archive\"]"
+      },
+      {
+        "id": "surface:project-addMember",
+        "title": "添加项目成员",
+        "kind": "modal",
+        "pageId": "page:project",
+        "rootSelector": "body:has([data-proto-route=\"modal:addMember\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:addMember\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:addMember\"]"
+      },
+      {
+        "id": "surface:project-removeMember",
+        "title": "移除项目成员",
+        "kind": "modal",
+        "pageId": "page:project",
+        "rootSelector": "body:has([data-proto-route=\"modal:removeMember\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:removeMember\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:removeMember\"]"
+      },
+      {
+        "id": "surface:project-transfer",
+        "title": "交接项目负责人",
+        "kind": "modal",
+        "pageId": "page:project",
+        "rootSelector": "body:has([data-proto-route=\"modal:transfer\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:transfer\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:transfer\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "tasks.html": {
+    "sourceHash": "3ba668d90d555c493ff8443664b56837bba92cecdeafee0a0fe0251e01864052",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:tasks",
+        "key": "tasks",
+        "title": "我的任务",
+        "scope": "page:tasks",
+        "selector": "[data-page-scope=\"tasks\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "研发协作",
+        "rootSelector": "[data-page-scope=\"tasks\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:tasks-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:tasks",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:tasks-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:tasks",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      }
+    ],
+    "source": "agent"
+  },
+  "task.html": {
+    "sourceHash": "419975832227010f628256156571619a0405c5b36e168c067b323379fb288b38",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:task",
+        "key": "task",
+        "title": "任务详情",
+        "scope": "page:task",
+        "selector": "[data-page-scope=\"task\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "研发协作",
+        "rootSelector": "[data-page-scope=\"task\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:task-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:task",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:task-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:task",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:task-reassign",
+        "title": "改派任务",
+        "kind": "modal",
+        "pageId": "page:task",
+        "rootSelector": "body:has([data-proto-route=\"modal:reassign\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:reassign\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:reassign\"]"
+      },
+      {
+        "id": "surface:task-finish",
+        "title": "完成任务",
+        "kind": "modal",
+        "pageId": "page:task",
+        "rootSelector": "body:has([data-proto-route=\"modal:finish\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:finish\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:finish\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "records.html": {
+    "sourceHash": "801401a0a94e415d2ff401b35c0eaa8eed2e256c695388dcd2cf77b8e3b7fe89",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:records",
+        "key": "records",
+        "title": "实验记录",
+        "scope": "page:records",
+        "selector": "[data-page-scope=\"records\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "研发协作",
+        "rootSelector": "[data-page-scope=\"records\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:records-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:records",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:records-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:records",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      }
+    ],
+    "source": "agent"
+  },
+  "record-form.html": {
+    "sourceHash": "41a64e28297b5ee466d48a147b280ea94f1ede24290d567eb9100873aa4d1624",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:record-form",
+        "key": "record-form",
+        "title": "新增实验记录",
+        "scope": "page:record-form",
+        "selector": "[data-page-scope=\"record-form\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "研发协作",
+        "rootSelector": "[data-page-scope=\"record-form\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:record-form-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:record-form",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:record-form-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:record-form",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      }
+    ],
+    "source": "agent"
+  },
+  "record.html": {
+    "sourceHash": "04a510638a891ce42694c278b2ddaf579c3750501c30279332c0c245c61d6048",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:record",
+        "key": "record",
+        "title": "实验记录详情",
+        "scope": "page:record",
+        "selector": "[data-page-scope=\"record\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "研发协作",
+        "rootSelector": "[data-page-scope=\"record\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:record-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:record",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:record-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:record",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:record-amend",
+        "title": "追加更正说明",
+        "kind": "modal",
+        "pageId": "page:record",
+        "rootSelector": "body:has([data-proto-route=\"modal:amend\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:amend\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:amend\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "servers.html": {
+    "sourceHash": "2dddf9ea11ba69e1984ad9d72f3dec392a71afe869114cd66c55ebce4cd77add",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:servers",
+        "key": "servers",
+        "title": "服务器台账",
+        "scope": "page:servers",
+        "selector": "[data-page-scope=\"servers\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "资源办理",
+        "rootSelector": "[data-page-scope=\"servers\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:servers-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:servers",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:servers-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:servers",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:servers-newasset",
+        "title": "登记服务器",
+        "kind": "modal",
+        "pageId": "page:servers",
+        "rootSelector": "body:has([data-proto-route=\"modal:newasset\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:newasset\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:newasset\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "devices.html": {
+    "sourceHash": "99dc58b18d660569fd5de05e288ea93336397474856cfee3acf14e967afa108e",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:devices",
+        "key": "devices",
+        "title": "设备台账",
+        "scope": "page:devices",
+        "selector": "[data-page-scope=\"devices\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "资源办理",
+        "rootSelector": "[data-page-scope=\"devices\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:devices-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:devices",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:devices-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:devices",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:devices-newasset",
+        "title": "登记设备",
+        "kind": "modal",
+        "pageId": "page:devices",
+        "rootSelector": "body:has([data-proto-route=\"modal:newasset\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:newasset\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:newasset\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "asset.html": {
+    "sourceHash": "c97c7397e4cd7b3e86f97296cf38056177e07cce31b51db70f0b3e88139bd274",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:asset",
+        "key": "asset",
+        "title": "资产详情",
+        "scope": "page:asset",
+        "selector": "[data-page-scope=\"asset\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "资源办理",
+        "rootSelector": "[data-page-scope=\"asset\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:asset-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:asset",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:asset-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:asset",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:asset-maintain",
+        "title": "登记检修",
+        "kind": "modal",
+        "pageId": "page:asset",
+        "rootSelector": "body:has([data-proto-route=\"modal:maintain\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:maintain\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:maintain\"]"
+      },
+      {
+        "id": "surface:asset-recover",
+        "title": "验收恢复",
+        "kind": "modal",
+        "pageId": "page:asset",
+        "rootSelector": "body:has([data-proto-route=\"modal:recover\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:recover\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:recover\"]"
+      },
+      {
+        "id": "surface:asset-retire",
+        "title": "资产退役",
+        "kind": "modal",
+        "pageId": "page:asset",
+        "rootSelector": "body:has([data-proto-route=\"modal:retire\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:retire\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:retire\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "requests.html": {
+    "sourceHash": "3cb95a6f8d1cf746799fccca13080a782cc1e8d20fbe3618ff56c38e06e7193d",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:requests",
+        "key": "requests",
+        "title": "资源申请",
+        "scope": "page:requests",
+        "selector": "[data-page-scope=\"requests\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "资源办理",
+        "rootSelector": "[data-page-scope=\"requests\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:requests-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:requests",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:requests-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:requests",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      }
+    ],
+    "source": "agent"
+  },
+  "request-form.html": {
+    "sourceHash": "33cf38359c7cbfc941d327aedd4ac72d33b07e7258363865fc971de8796ef612",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:request-form",
+        "key": "request-form",
+        "title": "申请资源",
+        "scope": "page:request-form",
+        "selector": "[data-page-scope=\"request-form\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "资源办理",
+        "rootSelector": "[data-page-scope=\"request-form\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:request-form-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:request-form",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:request-form-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:request-form",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      }
+    ],
+    "source": "agent"
+  },
+  "request.html": {
+    "sourceHash": "9db2a61563937817a95d5b420c02d106eb7d1e180585aeaea43997b193086fc3",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:request",
+        "key": "request",
+        "title": "申请详情",
+        "scope": "page:request",
+        "selector": "[data-page-scope=\"request\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "资源办理",
+        "rootSelector": "[data-page-scope=\"request\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:request-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:request",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:request-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:request",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:request-approve-server",
+        "title": "确认整机分配",
+        "kind": "modal",
+        "pageId": "page:request",
+        "rootSelector": "body:has([data-proto-route=\"modal:approve-server\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:approve-server\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:approve-server\"]"
+      },
+      {
+        "id": "surface:request-approve-device",
+        "title": "现场交接借出",
+        "kind": "modal",
+        "pageId": "page:request",
+        "rootSelector": "body:has([data-proto-route=\"modal:approve-device\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:approve-device\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:approve-device\"]"
+      },
+      {
+        "id": "surface:request-reject",
+        "title": "拒绝资源申请",
+        "kind": "modal",
+        "pageId": "page:request",
+        "rootSelector": "body:has([data-proto-route=\"modal:reject\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:reject\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:reject\"]"
+      },
+      {
+        "id": "surface:request-withdraw",
+        "title": "撤回资源申请",
+        "kind": "modal",
+        "pageId": "page:request",
+        "rootSelector": "body:has([data-proto-route=\"modal:withdraw\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:withdraw\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:withdraw\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "usage.html": {
+    "sourceHash": "3493172cb88b11da787ee7265c8c39cc460dbc557ee689d37bab69aa1afa6652",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:usage",
+        "key": "usage",
+        "title": "资源使用",
+        "scope": "page:usage",
+        "selector": "[data-page-scope=\"usage\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "资源办理",
+        "rootSelector": "[data-page-scope=\"usage\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:usage-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:usage",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:usage-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:usage",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      }
+    ],
+    "source": "agent"
+  },
+  "usage-detail.html": {
+    "sourceHash": "25d5f81beb672108362d02dd25c93d697d921727d75e7967233b5ce2154008b1",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:usage-detail",
+        "key": "usage-detail",
+        "title": "使用记录详情",
+        "scope": "page:usage-detail",
+        "selector": "[data-page-scope=\"usage-detail\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "资源办理",
+        "rootSelector": "[data-page-scope=\"usage-detail\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:usage-detail-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:usage-detail",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:usage-detail-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:usage-detail",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:usage-detail-giveback",
+        "title": "发起服务器归还",
+        "kind": "modal",
+        "pageId": "page:usage-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:giveback\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:giveback\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:giveback\"]"
+      },
+      {
+        "id": "surface:usage-detail-receive-server",
+        "title": "服务器回收登记",
+        "kind": "modal",
+        "pageId": "page:usage-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:receive-server\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:receive-server\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:receive-server\"]"
+      },
+      {
+        "id": "surface:usage-detail-receive-device",
+        "title": "设备归还验收",
+        "kind": "modal",
+        "pageId": "page:usage-detail",
+        "rootSelector": "body:has([data-proto-route=\"modal:receive-device\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:receive-device\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:receive-device\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "meters.html": {
+    "sourceHash": "2281fcbf472ec0ac0fbef1205d3c58c215ed254e1bf9897f946955109ba08180",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:meters",
+        "key": "meters",
+        "title": "计量点台账",
+        "scope": "page:meters",
+        "selector": "[data-page-scope=\"meters\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "用电管理",
+        "rootSelector": "[data-page-scope=\"meters\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:meters-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:meters",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:meters-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:meters",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:meters-meter",
+        "title": "计量点配置",
+        "kind": "modal",
+        "pageId": "page:meters",
+        "rootSelector": "body:has([data-proto-route=\"modal:meter\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:meter\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:meter\"]"
+      },
+      {
+        "id": "surface:meters-newmeter",
+        "title": "新增计量点",
+        "kind": "modal",
+        "pageId": "page:meters",
+        "rootSelector": "body:has([data-proto-route=\"modal:newmeter\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:newmeter\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:newmeter\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "readings.html": {
+    "sourceHash": "0c8536c58afad011daf402ce3a3efd1c9caadc88b2993ae8fc32b4ebdbb00f87",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:readings",
+        "key": "readings",
+        "title": "抄表工作台",
+        "scope": "page:readings",
+        "selector": "[data-page-scope=\"readings\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "用电管理",
+        "rootSelector": "[data-page-scope=\"readings\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:readings-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:readings",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:readings-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:readings",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:readings-reading",
+        "title": "抄表登记与复核",
+        "kind": "modal",
+        "pageId": "page:readings",
+        "rootSelector": "body:has([data-proto-route=\"modal:reading\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:reading\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:reading\"]"
+      },
+      {
+        "id": "surface:readings-meterhistory",
+        "title": "点位读数与办理记录",
+        "kind": "modal",
+        "pageId": "page:readings",
+        "rootSelector": "body:has([data-proto-route=\"modal:meterhistory\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:meterhistory\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:meterhistory\"]"
+      }
+    ],
+    "source": "agent"
+  },
+  "reports.html": {
+    "sourceHash": "2a197fcde6310a55e26e9e1339081bf49cc10b76bd117af67c7dd3ccc064564a",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:reports",
+        "key": "reports",
+        "title": "用电月报",
+        "scope": "page:reports",
+        "selector": "[data-page-scope=\"reports\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "用电管理",
+        "rootSelector": "[data-page-scope=\"reports\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:reports-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:reports",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:reports-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:reports",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      }
+    ],
+    "source": "agent"
+  },
+  "report.html": {
+    "sourceHash": "9d97da064dd99c6a5cc088ca2b75f533fb52097903957d0e2f8182f73899094b",
+    "platform": "web",
+    "pages": [
+      {
+        "id": "page:report",
+        "key": "report",
+        "title": "月报详情",
+        "scope": "page:report",
+        "selector": "[data-page-scope=\"report\"]",
+        "source": "agent-map",
+        "confidence": "high",
+        "group": "用电管理",
+        "rootSelector": "[data-page-scope=\"report\"]"
+      }
+    ],
+    "surfaces": [
+      {
+        "id": "surface:report-identity",
+        "title": "切换演示身份",
+        "kind": "popover",
+        "pageId": "page:report",
+        "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+        "openSelector": "[data-identity]"
+      },
+      {
+        "id": "surface:report-notifications",
+        "title": "办理提醒",
+        "kind": "popover",
+        "pageId": "page:report",
+        "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+        "openSelector": "[data-notifications]"
+      },
+      {
+        "id": "surface:report-publish",
+        "title": "核对并发布月报",
+        "kind": "modal",
+        "pageId": "page:report",
+        "rootSelector": "body:has([data-proto-route=\"modal:publish\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:publish\"] > .modal",
+        "openSelector": "[data-proto-route=\"modal:publish\"]"
+      }
+    ],
+    "source": "agent"
+  }
+}

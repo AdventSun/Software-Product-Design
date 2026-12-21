@@ -1,0 +1,2111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Form.Item 跨控件字段组合 - Ant Design Web D</title>
+    <style>
+      :root {
+        --font:
+          system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "Microsoft YaHei", sans-serif;
+        --primary: #376fe6;
+        --primary-default: var(--primary);
+        --primary-hover: #2f64d8;
+        --primary-text: #2f64d8;
+        --primary-pressed: #2859c5;
+        --primary-soft: #f3f7ff;
+        --action-text: #ffffff;
+        --focus-ring: rgba(55, 111, 230, 0.14);
+        --text: #2b3447;
+        --text-strong: #172033;
+        --secondary: #5f697c;
+        --supporting: #667085;
+        --placeholder: #667085;
+        --disabled-text: #9aa7b8;
+        --canvas: #f6f8fb;
+        --module: #ffffff;
+        --module-subtle: #fcfdfe;
+        --disabled-surface: #f2f4f7;
+        --border: #e3e8ef;
+        --control-border: #c9d2de;
+        --control-border-hover: #aab5c4;
+        --control-border-focus: #376fe6;
+        --border-soft: #e3e8ef;
+        --divider: #e9edf3;
+        --danger: #f04455;
+        --danger-text: #b42318;
+        --danger-bg: #fff2f3;
+        --success: #12a06a;
+        --success-text: #087f5b;
+        --success-bg: #f0fbf6;
+        --warning: #f2a51a;
+        --warning-text: #a15c00;
+        --warning-bg: #fff8e8;
+        --shadow: 0 6px 20px rgba(16, 24, 40, 0.1);
+        font-family: var(--font);
+        color: var(--text);
+        letter-spacing: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        background: var(--canvas);
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      button {
+        cursor: pointer;
+      }
+      .page {
+        width: min(1180px, calc(100% - 32px));
+        margin: 20px auto 48px;
+      }
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        margin-bottom: 16px;
+      }
+      .hero h1 {
+        font-size: 18px;
+        line-height: 26px;
+        color: var(--text-strong);
+        margin: 0 0 4px;
+        font-weight: 600;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--secondary);
+      }
+      .tokens {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .token {
+        min-height: 28px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 8px;
+        border: 1px solid var(--border-soft);
+        border-radius: 4px;
+        background: var(--module);
+        color: var(--secondary);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .module {
+        background: var(--module);
+        border: 1px solid var(--border-soft);
+        border-radius: 6px;
+        margin-bottom: 16px;
+        overflow: hidden;
+      }
+      .module-head {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .module-head h2 {
+        font-size: 16px;
+        line-height: 24px;
+        color: var(--text-strong);
+        font-weight: 600;
+        margin: 0;
+      }
+      .module-head p {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+        margin: 0;
+        text-align: right;
+      }
+      .module-body {
+        padding: 16px 20px;
+      }
+      .intro-rule {
+        padding: 8px 12px;
+        margin-bottom: 16px;
+        border-left: 3px solid var(--primary);
+        background: var(--primary-soft);
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .field {
+        min-width: 0;
+        margin-bottom: 16px;
+      }
+      .field:last-child {
+        margin-bottom: 0;
+      }
+      .field-label,
+      .field legend {
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        font-weight: 500;
+        color: var(--text);
+      }
+      .required::before {
+        content: "*";
+        color: var(--danger);
+        margin-right: 4px;
+      }
+      .optional::after {
+        content: "（选填）";
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--supporting);
+        font-weight: 400;
+        margin-left: 4px;
+      }
+      .horizontal-form {
+        max-width: none;
+      }
+      .horizontal-form .module-body {
+        max-width: 840px;
+      }
+      .horizontal-form .field,
+      .horizontal-form fieldset.field {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        column-gap: 16px;
+        align-items: start;
+      }
+      .horizontal-form .field-label,
+      .horizontal-form legend {
+        justify-content: flex-end;
+        text-align: right;
+      }
+      .control-wrap {
+        min-width: 0;
+      }
+      .control {
+        display: block;
+        width: min(100%, 520px);
+        height: 32px;
+        padding: 4px 10px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--module);
+        color: var(--text);
+        font-size: 14px;
+        line-height: 22px;
+        outline: none;
+      }
+      .control::placeholder {
+        color: var(--placeholder);
+      }
+      .control:hover {
+        border-color: var(--control-border-hover);
+      }
+      .control:focus {
+        border-color: var(--control-border-focus);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .control[readonly] {
+        background: var(--module-subtle);
+        color: var(--text);
+        cursor: default;
+      }
+      .control[disabled] {
+        background: var(--disabled-surface);
+        border-color: var(--border-soft);
+        color: var(--disabled-text);
+        cursor: not-allowed;
+      }
+      .control[aria-invalid="true"] {
+        border-color: var(--danger);
+        box-shadow: 0 0 0 2px rgba(240, 68, 85, 0.12);
+      }
+      .suffix {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        display: grid;
+        place-items: center;
+        width: 16px;
+        height: 16px;
+        color: var(--supporting);
+        pointer-events: none;
+      }
+      .suffix svg {
+        width: 16px;
+        height: 16px;
+      }
+      .select-wrap,
+      .date-wrap {
+        position: relative;
+        width: min(100%, 520px);
+      }
+      .select-trigger,
+      .date-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: 32px;
+        padding: 4px 10px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--module);
+        color: var(--text);
+        text-align: left;
+      }
+      .select-trigger:hover,
+      .date-trigger:hover,
+      .select-trigger[aria-expanded="true"],
+      .date-trigger[aria-expanded="true"] {
+        border-color: var(--control-border-focus);
+      }
+      .select-trigger[aria-expanded="true"],
+      .date-trigger[aria-expanded="true"] {
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .select-trigger[aria-invalid="true"],
+      .date-trigger[aria-invalid="true"] {
+        border-color: var(--danger);
+        box-shadow: 0 0 0 2px rgba(240, 68, 85, 0.12);
+      }
+      .select-trigger .placeholder,
+      .date-trigger .placeholder {
+        color: var(--placeholder);
+      }
+      .select-trigger svg,
+      .date-trigger svg {
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+        color: var(--supporting);
+      }
+      .select-popup,
+      .date-popup {
+        position: absolute;
+        z-index: 60;
+        top: calc(100% + 4px);
+        left: 0;
+        width: 100%;
+        padding: 6px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--module);
+        box-shadow: var(--shadow);
+      }
+      .select-popup [role="option"] {
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .select-popup [role="option"]:hover,
+      .select-popup [role="option"]:focus-visible,
+      .select-popup [role="option"][aria-selected="true"] {
+        outline: 0;
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .date-popup {
+        width: 272px;
+      }
+      .date-popup [role="grid"] {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+      }
+      .date-popup [role="gridcell"] {
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+      }
+      .date-popup [role="gridcell"]:hover,
+      .date-popup [role="gridcell"]:focus-visible,
+      .date-popup [role="gridcell"][aria-selected="true"] {
+        outline: 0;
+        background: var(--primary-default);
+        color: #fff;
+      }
+      .help,
+      .extra {
+        display: block;
+        width: min(100%, 520px);
+        font-size: 12px;
+        line-height: 18px;
+        margin-top: 4px;
+      }
+      .help {
+        min-height: 18px;
+        color: var(--danger-text);
+      }
+      .help[hidden] {
+        display: block !important;
+        visibility: hidden;
+      }
+      .extra {
+        color: var(--supporting);
+      }
+      fieldset.field {
+        border: 0;
+        padding: 0;
+      }
+      .choices {
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .choice {
+        min-height: 24px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--text);
+        cursor: pointer;
+      }
+      .choice input {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .radio-icon,
+      .checkbox-icon {
+        position: relative;
+        display: inline-flex;
+        flex: 0 0 16px;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border: 1px solid var(--control-border-hover);
+        background: var(--module);
+      }
+      .radio-icon {
+        border-radius: 50%;
+      }
+      .checkbox-icon {
+        border-radius: 4px;
+      }
+      .choice:has(input:focus-visible) .radio-icon,
+      .choice:has(input:focus-visible) .checkbox-icon {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .choice input:checked + .radio-icon {
+        border: 5px solid var(--primary);
+      }
+      .choice input:checked + .checkbox-icon {
+        border-color: var(--primary);
+        background: var(--primary-default);
+      }
+      .choice input:checked + .checkbox-icon::after {
+        content: "";
+        width: 8px;
+        height: 5px;
+        border-left: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        transform: translateY(-1px) rotate(-45deg);
+      }
+      .choice input:disabled + .radio-icon,
+      .choice input:disabled + .checkbox-icon {
+        border-color: var(--border);
+        background: var(--disabled-surface);
+      }
+      .choice input:disabled ~ span:last-child {
+        color: var(--disabled-text);
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 136px;
+        padding-top: 0;
+      }
+      .btn {
+        min-width: 72px;
+        height: 32px;
+        padding: 4px 14px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--module);
+        color: var(--text);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .btn:hover {
+        border-color: var(--primary);
+        color: #2f64d8;
+      }
+      .switch:focus-visible,
+      .rate-button:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .btn:focus-visible,
+      .icon-button:focus-visible,
+      .summary-link:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+        box-shadow: none;
+      }
+      .btn.primary {
+        border-color: var(--primary);
+        background: var(--primary-default);
+        color: var(--action-text);
+      }
+      .btn.primary:hover {
+        border-color: var(--primary-hover);
+        background: var(--primary-hover);
+        color: var(--action-text);
+      }
+      .btn[aria-busy="true"] {
+        cursor: wait;
+        min-width: 96px;
+      }
+      [data-submit] {
+        min-width: 96px;
+      }
+      .error-summary {
+        margin: 0 20px 16px;
+        padding: 12px 16px;
+        border: 1px solid var(--danger);
+        border-radius: 4px;
+        background: var(--danger-bg);
+        color: var(--danger-text);
+      }
+      .error-summary:focus {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .error-summary h3 {
+        font-size: 14px;
+        line-height: 22px;
+        margin: 0 0 4px;
+        font-weight: 600;
+      }
+      .error-summary p {
+        font-size: 12px;
+        line-height: 18px;
+        margin: 0 0 4px;
+      }
+      .error-summary ul {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+      .summary-link {
+        color: var(--danger-text);
+        font-size: 12px;
+        line-height: 18px;
+        text-decoration: underline;
+      }
+      .result {
+        min-height: 36px;
+        margin: 0 20px 16px;
+        padding: 7px 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 4px;
+        background: var(--module-subtle);
+        color: var(--secondary);
+      }
+      .result.success {
+        border-color: #b8ecd6;
+        background: var(--success-bg);
+        color: var(--success-text);
+      }
+      .result.error {
+        border-color: #f5c2c9;
+        background: var(--danger-bg);
+        color: var(--danger-text);
+      }
+      .vertical-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 28px;
+      }
+      .vertical-grid .field {
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .vertical-grid .field:nth-last-child(-n + 2) {
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+      .vertical-grid .field-label {
+        margin-bottom: 6px;
+      }
+      .vertical-grid .control,
+      .vertical-grid .help,
+      .vertical-grid .extra {
+        width: 100%;
+        max-width: none;
+      }
+      .number-control {
+        display: grid;
+        grid-template-columns: 32px minmax(72px, 96px) 32px;
+        width: max-content;
+        max-width: 100%;
+      }
+      .number-control button,
+      .number-control input {
+        height: 32px;
+        border: 1px solid var(--control-border);
+        background: var(--module);
+        color: var(--text);
+        text-align: center;
+      }
+      .number-control button {
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .number-control button:first-child {
+        border-radius: 4px 0 0 4px;
+      }
+      .number-control button:last-child {
+        border-radius: 0 4px 4px 0;
+      }
+      .number-control input {
+        width: 100%;
+        border-left: 0;
+        border-right: 0;
+        outline: none;
+      }
+      .number-control input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .number-control svg {
+        width: 14px;
+        height: 14px;
+      }
+      .textarea {
+        height: 88px;
+        resize: vertical;
+        padding: 7px 10px;
+      }
+      .textarea-box {
+        position: relative;
+        width: 100%;
+        max-width: 520px;
+      }
+      .textarea-box .control {
+        padding-right: 64px;
+      }
+      .count {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        padding-left: 4px;
+        background: var(--module);
+        color: var(--supporting);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .upload-line {
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .file {
+        min-height: 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        border: 1px solid var(--border-soft);
+        border-radius: 4px;
+        background: var(--module-subtle);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .file-name {
+        overflow-wrap: anywhere;
+      }
+      .icon-button {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--supporting);
+      }
+      .icon-button:hover {
+        color: var(--danger-text);
+      }
+      .icon-button svg {
+        width: 14px;
+        height: 14px;
+      }
+      .switch-line {
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .switch {
+        position: relative;
+        width: 40px;
+        height: 24px;
+        padding: 2px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--control-border-hover);
+        transition: background 120ms ease;
+      }
+      .switch::after {
+        content: "";
+        display: block;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.14);
+        transition: transform 120ms ease;
+      }
+      .switch[aria-checked="true"] {
+        background: var(--primary);
+      }
+      .switch[aria-checked="true"]::after {
+        transform: translateX(16px);
+      }
+      .binding {
+        color: var(--supporting);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .rate-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .rate-buttons {
+        display: flex;
+        gap: 2px;
+        min-height: 32px;
+      }
+      .rate-button {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--control-border-hover);
+      }
+      .rate-button[data-active="true"] {
+        color: var(--warning);
+      }
+      .rate-button svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+      .score {
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .inline-form {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .inline-item {
+        display: grid;
+        grid-template-columns: auto minmax(150px, 220px);
+        align-items: center;
+        gap: 8px;
+        min-width: 220px;
+      }
+      .inline-item .field-label {
+        min-height: 32px;
+        white-space: nowrap;
+      }
+      .inline-item .control {
+        width: 100%;
+      }
+      .inline-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .inline-status {
+        font-size: 12px;
+        color: var(--success-text);
+        line-height: 18px;
+        padding-top: 7px;
+      }
+      .states {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .state {
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 4px;
+        background: var(--module-subtle);
+        pointer-events: none;
+      }
+      .state strong {
+        display: block;
+        font-size: 14px;
+        line-height: 22px;
+        margin-bottom: 6px;
+        color: var(--text);
+      }
+      .state .control {
+        width: 100%;
+        max-width: none;
+      }
+      .state small {
+        display: block;
+        margin-top: 4px;
+        color: var(--supporting);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .state .sample-icon {
+        display: inline-flex;
+        vertical-align: -2px;
+        width: 14px;
+        height: 14px;
+        margin-right: 4px;
+      }
+      .state-hover .control {
+        border-color: var(--control-border-hover);
+      }
+      .state-focus .control {
+        border-color: var(--control-border-focus);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .state-readonly .control {
+        background: var(--module-subtle);
+      }
+      .state-validating .control {
+        border-color: var(--control-border-focus);
+      }
+      .state-validating small {
+        color: var(--secondary);
+      }
+      .state-success .control {
+        border-color: var(--success);
+      }
+      .state-success small {
+        color: var(--success-text);
+      }
+      .state-warning .control {
+        border-color: var(--warning);
+      }
+      .state-warning small {
+        color: var(--warning-text);
+      }
+      .state-error .control {
+        border-color: var(--danger);
+        box-shadow: 0 0 0 2px rgba(240, 68, 85, 0.12);
+      }
+      .state-error small {
+        color: var(--danger-text);
+      }
+      .state-disabled .control {
+        background: var(--disabled-surface);
+        color: var(--disabled-text);
+        border-color: var(--border-soft);
+      }
+      .state-disabled small {
+        color: var(--disabled-text);
+      }
+      @media (max-width: 760px) {
+        .page {
+          width: calc(100% - 24px);
+          margin-top: 14px;
+        }
+        .hero {
+          display: block;
+        }
+        .tokens {
+          justify-content: flex-start;
+          margin-top: 10px;
+        }
+        .module-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 2px;
+          padding: 10px 12px;
+        }
+        .module-head p {
+          text-align: left;
+        }
+        .module-body {
+          padding: 16px 12px;
+        }
+        .horizontal-form .field,
+        .horizontal-form fieldset.field {
+          grid-template-columns: 1fr;
+          gap: 6px;
+        }
+        .horizontal-form .field-label,
+        .horizontal-form legend {
+          justify-content: flex-start;
+          text-align: left;
+          min-height: 32px;
+        }
+        .actions {
+          margin-left: 0;
+        }
+        .error-summary,
+        .result {
+          margin-left: 12px;
+          margin-right: 12px;
+        }
+        .vertical-grid,
+        .states {
+          grid-template-columns: 1fr;
+        }
+        .inline-form {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .inline-item {
+          grid-template-columns: minmax(78px, auto) minmax(0, 1fr);
+          min-width: 0;
+        }
+        .inline-actions {
+          flex-wrap: wrap;
+        }
+        .control,
+        .select-wrap,
+        .date-wrap,
+        .help,
+        .extra,
+        .textarea-box {
+          width: 100%;
+          max-width: none;
+        }
+        .states {
+          gap: 8px;
+        }
+        .state {
+          padding: 8px;
+        }
+        .rate-button {
+          width: 32px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-paradigm-root
+      data-ant-component="Form.Item"
+      data-component="formitem"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header class="hero">
+        <div>
+          <h1>Form.Item 跨控件字段组合</h1>
+          <p>
+            Form.Item 是字段容器，负责标签、受控值、说明与反馈；每个带 name
+            的字段只绑定一个直接控件。
+          </p>
+        </div>
+        <div class="tokens" aria-label="设计约束">
+          <span class="token">正文 14px</span
+          ><span class="token">控件 32px</span
+          ><span class="token">帮助 12px</span
+          ><span class="token">圆角 4px</span><span class="token">Web D</span>
+        </div>
+      </header>
+      <div class="intro-rule" role="note">
+        同一字段的长期规则放在 extra，当前校验结果放在 help；Switch 使用
+        valuePropName="checked"，Upload 使用 fileList 与 getValueFromEvent。
+      </div>
+
+      <form
+        id="field-form"
+        data-form
+        data-ant-component="Form"
+        novalidate
+        aria-label="字段组合示例"
+      >
+        <section class="module horizontal-form" aria-labelledby="horizontal-title">
+          <header class="module-head">
+            <h2 id="horizontal-title">横向 Form.Item</h2>
+            <p>短标签 · 容器不足 760px 时转为纵向</p>
+          </header>
+          <div class="module-body">
+            <div
+              id="error-summary"
+              class="error-summary"
+              role="alert"
+              tabindex="-1"
+              aria-labelledby="error-title"
+              hidden
+              data-error-summary
+            >
+              <h3 id="error-title">请修正以下字段</h3>
+              <p>输入保留在原字段中，选择字段名可直接定位并继续修改。</p>
+              <ul>
+                <li data-title-summary>
+                  <a class="summary-link" href="#field-title" data-summary-link
+                    >字段名称：请输入至少 2 个字符</a
+                  >
+                </li>
+                <li hidden data-category-summary>
+                  <a class="summary-link" href="#field-category-trigger"
+                    >字段分类：请选择一个分类</a
+                  >
+                </li>
+              </ul>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="title"
+              data-control="Input"
+              data-value-prop="value"
+              data-event="onChange"
+            >
+              <label
+                class="field-label required"
+                data-semantic="label"
+                for="field-title"
+                >字段名称</label
+              >
+              <div class="control-wrap" data-semantic="content">
+                <input
+                  class="control"
+                  data-ant-component="Input"
+                  id="field-title"
+                  name="title"
+                  value="示例配置"
+                  required
+                  aria-required="true"
+                  aria-describedby="title-help title-extra"
+                  autocomplete="off"
+                /><span
+                  class="help"
+                  id="title-help"
+                  role="alert"
+                  hidden
+                  data-title-help
+                ></span
+                ><span class="extra" id="title-extra" data-semantic="extra"
+                  >2-30 个字符；用于识别这组配置。</span
+                >
+              </div>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="category"
+              data-control="Select"
+              data-value-prop="value"
+              data-event="onChange"
+            >
+              <label
+                class="field-label required"
+                data-semantic="label"
+                for="field-category-trigger"
+                >字段分类</label
+              >
+              <div class="control-wrap" data-semantic="content">
+                <div class="select-wrap" data-ant-component="Select">
+                  <input type="hidden" id="field-category" name="category" value="general" />
+                  <button class="select-trigger" id="field-category-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-controls="field-category-options" aria-expanded="false" aria-label="字段分类" aria-required="true" aria-describedby="category-help category-extra"><span class="select-value">通用配置</span><span class="suffix" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span></button>
+                  <div class="select-popup" id="field-category-options" role="listbox" aria-label="字段分类" hidden>
+                    <button type="button" role="option" aria-selected="false" data-value="">请选择分类</button>
+                    <button type="button" role="option" aria-selected="true" data-value="general">通用配置</button>
+                    <button type="button" role="option" aria-selected="false" data-value="display">展示配置</button>
+                    <button type="button" role="option" aria-selected="false" data-value="access">访问配置</button>
+                  </div>
+                </div>
+                <span
+                  class="help"
+                  id="category-help"
+                  role="alert"
+                  hidden
+                  data-category-help
+                ></span
+                ><span class="extra" id="category-extra" data-semantic="extra"
+                  >选择后可继续填写同一组字段。</span
+                >
+              </div>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="date"
+              data-control="DatePicker"
+              data-value-prop="value"
+              data-event="onChange"
+            >
+              <label
+                class="field-label optional"
+                data-semantic="label"
+                for="field-date-trigger"
+                >生效日期</label
+              >
+              <div class="control-wrap" data-semantic="content">
+                <div class="date-wrap" data-ant-component="DatePicker">
+                  <input type="hidden" id="field-date" name="date" value="2026-08-14" />
+                  <button class="date-trigger" id="field-date-trigger" type="button" role="combobox" data-picker-trigger="true" aria-haspopup="dialog" aria-controls="field-date-calendar" aria-expanded="false" aria-label="生效日期" aria-describedby="date-extra"><span class="date-value">2026-08-14</span><span class="suffix" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3.5" width="11" height="10" rx="1" stroke="currentColor" stroke-width="1.25" /><path d="M5 2v3M11 2v3M2.5 7h11" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" /></svg></span></button>
+                  <div class="date-popup" id="field-date-calendar" role="dialog" aria-label="生效日期日历" hidden><div role="grid" aria-label="2026年8月日期"><button type="button" role="gridcell" data-value="2026-08-14" aria-label="2026年8月14日" aria-selected="true">14</button><button type="button" role="gridcell" data-value="2026-08-15" aria-label="2026年8月15日" aria-selected="false">15</button><button type="button" role="gridcell" data-value="2026-08-16" aria-label="2026年8月16日" aria-selected="false">16</button><button type="button" role="gridcell" data-value="2026-08-17" aria-label="2026年8月17日" aria-selected="false">17</button><button type="button" role="gridcell" data-value="2026-08-18" aria-label="2026年8月18日" aria-selected="false">18</button><button type="button" role="gridcell" data-value="2026-08-19" aria-label="2026年8月19日" aria-selected="false">19</button><button type="button" role="gridcell" data-value="2026-08-20" aria-label="2026年8月20日" aria-selected="false">20</button></div></div>
+                </div>
+                <span class="extra" id="date-extra" data-semantic="extra"
+                  >DatePicker.disabledDate 可禁止早于边界的日期。</span
+                >
+              </div>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="mode"
+              data-control="Radio.Group"
+              data-value-prop="value"
+              data-event="onChange"
+              aria-describedby="mode-extra"
+              role="group"
+              aria-labelledby="mode-label"
+            >
+              <span
+                class="field-label required"
+                data-semantic="label"
+                id="mode-label"
+                >填写方式</span
+              >
+              <div class="control-wrap choices" data-semantic="content">
+                <label class="choice"
+                  ><input
+                    data-ant-component="Radio"
+                    type="radio"
+                    name="mode"
+                    value="standard"
+                    checked
+                    aria-required="true"
+                  /><span class="radio-icon" data-radio-visual aria-hidden="true"></span>标准</label
+                ><label class="choice"
+                  ><input
+                    data-ant-component="Radio"
+                    type="radio"
+                    name="mode"
+                    value="quick"
+                    aria-required="true"
+                  /><span class="radio-icon" data-radio-visual aria-hidden="true"></span>快速</label
+                ><label class="choice"
+                  ><input
+                    data-ant-component="Radio"
+                    type="radio"
+                    name="mode"
+                    value="review"
+                    aria-required="true"
+                  /><span class="radio-icon" data-radio-visual aria-hidden="true"></span>复核</label
+                ><span class="extra" id="mode-extra" data-semantic="extra"
+                  >Radio.Group 的字段值是当前选项。</span
+                >
+              </div>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="channels"
+              data-control="Checkbox.Group"
+              data-value-prop="value"
+              data-event="onChange"
+              aria-describedby="channels-extra"
+              role="group"
+              aria-labelledby="channels-label"
+            >
+              <span
+                class="field-label optional"
+                data-semantic="label"
+                id="channels-label"
+                >通知方式</span
+              >
+              <div class="control-wrap choices" data-semantic="content">
+                <label class="choice"
+                  ><input
+                    data-ant-component="Checkbox"
+                    type="checkbox"
+                    name="channels"
+                    value="mail"
+                    checked
+                  /><span class="checkbox-icon" data-checkbox-visual aria-hidden="true"></span>站内信</label
+                ><label class="choice"
+                  ><input
+                    data-ant-component="Checkbox"
+                    type="checkbox"
+                    name="channels"
+                    value="task"
+                  /><span class="checkbox-icon" data-checkbox-visual aria-hidden="true"></span>待办</label
+                ><label class="choice"
+                  ><input
+                    data-ant-component="Checkbox"
+                    type="checkbox"
+                    name="channels"
+                    value="none"
+                  /><span class="checkbox-icon" data-checkbox-visual aria-hidden="true"></span>不通知</label
+                ><span class="extra" id="channels-extra" data-semantic="extra"
+                  >Checkbox.Group 的字段值是选中项数组。</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="actions" data-ant-component="Button">
+            <button class="btn" type="reset">重置</button
+            ><button class="btn primary" type="submit" formnovalidate data-submit>
+              保存配置
+            </button>
+          </div>
+          <div
+            class="result"
+            data-result
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+        </section>
+
+        <section class="module" aria-labelledby="vertical-title">
+          <header class="module-head">
+            <h2 id="vertical-title">纵向 Form.Item</h2>
+            <p>复杂控件保留自己的受控值与辅助说明</p>
+          </header>
+          <div class="module-body vertical-grid">
+            <div
+              class="field"
+              data-item
+              data-name="quantity"
+              data-control="InputNumber"
+              data-value-prop="value"
+              data-event="onChange"
+            >
+              <label
+                class="field-label required"
+                data-semantic="label"
+                for="field-quantity"
+                >数量上限</label
+              >
+              <div class="control-wrap" data-semantic="content">
+                <div class="number-control">
+                  <button type="button" data-minus aria-label="减少数量">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M4 8h8"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
+                    </svg></button
+                  ><input
+                    class="control"
+                    data-ant-component="InputNumber+Input"
+                    id="field-quantity"
+                    name="quantity"
+                    type="text"
+                    inputmode="numeric"
+                    role="spinbutton"
+                    aria-valuemin="0"
+                    aria-valuemax="999"
+                    aria-valuenow="12"
+                    value="12"
+                    aria-required="true"
+                    aria-describedby="quantity-extra"
+                  /><button type="button" data-plus aria-label="增加数量">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M8 4v8M4 8h8"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <span class="extra" id="quantity-extra" data-semantic="extra"
+                  >范围 0-999，步长为 1；键盘仍可直接输入。</span
+                >
+              </div>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="description"
+              data-control="Input.TextArea"
+              data-value-prop="value"
+              data-event="onChange"
+            >
+              <label
+                class="field-label optional"
+                data-semantic="label"
+                for="field-description"
+                >补充说明</label
+              >
+              <div class="control-wrap" data-semantic="content">
+                <div class="textarea-box">
+                  <textarea
+                    class="control textarea"
+                    data-ant-component="Input.TextArea"
+                    id="field-description"
+                    name="description"
+                    maxlength="120"
+                    aria-describedby="description-extra description-count"
+                  >
+适用于常规场景</textarea
+                  ><span class="count" id="description-count" data-count
+                    >8 / 120</span
+                  >
+                </div>
+                <span class="extra" id="description-extra" data-semantic="extra"
+                  >Input.TextArea 使用 maxlength 与 showCount 反馈长度。</span
+                >
+              </div>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="attachment"
+              data-control="Upload"
+              data-value-prop="fileList"
+              data-event="getValueFromEvent"
+            >
+              <span
+                class="field-label optional"
+                data-semantic="label"
+                id="attachment-label"
+                >附件</span
+              >
+              <div class="control-wrap" data-semantic="content">
+                <div class="upload-line" data-ant-component="Upload+Button">
+                  <input
+                    id="field-attachment"
+                    data-ant-component="Upload"
+                    name="attachment"
+                    type="file"
+                    accept=".pdf,.png,.jpg"
+                    hidden
+                    aria-labelledby="attachment-label"
+                    aria-describedby="attachment-extra"
+                  /><label class="btn" for="field-attachment">选择文件</label
+                  ><span class="file" data-file hidden
+                    ><span class="file-name" data-file-name></span
+                    ><button
+                      class="icon-button"
+                      type="button"
+                      data-remove
+                      aria-label="移除附件"
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path
+                          d="M4.5 5.5v6.75c0 .69.56 1.25 1.25 1.25h4.5c.69 0 1.25-.56 1.25-1.25V5.5M3.5 5.5h9M6.25 3.5h3.5l.75 2H5.5l.75-2Z"
+                          stroke="currentColor"
+                          stroke-width="1.25"
+                          stroke-linejoin="round"
+                        />
+                      </svg></button
+                  ></span>
+                </div>
+                <span class="extra" id="attachment-extra" data-semantic="extra"
+                  >Upload 值由 fileList 承载，getValueFromEvent
+                  统一事件值。</span
+                >
+              </div>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="enabled"
+              data-control="Switch"
+              data-value-prop="checked"
+              data-event="onChange"
+            >
+              <span
+                class="field-label required"
+                data-semantic="label"
+                id="enabled-label"
+                >启用字段</span
+              >
+              <div class="control-wrap" data-semantic="content">
+                <div class="switch-line">
+                  <button
+                    class="switch"
+                    data-ant-component="Switch"
+                    id="field-enabled"
+                    type="button"
+                    role="switch"
+                    aria-checked="false"
+                    aria-required="true"
+                    data-switch
+                    aria-labelledby="enabled-label enabled-state"
+                    aria-describedby="enabled-extra"
+                  ></button
+                  ><span id="enabled-state" data-switch-text>关闭</span
+                  ><span class="binding">valuePropName="checked"</span>
+                </div>
+                <span class="extra" id="enabled-extra" data-semantic="extra"
+                  >Switch 通过 valuePropName="checked" 接收布尔值。</span
+                >
+              </div>
+            </div>
+            <div
+              class="field"
+              data-item
+              data-name="rating"
+              data-control="Rate"
+              data-value-prop="value"
+              data-event="onChange"
+            >
+              <span
+                class="field-label optional"
+                data-semantic="label"
+                id="rating-label"
+                >满意度</span
+              >
+              <div class="control-wrap" data-semantic="content">
+                <div class="rate-line">
+                  <div
+                    class="rate-buttons"
+                    data-ant-component="Rate"
+                    id="field-rating"
+                    role="radiogroup"
+                    aria-labelledby="rating-label"
+                    aria-describedby="rating-extra"
+                    data-rate-group
+                  >
+                    <button
+                      class="rate-button"
+                      type="button"
+                      role="radio"
+                      aria-checked="false"
+                      tabindex="-1"
+                      data-rate="1"
+                      aria-label="1 分"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="m12 3.6 2.58 5.23 5.77.84-4.18 4.08.99 5.75L12 16.79l-5.16 2.71.99-5.75-4.18-4.08 5.77-.84L12 3.6Z"
+                        />
+                      </svg></button
+                    ><button
+                      class="rate-button"
+                      type="button"
+                      role="radio"
+                      aria-checked="false"
+                      tabindex="-1"
+                      data-rate="2"
+                      aria-label="2 分"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="m12 3.6 2.58 5.23 5.77.84-4.18 4.08.99 5.75L12 16.79l-5.16 2.71.99-5.75-4.18-4.08 5.77-.84L12 3.6Z"
+                        />
+                      </svg></button
+                    ><button
+                      class="rate-button"
+                      type="button"
+                      role="radio"
+                      aria-checked="true"
+                      tabindex="0"
+                      data-rate="3"
+                      aria-label="3 分"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="m12 3.6 2.58 5.23 5.77.84-4.18 4.08.99 5.75L12 16.79l-5.16 2.71.99-5.75-4.18-4.08 5.77-.84L12 3.6Z"
+                        />
+                      </svg></button
+                    ><button
+                      class="rate-button"
+                      type="button"
+                      role="radio"
+                      aria-checked="false"
+                      tabindex="-1"
+                      data-rate="4"
+                      aria-label="4 分"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="m12 3.6 2.58 5.23 5.77.84-4.18 4.08.99 5.75L12 16.79l-5.16 2.71.99-5.75-4.18-4.08 5.77-.84L12 3.6Z"
+                        />
+                      </svg></button
+                    ><button
+                      class="rate-button"
+                      type="button"
+                      role="radio"
+                      aria-checked="false"
+                      tabindex="-1"
+                      data-rate="5"
+                      aria-label="5 分"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="m12 3.6 2.58 5.23 5.77.84-4.18 4.08.99 5.75L12 16.79l-5.16 2.71.99-5.75-4.18-4.08 5.77-.84L12 3.6Z"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <span class="score" data-score>3 分</span>
+                </div>
+                <span class="extra" id="rating-extra" data-semantic="extra"
+                  >Rate 使用方向键选择；分值同时提供可读文字。</span
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module" aria-labelledby="inline-title">
+          <header class="module-head">
+            <h2 id="inline-title">Inline 紧凑字段</h2>
+            <p>仅保留 2 项高频条件，说明短且允许换行</p>
+          </header>
+          <div class="module-body">
+            <div class="inline-form" data-inline-form>
+              <div
+                class="inline-item"
+                data-item
+                data-name="keyword"
+                data-control="Input"
+                data-value-prop="value"
+                data-event="onChange"
+              >
+                <label class="field-label" for="inline-keyword">关键词</label
+                ><input
+                  class="control"
+                  data-ant-component="Input"
+                  id="inline-keyword"
+                  value=""
+                  aria-describedby="inline-keyword-extra"
+                  placeholder="输入关键词"
+                /><span class="extra" id="inline-keyword-extra" hidden
+                  >按名称匹配。</span
+                >
+              </div>
+              <div
+                class="inline-item"
+                data-item
+                data-name="scope"
+                data-control="Select"
+                data-value-prop="value"
+                data-event="onChange"
+              >
+                <label class="field-label" for="inline-scope-trigger">范围</label>
+                <div class="select-wrap" data-ant-component="Select">
+                  <input type="hidden" id="inline-scope" value="all" />
+                  <button class="select-trigger" id="inline-scope-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-controls="inline-scope-options" aria-expanded="false" aria-label="筛选范围"><span class="select-value">全部</span><span class="suffix" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span></button>
+                  <div class="select-popup" id="inline-scope-options" role="listbox" aria-label="筛选范围" hidden><button type="button" role="option" aria-selected="true" data-value="all">全部</button><button type="button" role="option" aria-selected="false" data-value="active">启用</button><button type="button" role="option" aria-selected="false" data-value="paused">停用</button></div>
+                </div>
+              </div>
+              <div class="inline-actions" data-ant-component="Button">
+                <button class="btn primary" type="button" data-apply-filter>
+                  应用筛选</button
+                ><button class="btn" type="button" data-clear-filter>
+                  清空</button
+                ><span
+                  class="inline-status"
+                  data-inline-status
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                  >筛选条件已应用</span
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <section class="module" aria-labelledby="states-title">
+        <header class="module-head">
+          <h2 id="states-title">Form.Item 状态板</h2>
+          <p>固定样本不接收真实鼠标或键盘状态，避免状态叠加</p>
+        </header>
+        <div class="module-body states">
+          <div class="state state-default" data-static-state="default">
+            <strong>Default</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="可编辑值"
+              aria-label="Default 状态示例"
+              tabindex="-1"
+            /><small>中性边界</small>
+          </div>
+          <div class="state state-hover" data-static-state="hover">
+            <strong>Hover</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="指针经过"
+              aria-label="Hover 状态示例"
+              tabindex="-1"
+            /><small>增强中性边界</small>
+          </div>
+          <div class="state state-focus" data-static-state="focus">
+            <strong>Focus</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="键盘聚焦"
+              aria-label="Focus 状态示例"
+              tabindex="-1"
+            /><small>主色边界 + 2px 外环</small>
+          </div>
+          <div class="state state-readonly" data-static-state="read-only">
+            <strong>ReadOnly</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="可复制内容"
+              aria-label="ReadOnly 状态示例"
+              readonly
+              tabindex="-1"
+            /><small>可读但不接受修改</small>
+          </div>
+          <div class="state state-validating" data-static-state="validating">
+            <strong>Validating</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="正在检查"
+              aria-label="Validating 状态示例"
+              tabindex="-1"
+            /><small
+              ><span class="sample-icon"
+                ><svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle
+                    cx="8"
+                    cy="8"
+                    r="5.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-dasharray="3 2"
+                  /></svg></span
+              >正在校验</small
+            >
+          </div>
+          <div class="state state-success" data-static-state="success">
+            <strong>Success</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="校验通过"
+              aria-label="Success 状态示例"
+              tabindex="-1"
+            /><small
+              ><span class="sample-icon"
+                ><svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="m4 8 2.5 2.5L12 5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg></span
+              >可以继续提交</small
+            >
+          </div>
+          <div class="state state-warning" data-static-state="warning">
+            <strong>Warning</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="需要留意"
+              aria-label="Warning 状态示例"
+              tabindex="-1"
+            /><small
+              ><span class="sample-icon"
+                ><svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M8 2.8 13.2 12H2.8L8 2.8Z"
+                    stroke="currentColor"
+                    stroke-width="1.25"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M8 6v2.5M8 10.5v.1"
+                    stroke="currentColor"
+                    stroke-width="1.25"
+                    stroke-linecap="round"
+                  /></svg></span
+              >可继续提交</small
+            >
+          </div>
+          <div class="state state-error" data-static-state="error">
+            <strong>Error</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="需要修复"
+              aria-label="Error 状态示例"
+              aria-invalid="true"
+              tabindex="-1"
+            /><small
+              ><span class="sample-icon"
+                ><svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle
+                    cx="8"
+                    cy="8"
+                    r="5.5"
+                    stroke="currentColor"
+                    stroke-width="1.25"
+                  />
+                  <path
+                    d="m6 6 4 4m0-4-4 4"
+                    stroke="currentColor"
+                    stroke-width="1.25"
+                    stroke-linecap="round"
+                  /></svg></span
+              >请修改后重试</small
+            >
+          </div>
+          <div class="state state-disabled" data-static-state="disabled">
+            <strong>Disabled</strong
+            ><input
+              class="control"
+              data-ant-component="Input"
+              value="不可编辑"
+              aria-label="Disabled 状态示例"
+              disabled
+              tabindex="-1"
+            /><small>保留标签和值</small>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      (function () {
+        const root = document.querySelector("[data-paradigm-root]");
+        const form = document.querySelector("[data-form]");
+        const title = document.querySelector("#field-title");
+        const category = document.querySelector("#field-category");
+        const categoryTrigger = document.querySelector("#field-category-trigger");
+        const titleHelp = document.querySelector("[data-title-help]");
+        const categoryHelp = document.querySelector("[data-category-help]");
+        const summary = document.querySelector("[data-error-summary]");
+        const categorySummary = document.querySelector(
+          "[data-category-summary]",
+        );
+        const result = document.querySelector("[data-result]");
+        const submit = document.querySelector("[data-submit]");
+        const initial = {
+          title: "示例配置",
+          category: "general",
+          date: "2026-08-14",
+          quantity: "12",
+          description: "适用于常规场景",
+          mode: "standard",
+          channels: ["mail"],
+          enabled: false,
+          rating: 3,
+        };
+        let submitting = false;
+        function bindSelect(wrapperSelector, valueSelector) {
+          const wrapper = document.querySelector(wrapperSelector);
+          const value = document.querySelector(valueSelector);
+          const trigger = wrapper.querySelector('[role="combobox"]');
+          const popup = wrapper.querySelector('[role="listbox"]');
+          const options = Array.from(popup.querySelectorAll('[role="option"]'));
+          const focusOption = option => {
+            options.forEach(item => { item.tabIndex = item === option ? 0 : -1; });
+            option?.focus();
+          };
+          const close = (returnFocus = false) => {
+            popup.hidden = true;
+            trigger.setAttribute("aria-expanded", "false");
+            if (returnFocus) trigger.focus();
+          };
+          const open = focusFirst => {
+            document.querySelectorAll('.select-popup:not([hidden]), .date-popup:not([hidden])').forEach(other => {
+              if (other === popup) return;
+              other.hidden = true;
+              document.querySelector(`[aria-controls="${other.id}"]`)?.setAttribute('aria-expanded', 'false');
+            });
+            popup.hidden = false;
+            trigger.setAttribute("aria-expanded", "true");
+            if (focusFirst) {
+              requestAnimationFrame(() => focusOption(options.find(item => item.getAttribute('aria-selected') === 'true') || options[0]));
+            }
+          };
+          const sync = () => {
+            const option = popup.querySelector(`[data-value="${CSS.escape(value.value)}"]`);
+            popup.querySelectorAll('[role="option"]').forEach(item => item.setAttribute("aria-selected", String(item === option)));
+            trigger.querySelector(".select-value").textContent = option?.textContent || "请选择";
+          };
+          trigger.addEventListener("click", event => {
+            event.stopPropagation();
+            if (popup.hidden) open(false);
+            else close(true);
+          });
+          trigger.addEventListener('keydown', event => {
+            if (!['ArrowDown', 'Enter', ' '].includes(event.key)) return;
+            event.preventDefault();
+            if (popup.hidden) open(true);
+            else focusOption(options.find(item => item.getAttribute('aria-selected') === 'true') || options[0]);
+          });
+          options.forEach(option => option.addEventListener("click", () => {
+            value.value = option.dataset.value || "";
+            value.dispatchEvent(new Event("change", { bubbles: true }));
+            sync();
+            close(true);
+          }));
+          popup.addEventListener('keydown', event => {
+            const current = options.indexOf(document.activeElement);
+            let next = null;
+            if (event.key === 'ArrowDown') next = options[(current + 1 + options.length) % options.length];
+            if (event.key === 'ArrowUp') next = options[(current - 1 + options.length) % options.length];
+            if (event.key === 'Home') next = options[0];
+            if (event.key === 'End') next = options.at(-1);
+            if (next) {
+              event.preventDefault();
+              focusOption(next);
+            } else if (event.key === 'Enter' || event.key === ' ') {
+              const option = event.target.closest('[role="option"]');
+              if (option) {
+                event.preventDefault();
+                option.click();
+              }
+            } else if (event.key === 'Escape') {
+              event.preventDefault();
+              close(true);
+            }
+          });
+          document.addEventListener("click", event => {
+            if (!wrapper.contains(event.target)) close(false);
+          });
+          return sync;
+        }
+        const syncCategory = bindSelect("[data-name=category] .select-wrap", "#field-category");
+        const syncScope = bindSelect("[data-name=scope] .select-wrap", "#inline-scope");
+        const dateValue = document.querySelector("#field-date");
+        const dateTrigger = document.querySelector("#field-date-trigger");
+        const datePopup = document.querySelector("#field-date-calendar");
+        const dateDays = Array.from(datePopup.querySelectorAll('[role="gridcell"]'));
+        const syncDate = () => {
+          document.querySelector("#field-date-trigger .date-value").textContent = dateValue.value || "请选择日期";
+          dateDays.forEach(day => day.setAttribute('aria-selected', String(day.dataset.value === dateValue.value)));
+        };
+        const focusDate = day => {
+          dateDays.forEach(item => { item.tabIndex = item === day ? 0 : -1; });
+          day?.focus();
+        };
+        const closeDate = (returnFocus = false) => {
+          datePopup.hidden = true;
+          dateTrigger.setAttribute('aria-expanded', 'false');
+          if (returnFocus) dateTrigger.focus();
+        };
+        const openDate = focusFirst => {
+          document.querySelectorAll('.select-popup:not([hidden])').forEach(popup => {
+            popup.hidden = true;
+            document.querySelector(`[aria-controls="${popup.id}"]`)?.setAttribute('aria-expanded', 'false');
+          });
+          datePopup.hidden = false;
+          dateTrigger.setAttribute('aria-expanded', 'true');
+          if (focusFirst) requestAnimationFrame(() => focusDate(dateDays.find(day => day.getAttribute('aria-selected') === 'true') || dateDays[0]));
+        };
+        dateTrigger.addEventListener("click", event => {
+          event.stopPropagation();
+          if (datePopup.hidden) openDate(false);
+          else closeDate(true);
+        });
+        dateTrigger.addEventListener('keydown', event => {
+          if (!['ArrowDown', 'Enter', ' '].includes(event.key)) return;
+          event.preventDefault();
+          if (datePopup.hidden) openDate(true);
+          else focusDate(dateDays.find(day => day.getAttribute('aria-selected') === 'true') || dateDays[0]);
+        });
+        datePopup.querySelectorAll('[role="gridcell"]').forEach(day => day.addEventListener("click", () => {
+          dateValue.value = day.dataset.value;
+          dateValue.dispatchEvent(new Event("change", { bubbles: true }));
+          syncDate();
+          closeDate(true);
+        }));
+        datePopup.addEventListener('keydown', event => {
+          const current = dateDays.indexOf(document.activeElement);
+          let next = null;
+          if (event.key === 'ArrowRight') next = dateDays[Math.min(dateDays.length - 1, current + 1)];
+          if (event.key === 'ArrowLeft') next = dateDays[Math.max(0, current - 1)];
+          if (event.key === 'ArrowDown') next = dateDays[Math.min(dateDays.length - 1, current + 7)];
+          if (event.key === 'ArrowUp') next = dateDays[Math.max(0, current - 7)];
+          if (event.key === 'Home') next = dateDays[0];
+          if (event.key === 'End') next = dateDays.at(-1);
+          if (next) {
+            event.preventDefault();
+            focusDate(next);
+          } else if (event.key === 'Enter' || event.key === ' ') {
+            const day = event.target.closest('[role="gridcell"]');
+            if (day) {
+              event.preventDefault();
+              day.click();
+            }
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            closeDate(true);
+          }
+        });
+        document.addEventListener("click", event => {
+          if (!datePopup.contains(event.target) && !dateTrigger.contains(event.target)) {
+            closeDate(false);
+          }
+        });
+        function setFieldError(input, help, message) {
+          input.setAttribute("aria-invalid", String(Boolean(message)));
+          help.textContent = message;
+          help.hidden = !message;
+        }
+        function validateTitle() {
+          const message =
+            title.value.trim().length < 2
+              ? "请输入至少 2 个字符，当前字段名称无法提交"
+              : "";
+          setFieldError(title, titleHelp, message);
+          return !message;
+        }
+        function validateCategory() {
+          const message = category.value
+            ? ""
+            : "请选择一个分类，字段分类决定后续配置范围";
+          setFieldError(categoryTrigger, categoryHelp, message);
+          return !message;
+        }
+        function updateSummary(validTitle, validCategory) {
+          summary.hidden = validTitle && validCategory;
+          document.querySelector("[data-title-summary]").hidden = validTitle;
+          categorySummary.hidden = validCategory;
+          if (!(validTitle && validCategory)) summary.focus();
+        }
+        title.addEventListener("blur", validateTitle);
+        title.addEventListener("input", () => {
+          if (title.getAttribute("aria-invalid") === "true") validateTitle();
+        });
+        category.addEventListener("change", validateCategory);
+        const quantity = document.querySelector("#field-quantity");
+        function setQuantity(next) {
+          const value = Math.max(0, Math.min(999, next));
+          quantity.value = String(value);
+          quantity.setAttribute("aria-valuenow", String(value));
+        }
+        document
+          .querySelector("[data-minus]")
+          .addEventListener("click", () => setQuantity(Number(quantity.value || 0) - 1));
+        document
+          .querySelector("[data-plus]")
+          .addEventListener("click", () => setQuantity(Number(quantity.value || 0) + 1));
+        quantity.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+          event.preventDefault();
+          setQuantity(Number(quantity.value || 0) + (event.key === "ArrowUp" ? 1 : -1));
+        });
+        document
+          .querySelector("#field-description")
+          .addEventListener("input", (event) => {
+            document.querySelector("[data-count]").textContent =
+              event.target.value.length + " / 120";
+          });
+        document
+          .querySelector("#field-attachment")
+          .addEventListener("change", (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.querySelector("[data-file-name]").textContent = file.name;
+            document.querySelector("[data-file]").hidden = false;
+          });
+        document
+          .querySelector("[data-remove]")
+          .addEventListener("click", () => {
+            document.querySelector("#field-attachment").value = "";
+            document.querySelector("[data-file]").hidden = true;
+            document.querySelector("[data-file-name]").textContent = "";
+          });
+        document
+          .querySelector("[data-switch]")
+          .addEventListener("click", (event) => {
+            const checked =
+              event.currentTarget.getAttribute("aria-checked") !== "true";
+            event.currentTarget.setAttribute("aria-checked", String(checked));
+            document.querySelector("[data-switch-text]").textContent = checked
+              ? "开启"
+              : "关闭";
+          });
+        const rateGroup = document.querySelector("[data-rate-group]");
+        let rating = initial.rating;
+        function updateRate(value) {
+          rating = Math.max(1, Math.min(5, value));
+          rateGroup.querySelectorAll("[data-rate]").forEach((button) => {
+            const current = Number(button.dataset.rate);
+            button.dataset.active = String(current <= rating);
+            button.setAttribute("aria-checked", String(current === rating));
+            button.tabIndex = current === rating ? 0 : -1;
+          });
+          document.querySelector("[data-score]").textContent = rating + " 分";
+        }
+        rateGroup.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-rate]");
+          if (button) updateRate(Number(button.dataset.rate));
+        });
+        rateGroup.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            updateRate(rating + (event.key === "ArrowRight" ? 1 : -1));
+            rateGroup.querySelector('[aria-checked="true"]').focus();
+          }
+        });
+        updateRate(initial.rating);
+        document
+          .querySelector("[data-summary-link]")
+          .addEventListener("click", event => {
+            event.preventDefault();
+            title.focus();
+          });
+        document
+          .querySelector("[data-category-summary] a")
+          .addEventListener("click", event => {
+            event.preventDefault();
+            categoryTrigger.focus();
+          });
+        function submitForm() {
+          if (submitting) return;
+          const validTitle = validateTitle();
+          const validCategory = validateCategory();
+          if (!validTitle || !validCategory) {
+            updateSummary(validTitle, validCategory);
+            return;
+          }
+          summary.hidden = true;
+          submitting = true;
+          submit.disabled = true;
+          submit.setAttribute("aria-busy", "true");
+          submit.textContent = "保存中...";
+          result.hidden = false;
+          result.className = "result";
+          result.textContent = "正在校验字段并保存…";
+          window.setTimeout(() => {
+            submitting = false;
+            submit.disabled = false;
+            submit.removeAttribute("aria-busy");
+            submit.textContent = "保存配置";
+            result.className = "result success";
+            result.textContent = "保存成功，输入内容已保留，可继续编辑。";
+          }, 320);
+        }
+        submit.addEventListener("click", (event) => {
+          event.preventDefault();
+          submitForm();
+        });
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          submitForm();
+        });
+        form.addEventListener("reset", (event) => {
+          event.preventDefault();
+          title.value = initial.title;
+          category.value = initial.category;
+          syncCategory();
+          document.querySelector("#field-date").value = initial.date;
+          syncDate();
+          setQuantity(Number(initial.quantity));
+          document.querySelector("#field-description").value =
+            initial.description;
+          document.querySelector("[data-count]").textContent =
+            initial.description.length + " / 120";
+          document.querySelector(
+            'input[name="mode"][value="standard"]',
+          ).checked = true;
+          document
+            .querySelectorAll('input[name="channels"]')
+            .forEach((input) => {
+              input.checked = input.value === "mail";
+            });
+          document
+            .querySelector("[data-switch]")
+            .setAttribute("aria-checked", "false");
+          document.querySelector("[data-switch-text]").textContent = "关闭";
+          document.querySelector("#field-attachment").value = "";
+          document.querySelector("[data-file]").hidden = true;
+          document.querySelector("[data-file-name]").textContent = "";
+          rating = initial.rating;
+          updateRate(rating);
+          setFieldError(title, titleHelp, "");
+          setFieldError(categoryTrigger, categoryHelp, "");
+          summary.hidden = true;
+          result.hidden = true;
+          result.className = "result";
+        });
+        const inlineStatus = document.querySelector("[data-inline-status]");
+        document
+          .querySelector("[data-apply-filter]")
+          .addEventListener("click", () => {
+            inlineStatus.hidden = false;
+          });
+        document
+          .querySelector("[data-clear-filter]")
+          .addEventListener("click", () => {
+            document.querySelector("#inline-keyword").value = "";
+            document.querySelector("#inline-scope").value = "all";
+            syncScope();
+            inlineStatus.hidden = true;
+          });
+      })();
+    </script>
+  </body>
+</html>

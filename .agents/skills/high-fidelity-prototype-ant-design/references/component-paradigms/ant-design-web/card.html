@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ant Design Web - Card 卡片范式</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --primary-action: #376FE6;
+      --primary-text: #2F64D8;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --selection: #F3F7FF;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --text-disabled: #9AA7B8;
+      --canvas: #F6F8FB;
+      --canvas-quiet: #F9FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --surface-hover: #F7F9FC;
+      --sunken: #F2F5F9;
+      --disabled: #F2F4F7;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --success-marker: #12A06A;
+      --success-text: #087F5B;
+      --success-surface: #F0FBF6;
+      --success-border: #B8ECD6;
+      --processing-surface: #F3F7FF;
+      --processing-border: #C9D8FF;
+      --radius-module: 6px;
+      --radius-control: 4px;
+      --shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; margin: 0; }
+
+    body {
+      overflow-x: hidden;
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3, p { margin: 0; }
+
+    .page {
+      width: min(1200px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+
+    h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .lead { margin-top: 2px; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .version { flex: none; color: var(--text-supporting); font-size: 12px; line-height: 20px; }
+
+    .spec-section { margin-bottom: 24px; }
+
+    .spec-head {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 2px 8px;
+    }
+
+    .spec-head h2 { font-size: 14px; line-height: 22px; font-weight: 600; }
+    .spec-note { color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: right; }
+
+    .card-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .card-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .ant-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-module);
+      background: var(--surface);
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    .ant-card-borderless { border-color: transparent; }
+
+    .ant-card-hoverable { cursor: pointer; }
+    .ant-card-hoverable:hover { border-color: var(--control-border-hover); background: var(--surface-hover); }
+    .ant-card-hoverable:focus-within { border-color: var(--primary-action); }
+
+    .card-main-link {
+      position: relative;
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card-main-link:focus-visible { outline: 0; }
+    .card-main-link:focus-visible::after {
+      position: absolute;
+      z-index: 2;
+      inset: 1px;
+      border: 1px solid var(--primary-action);
+      border-radius: var(--radius-module);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+      pointer-events: none;
+      content: "";
+    }
+
+    .ant-card-head {
+      min-height: 44px;
+      flex: none;
+      border-bottom: 1px solid var(--divider);
+      background: transparent;
+    }
+
+    .ant-card-head-wrapper {
+      min-height: 43px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+    }
+
+    .ant-card-head-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .ant-card-extra { flex: none; color: var(--text-secondary); }
+
+    .ant-card-body {
+      min-width: 0;
+      flex: 1;
+      padding: 16px;
+    }
+
+    .ant-card-small .ant-card-head { min-height: 36px; }
+    .ant-card-small .ant-card-head-wrapper { min-height: 35px; padding: 6px 12px; }
+    .ant-card-small .ant-card-body { padding: 12px; }
+
+    .ant-card-cover { flex: none; overflow: hidden; background: var(--sunken); }
+    .ant-card-cover img { width: 100%; aspect-ratio: 16 / 9; display: block; object-fit: cover; }
+
+    .ant-card-actions {
+      min-height: 40px;
+      display: flex;
+      flex: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--divider);
+      list-style: none;
+      background: var(--surface);
+    }
+
+    .ant-card-actions li {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0;
+      border-inline-start: 1px solid var(--divider);
+    }
+
+    .ant-card-actions li:first-child { border-inline-start: 0; }
+
+    .card-action, .text-action {
+      border: 0;
+      color: var(--primary-text);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .card-action { min-height: 24px; padding: 0 10px; font-size: 14px; }
+    .text-action { min-height: 24px; display: inline-flex; align-items: center; padding: 0; line-height: 20px; }
+    .switch { min-height: 24px; }
+    .card-action:hover, .text-action:hover { color: var(--primary-hover); }
+    .card-action:focus-visible, .text-action:focus-visible { outline: 0; border-radius: var(--radius-control); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .card-action:disabled { color: var(--text-disabled); cursor: not-allowed; }
+    .card-action:disabled:hover { color: var(--text-disabled); }
+
+    .card-copy { color: var(--text-secondary); }
+    .card-copy + .card-copy { margin-top: 6px; }
+
+    .data-line { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .data-value { font-size: 24px; line-height: 32px; font-weight: 600; }
+    .trend-up { color: var(--success-text); font-size: 12px; }
+
+    .status-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--text-secondary); }
+    .status-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--success-marker); }
+
+    .borderless-stage {
+      padding: 12px;
+      border-radius: var(--radius-module);
+      background: var(--canvas-quiet);
+    }
+
+    .ant-card-meta { min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
+    .ant-card-meta-avatar { width: 40px; height: 40px; flex: none; overflow: hidden; border-radius: 50%; background: var(--sunken); }
+    .ant-card-meta-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .ant-card-meta-section { min-width: 0; flex: 1; }
+    .ant-card-meta-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .ant-card-meta-description { margin-top: 2px; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 18px; }
+
+    .media-card .ant-card-body { padding-top: 14px; padding-bottom: 14px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 0 7px;
+      border: 1px solid var(--processing-border);
+      border-radius: var(--radius-control);
+      color: var(--primary-text);
+      background: var(--processing-surface);
+      font-size: 12px;
+      line-height: 20px;
+    }
+    .tag-success { border-color: var(--success-border); color: var(--success-text); background: var(--success-surface); }
+
+    .loading-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: var(--control-border-hover);
+      cursor: pointer;
+      transition: background .16s;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--surface);
+      transition: transform .16s;
+    }
+
+    .switch[aria-checked="true"] { background: var(--primary-action); }
+    .switch[aria-checked="true"]::after { transform: translateX(12px); }
+    .switch:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--focus-ring); }
+
+    .loading-card .loaded-content { display: none; }
+    .loading-card { min-height: 204px; }
+    .loading-card.loaded .skeleton { display: none; }
+    .loading-card.loaded .loaded-content { display: block; }
+
+    .skeleton { display: grid; gap: 10px; padding: 2px 0; }
+    .skeleton-line { height: 12px; border-radius: 2px; background: var(--sunken); animation: pulse 1.2s ease-in-out infinite alternate; }
+    .skeleton-line:last-child { width: 61%; }
+
+    @keyframes pulse { from { opacity: .58; } to { opacity: 1; } }
+
+    .card-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      overflow-x: auto;
+      padding: 0 16px;
+      scrollbar-width: none;
+    }
+
+    .card-tabs::-webkit-scrollbar { display: none; }
+
+    .card-tab {
+      position: relative;
+      min-height: 38px;
+      flex: none;
+      padding: 8px 0;
+      border: 0;
+      color: var(--text-secondary);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .card-tab::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      background: transparent;
+    }
+
+    .card-tab[aria-selected="true"] { color: var(--primary-text); font-weight: 600; }
+    .card-tab[aria-selected="true"]::after { background: var(--primary-action); }
+    .card-tab:focus-visible { outline: 0; border-radius: var(--radius-control); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .card-tab:disabled { color: var(--text-disabled); cursor: not-allowed; }
+
+    .panel-list { display: grid; gap: 10px; }
+    .panel-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .panel-item > * { min-width: 0; }
+    .panel-label { flex: 1 1 auto; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .panel-value { flex: 0 1 auto; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+
+    .ant-card-contain-grid .ant-card-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
+    .ant-card-contain-grid.wide-grid .ant-card-body { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .ant-card-grid {
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+      margin: -1px 0 0 -1px;
+      padding: 14px;
+      border: 0;
+      box-shadow: 1px 0 0 var(--divider), 0 1px 0 var(--divider), 1px 1px 0 var(--divider), inset 1px 1px 0 var(--divider);
+      color: var(--text);
+      background: var(--surface);
+      text-align: left;
+    }
+
+    button.ant-card-grid { cursor: pointer; }
+    button.ant-card-grid:hover { position: relative; z-index: 1; color: var(--primary-text); background: var(--surface-hover); box-shadow: 0 0 0 1px var(--control-border-hover); }
+    button.ant-card-grid:focus-visible { position: relative; z-index: 2; outline: 0; box-shadow: 0 0 0 2px var(--focus-ring); }
+    .grid-title { font-weight: 600; }
+    .grid-desc { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+
+    .inner-stack { display: grid; gap: 12px; }
+    .ant-card-type-inner { border-color: var(--border); }
+    .ant-card-type-inner .ant-card-head { background: var(--surface-subtle); }
+    .ant-card-type-inner .ant-card-head-wrapper { min-height: 36px; padding: 6px 12px; }
+    .ant-card-type-inner .ant-card-body { padding: 12px; }
+
+    .rtl-card { direction: rtl; }
+
+    .rule-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-module);
+      background: var(--surface);
+    }
+
+    .rule-item { min-width: 0; padding: 14px 16px; border-inline-start: 1px solid var(--divider); }
+    .rule-item:first-child { border-inline-start: 0; }
+    .rule-item strong { display: block; margin-bottom: 3px; font-size: 13px; }
+    .rule-item span { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      z-index: 160;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      box-shadow: var(--shadow-floating);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -10px);
+      transition: opacity .16s, transform .16s;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    [hidden] { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .card-row, .card-row.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ant-card-contain-grid .ant-card-body,
+      .ant-card-contain-grid.wide-grid .ant-card-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rule-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rule-item:nth-child(3) { border-inline-start: 0; border-top: 1px solid var(--divider); }
+      .rule-item:nth-child(4) { border-top: 1px solid var(--divider); }
+    }
+
+    @media (max-width: 720px) {
+      .page { width: min(100% - 24px, 1440px); padding-top: 16px; }
+      .page-head { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .card-row, .card-row.three, .card-row.two { grid-template-columns: 1fr; }
+      .spec-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .spec-note { text-align: left; }
+      .ant-card-contain-grid .ant-card-body,
+      .ant-card-contain-grid.wide-grid .ant-card-body { grid-template-columns: 1fr; }
+      .rule-strip { grid-template-columns: 1fr; }
+      .rule-item, .rule-item:nth-child(3) { border-inline-start: 0; border-top: 1px solid var(--divider); }
+      .rule-item:first-child { border-top: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-component="Card" data-component="card" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-head">
+      <div>
+        <h1>Card 卡片</h1>
+        <p class="lead">围绕单个对象组织标题、内容、媒体与动作，不把普通页面区段默认卡片化。</p>
+      </div>
+      <span class="version">Ant Design 6.6.1 · Web D</span>
+    </header>
+
+    <section class="spec-section" aria-labelledby="basic-title">
+      <header class="spec-head">
+        <h2 id="basic-title">基础结构与尺寸</h2>
+        <p class="spec-note">有标题才生成 Header；纯正文不保留空头部</p>
+      </header>
+      <div class="card-row">
+        <article class="ant-card" data-ant-component="Card" data-semantic="root">
+          <div class="ant-card-head" data-semantic="header">
+            <div class="ant-card-head-wrapper">
+              <h3 class="ant-card-head-title" data-semantic="title">项目概览</h3>
+              <div class="ant-card-extra" data-semantic="extra"><button class="text-action" type="button" data-toast="已打开项目详情">查看</button></div>
+            </div>
+          </div>
+          <div class="ant-card-body" data-semantic="body">
+            <div class="data-line"><strong class="data-value">28</strong><span class="trend-up">较上周 +4</span></div>
+            <p class="card-copy">当前进行中的跨团队协作项目</p>
+          </div>
+        </article>
+
+        <article class="ant-card ant-card-small" data-ant-component="Card">
+          <div class="ant-card-head">
+            <div class="ant-card-head-wrapper">
+              <h3 class="ant-card-head-title">紧凑任务</h3>
+              <span class="tag">进行中</span>
+            </div>
+          </div>
+          <div class="ant-card-body">
+            <p>内容审核与发布准备</p>
+            <div class="status-row"><span class="status-dot"></span><span>今天 18:00 前完成</span></div>
+          </div>
+        </article>
+
+        <article class="ant-card" data-ant-component="Card">
+          <div class="ant-card-body">
+            <div class="ant-card-meta" data-ant-component="Card.Meta" data-semantic="meta.root">
+              <div class="ant-card-meta-avatar" data-semantic="meta.avatar"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACMXRFWHRSYXcgcHJvZmlsZSB0eXBlIGlwdGMACklQVEMgcHJvZmlsZQogICAgIDI1NAozODQyNDk0ZDA0MDQwMDAwMDAwMDAwZjExYzAyMDUwMDA3NGM2ZjcyNjU2YzY1NjkxYzAyNTAwMDBmNGM2OTczNjEyMDU3NjkKNzM2MzY4NmY2NjczNmI3OTFjMDI2ZTAwMGY0YzY5NzM2MTIwNTc2OTczNjM2ODZmNjY3MzZiNzkxYzAyNzQwMGIxNTI2NTZkCjY5NzgyMDZmNjYyMDg0NGM2ZjcyNjU2YzY1Njk5NDIwMjg2ODc0NzQ3MDczM2EyZjJmNzc3Nzc3MmU2NjY5Njc2ZDYxMmU2Mwo2ZjZkMmY2MzZmNmQ2ZDc1NmU2OTc0NzkyZjY2Njk2YzY1MmYzMTMxMzkzODM3MzQzOTM2MzkzMzMyMzgzMDM0MzYzOTM2MzMKMzkyOTIwNjI3OTIwODQ0YzY5NzM2MTIwNTc2OTczNjM2ODZmNjY3MzZiNzk5NDJjMjA2YzY5NjM2NTZlNzM2NTY0MjA3NTZlCjY0NjU3MjIwODQ0MzQzMzAyMDMxMmUzMDk0MjAyODY4NzQ3NDcwNzMzYTJmMmY2MzcyNjU2MTc0Njk3NjY1NjM2ZjZkNmQ2Zgo2ZTczMmU2ZjcyNjcyZjcwNzU2MjZjNjk2MzY0NmY2ZDYxNjk2ZTJmN2E2NTcyNmYyZjMxMmUzMDJmMjkxYzAyMDAwMDAyMDAKMDQwMAryR8QBAAAF/GlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLycgeDp4bXB0az0nSW1hZ2U6OkV4aWZUb29sIDEzLjUzJz4KPHJkZjpSREYgeG1sbnM6cmRmPSdodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjJz4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOmRjPSdodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyc+CiAgPGRjOmNyZWF0b3I+CiAgIDxyZGY6U2VxPgogICAgPHJkZjpsaT5MaXNhIFdpc2Nob2Zza3k8L3JkZjpsaT4KICAgPC9yZGY6U2VxPgogIDwvZGM6Y3JlYXRvcj4KICA8ZGM6cmlnaHRzPgogICA8cmRmOkFsdD4KICAgIDxyZGY6bGkgeG1sOmxhbmc9J3gtZGVmYXVsdCc+UmVtaXggb2Yg4oCeTG9yZWxlaeKAnSAoaHR0cHM6Ly93d3cuZmlnbWEuY29tL2NvbW11bml0eS9maWxlLzExOTg3NDk2OTMyODA0Njk2MzkpIGJ5IOKAnkxpc2EgV2lzY2hvZnNreeKAnSwgbGljZW5zZWQgdW5kZXIg4oCeQ0MwIDEuMOKAnSAoaHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL3B1YmxpY2RvbWFpbi96ZXJvLzEuMC8pPC9yZGY6bGk+CiAgIDwvcmRmOkFsdD4KICA8L2RjOnJpZ2h0cz4KICA8ZGM6dGl0bGU+CiAgIDxyZGY6QWx0PgogICAgPHJkZjpsaSB4bWw6bGFuZz0neC1kZWZhdWx0Jz5Mb3JlbGVpPC9yZGY6bGk+CiAgIDwvcmRmOkFsdD4KICA8L2RjOnRpdGxlPgogPC9yZGY6RGVzY3JpcHRpb24+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpwaG90b3Nob3A9J2h0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8nPgogIDxwaG90b3Nob3A6Q3JlZGl0Pkxpc2EgV2lzY2hvZnNreTwvcGhvdG9zaG9wOkNyZWRpdD4KIDwvcmRmOkRlc2NyaXB0aW9uPgoKIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PScnCiAgeG1sbnM6cGx1cz0naHR0cDovL25zLnVzZXBsdXMub3JnL2xkZi94bXAvMS4wLyc+CiAgPHBsdXM6TGljZW5zb3I+CiAgIDxyZGY6U2VxPgogICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSdSZXNvdXJjZSc+CiAgICAgPHBsdXM6TGljZW5zb3JVUkw+aHR0cHM6Ly93d3cuZmlnbWEuY29tL2NvbW11bml0eS9maWxlLzExOTg3NDk2OTMyODA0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" alt="项目头像"></div>
+              <div class="ant-card-meta-section" data-semantic="meta.section">
+                <div class="ant-card-meta-title" data-semantic="meta.title" title="增长分析工作台的跨团队协作与内容复盘">增长分析工作台的跨团队协作与内容复盘</div>
+                <div class="ant-card-meta-description" data-semantic="meta.description" title="更新于 10 分钟前，包含内容复盘与协作记录">更新于 10 分钟前，包含内容复盘与协作记录</div>
+              </div>
+            </div>
+            <p class="card-copy" style="margin-top:12px">只有正文时直接从 Body 开始，不生成空 Header。</p>
+          </div>
+        </article>
+
+        <div class="borderless-stage">
+          <article class="ant-card ant-card-borderless" data-ant-component="Card">
+            <div class="ant-card-head">
+              <div class="ant-card-head-wrapper"><h3 class="ant-card-head-title">无边框卡片</h3></div>
+            </div>
+            <div class="ant-card-body">
+              <p class="card-copy">只放在有底色的承载区中，以浅灰承载区识别边界。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="media-title">
+      <header class="spec-head">
+        <h2 id="media-title">媒体、Meta 与 Actions</h2>
+        <p class="spec-note">封面 → 正文 / Meta → 等宽 Actions；图片完全内嵌</p>
+      </header>
+      <div class="card-row three">
+        <article class="ant-card ant-card-hoverable media-card" data-ant-component="Card">
+          <a class="card-main-link" href="#rules-title" aria-label="查看北极狐品牌视觉专题">
+          <div class="ant-card-cover" data-semantic="cover"><img src="data:image/jpeg;base64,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" alt="北极狐品牌视觉专题"></div>
+          <div class="ant-card-body">
+            <div class="ant-card-meta" data-ant-component="Card.Meta">
+              <div class="ant-card-meta-avatar"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACMXRFWHRSYXcgcHJvZmlsZSB0eXBlIGlwdGMACklQVEMgcHJvZmlsZQogICAgIDI1NAozODQyNDk0ZDA0MDQwMDAwMDAwMDAwZjExYzAyMDUwMDA3NGM2ZjcyNjU2YzY1NjkxYzAyNTAwMDBmNGM2OTczNjEyMDU3NjkKNzM2MzY4NmY2NjczNmI3OTFjMDI2ZTAwMGY0YzY5NzM2MTIwNTc2OTczNjM2ODZmNjY3MzZiNzkxYzAyNzQwMGIxNTI2NTZkCjY5NzgyMDZmNjYyMDg0NGM2ZjcyNjU2YzY1Njk5NDIwMjg2ODc0NzQ3MDczM2EyZjJmNzc3Nzc3MmU2NjY5Njc2ZDYxMmU2Mwo2ZjZkMmY2MzZmNmQ2ZDc1NmU2OTc0NzkyZjY2Njk2YzY1MmYzMTMxMzkzODM3MzQzOTM2MzkzMzMyMzgzMDM0MzYzOTM2MzMKMzkyOTIwNjI3OTIwODQ0YzY5NzM2MTIwNTc2OTczNjM2ODZmNjY3MzZiNzk5NDJjMjA2YzY5NjM2NTZlNzM2NTY0MjA3NTZlCjY0NjU3MjIwODQ0MzQzMzAyMDMxMmUzMDk0MjAyODY4NzQ3NDcwNzMzYTJmMmY2MzcyNjU2MTc0Njk3NjY1NjM2ZjZkNmQ2Zgo2ZTczMmU2ZjcyNjcyZjcwNzU2MjZjNjk2MzY0NmY2ZDYxNjk2ZTJmN2E2NTcyNmYyZjMxMmUzMDJmMjkxYzAyMDAwMDAyMDAKMDQwMAryR8QBAAAF/GlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLycgeDp4bXB0az0nSW1hZ2U6OkV4aWZUb29sIDEzLjUzJz4KPHJkZjpSREYgeG1sbnM6cmRmPSdodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjJz4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOmRjPSdodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyc+CiAgPGRjOmNyZWF0b3I+CiAgIDxyZGY6U2VxPgogICAgPHJkZjpsaT5MaXNhIFdpc2Nob2Zza3k8L3JkZjpsaT4KICAgPC9yZGY6U2VxPgogIDwvZGM6Y3JlYXRvcj4KICA8ZGM6cmlnaHRzPgogICA8cmRmOkFsdD4KICAgIDxyZGY6bGkgeG1sOmxhbmc9J3gtZGVmYXVsdCc+UmVtaXggb2Yg4oCeTG9yZWxlaeKAnSAoaHR0cHM6Ly93d3cuZmlnbWEuY29tL2NvbW11bml0eS9maWxlLzExOTg3NDk2OTMyODA0Njk2MzkpIGJ5IOKAnkxpc2EgV2lzY2hvZnNreeKAnSwgbGljZW5zZWQgdW5kZXIg4oCeQ0MwIDEuMOKAnSAoaHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL3B1YmxpY2RvbWFpbi96ZXJvLzEuMC8pPC9yZGY6bGk+CiAgIDwvcmRmOkFsdD4KICA8L2RjOnJpZ2h0cz4KICA8ZGM6dGl0bGU+CiAgIDxyZGY6QWx0PgogICAgPHJkZjpsaSB4bWw6bGFuZz0neC1kZWZhdWx0Jz5Mb3JlbGVpPC9yZGY6bGk+CiAgIDwvcmRmOkFsdD4KICA8L2RjOnRpdGxlPgogPC9yZGY6RGVzY3JpcHRpb24+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpwaG90b3Nob3A9J2h0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8nPgogIDxwaG90b3Nob3A6Q3JlZGl0Pkxpc2EgV2lzY2hvZnNreTwvcGhvdG9zaG9wOkNyZWRpdD4KIDwvcmRmOkRlc2NyaXB0aW9uPgoKIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PScnCiAgeG1sbnM6cGx1cz0naHR0cDovL25zLnVzZXBsdXMub3JnL2xkZi94bXAvMS4wLyc+CiAgPHBsdXM6TGljZW5zb3I+CiAgIDxyZGY6U2VxPgogICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSdSZXNvdXJjZSc+CiAgICAgPHBsdXM6TGljZW5zb3JVUkw+aHR0cHM6Ly93d3cuZmlnbWEuY29tL2NvbW11bml0eS9maWxlLzExOTg3NDk2OTMyODA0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" alt="北极狐专题头像"></div>
+              <div class="ant-card-meta-section">
+                <div class="ant-card-meta-title">北极狐品牌视觉专题</div>
+                <div class="ant-card-meta-description">品牌设计 · 今天 10:28 更新</div>
+              </div>
+            </div>
+          </div>
+          </a>
+          <ul class="ant-card-actions" aria-label="专题操作" data-semantic="actions">
+            <li><button class="card-action" type="button" data-toast="已收藏专题">收藏</button></li>
+            <li><button class="card-action" type="button" data-toast="已进入编辑">编辑</button></li>
+            <li><button class="card-action" type="button" data-toast="已打开更多操作">更多</button></li>
+          </ul>
+        </article>
+
+        <article class="ant-card" data-ant-component="Card">
+          <div class="ant-card-head">
+            <div class="ant-card-head-wrapper">
+              <h3 class="ant-card-head-title">客户成功计划</h3>
+              <span class="tag tag-success">正常</span>
+            </div>
+          </div>
+          <div class="ant-card-body">
+            <div class="panel-list">
+              <div class="panel-item"><span class="panel-label">负责人</span><span class="panel-value">林然</span></div>
+              <div class="panel-item"><span class="panel-label">阶段</span><span class="panel-value">落地跟进</span></div>
+              <div class="panel-item"><span class="panel-label">下次回访</span><span class="panel-value">8 月 14 日</span></div>
+            </div>
+          </div>
+          <ul class="ant-card-actions" aria-label="计划操作">
+            <li><button class="card-action" type="button" data-toast="已打开计划">查看计划</button></li>
+            <li><button class="card-action" type="button" data-toast="已创建回访提醒">添加回访</button></li>
+            <li><button class="card-action" type="button" disabled>归档</button></li>
+          </ul>
+        </article>
+
+        <article class="ant-card media-card" data-ant-component="Card" aria-label="只有封面和操作的卡片">
+          <div class="ant-card-cover"><img src="data:image/jpeg;base64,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" alt="北极狐品牌视觉专题"></div>
+          <ul class="ant-card-actions" aria-label="图片操作">
+            <li><button class="card-action" type="button" data-toast="已设置为封面">设为封面</button></li>
+            <li><button class="card-action" type="button" data-toast="已打开裁剪">裁剪</button></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="state-title">
+      <header class="spec-head">
+        <h2 id="state-title">Loading 与 Card Tabs</h2>
+        <div class="loading-control"><span>加载状态</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="切换加载状态" data-ant-component="Switch" data-loading-switch></button></div>
+      </header>
+      <div class="card-row two">
+        <article class="ant-card loading-card" data-ant-component="Card" aria-busy="true" data-loading-card>
+          <div class="ant-card-head">
+            <div class="ant-card-head-wrapper">
+              <h3 class="ant-card-head-title">异步任务摘要</h3>
+              <span class="tag" data-loading-tag>同步中</span>
+            </div>
+          </div>
+          <div class="ant-card-body">
+            <div class="skeleton" data-ant-component="Skeleton" role="status" aria-live="polite" aria-label="内容加载中">
+              <span class="sr-only">内容加载中</span>
+              <span class="skeleton-line" aria-hidden="true"></span><span class="skeleton-line" aria-hidden="true"></span><span class="skeleton-line" aria-hidden="true"></span><span class="skeleton-line" aria-hidden="true"></span>
+            </div>
+            <div class="loaded-content">
+              <div class="panel-list">
+                <div class="panel-item"><span class="panel-label">成功任务</span><span class="panel-value">1,284</span></div>
+                <div class="panel-item"><span class="panel-label">待重试</span><span class="panel-value">6</span></div>
+                <div class="panel-item"><span class="panel-label">最近同步</span><span class="panel-value">10:32</span></div>
+              </div>
+            </div>
+          </div>
+          <ul class="ant-card-actions" aria-label="异步任务操作">
+            <li><button class="card-action" type="button" data-toast="已打开同步记录">查看记录</button></li>
+            <li><button class="card-action" type="button" data-toast="已提交重试">重新同步</button></li>
+          </ul>
+        </article>
+
+        <article class="ant-card" data-ant-component="Card" data-tab-card>
+          <div class="ant-card-head">
+            <div class="ant-card-head-wrapper">
+              <h3 class="ant-card-head-title">渠道表现</h3>
+              <div class="ant-card-extra"><button class="text-action" type="button" data-toast="已导出当前页签">导出</button></div>
+            </div>
+            <div class="card-tabs" data-ant-component="Tabs" role="tablist" aria-label="渠道表现页签">
+              <button class="card-tab" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0" data-tab="overview">概览</button>
+              <button class="card-tab" id="tab-conversion" type="button" role="tab" aria-selected="false" aria-controls="panel-conversion" tabindex="-1" data-tab="conversion">转化</button>
+              <button class="card-tab" id="tab-retention" type="button" role="tab" aria-selected="false" aria-controls="panel-retention" tabindex="-1" data-tab="retention">留存</button>
+              <button class="card-tab" id="tab-forecast" type="button" role="tab" aria-selected="false" aria-controls="panel-forecast" aria-disabled="true" disabled tabindex="-1" data-tab="forecast">预测</button>
+            </div>
+          </div>
+          <div class="ant-card-body">
+            <div class="panel-list" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+              <div class="panel-item"><span class="panel-label">访问用户</span><span class="panel-value">24,862</span></div>
+              <div class="panel-item"><span class="panel-label">有效转化</span><span class="panel-value">4,286</span></div>
+              <div class="panel-item"><span class="panel-label">完成率</span><span class="panel-value">91.2%</span></div>
+            </div>
+            <div class="panel-list" id="panel-conversion" role="tabpanel" aria-labelledby="tab-conversion" data-panel="conversion" hidden>
+              <div class="panel-item"><span class="panel-label">搜索转化</span><span class="panel-value">18.6%</span></div>
+              <div class="panel-item"><span class="panel-label">内容转化</span><span class="panel-value">12.4%</span></div>
+              <div class="panel-item"><span class="panel-label">活动转化</span><span class="panel-value">9.8%</span></div>
+            </div>
+            <div class="panel-list" id="panel-retention" role="tabpanel" aria-labelledby="tab-retention" data-panel="retention" hidden>
+              <div class="panel-item"><span class="panel-label">次日留存</span><span class="panel-value">64.8%</span></div>
+              <div class="panel-item"><span class="panel-label">7 日留存</span><span class="panel-value">42.3%</span></div>
+              <div class="panel-item"><span class="panel-label">30 日留存</span><span class="panel-value">26.1%</span></div>
+            </div>
+            <div class="panel-list" id="panel-forecast" role="tabpanel" aria-labelledby="tab-forecast" data-panel="forecast" hidden>
+              <div class="panel-item"><span class="panel-label">预估完成率</span><span class="panel-value">待数据准备</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="layout-title">
+      <header class="spec-head">
+        <h2 id="layout-title">Grid、Inner 与 RTL</h2>
+        <p class="spec-note">Grid 是直接同级子项；宽屏四列，窄屏响应式收缩；Inner 只表达明确主从层级</p>
+      </header>
+      <div class="card-row two">
+        <article class="ant-card ant-card-contain-grid wide-grid" data-ant-component="Card">
+          <div class="ant-card-head">
+            <div class="ant-card-head-wrapper"><h3 class="ant-card-head-title">业务能力</h3><div class="ant-card-extra">7 项</div></div>
+          </div>
+          <div class="ant-card-body">
+            <button class="ant-card-grid" data-ant-component="Card.Grid" type="button" data-toast="已进入客户管理"><span class="grid-title">客户管理</span><span class="grid-desc">档案与跟进</span></button>
+            <div class="ant-card-grid" data-ant-component="Card.Grid"><span class="grid-title">订单中心</span><span class="grid-desc">不可点击项</span></div>
+            <button class="ant-card-grid" data-ant-component="Card.Grid" type="button" data-toast="已进入内容运营"><span class="grid-title">内容运营</span><span class="grid-desc">发布与审核</span></button>
+            <button class="ant-card-grid" data-ant-component="Card.Grid" type="button" data-toast="已进入数据分析"><span class="grid-title">数据分析</span><span class="grid-desc">指标与报表</span></button>
+            <button class="ant-card-grid" data-ant-component="Card.Grid" type="button" data-toast="已进入供应协同"><span class="grid-title">供应协同</span><span class="grid-desc">采购与交付</span></button>
+            <button class="ant-card-grid" data-ant-component="Card.Grid" type="button" data-toast="已进入项目协作"><span class="grid-title">项目协作</span><span class="grid-desc">计划与任务</span></button>
+            <button class="ant-card-grid" data-ant-component="Card.Grid" type="button" data-toast="已进入服务支持"><span class="grid-title">服务支持</span><span class="grid-desc">工单与评价</span></button>
+          </div>
+        </article>
+
+        <article class="ant-card rtl-card" data-ant-component="Card" dir="rtl">
+          <div class="ant-card-head">
+            <div class="ant-card-head-wrapper"><h3 class="ant-card-head-title">RTL 与内部层级</h3><div class="ant-card-extra">详情</div></div>
+          </div>
+          <div class="ant-card-body">
+            <div class="inner-stack">
+              <section class="ant-card ant-card-type-inner" data-ant-component="Card">
+                <div class="ant-card-head"><div class="ant-card-head-wrapper"><h3 class="ant-card-head-title">基础信息</h3></div></div>
+                <div class="ant-card-body">负责人、状态与最近更新时间</div>
+              </section>
+              <section class="ant-card ant-card-type-inner" data-ant-component="Card">
+                <div class="ant-card-head"><div class="ant-card-head-wrapper"><h3 class="ant-card-head-title">交付范围</h3></div></div>
+                <div class="ant-card-body">页面、数据与验收边界</div>
+              </section>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="rules-title">
+      <header class="spec-head"><h2 id="rules-title">使用边界</h2><p class="spec-note">选择 Card 之前先确认内容是否为一个独立对象</p></header>
+      <div class="rule-strip">
+        <div class="rule-item"><strong>一个主题</strong><span>一张卡片只围绕一个重复对象、媒体对象或独立实体。</span></div>
+        <div class="rule-item"><strong>动作真实</strong><span>整卡可点击才使用 hoverable；图标动作必须有可访问名称。</span></div>
+        <div class="rule-item"><strong>状态稳定</strong><span>Loading 只替换 Body，Header、Cover 和 Actions 不跳动。</span></div>
+        <div class="rule-item"><strong>避免滥用</strong><span>筛选、表格、详情和普通页面区段优先使用连续工作区。</span></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" role="status" aria-live="polite" data-toast-host></div>
+
+  <script>
+    (() => {
+      const toast = document.querySelector('[data-toast-host]');
+      let toastTimer;
+
+      function showToast(message) {
+        window.clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.add('show');
+        toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      document.querySelectorAll('[data-toast]').forEach((button) => {
+        button.addEventListener('click', () => showToast(button.dataset.toast));
+      });
+
+      const loadingSwitch = document.querySelector('[data-loading-switch]');
+      const loadingCard = document.querySelector('[data-loading-card]');
+      const loadingTag = document.querySelector('[data-loading-tag]');
+      loadingSwitch.addEventListener('click', () => {
+        const isLoading = loadingSwitch.getAttribute('aria-checked') === 'true';
+        loadingSwitch.setAttribute('aria-checked', String(!isLoading));
+        loadingCard.classList.toggle('loaded', isLoading);
+        loadingCard.setAttribute('aria-busy', String(!isLoading));
+        loadingTag.textContent = isLoading ? '已同步' : '同步中';
+        loadingTag.classList.toggle('tag-success', isLoading);
+        showToast(isLoading ? '内容加载完成' : '已切换为加载状态');
+      });
+
+      const tabCard = document.querySelector('[data-tab-card]');
+      const tabs = Array.from(tabCard.querySelectorAll('[role="tab"]'));
+      const enabledTabs = () => tabs.filter((tab) => !tab.disabled && tab.getAttribute('aria-disabled') !== 'true');
+      const panels = Array.from(tabCard.querySelectorAll('[role="tabpanel"]'));
+
+      function selectTab(nextTab, focus) {
+        tabs.forEach((tab) => {
+          const active = tab === nextTab;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+        });
+        panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== nextTab.dataset.tab; });
+        if (focus) nextTab.focus();
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectTab(tab, false));
+        tab.addEventListener('keydown', (event) => {
+          const availableTabs = enabledTabs();
+          const currentIndex = availableTabs.indexOf(tab);
+          if (currentIndex < 0) return;
+          let nextIndex = currentIndex;
+          if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % availableTabs.length;
+          else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + availableTabs.length) % availableTabs.length;
+          else if (event.key === 'Home') nextIndex = 0;
+          else if (event.key === 'End') nextIndex = availableTabs.length - 1;
+          else return;
+          event.preventDefault();
+          selectTab(availableTabs[nextIndex], true);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209093106-a0b0af9a",
+  "prototypeKey": "4a4c167dbfb36bcf",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/orders.html",
+  "sourceHash": "50b8b782ff50657284054430b7a92b1c437509df3c4491872fb4051066fb3dcd",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:orders",
+      "key": "orders",
+      "title": "我的订单",
+      "scope": "page:orders",
+      "selector": "[data-screen-id=\"orders\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "rootSelector": "[data-screen-id=\"orders\"]",
+      "activeSelector": "[data-screen-id=\"orders\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:front-desk",
+      "title": "联系酒店前台",
+      "kind": "modal",
+      "pageId": "page:orders",
+      "rootSelector": "#dialog-layer",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "#mobile-action[data-act=\"contact\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T09:31:06.330Z",
+  "updatedAt": "2026-12-09T12:59:05.504Z",
+  "server": null
+}

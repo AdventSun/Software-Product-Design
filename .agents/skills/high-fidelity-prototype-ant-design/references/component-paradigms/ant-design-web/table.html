@@ -1,0 +1,1795 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Table 表格 | Ant Design Web</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --canvas: #f6f8fb;
+        --surface: #fff;
+        --subtle: #fcfdfe;
+        --sunken: #f2f5f9;
+        --text: #2b3447;
+        --strong: #172033;
+        --secondary: #5f697c;
+        --muted: #5f697c;
+        --border: #e3e8ef;
+        --control: #c9d2de;
+        --control-hover: #aab5c4;
+        --divider: #e9edf3;
+        --primary: #376fe6;
+        --hover: #2f64d8;
+        --pressed: #2859c5;
+        --select: #f3f7ff;
+        --select-border: #a8c0ff;
+        --success: #12a06a;
+        --warning: #f2a51a;
+        --danger: #f04455;
+        --radius: 6px;
+        --focus: 0 0 0 2px rgba(55, 111, 230, 0.14);
+        --overlay: 0 12px 32px rgba(16, 24, 40, 0.14);
+        --floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-width: 320px;
+      }
+      body {
+        background: var(--canvas);
+        color: var(--text);
+        font:
+          14px/22px system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+        letter-spacing: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        color: inherit;
+      }
+      .page {
+        width: min(1280px, calc(100% - 40px));
+        margin: auto;
+        padding: 20px 0 40px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 600;
+        color: var(--strong);
+      }
+      h2 {
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        color: var(--strong);
+      }
+      .intro {
+        margin-bottom: 16px;
+      }
+      .intro p {
+        margin-top: 4px;
+        color: var(--secondary);
+      }
+      .section {
+        margin-top: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        overflow: visible;
+      }
+      .section-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .section-head p {
+        margin-top: 2px;
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .helper {
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .toolbar-left,
+      .toolbar-right,
+      .batch-actions,
+      .pager {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .toolbar-left {
+        min-width: 0;
+        flex: 1;
+      }
+      .search {
+        width: 230px;
+        height: 32px;
+        padding: 4px 10px;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        outline: 0;
+      }
+      .search:focus,
+      .edit-input:focus {
+        border-color: var(--primary);
+        box-shadow: var(--focus);
+      }
+      .search::placeholder {
+        color: var(--muted);
+      }
+      .btn {
+        min-height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        background: #fff;
+        cursor: pointer;
+        line-height: 22px;
+      }
+      .btn:hover {
+        border-color: #aab5c4;
+        background: var(--subtle);
+      }
+      .btn:active {
+        background: var(--sunken);
+      }
+      .btn-primary {
+        border-color: var(--primary);
+        color: #fff;
+        background: var(--primary);
+      }
+      .btn-primary:hover {
+        border-color: var(--hover);
+        color: #fff;
+        background: var(--hover);
+      }
+      .btn:disabled {
+        color: #9aa7b8;
+        border-color: var(--border);
+        background: var(--sunken);
+        cursor: not-allowed;
+      }
+      .btn:focus-visible,
+      .sort-btn:focus-visible,
+      .filter-trigger:focus-visible,
+      .link-btn:focus-visible,
+      .expand-btn:focus-visible,
+      .cell-edit:focus-visible,
+      .page-btn:focus-visible {
+        outline: 0;
+        border-color: var(--primary);
+        box-shadow: var(--focus);
+      }
+      .batch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 42px;
+        padding: 6px 12px;
+        border-bottom: 1px solid var(--select-border);
+        background: var(--select);
+      }
+      .batch[hidden],
+      .filter-panel[hidden],
+      .toast[hidden] {
+        display: none;
+      }
+      .batch strong {
+        color: var(--hover);
+      }
+      .table-wrap,
+      .state-table-wrap {
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+      }
+      #records-table {
+        min-width: 1156px;
+      }
+      #records-table th:nth-child(2),
+      #records-table td:nth-child(2) {
+        position: sticky;
+        left: 48px;
+        z-index: 2;
+        background: #fff;
+        box-shadow: 5px 0 8px -7px rgba(16, 24, 40, 0.10);
+      }
+      #records-table th:first-child,
+      #records-table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        background: #fff;
+      }
+      #records-table th:first-child {
+        z-index: 4;
+        background: #f7f9fc;
+      }
+      #records-table th:nth-child(2) {
+        z-index: 3;
+        background: #f7f9fc;
+      }
+      #records-table th:last-child,
+      #records-table td:last-child {
+        position: sticky;
+        right: 0;
+        z-index: 2;
+        background: #fff;
+        box-shadow: -5px 0 8px -7px rgba(16, 24, 40, 0.10);
+      }
+      #records-table th:last-child {
+        z-index: 3;
+        background: #f7f9fc;
+      }
+      #records-table tbody tr.selected td:nth-child(2),
+      #records-table tbody tr.selected td:first-child,
+      #records-table tbody tr.selected td:last-child {
+        background: var(--select);
+      }
+      .virtual-viewport thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f7f9fc;
+      }
+      .virtual-viewport th:first-child,
+      .virtual-viewport td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: #fff;
+        box-shadow: 5px 0 8px -7px rgba(16, 24, 40, 0.10);
+      }
+      .virtual-viewport th:first-child {
+        z-index: 3;
+        background: #f7f9fc;
+      }
+      .virtual-viewport th:last-child,
+      .virtual-viewport td:last-child {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background: #fff;
+        box-shadow: -5px 0 8px -7px rgba(16, 24, 40, 0.10);
+      }
+      .virtual-viewport th:last-child {
+        z-index: 3;
+        background: #f7f9fc;
+      }
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: fixed;
+        background: #fff;
+      }
+      th,
+      td {
+        height: 40px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--divider);
+        text-align: left;
+        vertical-align: middle;
+      }
+      th {
+        height: 36px;
+        color: var(--strong);
+        background: #f7f9fc;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr:hover td {
+        background: var(--subtle);
+      }
+      tbody tr.selected td {
+        background: var(--select);
+      }
+      tbody tr.selected:hover td {
+        background: var(--select);
+      }
+      .select-cell {
+        width: 48px;
+        padding: 0;
+        text-align: center;
+      }
+      input[type="checkbox"] {
+        appearance: none;
+        display: inline-grid;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        place-content: center;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        background: var(--surface);
+        vertical-align: middle;
+      }
+      input[type="checkbox"]::before { width: 8px; height: 8px; background: #fff; content: ""; transform: scale(0); clip-path: polygon(14% 44%, 0 59%, 42% 100%, 100% 18%, 84% 4%, 40% 62%); }
+      input[type="checkbox"]:hover { border-color: var(--control-hover); }
+      input[type="checkbox"]:focus-visible { outline: 0; border-color: var(--primary); box-shadow: var(--focus); }
+      input[type="checkbox"]:checked { border-color: var(--primary); background: var(--primary); }
+      input[type="checkbox"]:checked::before { transform: scale(1); }
+      input[type="checkbox"]:indeterminate { border-color: var(--primary); background: var(--primary); }
+      input[type="checkbox"]:indeterminate::before { width: 8px; height: 2px; transform: scale(1); clip-path: none; }
+      .sort-btn,
+      .filter-trigger {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-height: 28px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-weight: inherit;
+        cursor: pointer;
+      }
+      .sort-btn {
+        justify-content: flex-start;
+      }
+      .sort-glyph {
+        display: inline-flex;
+        color: #9aa7b8;
+      }
+      .sort-glyph svg {
+        width: 14px;
+        height: 14px;
+      }
+      .sort-btn[data-order="asc"] .sort-glyph,
+      .sort-btn[data-order="desc"] .sort-glyph,
+      .filter-trigger.active {
+        color: var(--hover);
+      }
+      .filter-panel {
+        position: fixed;
+        z-index: 10;
+        width: 220px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: var(--overlay);
+      }
+      .filter-panel h3 {
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      .filter-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 32px;
+        padding: 4px 0;
+        cursor: pointer;
+      }
+      .filter-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--divider);
+      }
+      .num {
+        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .link-btn,
+      .cell-edit {
+        max-width: 100%;
+        min-height: 28px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--hover);
+        cursor: pointer;
+        text-align: left;
+      }
+      .link-btn:hover,
+      .cell-edit:hover {
+        text-decoration: underline;
+        color: var(--pressed);
+      }
+      .ellipsis {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ellipsis[tabindex] {
+        border-radius: 2px;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        flex: none;
+        border-radius: 50%;
+        background: #9aa7b8;
+      }
+      .status.processing .status-dot {
+        background: var(--primary);
+      }
+      .status.done .status-dot {
+        background: var(--success);
+      }
+      .status.warning .status-dot {
+        background: var(--warning);
+      }
+      .status.error .status-dot {
+        background: var(--danger);
+      }
+      .expand-btn {
+        width: 24px;
+        height: 24px;
+        display: inline-grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+      .expand-btn svg {
+        transition: transform 0.12s;
+      }
+      .expand-btn[aria-expanded="true"] svg {
+        transform: rotate(90deg);
+      }
+      .detail-row td {
+        height: auto;
+        padding: 12px 48px;
+        background: var(--subtle);
+      }
+      .detail-row p {
+        color: var(--secondary);
+      }
+      .tree-label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+      .tree-label.child {
+        padding-left: 24px;
+      }
+      .action-cell {
+        white-space: nowrap;
+      }
+      .table-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 48px;
+        padding: 8px 12px;
+        border-top: 1px solid var(--divider);
+      }
+      .page-btn {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        background: #fff;
+        cursor: pointer;
+      }
+      .page-btn[aria-current="page"] {
+        border-color: var(--select-border);
+        color: var(--hover);
+        background: var(--select);
+      }
+      .page-btn:disabled {
+        color: #9aa7b8;
+        background: var(--sunken);
+        cursor: not-allowed;
+      }
+      .page-size-select { position: relative; width: 96px; }
+      .page-size-trigger { display: flex; width: 100%; height: 32px; align-items: center; justify-content: space-between; padding: 0 8px; border: 1px solid var(--control); border-radius: 4px; background: var(--surface); color: var(--text); }
+      .page-size-trigger svg { width: 14px; height: 14px; }
+      .page-size-popup { position: absolute; right: 0; bottom: 36px; z-index: 60; width: 112px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--floating); }
+      .page-size-option { display: flex; width: 100%; height: 32px; align-items: center; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; color: var(--text); text-align: left; }
+      .page-size-option:hover, .page-size-option[aria-selected="true"] { background: var(--select); color: var(--hover); }
+      .state-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 10px 12px 0;
+        border-bottom: 1px solid var(--divider);
+      }
+      .state-tab {
+        min-height: 32px;
+        padding: 4px 10px;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: var(--secondary);
+        cursor: pointer;
+      }
+      .state-tab[aria-selected="true"] {
+        border-bottom-color: var(--primary);
+        color: var(--hover);
+        font-weight: 500;
+      }
+      .state-table td {
+        height: 42px;
+      }
+      .state-message {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 132px;
+        text-align: center;
+      }
+      .state-message strong {
+        color: var(--strong);
+      }
+      .state-message p {
+        color: var(--secondary);
+      }
+      .state-mark {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        color: var(--muted);
+        background: var(--sunken);
+        font-weight: 600;
+      }
+      .state-mark.error {
+        border-color: #f5c2c9;
+        color: var(--danger);
+        background: #fff2f3;
+      }
+      .state-mark svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .skeleton {
+        display: block;
+        width: 70%;
+        height: 12px;
+        border-radius: 3px;
+        background: #e9edf3;
+      }
+      .skeleton.short {
+        width: 38%;
+      }
+      .skeleton.long {
+        width: 86%;
+      }
+      .state-message .btn {
+        margin-top: 4px;
+      }
+      .virtual-demo {
+        padding: 12px;
+      }
+      .virtual-note {
+        margin-bottom: 8px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .virtual-viewport {
+        height: 154px;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+      }
+      .virtual-viewport table {
+        min-width: 980px;
+      }
+      .virtual-viewport th,
+      .virtual-viewport td {
+        height: 36px;
+      }
+      .edit-input {
+        width: 100%;
+        height: 28px;
+        padding: 2px 6px;
+        border: 1px solid var(--primary);
+        border-radius: 3px;
+        outline: 0;
+      }
+      .toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 20;
+        max-width: 360px;
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: var(--overlay);
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+      @media (max-width: 760px) {
+        .page {
+          width: calc(100% - 24px);
+          padding-top: 12px;
+        }
+        .section-head,
+        .toolbar,
+        .table-footer {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .toolbar-left,
+        .toolbar-right {
+          width: 100%;
+        }
+        .search {
+          width: min(100%, 260px);
+        }
+        .state-tabs {
+          overflow-x: auto;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page" data-ant-component="Table" data-component="table" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+      <header class="intro">
+        <h1>Table 表格</h1>
+        <p>
+          用于结构化数据的比较、筛选与批量操作。识别列和操作列固定，宽表只在组件内部横向滚动。
+        </p>
+      </header>
+      <section class="section" aria-labelledby="records-title">
+        <div class="section-head">
+          <div>
+            <h2 id="records-title">事项记录</h2>
+            <p>
+              默认密度：表头 36px，数据行
+              40px；支持受控排序、筛选、选择和详情展开。
+            </p>
+          </div>
+          <span class="helper" id="announce" aria-live="polite"
+            >共 8 条记录</span
+          >
+        </div>
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <label class="sr-only" for="search">搜索事项</label
+            ><input
+              id="search"
+              class="search"
+              type="search"
+              data-ant-component="Input.Search"
+              placeholder="搜索编号或事项名称"
+              autocomplete="off"
+            /><button class="btn" id="refresh" type="button">刷新</button
+            ><button class="btn" id="export" type="button">导出</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-primary" id="create" type="button">
+              新建事项
+            </button>
+          </div>
+        </div>
+        <div class="batch" id="batch" hidden>
+          <span>已选择 <strong id="selected-count">0</strong> 项</span>
+          <div class="batch-actions">
+            <button class="btn" id="batch-process" type="button">
+              批量处理</button
+            ><button class="btn" id="clear-selection" type="button">
+              清空选择
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="records-table">
+            <caption class="sr-only">
+              事项记录表格，支持行选择、排序、状态筛选和展开详情
+            </caption>
+            <colgroup>
+              <col style="width: 48px" />
+              <col style="width: 136px" />
+              <col style="width: 250px" />
+              <col style="width: 138px" />
+              <col style="width: 170px" />
+              <col style="width: 150px" />
+              <col style="width: 148px" />
+              <col style="width: 116px" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="select-cell" scope="col">
+                  <label class="sr-only" for="select-all">选择全部可选行</label
+                  ><input
+                    id="select-all"
+                    class="checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择全部可选行"
+                  />
+                </th>
+                <th scope="col">编号</th>
+                <th scope="col">事项名称</th>
+                <th scope="col">
+                  <button
+                    class="filter-trigger"
+                    id="status-filter"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                  >
+                    <span>状态</span
+                    ><svg
+                      aria-hidden="true"
+                      viewBox="0 0 16 16"
+                      width="14"
+                      height="14"
+                    >
+                      <path
+                        d="M3 4h10L9.2 8.2v3.1l-2.4 1.4V8.2L3 4Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </button>
+                </th>
+                <th scope="col" id="updated-head" aria-sort="none">
+                  <button
+                    class="sort-btn"
+                    id="sort-updated"
+                    type="button"
+                    data-order="none"
+                  >
+                    更新时间
+                    <span class="sort-glyph" aria-hidden="true"
+                      ><svg viewBox="0 0 16 16">
+                        <path
+                          d="M5 6l3-3 3 3M11 10l-3 3-3-3"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        /></svg
+                    ></span>
+                  </button>
+                </th>
+                <th scope="col">负责人</th>
+                <th scope="col">处理进度</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="records-body">
+              <tr data-id="REC-018" data-status="processing">
+                <td class="select-cell">
+                  <input
+                    class="row-check checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择 REC-018 月度经营分析"
+                  />
+                </td>
+                <td><button class="link-btn" type="button">REC-018</button></td>
+                <td>
+                  <span
+                    class="ellipsis"
+                    tabindex="0"
+                    title="月度经营分析与跨部门协同事项复盘"
+                    >月度经营分析与跨部门协同事项复盘</span
+                  >
+                </td>
+                <td>
+                  <span class="status processing"
+                    ><i class="status-dot" aria-hidden="true"></i>进行中</span
+                  >
+                </td>
+                <td class="num">2026-08-10 10:28</td>
+                <td>李明</td>
+                <td class="num">68%</td>
+                <td>
+                  <button class="cell-edit" type="button" data-edit="REC-018">
+                    编辑
+                  </button>
+                </td>
+              </tr>
+              <tr data-id="REC-012" data-status="pending">
+                <td class="select-cell">
+                  <input
+                    class="row-check checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择 REC-012 客户反馈归档"
+                  />
+                </td>
+                <td><button class="link-btn" type="button">REC-012</button></td>
+                <td>
+                  <span
+                    class="ellipsis"
+                    tabindex="0"
+                    title="客户反馈归档及高频问题跟踪"
+                    >客户反馈归档及高频问题跟踪</span
+                  >
+                </td>
+                <td>
+                  <span class="status warning"
+                    ><i class="status-dot" aria-hidden="true"></i>待确认</span
+                  >
+                </td>
+                <td class="num">2026-08-10 09:52</td>
+                <td>王悦</td>
+                <td class="num">42%</td>
+                <td>
+                  <button class="cell-edit" type="button" data-edit="REC-012">
+                    编辑
+                  </button>
+                </td>
+              </tr>
+              <tr data-id="REC-097" data-status="risk">
+                <td class="select-cell">
+                  <input
+                    class="row-check checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择 REC-097 渠道数据复核"
+                  />
+                </td>
+                <td><button class="link-btn" type="button">REC-097</button></td>
+                <td>
+                  <span
+                    class="ellipsis"
+                    tabindex="0"
+                    title="渠道数据复核，包含多个来源和异常解释说明"
+                    >渠道数据复核，包含多个来源和异常解释说明</span
+                  >
+                </td>
+                <td>
+                  <span class="status error"
+                    ><i class="status-dot" aria-hidden="true"></i>有风险</span
+                  >
+                </td>
+                <td class="num">2026-08-09 17:36</td>
+                <td>陈浩</td>
+                <td class="num">24%</td>
+                <td>
+                  <button class="cell-edit" type="button" data-edit="REC-097">
+                    编辑
+                  </button>
+                </td>
+              </tr>
+              <tr data-id="REC-105" data-status="done">
+                <td class="select-cell">
+                  <input
+                    class="row-check checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择 REC-105 服务目录更新"
+                  />
+                </td>
+                <td class="num">REC-105</td>
+                <td>
+                  <span class="ellipsis" title="服务目录更新"
+                    >服务目录更新</span
+                  >
+                </td>
+                <td>
+                  <span class="status done"
+                    ><i class="status-dot" aria-hidden="true"></i>已完成</span
+                  >
+                </td>
+                <td class="num">2026-08-09 15:04</td>
+                <td>赵宁</td>
+                <td class="num">100%</td>
+                <td>
+                  <button class="cell-edit" type="button" data-edit="REC-105">
+                    编辑
+                  </button>
+                </td>
+              </tr>
+              <tr data-id="REC-111" data-status="processing">
+                <td class="select-cell">
+                  <input
+                    class="row-check checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择 REC-111 数据权限梳理"
+                  />
+                </td>
+                <td class="num">REC-111</td>
+                <td>
+                  <span class="ellipsis" title="数据权限梳理"
+                    >数据权限梳理</span
+                  >
+                </td>
+                <td>
+                  <span class="status processing"
+                    ><i class="status-dot" aria-hidden="true"></i>进行中</span
+                  >
+                </td>
+                <td class="num">2026-08-08 16:20</td>
+                <td>李明</td>
+                <td class="num">76%</td>
+                <td>
+                  <button class="cell-edit" type="button" data-edit="REC-111">
+                    编辑
+                  </button>
+                </td>
+              </tr>
+              <tr data-id="REC-118" data-status="pending">
+                <td class="select-cell">
+                  <input
+                    class="row-check checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择 REC-118 协作任务确认"
+                  />
+                </td>
+                <td class="num">REC-118</td>
+                <td>
+                  <span class="ellipsis" title="跨团队协作任务确认"
+                    >跨团队协作任务确认</span
+                  >
+                </td>
+                <td>
+                  <span class="status warning"
+                    ><i class="status-dot" aria-hidden="true"></i>待确认</span
+                  >
+                </td>
+                <td class="num">2026-08-08 11:02</td>
+                <td>周琳</td>
+                <td class="num">36%</td>
+                <td>
+                  <button class="cell-edit" type="button" data-edit="REC-118">
+                    编辑
+                  </button>
+                </td>
+              </tr>
+              <tr data-id="REC-121" data-status="done">
+                <td class="select-cell">
+                  <input
+                    class="row-check checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择 REC-121 月度报表归档"
+                  />
+                </td>
+                <td class="num">REC-121</td>
+                <td>
+                  <span class="ellipsis" title="月度报表归档"
+                    >月度报表归档</span
+                  >
+                </td>
+                <td>
+                  <span class="status done"
+                    ><i class="status-dot" aria-hidden="true"></i>已完成</span
+                  >
+                </td>
+                <td class="num">2026-08-07 18:46</td>
+                <td>赵宁</td>
+                <td class="num">100%</td>
+                <td>
+                  <button class="cell-edit" type="button" data-edit="REC-121">
+                    编辑
+                  </button>
+                </td>
+              </tr>
+              <tr data-id="REC-126" data-status="processing">
+                <td class="select-cell">
+                  <input
+                    class="row-check checkbox-input"
+                    type="checkbox"
+                    data-ant-component="Checkbox"
+                    data-checkbox-visual
+                    aria-label="选择 REC-126 业务规则核验"
+                  />
+                </td>
+                <td class="num">REC-126</td>
+                <td>
+                  <span class="ellipsis" title="业务规则核验与变更影响评估"
+                    >业务规则核验与变更影响评估</span
+                  >
+                </td>
+                <td>
+                  <span class="status processing"
+                    ><i class="status-dot" aria-hidden="true"></i>进行中</span
+                  >
+                </td>
+                <td class="num">2026-08-07 14:18</td>
+                <td>陈浩</td>
+                <td class="num">58%</td>
+                <td>
+                  <button class="cell-edit" type="button" data-edit="REC-126">
+                    编辑
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="helper" id="result-count">显示 8 条记录</span>
+          <nav class="pager" data-ant-component="Pagination" aria-label="事项记录分页">
+            <button class="page-btn" type="button" disabled aria-label="上一页">
+              <svg aria-hidden="true" viewBox="0 0 16 16">
+                <path
+                  d="m9.5 3-5 5 5 5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg></button
+            ><button class="page-btn" type="button" aria-current="page">
+              1</button
+            ><button class="page-btn" type="button" aria-label="下一页">
+              <svg aria-hidden="true" viewBox="0 0 16 16">
+                <path
+                  d="m6.5 3 5 5-5 5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg></button
+            ><span class="page-size-select" data-ant-component="Select"><button class="page-size-trigger" type="button" role="combobox" aria-label="每页条数" aria-haspopup="listbox" aria-controls="table-page-size-options" aria-expanded="false" data-page-size-trigger><span data-page-size-value>10 条/页</span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="page-size-popup" id="table-page-size-options" role="listbox" hidden><button class="page-size-option" type="button" role="option" aria-selected="true">10 条/页</button><button class="page-size-option" type="button" role="option" aria-selected="false">20 条/页</button></span></span>
+          </nav>
+        </div>
+        <div
+          class="filter-panel"
+          id="filter-panel"
+          role="dialog"
+          aria-label="状态筛选"
+          hidden
+        >
+          <h3>筛选状态</h3>
+          <label class="filter-option"
+            ><input class="checkbox-input" type="checkbox" data-ant-component="Checkbox" data-checkbox-visual value="processing" />进行中</label
+          ><label class="filter-option"
+            ><input class="checkbox-input" type="checkbox" data-ant-component="Checkbox" data-checkbox-visual value="pending" />待确认</label
+          ><label class="filter-option"
+            ><input class="checkbox-input" type="checkbox" data-ant-component="Checkbox" data-checkbox-visual value="done" />已完成</label
+          ><label class="filter-option"
+            ><input class="checkbox-input" type="checkbox" data-ant-component="Checkbox" data-checkbox-visual value="risk" />有风险</label
+          >
+          <div class="filter-actions">
+            <button class="btn" id="filter-reset" type="button">重置</button
+            ><button class="btn btn-primary" id="filter-apply" type="button">
+              确定
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="composition-title">
+        <div class="section-head">
+          <div>
+            <h2 id="composition-title">展开与树形数据</h2>
+            <p>
+              详情展开和父子层级分别建模；展开按钮保持键盘可达并同步
+              aria-expanded。
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">
+              支持详情展开的树形数据表格
+            </caption>
+            <colgroup>
+              <col style="width: 280px" />
+              <col style="width: 160px" />
+              <col />
+              <col style="width: 130px" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">目录名称</th>
+                <th scope="col">负责人</th>
+                <th scope="col">说明</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="tree-label">
+                    <button
+                      class="expand-btn tree-toggle"
+                      type="button"
+                      aria-expanded="false"
+                      aria-label="展开数据治理目录"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                      >
+                        <path
+                          d="m6 3 5 5-5 5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg></button
+                    ><strong>数据治理目录</strong>
+                  </div>
+                </td>
+                <td>李明</td>
+                <td>
+                  <span
+                    class="ellipsis"
+                    tabindex="0"
+                    title="包含数据标准、质量规则与权限校验等子目录"
+                    >包含数据标准、质量规则与权限校验等子目录</span
+                  >
+                </td>
+                <td><button class="cell-edit" type="button">查看</button></td>
+              </tr>
+              <tr class="tree-child" hidden>
+                <td><div class="tree-label child">数据标准</div></td>
+                <td>周琳</td>
+                <td>12 个规则</td>
+                <td><button class="cell-edit" type="button">查看</button></td>
+              </tr>
+              <tr class="tree-child" hidden>
+                <td><div class="tree-label child">质量规则</div></td>
+                <td>陈浩</td>
+                <td>8 个规则</td>
+                <td><button class="cell-edit" type="button">查看</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="tree-label">
+                    <button
+                      class="expand-btn detail-toggle"
+                      type="button"
+                      aria-expanded="false"
+                      aria-label="展开事项 REC-012 详情"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        aria-hidden="true"
+                        viewBox="0 0 16 16"
+                      >
+                        <path
+                          d="m6 3 5 5-5 5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg></button
+                    >REC-012
+                  </div>
+                </td>
+                <td>王悦</td>
+                <td>客户反馈归档</td>
+                <td><button class="cell-edit" type="button">详情</button></td>
+              </tr>
+              <tr class="detail-row" hidden>
+                <td colspan="4">
+                  <p>
+                    <strong>补充说明：</strong>已收集 24
+                    条反馈，下一步由负责人确认高频问题归属；此区域只呈现补充信息，不重复表格字段。
+                  </p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="states-title">
+        <div class="section-head">
+          <div>
+            <h2 id="states-title">数据状态</h2>
+            <p>保持表头和列宽稳定，加载、空数据和错误状态分别提供下一步。</p>
+          </div>
+        </div>
+        <div class="state-tabs" role="tablist" data-ant-component="Tabs" aria-label="表格状态">
+          <button
+            class="state-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-state="loading"
+          >
+            Loading</button
+          ><button
+            class="state-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-state="empty"
+          >
+            Empty</button
+          ><button
+            class="state-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-state="error"
+          >
+            Error</button
+          ><button
+            class="state-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-state="ready"
+          >
+            Ready
+          </button>
+        </div>
+        <div
+          class="state-table-wrap"
+          id="state-table-wrap"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <table class="state-table">
+            <caption class="sr-only">
+              事项表格的加载、空、错误和正常状态
+            </caption>
+            <colgroup>
+              <col style="width: 160px" />
+              <col />
+              <col style="width: 140px" />
+              <col style="width: 180px" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">编号</th>
+                <th scope="col">事项名称</th>
+                <th scope="col">状态</th>
+                <th scope="col">更新时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr aria-hidden="true">
+                <td><span class="skeleton short"></span></td>
+                <td><span class="skeleton long"></span></td>
+                <td><span class="skeleton short"></span></td>
+                <td><span class="skeleton"></span></td>
+              </tr>
+              <tr aria-hidden="true">
+                <td><span class="skeleton short"></span></td>
+                <td><span class="skeleton"></span></td>
+                <td><span class="skeleton short"></span></td>
+                <td><span class="skeleton"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="virtual-title">
+        <div class="section-head">
+          <div>
+            <h2 id="virtual-title">虚拟与局部滚动</h2>
+            <p>
+              大数据场景使用数值型 scroll.x /
+              scroll.y，固定行高；以下为组件内部局部纵向滚动示意。
+            </p>
+          </div>
+        </div>
+        <div class="virtual-demo">
+          <p class="virtual-note">
+            示例保留固定编号列和最右操作列，滚动条只属于表格容器。
+          </p>
+          <div
+            class="virtual-viewport"
+            tabindex="0"
+            aria-label="虚拟数据表格滚动区域"
+          >
+            <table>
+              <caption class="sr-only">
+                虚拟数据表格示例
+              </caption>
+              <colgroup>
+                <col style="width: 136px" />
+                <col style="width: 220px" />
+                <col style="width: 170px" />
+                <col style="width: 180px" />
+                <col style="width: 170px" />
+                <col style="width: 110px" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">编号</th>
+                  <th scope="col">事项名称</th>
+                  <th scope="col">更新时间</th>
+                  <th scope="col">数据来源</th>
+                  <th scope="col">处理说明</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="virtual-body">
+                <tr>
+                  <td class="num">V-001</td>
+                  <td>数据质量核验</td>
+                  <td class="num">2026-08-10 10:30</td>
+                  <td>业务数据仓</td>
+                  <td>已完成初检</td>
+                  <td><button class="cell-edit" type="button">查看</button></td>
+                </tr>
+                <tr>
+                  <td class="num">V-002</td>
+                  <td>指标口径校准</td>
+                  <td class="num">2026-08-10 10:12</td>
+                  <td>指标管理台</td>
+                  <td>等待复核</td>
+                  <td><button class="cell-edit" type="button">查看</button></td>
+                </tr>
+                <tr>
+                  <td class="num">V-003</td>
+                  <td>权限变更同步</td>
+                  <td class="num">2026-08-10 09:48</td>
+                  <td>权限中心</td>
+                  <td>执行中</td>
+                  <td><button class="cell-edit" type="button">查看</button></td>
+                </tr>
+                <tr>
+                  <td class="num">V-004</td>
+                  <td>主题目录更新</td>
+                  <td class="num">2026-08-10 09:25</td>
+                  <td>目录服务</td>
+                  <td>已完成初检</td>
+                  <td><button class="cell-edit" type="button">查看</button></td>
+                </tr>
+                <tr>
+                  <td class="num">V-005</td>
+                  <td>异常样本复盘</td>
+                  <td class="num">2026-08-10 09:02</td>
+                  <td>质量服务</td>
+                  <td>需要补充材料</td>
+                  <td><button class="cell-edit" type="button">查看</button></td>
+                </tr>
+                <tr>
+                  <td class="num">V-006</td>
+                  <td>规则命中率统计</td>
+                  <td class="num">2026-08-09 18:44</td>
+                  <td>分析服务</td>
+                  <td>已完成初检</td>
+                  <td><button class="cell-edit" type="button">查看</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script>
+      (function () {
+        var body = document.getElementById("records-body"),
+          rows = [].slice.call(body.querySelectorAll("tr[data-id]")),
+          selected = new Set(),
+          query = "",
+          active = new Set(),
+          order = "none",
+          live = document.getElementById("announce"),
+          toast = document.getElementById("toast"),
+          timer;
+        function say(m) {
+          live.textContent = m;
+          toast.textContent = m;
+          toast.hidden = false;
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            toast.hidden = true;
+          }, 2400);
+        }
+        function visible() {
+          return rows.filter(function (r) {
+            return (
+              (!query || r.textContent.toLowerCase().indexOf(query) > -1) &&
+              (!active.size || active.has(r.dataset.status))
+            );
+          });
+        }
+        function selection() {
+          var list = visible(),
+            checks = list.map(function (r) {
+              return r.querySelector(".row-check");
+            }),
+            checked = checks.filter(function (c) {
+              return c.checked;
+            }).length,
+            all = document.getElementById("select-all");
+          document.getElementById("selected-count").textContent = selected.size;
+          document.getElementById("batch").hidden = !selected.size;
+          all.checked = checks.length > 0 && checked === checks.length;
+          all.indeterminate = checked > 0 && checked < checks.length;
+        }
+        function render() {
+          var list = visible();
+          rows.forEach(function (r) {
+            r.hidden = list.indexOf(r) < 0;
+          });
+          document.getElementById("result-count").textContent =
+            "显示 " + list.length + " 条记录";
+          selection();
+        }
+        document
+          .getElementById("search")
+          .addEventListener("input", function (e) {
+            query = e.target.value.trim().toLowerCase();
+            render();
+            say(query ? "已按关键词筛选" : "已清除关键词筛选");
+          });
+        document
+          .getElementById("select-all")
+          .addEventListener("change", function (e) {
+            visible().forEach(function (r) {
+              var c = r.querySelector(".row-check");
+              c.checked = e.target.checked;
+              r.classList.toggle("selected", e.target.checked);
+              if (e.target.checked) selected.add(r.dataset.id);
+              else selected.delete(r.dataset.id);
+            });
+            selection();
+            say(e.target.checked ? "已选择当前可见行" : "已取消当前页选择");
+          });
+        body.addEventListener("change", function (e) {
+          if (!e.target.classList.contains("row-check")) return;
+          var r = e.target.closest("tr");
+          r.classList.toggle("selected", e.target.checked);
+          if (e.target.checked) selected.add(r.dataset.id);
+          else selected.delete(r.dataset.id);
+          selection();
+        });
+        document
+          .getElementById("clear-selection")
+          .addEventListener("click", function () {
+            selected.clear();
+            body.querySelectorAll(".row-check").forEach(function (c) {
+              c.checked = false;
+              c.closest("tr").classList.remove("selected");
+            });
+            selection();
+            say("已清空选择");
+          });
+        document
+          .getElementById("batch-process")
+          .addEventListener("click", function () {
+            say("已提交 " + selected.size + " 项批量处理");
+          });
+        document
+          .getElementById("sort-updated")
+          .addEventListener("click", function () {
+            order =
+              order === "none" ? "asc" : order === "asc" ? "desc" : "none";
+            var b = document.getElementById("sort-updated");
+            b.dataset.order = order;
+            b.querySelector(".sort-glyph").innerHTML =
+              order === "asc"
+                ? '<svg viewBox="0 0 16 16"><path d="m3 9 5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                : order === "desc"
+                  ? '<svg viewBox="0 0 16 16"><path d="m3 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                  : '<svg viewBox="0 0 16 16"><path d="M5 6l3-3 3 3M11 10l-3 3-3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            document
+              .getElementById("updated-head")
+              .setAttribute(
+                "aria-sort",
+                order === "asc"
+                  ? "ascending"
+                  : order === "desc"
+                    ? "descending"
+                    : "none",
+              );
+            var ordered = rows.slice().sort(function (a, b) {
+              var aUpdated = a.children[4].textContent.trim(),
+                bUpdated = b.children[4].textContent.trim();
+              return order === "asc"
+                ? aUpdated.localeCompare(bUpdated)
+                : order === "desc"
+                  ? bUpdated.localeCompare(aUpdated)
+                  : rows.indexOf(a) - rows.indexOf(b);
+            });
+            ordered.forEach(function (r) {
+              body.appendChild(r);
+            });
+            rows = [].slice.call(body.querySelectorAll("tr[data-id]"));
+            render();
+            say(
+              order === "none"
+                ? "已取消更新时间排序"
+                : "已按更新时间" + (order === "asc" ? "升序" : "降序") + "排列",
+            );
+          });
+        var trigger = document.getElementById("status-filter"),
+          panel = document.getElementById("filter-panel");
+        trigger.addEventListener("click", function () {
+          var open = panel.hidden;
+          panel.hidden = !open;
+          trigger.setAttribute("aria-expanded", String(open));
+          if (open) {
+            var r = trigger.getBoundingClientRect();
+            panel.style.left =
+              Math.min(Math.max(8, r.left), innerWidth - 228) + "px";
+            panel.style.top = Math.min(r.bottom + 4, innerHeight - 260) + "px";
+            panel.querySelector("input").focus();
+          }
+        });
+        document
+          .getElementById("filter-reset")
+          .addEventListener("click", function () {
+            panel.querySelectorAll("input").forEach(function (i) {
+              i.checked = false;
+            });
+          });
+        document
+          .getElementById("filter-apply")
+          .addEventListener("click", function () {
+            active = new Set(
+              [].map.call(
+                panel.querySelectorAll("input:checked"),
+                function (i) {
+                  return i.value;
+                },
+              ),
+            );
+            trigger.classList.toggle("active", active.size > 0);
+            trigger.querySelector("span").textContent = active.size
+              ? "状态 (" + active.size + ")"
+              : "状态";
+            panel.hidden = true;
+            trigger.setAttribute("aria-expanded", "false");
+            render();
+            trigger.focus();
+            say(active.size ? "已应用状态筛选" : "已清除状态筛选");
+          });
+        document.addEventListener("click", function (e) {
+          if (
+            !panel.hidden &&
+            !panel.contains(e.target) &&
+            e.target !== trigger
+          ) {
+            panel.hidden = true;
+            trigger.setAttribute("aria-expanded", "false");
+          }
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !panel.hidden) {
+            panel.hidden = true;
+            trigger.setAttribute("aria-expanded", "false");
+            trigger.focus();
+          }
+        });
+        ["refresh", "export", "create"].forEach(function (id) {
+          document.getElementById(id).addEventListener("click", function () {
+            say(
+              id === "refresh"
+                ? "表格数据已刷新"
+                : id === "export"
+                  ? "已创建导出任务"
+                  : "已进入新建事项流程",
+            );
+          });
+        });
+        body.addEventListener("click", function (e) {
+          var edit = e.target.closest("[data-edit]");
+          if (!edit || edit.dataset.editing) return;
+          edit.dataset.editing = "true";
+          var cell = edit.closest("td"),
+            old = edit.textContent,
+            input = document.createElement("input");
+          input.className = "edit-input";
+          input.value = old;
+          input.setAttribute("aria-label", "编辑操作名称");
+          cell.replaceChildren(input);
+          input.focus();
+          var finished = false;
+          function finish(value, message) {
+            if (finished) return;
+            finished = true;
+            cell.innerHTML =
+              '<button class="cell-edit" type="button" data-edit="' +
+              edit.dataset.edit +
+              '">' +
+              value +
+              "</button>";
+            cell.querySelector(".cell-edit").focus();
+            say(message);
+          }
+          function save() {
+            var value = input.value.trim() || old;
+            finish(value, "已保存单元格修改");
+          }
+          input.addEventListener("blur", save);
+          input.addEventListener("keydown", function (k) {
+            if (k.key === "Enter") {
+              k.preventDefault();
+              save();
+            }
+            if (k.key === "Escape") {
+              k.preventDefault();
+              finish(old, "已取消单元格修改");
+            }
+          });
+        });
+        function expand(btn, selector, name) {
+          btn.addEventListener("click", function () {
+            var open = btn.getAttribute("aria-expanded") !== "true";
+            btn.setAttribute("aria-expanded", String(open));
+            document.querySelectorAll(selector).forEach(function (r) {
+              r.hidden = !open;
+            });
+            say((open ? "已展开" : "已收起") + name);
+          });
+        }
+        expand(
+          document.querySelector(".tree-toggle"),
+          ".tree-child",
+          "数据治理目录",
+        );
+        expand(
+          document.querySelector(".detail-toggle"),
+          ".detail-row",
+          "事项详情",
+        );
+        var stateWrap = document.getElementById("state-table-wrap"),
+          head =
+            '<table class="state-table"><caption class="sr-only">事项表格状态</caption><colgroup><col style="width:160px"><col><col style="width:140px"><col style="width:180px"></colgroup><thead><tr><th>编号</th><th>事项名称</th><th>状态</th><th>更新时间</th></tr></thead><tbody>',
+          data = {
+            ready:
+              '<tr><td class="num">REC-018</td><td>月度经营分析</td><td><span class="status processing"><i class="status-dot"></i>进行中</span></td><td class="num">2026-08-10 10:28</td></tr><tr><td class="num">REC-012</td><td>客户反馈归档</td><td><span class="status warning"><i class="status-dot"></i>待确认</span></td><td class="num">2026-08-10 09:52</td></tr>',
+            empty:
+              '<tr><td colspan="4"><div class="state-message"><span class="state-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></span><strong>暂无事项</strong><p>当前条件下没有数据，可新建事项或调整筛选。</p><button class="btn btn-primary" data-state-action="create" type="button">新建事项</button></div></td></tr>',
+            error:
+              '<tr><td colspan="4"><div class="state-message"><span class="state-mark error"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="m9 9 6 6m0-6-6 6"></path></svg></span><strong>数据加载失败</strong><p>网络异常，重试后继续。</p><button class="btn" data-state-action="retry" type="button">重新加载</button></div></td></tr>',
+          };
+        function state(s) {
+          stateWrap.setAttribute(
+            "aria-busy",
+            s === "loading" ? "true" : "false",
+          );
+          var rowsHtml =
+            s === "loading"
+              ? '<tr aria-hidden="true"><td><span class="skeleton short"></span></td><td><span class="skeleton long"></span></td><td><span class="skeleton short"></span></td><td><span class="skeleton"></span></td></tr><tr aria-hidden="true"><td><span class="skeleton short"></span></td><td><span class="skeleton"></span></td><td><span class="skeleton short"></span></td><td><span class="skeleton"></span></td></tr>'
+              : data[s];
+          stateWrap.innerHTML = head + rowsHtml + "</tbody></table>";
+          var a = stateWrap.querySelector("[data-state-action]");
+          if (a)
+            a.addEventListener("click", function () {
+              if (a.dataset.stateAction === "retry") {
+                state("loading");
+                setTimeout(function () {
+                  state("ready");
+                  say("数据已重新加载");
+                }, 600);
+              } else say("已进入新建事项流程");
+            });
+        }
+        document.querySelectorAll(".state-tab").forEach(function (t) {
+          t.addEventListener("click", function () {
+            document.querySelectorAll(".state-tab").forEach(function (i) {
+              i.setAttribute("aria-selected", "false");
+            });
+            t.setAttribute("aria-selected", "true");
+            state(t.dataset.state);
+            say("已切换至 " + t.textContent + " 状态");
+          });
+        });
+        var pageSizeRoot = document.querySelector(".page-size-select"),
+          pageSizeTrigger = pageSizeRoot.querySelector("[data-page-size-trigger]"),
+          pageSizePopup = pageSizeRoot.querySelector("[role=listbox]"),
+          pageSizeOptions = [].slice.call(pageSizePopup.querySelectorAll("[role=option]"));
+        function closePageSize(restoreFocus) {
+          pageSizePopup.hidden = true;
+          pageSizeTrigger.setAttribute("aria-expanded", "false");
+          if (restoreFocus) pageSizeTrigger.focus();
+        }
+        pageSizeTrigger.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var opening = pageSizePopup.hidden;
+          pageSizePopup.hidden = !opening;
+          pageSizeTrigger.setAttribute("aria-expanded", String(opening));
+          if (opening) (pageSizeOptions.find(function (option) { return option.getAttribute("aria-selected") === "true"; }) || pageSizeOptions[0]).focus();
+        });
+        pageSizePopup.addEventListener("click", function (event) {
+          var option = event.target.closest("[role=option]");
+          if (!option) return;
+          pageSizeOptions.forEach(function (item) { item.setAttribute("aria-selected", String(item === option)); });
+          pageSizeRoot.querySelector("[data-page-size-value]").textContent = option.textContent.trim();
+          say("每页条数已更新为 " + option.textContent.trim());
+          closePageSize(true);
+        });
+        pageSizePopup.addEventListener("keydown", function (event) {
+          var index = pageSizeOptions.indexOf(event.target);
+          if (index < 0) return;
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            pageSizeOptions[(index + (event.key === "ArrowDown" ? 1 : -1) + pageSizeOptions.length) % pageSizeOptions.length].focus();
+          }
+          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.target.click(); }
+          if (event.key === "Escape") { event.preventDefault(); closePageSize(true); }
+        });
+        document.addEventListener("click", function (event) { if (!pageSizeRoot.contains(event.target)) closePageSize(false); });
+        render();
+      })();
+    </script>
+  </body>
+</html>

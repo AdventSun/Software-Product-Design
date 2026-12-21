@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ant Design Web D · Modal 对话框</title>
+<style>
+:root{
+  --action:#376FE6;--action-hover:#2F64D8;--action-pressed:#2859C5;--action-text:#FFFFFF;
+  --focus-ring:rgba(55, 111, 230, 0.14);--selection:#F3F7FF;
+  --canvas:#F6F8FB;--surface:#FFFFFF;--surface-soft:#FCFDFE;--surface-hover:#F7F9FC;--sunken:#F2F5F9;--disabled-bg:#F2F4F7;
+  --text:#2B3447;--text-strong:#172033;--muted:#5F697C;--supporting:#667085;--disabled-text:#9AA7B8;
+  --border:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;--control-hover:#AAB5C4;
+  --info:#376FE6;--info-text:#2F64D8;--info-bg:#F3F7FF;--info-border:#C9D8FF;
+  --success:#12A06A;--success-text:#087F5B;--success-bg:#F0FBF6;--success-border:#B8ECD6;
+  --warning:#F2A51A;--warning-text:#A15C00;--warning-bg:#FFF8E8;--warning-border:#F4D995;
+  --danger:#F04455;--danger-text:#B42318;--danger-bg:#FFF2F3;--danger-border:#F5C2C9;
+  --mask:rgba(16, 24, 40, 0.42);--radius:4px;--module-radius:6px;--overlay-radius:10px;--shadow:0 12px 32px rgba(16, 24, 40, 0.14);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);letter-spacing:0;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--canvas);font-size:14px;line-height:22px;overflow-x:hidden}
+body{padding:20px 24px 48px}
+button,input,select,textarea{font:inherit;letter-spacing:0}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+.page{width:min(1360px,calc(100% - 0px));margin:0 auto}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:14px}
+.page-head h1{margin:0;font-size:18px;line-height:26px;font-weight:600;color:var(--text-strong)}
+.page-head p{margin:2px 0 0;color:var(--muted)}
+.meta{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted);font-size:12px}
+.meta span{padding:2px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.section-title h2{margin:0;font-size:14px;line-height:22px;font-weight:600;color:var(--text-strong)}
+.section-title p{margin:0;color:var(--muted);font-size:12px}
+.overview{padding:14px 16px;background:var(--sunken);border:1px solid var(--border);border-radius:var(--module-radius);overflow:hidden}
+.overview-row{display:flex;align-items:flex-start;justify-content:center;gap:16px}
+.overview-row+.overview-row{margin-top:12px}
+.specimen{flex:0 0 auto}
+.specimen.standard{width:520px}.specimen.confirm{width:420px}.specimen.danger{width:420px}.specimen.large{width:760px}
+.specimen-label{display:flex;align-items:center;justify-content:space-between;height:20px;margin-bottom:4px;color:var(--muted);font-size:12px}
+.specimen-label strong{color:var(--text);font-weight:600}
+.modal-panel{width:var(--modal-width,520px);max-width:calc(100vw - 48px);color:var(--text)}
+.modal-container{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--surface);border-radius:var(--overlay-radius);box-shadow:var(--shadow)}
+.specimen .modal-container{height:156px;box-shadow:0 6px 20px rgba(16,24,40,.1)}
+.specimen.standard .modal-container{height:186px}
+.specimen.large .modal-container{height:214px}
+.modal-header{display:flex;flex:0 0 48px;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border-bottom:1px solid var(--divider)}
+.modal-title{min-width:0;margin:0;font-size:16px;line-height:24px;font-weight:600;overflow-wrap:anywhere}
+.modal-close{display:inline-flex;flex:0 0 32px;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--muted)}
+.modal-close:hover{background:var(--surface-hover);color:var(--text)}
+.modal-close:focus-visible,.btn:focus-visible{border-color:var(--action);box-shadow:0 0 0 2px var(--focus-ring);outline:0}
+.modal-close svg{width:16px;height:16px}
+.modal-body{flex:1;min-height:0;padding:14px 20px;color:var(--text);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.specimen .modal-body{padding-top:10px;padding-bottom:10px}
+.modal-footer{display:flex;flex:0 0 52px;align-items:center;justify-content:flex-end;gap:8px;padding:0 20px;border-top:1px solid var(--divider)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-size:14px;line-height:30px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--action);color:var(--action-hover)}
+.btn:active{border-color:var(--action-pressed);color:var(--action-pressed)}
+.btn.primary{border-color:var(--action);background:var(--action);color:var(--action-text)}
+.btn.primary:hover{border-color:var(--action-hover);background:var(--action-hover);color:var(--action-text)}
+.btn.primary:active{border-color:var(--action-pressed);background:var(--action-pressed);color:var(--action-text)}
+.btn.danger{border-color:var(--danger-text);background:var(--danger-text);color:var(--action-text)}
+.btn.danger:hover{border-color:var(--danger-text);background:var(--danger-text);color:var(--action-text);filter:brightness(.92)}
+.btn.danger:active{filter:brightness(.84)}
+.btn:disabled{border-color:var(--border);background:var(--disabled-bg);color:var(--disabled-text);filter:none}
+.btn.loading::before{content:"";width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .75s linear infinite}
+.confirm-body{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding-top:2px}
+.confirm-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:1px;border-radius:50%;background:var(--warning-bg);color:var(--warning-text)}
+.confirm-icon.danger{background:var(--danger-bg);color:var(--danger-text)}
+.confirm-icon svg{width:14px;height:14px}
+.confirm-copy strong{display:block;margin-bottom:2px;color:var(--text);font-weight:600}
+.confirm-copy p{margin:0;color:var(--muted);font-size:13px;line-height:20px}
+.compact-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.field{display:grid;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{color:var(--text);font-size:14px;line-height:22px;font-weight:500}
+.required{margin-right:3px;color:var(--danger)}
+.control{width:100%;height:32px;padding:0 9px;border:1px solid var(--control-border);border-radius:var(--radius);background:var(--surface);color:var(--text);outline:0}
+textarea.control{height:66px;padding-top:5px;resize:none;line-height:20px}
+.control:hover{border-color:var(--control-hover)}
+.control:focus-visible{border-color:var(--action);box-shadow:0 0 0 2px var(--focus-ring);outline:0}
+.modal-select{position:relative;min-width:0}
+.modal-select-trigger{display:flex;width:100%;height:32px;align-items:center;justify-content:space-between;padding:0 9px;border:1px solid var(--control-border);border-radius:var(--radius);background:var(--surface);color:var(--text);text-align:left}
+.modal-select-trigger:hover{border-color:var(--control-hover)}.modal-select-trigger:focus-visible,.modal-select.is-open .modal-select-trigger{border-color:var(--action);box-shadow:0 0 0 2px var(--focus-ring);outline:0}
+.modal-select-trigger svg{width:16px;height:16px}.modal-select.is-open .modal-select-trigger svg{transform:rotate(180deg)}
+.modal-select-popup{position:absolute;top:36px;right:0;left:0;z-index:140;padding:4px;border:1px solid var(--border);border-radius:var(--overlay-radius);background:var(--surface);box-shadow:0 6px 20px rgba(16,24,40,.1)}
+.modal-select-option{display:flex;width:100%;height:32px;align-items:center;padding:0 8px;border:0;border-radius:var(--radius);background:transparent;color:var(--text);text-align:left}.modal-select-option:hover,.modal-select-option[aria-selected="true"]{background:var(--selection);color:var(--action-hover)}
+.preview-lines{display:grid;gap:6px}
+.preview-lines span{height:7px;border-radius:2px;background:var(--sunken)}
+.preview-lines span:nth-child(1){width:82%}.preview-lines span:nth-child(2){width:58%}.preview-lines span:nth-child(3){width:72%}
+.mini-table{width:100%;border-collapse:collapse;font-size:12px;line-height:18px}
+.mini-table th,.mini-table td{padding:4px 8px;border-bottom:1px solid var(--divider);text-align:left;white-space:nowrap}
+.mini-table th{background:var(--surface-hover);color:var(--muted);font-weight:500}
+.mini-table td:last-child{color:var(--action-hover)}
+.actions-section{margin-top:16px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--module-radius)}
+.action-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.action-note{margin-left:auto;color:var(--muted);font-size:12px}
+.rule-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:14px;border:1px solid var(--divider);border-radius:var(--module-radius);overflow:hidden}
+.rule{min-width:0;padding:10px 12px;background:var(--surface)}
+.rule+.rule{border-left:1px solid var(--divider)}
+.rule strong{display:block;font-size:13px}
+.rule span{display:block;margin-top:1px;color:var(--muted);font-size:12px;line-height:18px}
+.modal-root{position:fixed;inset:0;z-index:120}
+.modal-mask{position:absolute;inset:0;background:var(--mask);opacity:1;transition:opacity .16s ease}
+.modal-wrapper{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;pointer-events:none}
+.modal-root .modal-panel{pointer-events:auto;opacity:1;transform:translateY(0) scale(1);transition:opacity .16s ease,transform .16s ease}
+.modal-root.is-closing .modal-mask{opacity:0}
+.modal-root.is-closing .modal-panel{opacity:0;transform:translateY(-8px) scale(.98)}
+.modal-root .modal-container{max-height:calc(100dvh - 48px)}
+.modal-root .modal-body{max-height:calc(100dvh - 142px)}
+.modal-root .modal-body.long{min-height:260px}
+.modal-root .modal-footer[hidden]{display:none}
+.skeleton{display:grid;gap:10px;padding:4px 0 8px}
+.skeleton span{height:12px;border-radius:3px;background:var(--sunken);animation:pulse 1.1s ease-in-out infinite alternate}
+.skeleton span:nth-child(1){width:36%}.skeleton span:nth-child(3){width:76%}
+.long-block{padding:0 0 14px}
+.long-block h3{margin:0 0 6px;font-size:14px}
+.long-block p{margin:0;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.detail-item{padding:9px 10px;border:1px solid var(--divider);border-radius:var(--module-radius)}
+.detail-item span{display:block;color:var(--muted);font-size:12px}.detail-item strong{display:block;margin-top:1px;font-weight:600}
+.runtime-table{width:100%;border-collapse:collapse}
+.runtime-table th,.runtime-table td{padding:8px 10px;border:1px solid var(--divider);text-align:left}
+.runtime-table th{background:var(--surface-hover);color:var(--muted);font-weight:500}
+.method-icon.info{background:var(--info-bg);color:var(--info-text)}.method-icon.success{background:var(--success-bg);color:var(--success-text)}.method-icon.error{background:var(--danger-bg);color:var(--danger-text)}.method-icon.warning{background:var(--warning-bg);color:var(--warning-text)}
+.method-error{margin-top:10px;padding:6px 8px;border:1px solid var(--danger-border);border-radius:var(--radius);background:var(--danger-bg);color:var(--danger-text);font-size:12px;line-height:18px}
+.status-live{position:fixed;left:50%;top:20px;z-index:160;display:flex;align-items:center;gap:8px;min-width:220px;padding:8px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);box-shadow:0 6px 20px rgba(16,24,40,.1);text-align:left;transform:translateX(-50%)}
+.status-live svg{width:16px;height:16px;flex:none;color:var(--success-text)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{to{opacity:.55}}
+@media(max-width:1279px){.page-head{align-items:flex-start;flex-wrap:wrap}.meta{white-space:normal}.overview{overflow-x:auto}.overview-row{justify-content:flex-start;width:max-content}.actions-section{overflow:hidden}.action-note{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.modal-mask,.modal-panel,.btn.loading::before,.skeleton span{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<main class="page" id="page-app" data-ant-component="Modal" data-component="modal" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="overlay-specimen-runtime" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+  <header class="page-head">
+    <div><h1>Modal 对话框</h1><p>集中完成确认与短任务；标题、正文、底栏职责固定，正文承担唯一滚动。</p></div>
+    <div class="meta"><span>Web D</span><span>Ant Design 6.6.1</span><span>正文 14px</span><span>Overlay 圆角 10px</span></div>
+  </header>
+
+  <section aria-labelledby="overview-title">
+    <header class="section-title"><h2 id="overview-title">常用形态</h2><p>四种固定宽度，直接按实际结构对比</p></header>
+    <div class="overview">
+      <div class="overview-row">
+        <article class="specimen standard" data-specimen="standard">
+          <div class="specimen-label"><strong>标准 Modal</strong><span>520px · 常规编辑</span></div>
+          <div class="modal-panel" style="--modal-width:520px" data-canonical-width="520" data-modal-kind="standard" role="dialog" aria-modal="true" aria-labelledby="static-standard-title" aria-hidden="true">
+            <div class="modal-container">
+              <header class="modal-header"><h3 class="modal-title" id="static-standard-title">编辑任务</h3><button class="modal-close" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></header>
+              <div class="modal-body"><div class="compact-form"><div class="field"><label>任务名称</label><input class="control" data-ant-component="Input" tabindex="-1" value="月度经营复盘" aria-label="任务名称"></div><div class="field"><label>负责人</label><input class="control" data-ant-component="Input" tabindex="-1" value="李明" aria-label="负责人"></div></div></div>
+              <footer class="modal-footer"><button class="btn" type="button" tabindex="-1">取消</button><button class="btn primary" type="button" tabindex="-1">保存</button></footer>
+            </div>
+          </div>
+        </article>
+        <article class="specimen confirm" data-specimen="confirm">
+          <div class="specimen-label"><strong>确认 Modal</strong><span>420px · 二次确认</span></div>
+          <div class="modal-panel" style="--modal-width:420px" data-canonical-width="420" data-modal-kind="confirm" role="dialog" aria-modal="true" aria-labelledby="static-confirm-title" aria-describedby="static-confirm-description" aria-hidden="true">
+            <div class="modal-container">
+              <div class="modal-body"><div class="confirm-body"><span class="confirm-icon"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.3 14 13H2L8 2.3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 6v3.4M8 11.7h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="confirm-copy"><strong id="static-confirm-title">确认提交本次变更？</strong><p id="static-confirm-description">提交后将进入审核队列，仍可在详情页查看进度。</p></div></div></div>
+              <footer class="modal-footer"><button class="btn" type="button" tabindex="-1">取消</button><button class="btn primary" type="button" tabindex="-1">确认提交</button></footer>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="overview-row">
+        <article class="specimen danger" data-specimen="danger">
+          <div class="specimen-label"><strong>危险确认</strong><span>420px · 明确后果</span></div>
+          <div class="modal-panel" style="--modal-width:420px" data-canonical-width="420" data-modal-kind="danger-confirm" role="dialog" aria-modal="true" aria-labelledby="static-danger-title" aria-describedby="static-danger-description" aria-hidden="true">
+            <div class="modal-container">
+              <div class="modal-body"><div class="confirm-body"><span class="confirm-icon danger"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="m5.6 5.6 4.8 4.8m0-4.8-4.8 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="confirm-copy"><strong id="static-danger-title">删除所选记录？</strong><p id="static-danger-description">共 8 条记录，删除后无法恢复。请确认操作对象。</p></div></div></div>
+              <footer class="modal-footer"><button class="btn" type="button" tabindex="-1">取消</button><button class="btn danger" type="button" tabindex="-1">删除</button></footer>
+            </div>
+          </div>
+        </article>
+        <article class="specimen large" data-specimen="large">
+          <div class="specimen-label"><strong>大内容 Modal</strong><span>760px · 固定标题与底栏</span></div>
+          <div class="modal-panel" style="--modal-width:760px" data-canonical-width="760" data-modal-kind="large" role="dialog" aria-modal="true" aria-labelledby="static-large-title" aria-hidden="true">
+            <div class="modal-container">
+              <header class="modal-header"><h3 class="modal-title" id="static-large-title">导入结果</h3><button class="modal-close" type="button" tabindex="-1" aria-label="关闭"><svg viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></header>
+              <div class="modal-body"><table class="mini-table" data-ant-component="Table"><thead><tr><th>文件</th><th>有效数据</th><th>异常数据</th><th>操作</th></tr></thead><tbody><tr><td>客户资料.xlsx</td><td>1,248</td><td>6</td><td>查看异常</td></tr><tr><td>订单明细.xlsx</td><td>3,620</td><td>0</td><td>查看详情</td></tr></tbody></table></div>
+              <footer class="modal-footer"><button class="btn" type="button" tabindex="-1">关闭</button><button class="btn primary" type="button" tabindex="-1">继续导入</button></footer>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="actions-section" aria-labelledby="interaction-title">
+    <header class="section-title"><h2 id="interaction-title">交互验证</h2><p>点击打开真实浮层，验证结构、关闭、焦点、异步结果与正文滚动</p></header>
+    <div class="action-row">
+      <button class="btn primary" type="button" data-open="standard">标准编辑</button>
+      <button class="btn" type="button" data-open="form">表单 Loading</button>
+      <button class="btn" type="button" data-open="async">异步成功</button>
+      <button class="btn" type="button" data-open="async-failure">异步失败</button>
+      <button class="btn" type="button" data-open="info">信息提示</button>
+      <button class="btn" type="button" data-open="success">成功提示</button>
+      <button class="btn" type="button" data-open="error">错误提示</button>
+      <button class="btn" type="button" data-open="warning">警告提示</button>
+      <button class="btn" type="button" data-open="long">长内容</button>
+      <span class="action-note">普通 Modal：关闭按钮/遮罩/Escape · 确认 Modal：取消/确定/Escape</span>
+    </div>
+    <div class="rule-strip" aria-label="Modal 固定规则">
+      <div class="rule"><strong>标题固定</strong><span>16px/24px，任务导向</span></div>
+      <div class="rule"><strong>正文独立滚动</strong><span>页面与底栏不跟随滚动</span></div>
+      <div class="rule"><strong>操作顺序固定</strong><span>取消在左，主操作在右</span></div>
+      <div class="rule"><strong>焦点可恢复</strong><span>关闭后返回原触发按钮</span></div>
+    </div>
+  </section>
+</main>
+<div id="layer-host"></div>
+<div class="status-live" id="status-live" role="status" aria-live="polite" hidden></div>
+<script>
+(function(){
+  const host=document.getElementById('layer-host');
+  const pageApp=document.getElementById('page-app');
+  const live=document.getElementById('status-live');
+  let active=null;
+  let liveTimer=0;
+
+  const closeIcon='<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const methodIcons={
+    info:'<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 7v4M8 4.7h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    success:'<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="m4.8 8.2 2 2 4.4-4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    error:'<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="m5.6 5.6 4.8 4.8m0-4.8-4.8 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    warning:'<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.3 14 13H2L8 2.3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 6v3.4M8 11.7h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+  };
+  const successIcon=methodIcons.success;
+
+  function announce(text){
+    clearTimeout(liveTimer);live.innerHTML=successIcon+'<span></span>';live.querySelector('span').textContent=text;live.hidden=false;
+    liveTimer=setTimeout(function(){live.hidden=true},2400);
+  }
+
+  function focusable(root){
+    return Array.from(root.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')).filter(function(node){return node.offsetParent!==null});
+  }
+
+  function formMarkup(){
+    return '<div class="compact-form">'+
+      '<div class="field full"><label><span class="required">*</span>任务名称</label><input class="control" data-ant-component="Input" data-initial-focus value="月度经营复盘" aria-label="任务名称"></div>'+
+      '<div class="field"><label><span class="required">*</span>执行类型</label><div class="modal-select" data-ant-component="Select"><button class="modal-select-trigger" type="button" role="combobox" aria-label="执行类型" aria-haspopup="listbox" aria-controls="modal-execution-options" aria-expanded="false"><span data-modal-select-value>定时执行</span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="modal-select-popup" id="modal-execution-options" role="listbox" hidden><button class="modal-select-option" type="button" role="option" aria-selected="true">定时执行</button><button class="modal-select-option" type="button" role="option" aria-selected="false">手动执行</button></div></div></div>'+
+      '<div class="field"><label>负责人</label><input class="control" data-ant-component="Input" value="李明" aria-label="负责人"></div>'+
+      '<div class="field full"><label>任务说明</label><textarea class="control" data-ant-component="Input.TextArea" aria-label="任务说明">汇总本月核心指标并生成复盘记录。</textarea></div>'+
+      '</div>';
+  }
+
+  function wireModalSelect(scope){
+    scope.querySelectorAll('.modal-select').forEach(function(select){
+      const trigger=select.querySelector('.modal-select-trigger'),popup=select.querySelector('[role=listbox]'),options=Array.from(popup.querySelectorAll('[role=option]'));
+      const close=function(restore){select.classList.remove('is-open');popup.hidden=true;trigger.setAttribute('aria-expanded','false');if(restore)trigger.focus()};
+      const open=function(){select.classList.add('is-open');popup.hidden=false;trigger.setAttribute('aria-expanded','true');(options.find(function(option){return option.getAttribute('aria-selected')==='true'})||options[0]).focus()};
+      trigger.addEventListener('click',function(event){event.stopPropagation();select.classList.contains('is-open')?close(false):open()});
+      popup.addEventListener('click',function(event){const option=event.target.closest('[role=option]');if(!option)return;options.forEach(function(item){item.setAttribute('aria-selected',String(item===option))});trigger.querySelector('[data-modal-select-value]').textContent=option.textContent.trim();close(true)});
+      popup.addEventListener('keydown',function(event){const index=options.indexOf(event.target);if(index<0)return;if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();options[(index+(event.key==='ArrowDown'?1:-1)+options.length)%options.length].focus()}if(event.key==='Enter'||event.key===' '){event.preventDefault();event.target.click()}if(event.key==='Escape'){event.preventDefault();close(true)}});
+      select._closeSelect=close;
+    });
+  }
+
+  function skeletonMarkup(){return '<div class="skeleton" aria-label="正在加载"><span></span><span></span><span></span><span></span></div>'}
+
+  function longMarkup(){
+    let rows='';
+    for(let i=1;i<=22;i++){rows+='<tr><td>REC-'+String(i).padStart(3,'0')+'</td><td>运营记录 '+i+'</td><td>'+(i%3===0?'待确认':'处理中')+'</td><td>2026-08-'+String(10-i%6).padStart(2,'0')+'</td></tr>'}
+    return '<div class="detail-grid"><div class="detail-item"><span>记录总量</span><strong>128 条</strong></div><div class="detail-item"><span>处理中</span><strong>42 条</strong></div><div class="detail-item"><span>待确认</span><strong>18 条</strong></div></div>'+
+      '<div class="long-block"><h3>执行记录</h3><p>正文区域可独立滚动，标题和底栏始终保持可见。</p></div>'+
+      '<table class="runtime-table"><thead><tr><th>编号</th><th>事项名称</th><th>状态</th><th>更新时间</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+
+  const presets={
+    standard:{title:'编辑任务',width:520,body:formMarkup,okText:'保存',initial:'[data-initial-focus]',maskClosable:true,closeButton:true},
+    form:{title:'加载任务详情',width:520,body:skeletonMarkup,okText:'保存',loading:true,maskClosable:true,closeButton:true},
+    async:{mode:'method',type:'warning',title:'确认提交本次变更？',description:'提交后将进入审核队列，处理期间不可重复提交或关闭弹窗。',width:420,okText:'确认提交',initial:'[data-ok]',maskClosable:false,closeButton:false,confirm:true,async:'success'},
+    'async-failure':{mode:'method',type:'warning',title:'确认提交本次变更？',description:'此示例模拟服务异常；失败后保留弹窗与原输入，可重新提交。',width:420,okText:'确认提交',initial:'[data-ok]',maskClosable:false,closeButton:false,confirm:true,async:'failure'},
+    info:{mode:'method',type:'info',title:'数据已同步',description:'最新数据已经写入当前工作区。',width:420,okText:'知道了',initial:'[data-ok]',maskClosable:false,closeButton:false},
+    success:{mode:'method',type:'success',title:'校验通过',description:'本次导入的字段与格式均符合要求。',width:420,okText:'知道了',initial:'[data-ok]',maskClosable:false,closeButton:false},
+    error:{mode:'method',type:'error',title:'导入失败',description:'文件内容无法解析，请修正格式后重新上传。',width:420,okText:'知道了',initial:'[data-ok]',maskClosable:false,closeButton:false},
+    warning:{mode:'method',type:'warning',title:'存在未保存内容',description:'继续离开将丢失本页尚未保存的修改。',width:420,okText:'继续离开',initial:'[data-ok]',maskClosable:false,closeButton:false,confirm:true},
+    long:{title:'执行记录详情',width:760,body:longMarkup,okText:'确认',maskClosable:true,closeButton:true,long:true}
+  };
+
+  function openModal(kind,opener){
+    if(active)return;
+    const config=presets[kind];
+    const root=document.createElement('div');
+    root.className='modal-root';
+    root.dataset.antComponent='Modal';
+    root.dataset.kind=kind;
+    const method=config.mode==='method';
+    root.dataset.modalKind=config.confirm?'confirm':(kind==='async-failure'?'confirm':(method?'method':kind));
+    const methodContent=method?'<div class="confirm-body"><span class="confirm-icon method-icon '+config.type+'">'+methodIcons[config.type]+'</span><div class="confirm-copy"><strong id="runtime-modal-title">'+config.title+'</strong><p>'+config.description+'</p><div class="method-error" data-error role="alert" hidden></div></div></div>':'';
+    const header=method?'':'<header class="modal-header" data-ant-semantic="header"><h2 class="modal-title" id="runtime-modal-title" data-ant-semantic="title">'+config.title+'</h2>'+(config.closeButton?'<button class="modal-close" type="button" data-close data-ant-semantic="close" aria-label="关闭">'+closeIcon+'</button>':'')+'</header>';
+    const cancelButton=(method&&!config.confirm&&!config.async)?'':'<button class="btn" type="button" data-cancel>取消</button>';
+    root.innerHTML='<div class="modal-mask" data-mask data-ant-semantic="mask"></div><div class="modal-wrapper" data-ant-semantic="wrapper"><section class="modal-panel" tabindex="-1" style="--modal-width:'+config.width+'px" role="dialog" aria-modal="true" aria-labelledby="runtime-modal-title"><div class="modal-container" data-ant-semantic="container">'+header+'<div class="modal-body'+(config.long?' long':'')+'" data-body data-ant-semantic="body">'+methodContent+'</div><footer class="modal-footer" data-footer data-ant-semantic="footer">'+cancelButton+'<button class="btn primary" type="button" data-ok>'+config.okText+'</button></footer></div></section></div>';
+    root.setAttribute('data-ant-semantic','root');
+    const panel=root.querySelector('.modal-panel');
+    const body=root.querySelector('[data-body]');
+    const footer=root.querySelector('[data-footer]');
+    const cancel=root.querySelector('[data-cancel]');
+    const ok=root.querySelector('[data-ok]');
+    const closeButton=root.querySelector('[data-close]');
+    const mask=root.querySelector('[data-mask]');
+    let locked=false;
+    let downOnMask=false;
+    let disposed=false;
+
+    if(!method){body.innerHTML=config.body();wireModalSelect(body)}
+    root.addEventListener('pointerdown',function(event){if(event.target.closest('.modal-select'))return;root.querySelectorAll('.modal-select.is-open').forEach(function(select){select._closeSelect(false)})});
+    if(config.loading){footer.hidden=true}
+
+    function setLocked(value){
+      locked=value;
+      ok.disabled=value;if(cancel)cancel.disabled=value;
+      if(closeButton)closeButton.disabled=value;
+      ok.classList.toggle('loading',value);
+      ok.setAttribute('aria-busy',String(value));
+    }
+
+    function close(reason,restore=true){
+      if(disposed||locked)return false;
+      disposed=true;root.classList.add('is-closing');
+      setTimeout(function(){
+        root.remove();
+        document.removeEventListener('keydown',onKey,true);
+        document.removeEventListener('focusin',onFocusIn,true);
+        if(active&&active.root===root){
+          active=null;
+          document.body.style.overflow=previousBodyOverflow;document.documentElement.style.overflow=previousHtmlOverflow;
+          pageApp.inert=false;pageApp.removeAttribute('aria-hidden');
+          if(restore&&opener&&document.contains(opener))opener.focus();
+        }
+      },160);
+      return true;
+    }
+
+    function onKey(event){
+      if(!active||active.root!==root)return;
+      if(event.key==='Escape'){
+        event.preventDefault();
+        const openSelect=root.querySelector('.modal-select.is-open');
+        if(openSelect){openSelect._closeSelect(true);return}
+        if(!locked)close('escape');
+        return;
+      }
+      if(event.key!=='Tab')return;
+      const nodes=focusable(panel);
+      if(!nodes.length){event.preventDefault();panel.focus();return}
+      const first=nodes[0],last=nodes[nodes.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+    }
+
+    function onFocusIn(event){
+      if(!active||active.root!==root||panel.contains(event.target))return;
+      event.stopPropagation();
+      const nodes=focusable(panel);(nodes[0]||panel).focus();
+    }
+
+    if(cancel)cancel.addEventListener('click',function(){close('cancel')});
+    if(closeButton)closeButton.addEventListener('click',function(){close('close')});
+    mask.addEventListener('pointerdown',function(event){downOnMask=event.target===mask});
+    mask.addEventListener('pointerup',function(event){if(downOnMask&&event.target===mask&&config.maskClosable&&!locked)close('mask');downOnMask=false});
+    ok.addEventListener('click',function(){
+      if(config.async){
+        if(locked)return;
+        setLocked(true);announce('正在提交，请稍候');
+        setTimeout(function(){
+          if(disposed)return;
+          if(config.async==='failure'){
+            setLocked(false);
+            const error=root.querySelector('[data-error]');error.textContent='提交失败，请检查网络后重试。';error.hidden=false;
+            ok.focus();announce('提交失败，弹窗已保留');
+          }else{
+            setLocked(false);close('ok');announce('提交成功');
+          }
+        },1200);
+      }else{close('ok');announce(kind==='long'?'已确认':'保存成功')}
+    });
+
+    const previousBodyOverflow=document.body.style.overflow;
+    const previousHtmlOverflow=document.documentElement.style.overflow;
+    host.appendChild(root);
+    document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
+    pageApp.inert=true;pageApp.setAttribute('aria-hidden','true');
+    document.addEventListener('keydown',onKey,true);
+    document.addEventListener('focusin',onFocusIn,true);
+    active={root:root,panel:panel,close:close,get locked(){return locked}};
+
+    if(config.loading){
+      setTimeout(function(){
+        if(disposed)return;
+        body.innerHTML=formMarkup();footer.hidden=false;
+        wireModalSelect(body);
+        const target=body.querySelector('[data-initial-focus]');if(target)target.focus();
+      },850);
+    }
+    requestAnimationFrame(function(){
+      const target=(config.initial&&root.querySelector(config.initial))||closeButton||ok;
+      if(target)target.focus();
+    });
+  }
+
+  document.querySelectorAll('[data-open]').forEach(function(button){
+    button.addEventListener('click',function(){openModal(button.dataset.open,button)})
+  });
+
+})();
+</script>
+</body>
+</html>

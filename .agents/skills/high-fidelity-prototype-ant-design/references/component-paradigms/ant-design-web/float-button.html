@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+<title>FloatButton 悬浮按钮</title>
+<style>
+:root{
+  --canvas:#F6F8FB;--surface:#FFFFFF;--surface-subtle:#FCFDFE;--sunken:#F2F5F9;
+  --border:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;--control-border-hover:#AAB5C4;
+  --text:#2B3447;--text-strong:#172033;--secondary:#5F697C;--weak:#667085;
+  --disabled-surface:#F2F4F7;--disabled-text:#9AA7B8;
+  --primary-default:#376FE6;--primary:#376FE6;--primary-text:#2F64D8;--primary-hover:#2F64D8;--primary-active:#2859C5;--primary-soft:#F3F7FF;
+  --success:#12A06A;--danger:#F04455;--danger-text:#B42318;
+  --shadow:0 6px 20px rgba(16,24,40,.1);--radius:6px;--tooltip-radius:10px;--message-radius:4px;--focus-ring:rgba(55,111,230,.14);
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--canvas)}
+body{margin:0;color:var(--text);background:var(--canvas);font:14px/22px var(--font);letter-spacing:0}
+button{font:inherit;letter-spacing:0}
+button:focus-visible,a:focus-visible{outline:0;box-shadow:0 0 0 2px var(--focus-ring)}
+.page{width:min(1180px,calc(100% - 32px));margin:24px auto 48px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}
+.page-head h1{margin:0;font-size:18px;line-height:26px;font-weight:600;color:var(--text-strong)}
+.page-head p{margin:2px 0 0;color:var(--secondary)}
+.page-meta{color:var(--weak);font-size:12px;line-height:18px;text-align:right;white-space:nowrap}
+.spec-section{margin-bottom:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.section-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 16px;border-bottom:1px solid var(--divider)}
+.section-head h2{margin:0;font-size:14px;line-height:22px;font-weight:600}
+.section-head p{margin:0;color:var(--secondary);font-size:12px;line-height:18px;text-align:right}
+.section-body{padding:16px}
+.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.demo-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.demo-surface{position:relative;min-width:0;min-height:224px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-subtle);overflow:hidden}
+.demo-surface.compact{min-height:168px}
+.demo-label{position:absolute;z-index:2;top:12px;left:12px;color:var(--secondary);font-size:12px;line-height:18px}
+.demo-label strong{display:block;color:var(--text);font-size:14px;line-height:22px;font-weight:600}
+.mock-toolbar{height:36px;margin:48px 12px 0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.mock-row{height:32px;margin:8px 12px 0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.mock-row.short{width:58%}
+.mock-lines{position:absolute;inset:58px 14px 14px;display:grid;align-content:start;gap:8px}
+.mock-line{height:24px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.mock-line:nth-child(2){width:82%}.mock-line:nth-child(3){width:66%}
+.ant-float-btn{position:fixed;z-index:130;inset-inline-end:24px;bottom:48px;width:40px;min-height:40px;height:auto;padding:4px 0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--control-border);border-radius:50%;background:var(--surface);color:var(--text);box-shadow:var(--shadow);cursor:pointer;text-decoration:none;transition:background-color .16s,border-color .16s,color .16s,transform .16s;word-break:break-word;white-space:normal}
+.ant-float-btn:hover{border-color:var(--control-border-hover);background:var(--surface-subtle);color:var(--primary-text)}
+.ant-float-btn:active{border-color:var(--primary-active);background:var(--primary-soft);color:var(--primary-active);transform:scale(.96)}
+.ant-float-btn.primary{border-color:var(--primary-default);background:var(--primary-default);color:#fff}
+.ant-float-btn.primary:hover{border-color:var(--primary-hover);background:var(--primary-hover);color:#fff}
+.ant-float-btn.primary:active{border-color:var(--primary-active);background:var(--primary-active);color:#fff}
+.ant-float-btn.square{border-radius:var(--radius)}
+.ant-float-btn:disabled{border-color:var(--border);background:var(--disabled-surface);color:var(--disabled-text);box-shadow:none;cursor:not-allowed}
+.ant-float-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ant-float-btn .content{padding:0 3px;font-size:12px;line-height:18px;text-align:center}
+.ant-float-btn.inline{position:relative;inset:auto;flex:0 0 auto}
+.ant-float-btn.icon-only svg{width:18px;height:18px}
+.demo-surface>[data-square-content]{position:absolute;inset-inline-end:24px;bottom:48px}
+.tooltip-wrap{position:absolute;z-index:5;inset-inline-end:24px;bottom:48px;width:40px;height:40px;pointer-events:none}
+.tooltip-wrap .ant-float-btn[data-official-fixed]{position:absolute;inset:auto;right:0;bottom:0;pointer-events:auto}
+.tooltip{position:absolute;right:50px;top:50%;padding:5px 8px;border-radius:var(--tooltip-radius);background:rgba(16,24,40,0.92);color:#fff;font-size:12px;line-height:18px;white-space:nowrap;opacity:0;transform:translateY(-50%);pointer-events:none;transition:opacity .16s}
+.tooltip-wrap:hover .tooltip,.tooltip-wrap:focus-within .tooltip{opacity:1}
+.state-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.state-cell{min-height:112px;display:flex;align-items:center;justify-content:center;gap:12px;padding:34px 10px 10px;position:relative;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.state-cell>span:first-child{position:absolute;top:8px;left:10px;color:var(--secondary);font-size:12px}
+.badge{position:absolute;z-index:2;top:0;inset-inline-end:0;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;border:1px solid var(--surface);border-radius:9px;background:var(--danger);color:#fff;font-size:12px;line-height:18px;transform:translate(46%,-46%)}
+.badge.dot{width:7px;min-width:7px;height:7px;padding:0;transform:none}
+.badge.info{background:var(--primary-default)}
+.rtl-surface .badge:not(.dot){transform:translate(-46%,-46%)}
+.ant-float-group{position:absolute;z-index:4;inset-inline-end:24px;bottom:48px}
+.float-list{display:flex;flex-direction:column;gap:16px;align-items:center}
+.float-list .ant-float-btn{position:relative;inset:auto}
+.ant-float-group.square .float-list{gap:0;box-shadow:var(--shadow)}
+.ant-float-group.square .ant-float-btn{border-radius:0;box-shadow:none}
+.ant-float-group.square .ant-float-btn:first-child{border-radius:var(--radius) var(--radius) 0 0}
+.ant-float-group.square .ant-float-btn:last-child{border-radius:0 0 var(--radius) var(--radius)}
+.ant-float-group.menu .float-list{position:absolute;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s}
+.ant-float-group.menu[data-open="true"] .float-list{opacity:1;visibility:visible;pointer-events:auto;transform:translate(0,0)}
+.ant-float-group.menu .trigger{position:relative;inset:auto}
+.ant-float-group[data-placement="top"] .float-list{right:0;bottom:56px;transform:translateY(40px)}
+.ant-float-group[data-placement="bottom"] .float-list{right:0;top:56px;transform:translateY(-40px)}
+.ant-float-group[data-placement="left"] .float-list{right:56px;bottom:0;flex-direction:row;transform:translateX(40px)}
+.ant-float-group[data-placement="right"] .float-list{left:56px;bottom:0;flex-direction:row;transform:translateX(-40px)}
+.group-pair{position:absolute;right:24px;bottom:48px;display:flex;align-items:flex-end;gap:84px}
+.group-pair .ant-float-group{position:relative;inset:auto}
+.placement-cell{position:relative;min-height:260px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-subtle);overflow:hidden}
+.placement-cell .ant-float-group{inset:auto;left:50%;top:50%;bottom:auto;right:auto;transform:translate(-50%,-50%)}
+.placement-cell .ant-float-group[data-placement="top"]{top:auto;bottom:16px}
+.placement-cell .ant-float-group[data-placement="bottom"]{top:52px}
+.placement-cell .demo-label{top:8px}
+.placement-cell .float-list{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important}
+.badge-row{display:flex;align-items:center;justify-content:center;gap:42px;min-height:156px;padding-top:24px}
+.badge-row .ant-float-btn{position:relative;inset:auto}
+.scroll-demo{position:relative;height:280px;overflow:auto;scroll-behavior:smooth;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-subtle)}
+.scroll-content{height:920px;padding:16px;background:var(--surface-subtle)}
+.scroll-content h3{margin:0 0 4px;font-size:14px;line-height:22px}
+.scroll-content p{margin:0;color:var(--secondary)}
+.scroll-content .end{position:absolute;top:820px;left:16px}
+.scroll-demo .back-top{position:sticky;float:right;right:18px;bottom:18px;inset-inline-end:18px;opacity:0;pointer-events:none;transform:translateY(8px)}
+.scroll-demo .back-top.visible{opacity:1;pointer-events:auto;transform:none}
+.ant-float-btn.progress-ring{border-color:transparent;background:conic-gradient(var(--primary-default) 0 68%,var(--primary-soft) 68% 100%)}
+.ant-float-btn.progress-ring::before{content:"";position:absolute;inset:2px;border-radius:inherit;background:var(--surface)}
+.ant-float-btn.progress-ring>svg{position:relative;z-index:1}
+.back-state{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.back-note{min-height:134px;position:relative;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.back-note h3{margin:0 0 4px;font-size:14px;line-height:22px}
+.back-note p{margin:0;color:var(--secondary);font-size:12px;line-height:18px}
+.back-note .ant-float-btn{position:absolute;right:14px;bottom:14px;inset-inline-end:14px}
+.boundary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.boundary-item{min-height:132px;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.boundary-item h3{margin:0 0 4px;font-size:14px;line-height:22px}
+.boundary-item p{margin:0 0 14px;color:var(--secondary);font-size:12px;line-height:18px}
+.regular-actions{display:flex;align-items:center;gap:8px}
+.group-control{position:absolute;z-index:3;top:56px;left:12px;display:flex;align-items:center;gap:8px}
+.regular-btn{height:32px;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--radius);background:var(--surface);color:var(--text);cursor:pointer}
+.regular-btn:hover{border-color:var(--control-border-hover);color:var(--primary-text)}
+.regular-btn.primary{border-color:var(--primary-default);background:var(--primary-default);color:#fff}
+.regular-btn.primary:hover{border-color:var(--primary-hover);background:var(--primary-hover);color:#fff}
+.scope-chip{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--radius);background:var(--primary-soft);color:var(--primary-text);font-size:12px}
+.toast{position:fixed;z-index:160;top:20px;left:50%;padding:8px 14px;border:1px solid var(--border);border-radius:var(--message-radius);background:var(--surface);box-shadow:var(--shadow);opacity:0;transform:translate(-50%,-8px);pointer-events:none;transition:opacity .16s,transform .16s}
+.toast.visible{opacity:1;transform:translate(-50%,0)}
+.rtl-surface{direction:rtl}
+@media(max-width:900px){.demo-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.state-row{grid-template-columns:repeat(3,minmax(0,1fr))}.boundary-grid{grid-template-columns:1fr}.page-meta{display:none}}
+@media(max-width:680px){.page{width:calc(100% - 20px);margin-top:14px}.page-head{align-items:flex-start;flex-direction:column}.demo-grid,.demo-grid.four,.back-state{grid-template-columns:1fr}.state-row{grid-template-columns:repeat(2,minmax(0,1fr))}.section-head{align-items:flex-start;flex-direction:column}.section-head p{text-align:left}.group-pair{gap:68px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<main class="page" data-component="float-button" data-ant-component="FloatButton" data-design-system="web-d-v3" data-platform="web" data-style="web-d" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference" data-presentation-archetype="atomic-control-matrix">
+  <header class="page-head">
+    <div><h1>FloatButton 悬浮按钮</h1><p>持续可见的全局入口、少量快捷操作和长页面回顶。</p></div>
+    <div class="page-meta">宽 / 最小高 40px · 右 24px · 底 48px · z-index 130</div>
+  </header>
+
+  <section class="spec-section" data-section="fixed-entry">
+    <div class="section-head"><h2>固定入口</h2><p>只承载全局且需要持续可见的动作，页面操作仍留在内容区。</p></div>
+    <div class="section-body demo-grid">
+      <div class="demo-surface">
+        <div class="demo-label"><strong>帮助中心</strong>默认圆形入口</div>
+        <div class="mock-toolbar"></div><div class="mock-row"></div><div class="mock-row short"></div>
+        <div class="tooltip-wrap">
+          <button class="ant-float-btn icon-only" data-ant-component="FloatButton" type="button" aria-label="打开帮助中心" data-official-fixed data-action="帮助中心" data-ant-semantic="root">
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.5 2.5 0 0 1 4.8 1c0 2-2.5 2.1-2.5 4"/><path d="M12 17h.01"/></svg>
+          </button>
+          <span class="tooltip" data-ant-component="Tooltip" role="tooltip">帮助中心</span>
+        </div>
+      </div>
+      <div class="demo-surface">
+        <div class="demo-label"><strong>快捷反馈</strong>方形短内容入口</div>
+        <div class="mock-lines"><div class="mock-line"></div><div class="mock-line"></div><div class="mock-line"></div></div>
+        <button class="ant-float-btn square primary inline" data-ant-component="FloatButton" type="button" aria-label="提交反馈" data-square-content data-action="提交反馈" data-ant-semantic="root">
+          <svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="content" data-ant-semantic="content">反馈</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="variants">
+    <div class="section-head"><h2>类型、形状与状态</h2><p>type 仅 default/primary；content 只用于 square，纯图标必须有名称。</p></div>
+    <div class="section-body state-row">
+      <div class="state-cell"><span>default · circle</span><button class="ant-float-btn inline" type="button" aria-label="查看文档" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M6 3h9l3 3v15H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></button></div>
+      <div class="state-cell"><span>primary · circle</span><button class="ant-float-btn inline primary" type="button" aria-label="新增内容" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="state-cell"><span>square · content</span><button class="ant-float-btn inline square" type="button" aria-label="在线客服" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M5 12a7 7 0 0 1 14 0v5h-3v-5M5 12v5h3v-5"/></svg><span class="content" data-ant-semantic="content">客服</span></button></div>
+      <div class="state-cell"><span>disabled</span><button class="ant-float-btn inline" type="button" disabled aria-label="入口不可用" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="state-cell"><span>link</span><a class="ant-float-btn inline" href="#usage-boundary" aria-label="查看使用边界" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M10 14l4-4M8 16l-2 2a3 3 0 0 1-4-4l4-4M16 8l2-2a3 3 0 0 1 4 4l-4 4"/></svg></a></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="groups">
+    <div class="section-head"><h2>普通按钮组与菜单组</h2><p>circle 保持 16px 间距，square 连续拼接；跨设备菜单默认 click。</p></div>
+    <div class="section-body demo-grid">
+      <div class="demo-surface">
+        <div class="demo-label"><strong>全部操作持续可见</strong>同组形状统一</div>
+        <div class="group-pair">
+          <div class="ant-float-group" data-ant-component="FloatButton.Group" data-ant-semantic="root"><div class="float-list" data-ant-semantic="list">
+            <button class="ant-float-btn" type="button" aria-label="消息" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M4 5h16v11H8l-4 4z"/></svg><span data-ant-semantic="itemContent" aria-hidden="true"></span></button>
+            <button class="ant-float-btn" type="button" aria-label="帮助" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><circle cx="12" cy="12" r="9"/><path d="M12 17h.01"/></svg><span data-ant-semantic="itemContent" aria-hidden="true"></span></button>
+          </div></div>
+          <div class="ant-float-group square" data-ant-component="FloatButton.Group" data-ant-semantic="root"><div class="float-list" data-ant-semantic="list">
+            <button class="ant-float-btn square" type="button" aria-label="消息" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M4 5h16v11H8l-4 4z"/></svg><span data-ant-semantic="itemContent" aria-hidden="true"></span></button>
+            <button class="ant-float-btn square" type="button" aria-label="帮助" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><circle cx="12" cy="12" r="9"/><path d="M12 17h.01"/></svg><span data-ant-semantic="itemContent" aria-hidden="true"></span></button>
+            <button class="ant-float-btn square" type="button" aria-label="回到顶部" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span data-ant-semantic="itemContent" aria-hidden="true"></span></button>
+          </div></div>
+        </div>
+      </div>
+      <div class="demo-surface" data-live-stage>
+        <div class="demo-label"><strong>点击展开快捷入口</strong>组外点击或 Escape 关闭为原型增强</div>
+        <div class="group-control" aria-label="受控展开示例"><button class="regular-btn" data-ant-component="Button" type="button" data-group-set="true">外部打开</button><button class="regular-btn" data-ant-component="Button" type="button" data-group-set="false">外部关闭</button></div>
+        <div class="ant-float-group menu" data-ant-component="FloatButton.Group" data-live-group data-placement="top" data-open="false" data-ant-semantic="root">
+          <div class="float-list" id="quick-actions" data-group-list data-ant-semantic="list">
+            <button class="ant-float-btn" type="button" aria-label="发起咨询" data-action="发起咨询" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M4 5h16v11H8l-4 4z"/></svg><span data-ant-semantic="itemContent" aria-hidden="true"></span></button>
+            <button class="ant-float-btn" type="button" aria-label="提交建议" data-action="提交建议" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z"/></svg><span data-ant-semantic="itemContent" aria-hidden="true"></span></button>
+          </div>
+          <button class="ant-float-btn primary trigger" type="button" aria-label="打开快捷入口" aria-expanded="false" aria-controls="quick-actions" data-live-trigger data-ant-semantic="trigger">
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-trigger-icon data-ant-semantic="triggerIcon"><path d="M12 5v14M5 12h14"/></svg><span data-ant-semantic="triggerContent" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="placements">
+    <div class="section-head"><h2>菜单展开方向</h2><p>仅 top/right/bottom/left；选择朝向页面内部且不遮挡关键内容的方向。</p></div>
+    <div class="section-body demo-grid four">
+      <div class="placement-cell"><div class="demo-label"><strong>top</strong>底部安全区默认</div><div class="ant-float-group menu" data-placement="top" data-open="true" data-ant-semantic="root"><div class="float-list" data-ant-semantic="list"><button type="button" class="ant-float-btn" aria-label="操作一" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><button type="button" class="ant-float-btn" aria-label="操作二" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><button type="button" class="ant-float-btn primary trigger" aria-label="向上展开" aria-expanded="true" data-ant-semantic="trigger"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="triggerIcon"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-ant-semantic="triggerContent" aria-hidden="true"></span></button></div></div>
+      <div class="placement-cell"><div class="demo-label"><strong>right</strong>左侧停靠时使用</div><div class="ant-float-group menu" data-placement="right" data-open="true" data-ant-semantic="root"><div class="float-list" data-ant-semantic="list"><button type="button" class="ant-float-btn" aria-label="操作一" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><button type="button" class="ant-float-btn" aria-label="操作二" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><button type="button" class="ant-float-btn primary trigger" aria-label="向右展开" aria-expanded="true" data-ant-semantic="trigger"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="triggerIcon"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-ant-semantic="triggerContent" aria-hidden="true"></span></button></div></div>
+      <div class="placement-cell"><div class="demo-label"><strong>bottom</strong>顶部停靠时使用</div><div class="ant-float-group menu" data-placement="bottom" data-open="true" data-ant-semantic="root"><div class="float-list" data-ant-semantic="list"><button type="button" class="ant-float-btn" aria-label="操作一" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><button type="button" class="ant-float-btn" aria-label="操作二" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><button type="button" class="ant-float-btn primary trigger" aria-label="向下展开" aria-expanded="true" data-ant-semantic="trigger"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="triggerIcon"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-ant-semantic="triggerContent" aria-hidden="true"></span></button></div></div>
+      <div class="placement-cell"><div class="demo-label"><strong>left</strong>右侧空间不足时使用</div><div class="ant-float-group menu" data-placement="left" data-open="true" data-ant-semantic="root"><div class="float-list" data-ant-semantic="list"><button type="button" class="ant-float-btn" aria-label="操作一" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><button type="button" class="ant-float-btn" aria-label="操作二" data-ant-semantic="item"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="itemIcon"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><button type="button" class="ant-float-btn primary trigger" aria-label="向左展开" aria-expanded="true" data-ant-semantic="trigger"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="triggerIcon"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-ant-semantic="triggerContent" aria-hidden="true"></span></button></div></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="badge-feedback">
+    <div class="section-head"><h2>徽标、提示与 RTL</h2><p>Badge 只提示数量或新状态，不使用 status/text/title/children。</p></div>
+    <div class="section-body demo-grid">
+      <div class="demo-surface compact">
+        <div class="demo-label"><strong>数量与圆点</strong>角标不改变按钮占位</div>
+        <div class="badge-row">
+          <button class="ant-float-btn inline" data-ant-component="FloatButton" type="button" aria-label="有新消息" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M4 5h16v11H8l-4 4z"/></svg><span class="badge dot" data-ant-component="Badge" aria-hidden="true"></span></button>
+          <button class="ant-float-btn inline" data-ant-component="FloatButton" type="button" aria-label="12 条待处理消息" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M4 5h16v11H8l-4 4z"/></svg><span class="badge" data-ant-component="Badge">12</span></button>
+          <button class="ant-float-btn inline" data-ant-component="FloatButton" type="button" aria-label="超过 99 条消息" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M4 5h16v11H8l-4 4z"/></svg><span class="badge info" data-ant-component="Badge">99+</span></button>
+        </div>
+      </div>
+      <div class="demo-surface compact rtl-surface" dir="rtl">
+        <div class="demo-label"><strong>RTL</strong>逻辑右侧与角标方向同步</div>
+        <button class="ant-float-btn square inline" data-ant-component="FloatButton" type="button" aria-label="RTL 通知入口" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M6 18h12M8 18V9a4 4 0 0 1 8 0v9"/></svg><span class="badge" data-ant-component="Badge">6</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="back-top">
+    <div class="section-head"><h2>BackTop 回到顶部</h2><p>默认滚动超过 400px 后出现，点击在 450ms 内返回目标容器顶部。</p></div>
+    <div class="section-body demo-grid">
+      <div>
+        <div class="scroll-demo" data-scroll-target>
+          <div class="scroll-content"><h3>长内容工作区</h3><p>当前演示已预滚动超过阈值，可直接点击回顶。</p><div class="end"><strong>内容末段</strong><p>继续滚动不会改变按钮安全区。</p></div></div>
+          <button class="ant-float-btn primary back-top" data-ant-component="FloatButton.BackTop" type="button" aria-label="回到顶部" data-back-top data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="back-state">
+        <div class="back-note"><h3>未达到阈值</h3><p>按钮不渲染可见状态，避免加载后一直占据内容。</p></div>
+        <div class="back-note"><h3>达到阈值</h3><p>可用 showProgress 显示当前滚动进度。</p><button class="ant-float-btn inline progress-ring" data-ant-component="FloatButton.BackTop" type="button" aria-label="回到顶部，已滚动 68%" data-progress-ring data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+        <div class="back-note"><h3>局部滚动目标</h3><p>target 必须指向真实可滚动容器，不创建第二个页面主滚动。</p></div>
+        <div class="back-note"><h3>减少动态效果</h3><p>系统偏好 reduced motion 时使用即时回顶。</p><span class="scope-chip">450ms / auto</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" id="usage-boundary" data-section="boundary">
+    <div class="section-head"><h2>使用边界</h2><p>先判断动作作用域，再决定 Button、FloatButton 或第三方组合。</p></div>
+    <div class="section-body boundary-grid">
+      <div class="boundary-item"><h3>页面内操作</h3><p>保存、查询、删除属于当前表单或列表，不悬浮到全局。</p><div class="regular-actions"><button type="button" class="regular-btn">取消</button><button type="button" class="regular-btn primary">保存</button></div></div>
+      <div class="boundary-item"><h3>持续可见入口</h3><p>帮助、反馈、快捷创建等跨内容区域动作可以使用 FloatButton。</p><button class="ant-float-btn inline" type="button" aria-label="帮助入口" data-ant-semantic="root"><svg viewBox="0 0 24 24" aria-hidden="true" data-ant-semantic="icon"><circle cx="12" cy="12" r="9"/><path d="M12 17h.01"/></svg></button></div>
+      <div class="boundary-item"><h3>拖拽扩展</h3><p>拖拽不是内建能力；确需移动时使用成熟库并限制边界与误触阈值。</p><span class="scope-chip">第三方组合，不写入核心 API</span></div>
+    </div>
+  </section>
+</main>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+<script>
+(function(){
+  var toast=document.querySelector('[data-toast]');
+  var toastTimer=0;
+function notify(text){window.clearTimeout(toastTimer);toast.textContent=text;toast.classList.add('visible');toastTimer=window.setTimeout(function(){toast.classList.remove('visible');},2400);}
+  document.querySelectorAll('[data-action]').forEach(function(button){button.addEventListener('click',function(){notify(button.getAttribute('data-action')+'已触发');});});
+
+  var group=document.querySelector('[data-live-group]');
+  var trigger=document.querySelector('[data-live-trigger]');
+  var icon=document.querySelector('[data-trigger-icon]');
+  function setGroup(open,returnFocus){group.setAttribute('data-open',String(open));trigger.setAttribute('aria-expanded',String(open));trigger.setAttribute('aria-label',open?'关闭快捷入口':'打开快捷入口');icon.innerHTML=open?'<path d="M6 6l12 12M18 6L6 18"/>':'<path d="M12 5v14M5 12h14"/>';if(returnFocus){trigger.focus();}}
+  trigger.addEventListener('click',function(){setGroup(group.getAttribute('data-open')!=='true',false);});
+  document.querySelectorAll('[data-group-set]').forEach(function(button){button.addEventListener('click',function(){setGroup(button.getAttribute('data-group-set')==='true',false);});});
+  group.querySelectorAll('.float-list [data-action]').forEach(function(button){button.addEventListener('click',function(){setGroup(false,true);});});
+  document.addEventListener('click',function(event){if(event.target.closest('[data-group-set]')){return;}if(group.getAttribute('data-open')==='true'&&!group.contains(event.target)){setGroup(false,false);}});
+  document.addEventListener('keydown',function(event){if(event.key==='Escape'&&group.getAttribute('data-open')==='true'){setGroup(false,true);}});
+
+  var scroller=document.querySelector('[data-scroll-target]');
+  var backTop=document.querySelector('[data-back-top]');
+  function updateBackTop(){var visible=scroller.scrollTop>=400;backTop.classList.toggle('visible',visible);backTop.setAttribute('aria-hidden',String(!visible));}
+  scroller.addEventListener('scroll',updateBackTop);
+  backTop.addEventListener('click',function(){var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;scroller.scrollTo({top:0,behavior:reduce?'auto':'smooth'});});
+  scroller.scrollTop=520;updateBackTop();
+})();
+</script>
+</body>
+</html>

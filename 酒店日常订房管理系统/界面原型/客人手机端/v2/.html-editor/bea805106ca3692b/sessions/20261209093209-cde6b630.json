@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209093209-cde6b630",
+  "prototypeKey": "bea805106ca3692b",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/stay-guide.html",
+  "sourceHash": "5fa1273169a5d124bc9d6bf396d532a47ac528e00339e0937e9babf0cad044bf",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:guide",
+      "key": "guide",
+      "title": "入住指南",
+      "scope": "page:guide",
+      "selector": "[data-screen-id=\"guide\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "rootSelector": "[data-screen-id=\"guide\"]",
+      "activeSelector": "[data-screen-id=\"guide\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:front-desk",
+      "title": "联系酒店前台",
+      "kind": "modal",
+      "pageId": "page:guide",
+      "rootSelector": "#dialog-layer",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "#mobile-action[data-act=\"contact\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T09:32:09.229Z",
+  "updatedAt": "2026-12-09T12:59:03.525Z",
+  "server": null
+}

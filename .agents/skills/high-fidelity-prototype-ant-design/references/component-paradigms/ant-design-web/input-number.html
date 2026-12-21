@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>InputNumber 数字输入框</title>
+  <style>
+    :root {
+      --primary-action:#376FE6;
+      --primary-hover:#2F64D8;
+      --primary-active:#2859C5;
+      --primary-text:#2F64D8;
+      --primary-soft:#F3F7FF;
+      --text:#2B3447;
+      --text-strong:#172033;
+      --muted:#5F697C;
+      --subtle:#667085;
+      --disabled-text:#9AA7B8;
+      --control-border:#C9D2DE;
+      --control-border-hover:#AAB5C4;
+      --control-border-focus:#376FE6;
+      --module-border:#E3E8EF;
+      --divider:#E9EDF3;
+      --fill:#F2F5F9;
+      --canvas:#F6F8FB;
+      --surface:#FFFFFF;
+      --surface-subtle:#FCFDFE;
+      --disabled:#F2F4F7;
+      --danger:#F04455;
+      --danger-text:#B42318;
+      --warning:#F2A51A;
+      --warning-text:#A15C00;
+      --focus-ring:rgba(55,111,230,.14);
+      --danger-ring:rgba(240,68,85,.12);
+      --warning-ring:rgba(242,165,26,.14);
+      --selection-border:#C9D8FF;
+      --shadow-overlay:0 12px 32px rgba(16,24,40,.14);
+      --radius:4px;
+      --module-radius:6px;
+      --overlay-radius:10px;
+      --z-dropdown:60;
+      --control-height:32px;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+      color:var(--text);
+      font-size:14px;
+      letter-spacing:0;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; }
+    body { margin: 0; background: var(--canvas); font:14px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif; letter-spacing:0; }
+    button, input, select { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    .page { width:min(1360px,calc(100% - 48px)); margin:24px auto 48px; }
+    .page-header { margin-bottom: 16px; }
+    .breadcrumb { margin-bottom:8px; color:var(--subtle); font-size:12px; line-height:18px; }
+    h1 { margin:0; color:var(--text-strong); font-size:18px; line-height:26px; font-weight:600; }
+    .page-intro { margin:4px 0 0; color:var(--muted); }
+
+    .spec-panel {
+      margin-bottom: 16px;
+      overflow: visible;
+      border:1px solid var(--module-border);
+      border-radius:var(--module-radius);
+      background:var(--surface);
+    }
+    .spec-panel:last-child { margin-bottom: 0; }
+    .spec-head {
+      display: flex;
+      min-height: 48px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 12px 16px;
+      border-bottom:1px solid var(--divider);
+    }
+    .spec-title { margin:0; color:var(--text-strong); font-size:16px; line-height:24px; font-weight:600; }
+    .spec-note { max-width:680px; margin:1px 0 0; color:var(--subtle); font-size:12px; line-height:18px; text-align:right; }
+    .spec-body { padding:16px; }
+    .component-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .component-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .component-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .component-row { display: flex; min-width: 0; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .component-row + .component-row { margin-top:16px; padding-top:16px; border-top:1px solid var(--divider); }
+    .component-item { min-width: 0; flex: 1 1 0; }
+    .component-label {
+      display: flex;
+      min-height: 22px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      color:var(--text);
+      font-size:14px;
+      font-weight:500;
+    }
+    .component-label small { color:var(--subtle); font-size:12px; font-weight:400; }
+    .component-meta { min-height:18px; margin:5px 0 0; color:var(--subtle); font-size:12px; line-height:18px; }
+    .component-meta.error { color:var(--danger-text); }
+    .component-meta.warning { color:var(--warning-text); }
+    .component-meta.error::before,
+    .component-meta.warning::before { content: "! "; font-weight: 600; }
+    .event-line {
+      min-height: 30px;
+      margin-top: 14px;
+      padding: 5px 10px;
+      border:1px solid var(--selection-border);
+      border-radius:var(--radius);
+      color:var(--primary-text);
+      background:#F3F7FF;
+      font-size:12px;
+    }
+
+    .ant-input-number {
+      position: relative;
+      display: inline-flex;
+      width: 100%;
+      min-width: 0;
+      height:var(--control-height);
+      align-items: center;
+      overflow: hidden;
+      border:1px solid var(--control-border);
+      border-radius:var(--radius);
+      background:var(--surface);
+      transition: border-color .2s, box-shadow .2s, background-color .2s;
+    }
+    .ant-input-number:hover:not(.static-state),
+    .ant-input-number.is-hover { border-color:var(--control-border-hover); }
+    .ant-input-number:focus-within,
+    .ant-input-number.is-focus {
+      z-index: 1;
+      border-color:var(--control-border-focus);
+      box-shadow:0 0 0 2px var(--focus-ring);
+    }
+    .ant-input-number-lg { height: 40px; }
+    .ant-input-number-sm { height:28px; }
+    .ant-input-number-filled { border-color:transparent; background:var(--fill); }
+    .ant-input-number-filled:hover { background:#E9EDF3; }
+    .ant-input-number-borderless { border-color: transparent; background: transparent; }
+    .ant-input-number-borderless:focus-within { box-shadow:0 0 0 2px var(--focus-ring); outline:0; }
+    .ant-input-number-underlined { border-width: 0 0 1px; border-radius: 0; }
+    .ant-input-number-disabled {
+      border-color:var(--module-border);
+      color:var(--disabled-text);
+      background:var(--disabled);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .ant-input-number-readonly { background:var(--surface-subtle); }
+    .ant-input-number-status-error,
+    .ant-input-number-out-of-range { border-color:var(--danger); }
+    .ant-input-number-status-error:focus-within,
+    .ant-input-number-out-of-range:focus-within { box-shadow:0 0 0 2px var(--danger-ring); }
+    .ant-input-number-status-warning { border-color:var(--warning); }
+    .ant-input-number-status-warning:focus-within { box-shadow:0 0 0 2px var(--warning-ring); }
+
+    .ant-input-number-input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      padding: 4px 34px 4px 11px;
+      border: 0;
+      outline: 0;
+      color: inherit;
+      background: transparent;
+      font-size:14px;
+      line-height:22px;
+      font-variant-numeric: tabular-nums;
+      appearance: textfield;
+    }
+    .ant-input-number-input::placeholder { color:var(--subtle); }
+    .ant-input-number-input:disabled { cursor: not-allowed; }
+    .ant-input-number-input[readonly] { color:var(--text); }
+    .ant-input-number-with-prefix .ant-input-number-input { padding-left: 30px; }
+    .ant-input-number-with-suffix .ant-input-number-input { padding-right: 66px; }
+    .ant-input-number-without-controls .ant-input-number-input { padding-right: 11px; }
+    .ant-input-number-without-controls.ant-input-number-with-suffix .ant-input-number-input { padding-right: 46px; }
+    .ant-input-number-prefix,
+    .ant-input-number-suffix {
+      position: absolute;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      color:var(--subtle);
+      font-size:12px;
+      pointer-events: none;
+    }
+    .ant-input-number-prefix { left: 11px; }
+    .ant-input-number-suffix { right: 29px; }
+    .ant-input-number-without-controls .ant-input-number-suffix { right: 11px; }
+
+    .ant-input-number-actions {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      width:24px;
+      height: 100%;
+      flex-direction: column;
+      border-left:1px solid var(--control-border);
+      background:var(--surface);
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    .ant-input-number:hover .ant-input-number-actions,
+    .ant-input-number:focus-within .ant-input-number-actions,
+    .ant-input-number-controls-visible .ant-input-number-actions { opacity: 1; }
+    .ant-input-number-action {
+      display:flex;
+      width: 100%;
+      height: 50%;
+      align-items:center;
+      justify-content:center;
+      padding: 0;
+      border: 0;
+      color:var(--subtle);
+      background: transparent;
+      font-size:0;
+      line-height:0;
+      user-select: none;
+      touch-action: none;
+    }
+    .ant-input-number-action svg{display:block;width:12px;height:12px;flex:none}
+    .ant-input-number-action + .ant-input-number-action { border-top:1px solid var(--control-border); }
+    .ant-input-number-action:hover:not(:disabled) { color:var(--primary-text); }
+    .ant-input-number-action:active:not(:disabled) { background:var(--fill); color:var(--primary-active); }
+    .ant-input-number-action:focus-visible { outline:0; box-shadow:inset 0 0 0 2px var(--focus-ring); }
+    .ant-input-number-action:disabled { color:var(--disabled-text); cursor:not-allowed; }
+    .ant-input-number-filled .ant-input-number-actions { background:var(--fill); }
+
+    .ant-input-number-mode-spinner .ant-input-number-input { padding-inline: 38px; text-align: center; }
+    .ant-input-number-mode-spinner .ant-input-number-action {
+      position: absolute;
+      top: 0;
+      width: 34px;
+      height: 100%;
+      border: 0;
+      font-size:0;
+    }
+    .ant-input-number-mode-spinner .ant-input-number-action svg{width:16px;height:16px}
+    .ant-input-number-mode-spinner .ant-input-number-action-down { left:0; border-right:1px solid var(--control-border); }
+    .ant-input-number-mode-spinner .ant-input-number-action-up { right:0; border-left:1px solid var(--control-border); }
+
+    .ant-space-compact { display: flex; width: 100%; min-width: 0; }
+    .ant-space-compact > * { min-width: 0; border-radius: 0; }
+    .ant-space-compact > * + * { margin-inline-start: -1px; }
+    .ant-space-compact > *:first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
+    .ant-space-compact > *:last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+    .ant-space-compact .ant-input-number { flex: 1 1 auto; }
+    .ant-space-compact > [data-number]:first-child .ant-input-number {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+    .ant-space-compact > .ant-select-custom:last-child .ant-select-trigger {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+    .ant-space-addon,
+    .ant-select,
+    .ant-btn {
+      height:var(--control-height);
+      flex: none;
+      border:1px solid var(--control-border);
+      border-radius:var(--radius);
+      color:var(--text);
+      background:var(--surface);
+      font-size:14px;
+    }
+    .ant-space-addon { display:inline-flex; align-items:center; padding:0 10px; color:var(--muted); background:var(--surface-subtle); }
+    .ant-select { width: 86px; padding: 0 26px 0 9px; outline: 0; }
+    .ant-select-custom { position:relative; width:86px; flex:none; }
+    .ant-select-custom .ant-select-trigger { display:flex; width:100%; height:var(--control-height); align-items:center; justify-content:space-between; padding:0 9px; border:1px solid var(--control-border); border-radius:var(--radius); color:var(--text); background:var(--surface); cursor:pointer; text-align:left; }
+    .ant-select-custom .ant-select-trigger:hover { border-color:var(--control-border-hover); }
+    .ant-select-custom.is-open .ant-select-trigger,
+    .ant-select-custom .ant-select-trigger:focus-visible { z-index:1; border-color:var(--control-border-focus); box-shadow:0 0 0 2px var(--focus-ring); outline:0; }
+    .ant-select-custom .ant-select-trigger svg { display:block; width:14px; height:14px; color:var(--subtle); transition:transform .15s; }
+    .ant-select-custom.is-open .ant-select-trigger svg { transform:rotate(180deg); color:var(--primary-text); }
+    .ant-select-custom .ant-select-popup { position:absolute; z-index:var(--z-dropdown); top:calc(100% + 4px); left:0; right:0; display:grid; gap:2px; padding:6px; border:1px solid var(--module-border); border-radius:var(--overlay-radius); background:var(--surface); box-shadow:var(--shadow-overlay); }
+    .ant-select-custom .ant-select-popup[hidden] { display:none; }
+    .ant-select-custom .ant-select-option { display:flex; min-height:32px; align-items:center; padding:0 8px; border:0; border-radius:var(--radius); background:transparent; color:var(--text); cursor:pointer; text-align:left; }
+    .ant-select-custom .ant-select-option:hover,
+    .ant-select-custom .ant-select-option[data-active="true"],
+    .ant-select-custom .ant-select-option[aria-selected="true"] { background:var(--primary-soft); color:var(--primary-text); }
+    .ant-select-custom .ant-select-option:focus-visible { outline:2px solid var(--primary-action); outline-offset:-2px; }
+    .ant-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0 13px; }
+    .ant-btn:hover { border-color:var(--control-border-hover); color:var(--text); }
+    .ant-btn:focus-visible { border-color:var(--control-border-focus); box-shadow:0 0 0 2px var(--focus-ring); outline:0; }
+    .ant-btn-primary { color:#fff; border-color:var(--primary-action); background:var(--primary-action); }
+    .ant-btn-primary:hover { color:#fff; border-color:var(--primary-hover); background:var(--primary-hover); }
+
+    .size-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .size-line .component-item { max-width: 176px; }
+    .size-line .ant-input-number { width: 100%; }
+    .button-line { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .inline-check { display:inline-flex; align-items:center; gap:6px; min-height:32px; margin-right:16px; cursor:pointer; }
+    .inline-check input { position:absolute; width:16px; height:16px; opacity:0; }
+    .inline-check .checkbox-icon { position:relative; width:16px; height:16px; flex:0 0 16px; border:1px solid var(--control-border); border-radius:var(--radius); background:var(--surface); }
+    .inline-check input:checked + .checkbox-icon { border-color:var(--primary-action); background:var(--primary-action); }
+    .inline-check input:checked + .checkbox-icon::after { position:absolute; top:1px; left:4px; width:5px; height:9px; border-right:2px solid #fff; border-bottom:2px solid #fff; content:""; transform:rotate(45deg); }
+    .inline-check input:focus-visible + .checkbox-icon { border-color:var(--control-border-focus); box-shadow:0 0 0 2px var(--focus-ring); }
+    .static-state{pointer-events:none}
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 900px) {
+      .component-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .page { width: 100%; margin: 0; }
+      .page-header { padding: 20px 16px 4px; }
+      .spec-panel { margin-bottom: 12px; border-right: 0; border-left: 0; border-radius: 0; }
+      .spec-head { display: block; padding: 12px 16px; }
+      .spec-note { margin-top: 2px; text-align: left; }
+      .spec-body { padding: 16px; }
+      .component-grid, .component-grid.two, .component-grid.four { grid-template-columns: 1fr; gap: 16px; }
+      .component-row { flex-direction: column; }
+      .component-item { width: 100%; }
+      .size-line { align-items: stretch; flex-direction: column; }
+      .size-line .ant-input-number { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-component="InputNumber" data-component="input-number" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="form-state-matrix" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-ant-design-paradigm="input-number">
+    <header class="page-header">
+      <div class="breadcrumb">数据录入 / InputNumber</div>
+      <h1>InputNumber 数字输入框</h1>
+      <p class="page-intro">用于数量、金额、比例和精确数值；展示文本与业务真值始终分离。</p>
+    </header>
+
+    <section class="spec-panel" id="number-basic">
+      <div class="spec-head">
+        <h2 class="spec-title">基础与尺寸</h2>
+        <p class="spec-note">Web D 默认 32px Outlined；Large 40px，Small 28px</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid">
+          <div class="component-item">
+            <label class="component-label" for="qty-basic">采购数量 <small>1-99</small></label>
+            <div data-number="quantity"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible" data-ant-component="InputNumber" data-ant-semantic="root"><input id="qty-basic" class="ant-input-number-input" data-ant-semantic="input" type="text" inputmode="decimal" role="spinbutton" value="8" aria-valuemin="1" aria-valuemax="99" aria-valuenow="8"><span class="ant-input-number-actions" data-ant-semantic="actions"><button class="ant-input-number-action ant-input-number-action-up" data-ant-semantic="action" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" data-ant-semantic="action" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">按钮、键盘与直接输入共用同一数值</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="weight-basic">包裹重量 <small>step 0.1</small></label>
+            <div data-number="weight"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible ant-input-number-with-suffix" data-ant-component="InputNumber" data-ant-semantic="root"><input id="weight-basic" class="ant-input-number-input" data-ant-semantic="input" type="text" inputmode="decimal" role="spinbutton" value="2.5" aria-valuemin="0" aria-valuemax="50" aria-valuenow="2.5"><span class="ant-input-number-suffix" data-ant-semantic="suffix" aria-hidden="true">kg</span><span class="ant-input-number-actions" data-ant-semantic="actions"><button class="ant-input-number-action ant-input-number-action-up" data-ant-semantic="action" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" data-ant-semantic="action" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">允许小数，单位不进入业务值</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="empty-basic">补货阈值 <small>可为空</small></label>
+            <div data-number="empty"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible" data-ant-component="input-number"><input id="empty-basic" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" placeholder="请输入阈值" aria-valuemin="0" aria-valuemax="999"><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">清空时真实值为 null</p>
+          </div>
+        </div>
+        <div class="component-row">
+          <div class="component-item">
+            <span class="component-label">尺寸对照 <small>同一区域只使用一种主尺寸</small></span>
+            <div class="size-line">
+              <div class="component-item">
+                <label class="component-label" for="size-large">Large <small>40px</small></label>
+                <div data-number="size-large"><span class="ant-input-number ant-input-number-mode-input ant-input-number-lg ant-input-number-without-controls" data-ant-component="input-number"><input id="size-large" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="40" aria-valuenow="40"></span></div>
+              </div>
+              <div class="component-item">
+                <label class="component-label" for="size-medium">Medium <small>32px</small></label>
+                <div data-number="size-medium"><span class="ant-input-number ant-input-number-mode-input ant-input-number-without-controls" data-ant-component="input-number"><input id="size-medium" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="32" aria-valuenow="32"></span></div>
+              </div>
+              <div class="component-item">
+                <label class="component-label" for="size-small">Small <small>28px</small></label>
+                <div data-number="size-small"><span class="ant-input-number ant-input-number-mode-input ant-input-number-sm ant-input-number-without-controls" data-ant-component="input-number"><input id="size-small" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="28" aria-valuenow="28"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="event-line" data-event="basic">采购数量 · 8</div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="number-states">
+      <div class="spec-head">
+        <h2 class="spec-title">状态与形态</h2>
+        <p class="spec-note">状态不改变尺寸；Error、Warning 与越界均提供相邻文字</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid four">
+          <div class="component-item">
+            <label class="component-label" for="state-default">Default</label>
+            <span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible static-state" data-static-sample="state-default" data-ant-component="input-number">
+              <input id="state-default" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="12" aria-label="默认数字输入框" aria-valuenow="12" readonly tabindex="-1">
+              <span class="ant-input-number-actions">
+                <button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </span>
+            </span>
+            <p class="component-meta">Outlined</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="state-hover">Hover</label>
+            <span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible is-hover static-state" data-static-sample="state-hover" data-ant-component="input-number">
+              <input id="state-hover" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="12" aria-label="悬停数字输入框" aria-valuenow="12" readonly tabindex="-1">
+              <span class="ant-input-number-actions">
+                <button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </span>
+            </span>
+            <p class="component-meta">只提升边框颜色</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="state-focus">Focus</label>
+            <span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible is-focus static-state" data-static-sample="state-focus" data-ant-component="input-number">
+              <input id="state-focus" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="12" aria-label="焦点数字输入框" aria-valuenow="12" readonly tabindex="-1">
+              <span class="ant-input-number-actions">
+                <button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </span>
+            </span>
+            <p class="component-meta">主色边框与浅色焦点环</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="state-readonly">ReadOnly</label>
+            <span class="ant-input-number ant-input-number-mode-input ant-input-number-readonly ant-input-number-without-controls static-state" data-static-sample="state-readonly" data-ant-component="input-number">
+              <input id="state-readonly" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="12" aria-label="只读数字输入框" aria-valuenow="12" readonly tabindex="-1">
+            </span>
+            <p class="component-meta">可复制，不显示 Controls</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="state-disabled">Disabled</label>
+            <span class="ant-input-number ant-input-number-mode-input ant-input-number-disabled ant-input-number-without-controls static-state" data-static-sample="state-disabled" data-ant-component="input-number">
+              <input id="state-disabled" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="12" aria-label="禁用数字输入框" aria-valuenow="12" disabled tabindex="-1">
+            </span>
+            <p class="component-meta">不可编辑且不显示 Controls</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="state-error">折扣比例 <small>Error</small></label>
+            <span class="ant-input-number ant-input-number-mode-input ant-input-number-status-error ant-input-number-with-suffix static-state" data-static-sample="state-error" data-ant-component="input-number">
+              <input id="state-error" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="-5" aria-label="折扣比例" aria-valuenow="-5" aria-invalid="true" aria-describedby="state-error-help" readonly tabindex="-1">
+              <span class="ant-input-number-suffix" aria-hidden="true">%</span>
+            </span>
+            <p id="state-error-help" class="component-meta error">折扣不能小于 0%</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="state-warning">库存预警 <small>Warning</small></label>
+            <span class="ant-input-number ant-input-number-mode-input ant-input-number-status-warning ant-input-number-without-controls static-state" data-static-sample="state-warning" data-ant-component="input-number">
+              <input id="state-warning" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="2" aria-label="库存预警" aria-valuenow="2" aria-describedby="state-warning-help" readonly tabindex="-1">
+            </span>
+            <p id="state-warning-help" class="component-meta warning">阈值偏低，请确认</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="state-range">受控额度 <small>0-100</small></label>
+            <span class="ant-input-number ant-input-number-mode-input ant-input-number-out-of-range ant-input-number-without-controls static-state" data-static-sample="state-range" data-ant-component="input-number">
+              <input id="state-range" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="128" aria-label="受控额度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="128" aria-invalid="true" aria-describedby="state-range-help" readonly tabindex="-1">
+            </span>
+            <p id="state-range-help" class="component-meta error">当前受控值 128 超出上限</p>
+          </div>
+        </div>
+        <div class="component-row">
+          <div class="component-item">
+            <span class="component-label">Variant <small>Borderless 只用于已有边界的容器</small></span>
+            <div class="component-grid four">
+              <div class="component-item">
+                <label class="component-label" for="variant-outlined">Outlined</label>
+                <div data-number="variant-outlined"><span class="ant-input-number ant-input-number-mode-input ant-input-number-without-controls" data-ant-component="input-number"><input id="variant-outlined" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="32" aria-valuenow="32"></span></div>
+              </div>
+              <div class="component-item">
+                <label class="component-label" for="variant-filled">Filled</label>
+                <div data-number="variant-filled"><span class="ant-input-number ant-input-number-mode-input ant-input-number-filled ant-input-number-without-controls" data-ant-component="input-number"><input id="variant-filled" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="32" aria-valuenow="32"></span></div>
+              </div>
+              <div class="component-item">
+                <label class="component-label" for="variant-borderless">Borderless</label>
+                <div data-number="variant-borderless"><span class="ant-input-number ant-input-number-mode-input ant-input-number-borderless ant-input-number-without-controls" data-ant-component="input-number"><input id="variant-borderless" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="32" aria-valuenow="32"></span></div>
+              </div>
+              <div class="component-item">
+                <label class="component-label" for="variant-underlined">Underlined</label>
+                <div data-number="variant-underlined"><span class="ant-input-number ant-input-number-mode-input ant-input-number-underlined ant-input-number-without-controls" data-ant-component="input-number"><input id="variant-underlined" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="32" aria-valuenow="32"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="number-format">
+      <div class="spec-head">
+        <h2 class="spec-title">精度与格式化</h2>
+        <p class="spec-note">formatter 只负责展示，parser 恢复真值；高精度值始终使用 stringMode</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid">
+          <div class="component-item">
+            <label class="component-label" for="precision-value">精确系数 <small>stringMode</small></label>
+            <div data-number="precision"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible" data-ant-component="input-number"><input id="precision-value" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="1.00000000000001" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1.00000000000001"><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">step 0.00000000000001，值不经过 Number</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="currency-value">订单金额 <small>¥ / 千分位</small></label>
+            <div data-number="currency"><span class="ant-input-number ant-input-number-mode-input ant-input-number-with-prefix ant-input-number-controls-visible" data-ant-component="InputNumber" data-ant-semantic="root"><span class="ant-input-number-prefix" data-ant-semantic="prefix" aria-hidden="true">¥</span><input id="currency-value" class="ant-input-number-input" data-ant-semantic="input" type="text" inputmode="decimal" role="spinbutton" value="128600.00" aria-valuemin="0" aria-valuenow="128600.00"><span class="ant-input-number-actions" data-ant-semantic="actions"><button class="ant-input-number-action ant-input-number-action-up" data-ant-semantic="action" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" data-ant-semantic="action" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">显示 ¥ 128,600.00，真值 128600.00</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="percent-value">完成率 <small>0-100%</small></label>
+            <div data-number="percent"><span class="ant-input-number ant-input-number-mode-input ant-input-number-with-suffix ant-input-number-controls-visible" data-ant-component="input-number"><input id="percent-value" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="86.5" aria-valuemin="0" aria-valuemax="100" aria-valuenow="86.5"><span class="ant-input-number-suffix" aria-hidden="true">%</span><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">百分号不写入提交值</p>
+          </div>
+        </div>
+        <div class="event-line" data-event="format">订单金额真值 · 128600.00</div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="number-step">
+      <div class="spec-head">
+        <h2 class="spec-title">步进与提交</h2>
+        <p class="spec-note">ArrowUp/Down 步进；Shift 为 10 倍；长按 600ms 后连续步进</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-row">
+          <div class="component-item">
+            <label class="component-label" for="step-value">批次序号 <small>1-200</small></label>
+            <div data-number="step"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible" data-ant-component="input-number"><input id="step-value" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="20" aria-valuemin="1" aria-valuemax="200" aria-valuenow="20"><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">事件说明 handler / keyboard / wheel</p>
+          </div>
+          <div class="component-item">
+            <span class="component-label">交互开关</span>
+            <label class="inline-check"><input data-ant-component="Checkbox" type="checkbox" data-toggle="keyboard" checked><span class="checkbox-icon" aria-hidden="true"></span>启用键盘步进</label>
+            <label class="inline-check"><input data-ant-component="Checkbox" type="checkbox" data-toggle="wheel"><span class="checkbox-icon" aria-hidden="true"></span>聚焦时启用滚轮</label>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="deferred-value">失焦提交 <small>changeOnBlur</small></label>
+            <div data-number="deferred"><span class="ant-input-number ant-input-number-mode-input ant-input-number-without-controls" data-ant-component="input-number"><input id="deferred-value" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="12.50" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12.50"></span></div>
+            <p class="component-meta">输入中保留临时文本，Enter 或失焦后提交</p>
+          </div>
+        </div>
+        <div class="event-line" data-event="step">等待步进操作</div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="number-mode">
+      <div class="spec-head">
+        <h2 class="spec-title">模式与组合</h2>
+        <p class="spec-note">频繁调整使用 Spinner；单位和币种通过 Prefix/Suffix 或 Space.Compact 表达</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid">
+          <div class="component-item">
+            <label class="component-label" for="mode-input">Input 模式 <small>上下 Controls</small></label>
+            <div data-number="mode-input"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible" data-ant-component="input-number"><input id="mode-input" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="10" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10"><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">达到 max 后只禁用增加按钮</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="mode-spinner">Spinner 模式 <small>左右减加</small></label>
+            <div data-number="mode-spinner"><span class="ant-input-number ant-input-number-mode-spinner" data-ant-component="input-number"><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><input id="mode-spinner" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="5" aria-valuemin="0" aria-valuemax="10" aria-valuenow="5"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></span></div>
+            <p class="component-meta">数值居中，边界行为与 Input 一致</p>
+          </div>
+          <div class="component-item">
+            <label class="component-label" for="unit-value">文件大小 <small>Space.Compact</small></label>
+            <div class="ant-space-compact">
+              <div data-number="unit"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible" data-ant-component="input-number"><input id="unit-value" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="256" aria-valuemin="1" aria-valuemax="1024" aria-valuenow="256"><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+              <div class="ant-select-custom" data-ant-component="Select" data-unit-select><select class="ant-select" aria-label="文件大小单位" hidden><option>MB</option><option>GB</option></select><button class="ant-select-trigger" type="button" role="combobox" aria-label="文件大小单位" aria-haspopup="listbox" aria-expanded="false" aria-controls="unit-options"><span data-unit-label>MB</span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ant-select-popup" id="unit-options" role="listbox" hidden><button class="ant-select-option" id="unit-option-mb" type="button" role="option" data-value="MB" aria-selected="true">MB</button><button class="ant-select-option" id="unit-option-gb" type="button" role="option" data-value="GB" aria-selected="false">GB</button></div></div>
+            </div>
+            <p class="component-meta">相关控件共享边界，不用废弃 addon API</p>
+          </div>
+        </div>
+        <div class="component-row">
+          <div class="component-item">
+            <span class="component-label">边界对照 <small>只禁用已到达边界的一侧</small></span>
+            <div class="component-grid four">
+              <div class="component-item">
+                <label class="component-label" for="limit-min">Input · min</label>
+                <div data-number="limit-min"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible" data-ant-component="input-number"><input id="limit-min" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="0" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+              </div>
+              <div class="component-item">
+                <label class="component-label" for="limit-max">Input · max</label>
+                <div data-number="limit-max"><span class="ant-input-number ant-input-number-mode-input ant-input-number-controls-visible" data-ant-component="input-number"><input id="limit-max" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="10" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10"><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+              </div>
+              <div class="component-item">
+                <label class="component-label" for="spinner-min">Spinner · min</label>
+                <div data-number="spinner-min"><span class="ant-input-number ant-input-number-mode-spinner" data-ant-component="input-number"><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><input id="spinner-min" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="0" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></span></div>
+              </div>
+              <div class="component-item">
+                <label class="component-label" for="spinner-max">Spinner · max</label>
+                <div data-number="spinner-max"><span class="ant-input-number ant-input-number-mode-spinner" data-ant-component="input-number"><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><input id="spinner-max" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="10" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-panel" id="number-focus">
+      <div class="spec-head">
+        <h2 class="spec-title">焦点与可访问性</h2>
+        <p class="spec-note">真实 input 使用 spinbutton 语义；图标按钮可键盘操作并有准确名称</p>
+      </div>
+      <div class="spec-body">
+        <div class="component-grid two">
+          <div class="component-item">
+            <label class="component-label" for="focus-value">结算金额 <small>选择范围可控</small></label>
+            <div data-number="focus"><span class="ant-input-number ant-input-number-mode-input ant-input-number-with-prefix ant-input-number-with-suffix ant-input-number-controls-visible" data-ant-component="input-number"><span class="ant-input-number-prefix" aria-hidden="true">¥</span><input id="focus-value" class="ant-input-number-input" type="text" inputmode="decimal" role="spinbutton" value="128600.00" aria-valuenow="128600.00"><span class="ant-input-number-suffix" aria-hidden="true">CNY</span><span class="ant-input-number-actions"><button class="ant-input-number-action ant-input-number-action-up" type="button" aria-label="增加数值" data-direction="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ant-input-number-action ant-input-number-action-down" type="button" aria-label="减少数值" data-direction="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div>
+            <p class="component-meta">点击 Prefix、Suffix 或 Controls 后焦点仍回到输入框</p>
+          </div>
+          <div class="component-item">
+            <span class="component-label">Focus 方法</span>
+            <div class="button-line">
+              <button data-ant-component="Button" class="ant-btn" type="button" data-focus="start">光标到开头</button>
+              <button data-ant-component="Button" class="ant-btn" type="button" data-focus="end">光标到末尾</button>
+              <button data-ant-component="Button" class="ant-btn" type="button" data-focus="all">全选</button>
+              <button data-ant-component="Button" class="ant-btn" type="button" data-focus="blur">移除焦点</button>
+            </div>
+            <p class="component-meta">start / end / all / blur，聚焦时不改变页面滚动</p>
+          </div>
+        </div>
+        <div class="event-line" data-event="focus">selection · -</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="input-number-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+      const transientPattern = /^[+-]?(?:\d+)?(?:\.\d*)?$/;
+      const unitSelect = document.querySelector('[data-unit-select]');
+      if (unitSelect) {
+        const native = unitSelect.querySelector('select');
+        const trigger = unitSelect.querySelector('.ant-select-trigger');
+        const popup = unitSelect.querySelector('.ant-select-popup');
+        const label = unitSelect.querySelector('[data-unit-label]');
+        const options = [...popup.querySelectorAll('[role="option"]')];
+        let activeIndex = Math.max(0, options.findIndex(option => option.dataset.value === native.value));
+        const syncActive = () => {
+          options.forEach((option, index) => option.dataset.active = String(index === activeIndex));
+          trigger.setAttribute('aria-activedescendant', options[activeIndex].id);
+        };
+        const close = (returnFocus = false) => {
+          unitSelect.classList.remove('is-open');
+          popup.hidden = true;
+          trigger.setAttribute('aria-expanded', 'false');
+          trigger.removeAttribute('aria-activedescendant');
+          if (returnFocus) trigger.focus({ preventScroll: true });
+        };
+        const open = () => {
+          activeIndex = Math.max(0, options.findIndex(option => option.dataset.value === native.value));
+          unitSelect.classList.add('is-open');
+          popup.hidden = false;
+          trigger.setAttribute('aria-expanded', 'true');
+          syncActive();
+        };
+        const sync = () => {
+          label.textContent = native.value;
+          options.forEach(option => option.setAttribute('aria-selected', String(option.dataset.value === native.value)));
+        };
+        const choose = option => {
+          native.value = option.dataset.value;
+          activeIndex = options.indexOf(option);
+          sync();
+          native.dispatchEvent(new Event('change', { bubbles: true }));
+          close(true);
+        };
+        trigger.addEventListener('click', () => unitSelect.classList.contains('is-open') ? close() : open());
+        popup.addEventListener('click', event => {
+          const option = event.target.closest('[role="option"]');
+          if (option) choose(option);
+        });
+        trigger.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && unitSelect.classList.contains('is-open')) {
+            event.preventDefault();
+            close(true);
+            return;
+          }
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (unitSelect.classList.contains('is-open')) choose(options[activeIndex]);
+            else open();
+            return;
+          }
+          if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          if (!unitSelect.classList.contains('is-open')) open();
+          if (event.key === 'Home') activeIndex = 0;
+          else if (event.key === 'End') activeIndex = options.length - 1;
+          else activeIndex = (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+          syncActive();
+        });
+        document.addEventListener('pointerdown', event => {
+          if (!unitSelect.contains(event.target)) close();
+        });
+        sync();
+      }
+
+      function decimalParts(value) {
+        const source = String(value ?? '').trim();
+        if (!numberPattern.test(source)) return null;
+        const negative = source.startsWith('-');
+        const unsigned = source.replace(/^[+-]/, '');
+        const [whole = '0', fraction = ''] = unsigned.split('.');
+        return { negative, whole: whole || '0', fraction };
+      }
+
+      function toScaled(value, scale) {
+        const parts = decimalParts(value);
+        if (!parts) return null;
+        const digits = BigInt(parts.whole) * (10n ** BigInt(scale)) +
+          BigInt((parts.fraction + '0'.repeat(scale)).slice(0, scale) || '0');
+        return parts.negative ? -digits : digits;
+      }
+
+      function fromScaled(value, scale, keepScale = false) {
+        const negative = value < 0n;
+        const absolute = negative ? -value : value;
+        const unit = 10n ** BigInt(scale);
+        const whole = absolute / unit;
+        let fraction = scale ? String(absolute % unit).padStart(scale, '0') : '';
+        if (!keepScale) fraction = fraction.replace(/0+$/, '');
+        return (negative ? '-' : '') + whole + (fraction ? '.' + fraction : '');
+      }
+
+      function decimalScale(...values) {
+        return Math.max(0, ...values.map(value => {
+          const parts = decimalParts(value);
+          return parts ? parts.fraction.length : 0;
+        }));
+      }
+
+      function decimalCompare(a, b) {
+        const scale = decimalScale(a, b);
+        const left = toScaled(a, scale);
+        const right = toScaled(b, scale);
+        if (left === null || right === null) return 0;
+        return left === right ? 0 : left > right ? 1 : -1;
+      }
+
+      function decimalAdd(value, step, direction, multiplier = 1) {
+        const scale = decimalScale(value || '0', step);
+        const current = toScaled(value || '0', scale) || 0n;
+        const offset = (toScaled(step, scale) || 0n) * BigInt(direction * multiplier);
+        return fromScaled(current + offset, scale);
+      }
+
+      function decimalRound(value, precision) {
+        if (precision === undefined || precision === null) return value;
+        const parts = decimalParts(value);
+        if (!parts) return value;
+        const sourceScale = parts.fraction.length;
+        if (sourceScale <= precision) {
+          const scaled = toScaled(value, precision);
+          return fromScaled(scaled, precision, true);
+        }
+        const source = toScaled(value, sourceScale);
+        const divisor = 10n ** BigInt(sourceScale - precision);
+        const absolute = source < 0n ? -source : source;
+        const quotient = absolute / divisor;
+        const remainder = absolute % divisor;
+        const rounded = quotient + (remainder * 2n >= divisor ? 1n : 0n);
+        return fromScaled(source < 0n ? -rounded : rounded, precision, true);
+      }
+
+      function clamp(value, min, max) {
+        if (min !== undefined && decimalCompare(value, min) < 0) return String(min);
+        if (max !== undefined && decimalCompare(value, max) > 0) return String(max);
+        return value;
+      }
+
+      function createInputNumber(host, options) {
+        const config = { step: '1', mode: 'input', controls: true, changeOnBlur: true, keyboard: true, ...options };
+        const state = {
+          value: config.value === null || config.value === undefined ? '' : String(config.value),
+          inputText: '',
+          focused: false,
+          keyboard: config.keyboard !== false,
+          wheel: !!config.changeOnWheel
+        };
+        const root = host.querySelector('.ant-input-number') || document.createElement('span');
+        root.className = [
+          'ant-input-number',
+          'ant-input-number-mode-' + config.mode,
+          config.size ? 'ant-input-number-' + config.size : '',
+          config.variant && config.variant !== 'outlined' ? 'ant-input-number-' + config.variant : '',
+          config.status ? 'ant-input-number-status-' + config.status : '',
+          config.staticState ? 'is-' + config.staticState : '',
+          config.controlsVisible ? 'ant-input-number-controls-visible' : '',
+          config.prefix !== undefined ? 'ant-input-number-with-prefix' : '',
+          config.suffix !== undefined ? 'ant-input-number-with-suffix' : ''
+        ].filter(Boolean).join(' ');
+        root.setAttribute('data-ant-component', 'InputNumber');
+        root.setAttribute('data-ant-semantic', 'root');
+
+        const input = root.querySelector('.ant-input-number-input') || document.createElement('input');
+        input.id = config.id;
+        input.className = 'ant-input-number-input';
+        input.setAttribute('data-ant-semantic', 'input');
+        input.type = 'text';
+        input.inputMode = config.inputMode || 'decimal';
+        input.autocomplete = 'off';
+        input.role = 'spinbutton';
+        if (config.label) input.setAttribute('aria-label', config.label);
+        if (config.placeholder) input.placeholder = config.placeholder;
+        if (config.describedBy) input.setAttribute('aria-describedby', config.describedBy);
+        if (config.status === 'error' || config.controlledOutOfRange) {
+          input.setAttribute('aria-invalid', 'true');
+        }
+        input.disabled = !!config.disabled;
+        input.readOnly = !!config.readOnly;
+        if (config.disabled) root.classList.add('ant-input-number-disabled');
+        if (config.readOnly) root.classList.add('ant-input-number-readonly');
+
+        const canRenderControls = config.controls !== false && !config.disabled && !config.readOnly;
+        if (!canRenderControls) root.classList.add('ant-input-number-without-controls');
+
+        function affix(className, text) {
+          const node = document.createElement('span');
+          node.className = className;
+          node.setAttribute('data-ant-semantic', className.includes('prefix') ? 'prefix' : 'suffix');
+          node.textContent = text;
+          node.setAttribute('aria-hidden', 'true');
+          return node;
+        }
+
+        if (config.mode === 'spinner' && canRenderControls) {
+          if (!root.querySelector('.ant-input-number-action-down')) root.append(createAction(-1));
+          if (!root.querySelector('.ant-input-number-action-up')) root.append(createAction(1));
+        }
+        if (config.prefix !== undefined && !root.querySelector('.ant-input-number-prefix')) root.prepend(affix('ant-input-number-prefix', config.prefix));
+        if (!input.parentElement) root.append(input);
+        if (config.suffix !== undefined && !root.querySelector('.ant-input-number-suffix')) root.append(affix('ant-input-number-suffix', config.suffix));
+        if (config.mode === 'input' && canRenderControls) {
+          const actions = root.querySelector('.ant-input-number-actions') || document.createElement('span');
+          actions.className = 'ant-input-number-actions';
+          actions.setAttribute('data-ant-semantic', 'actions');
+          if (!actions.parentElement) root.append(actions);
+          createAction(1);
+          createAction(-1);
+        }
+        if (!root.parentElement) host.append(root);
+
+        function format(value, userTyping = false) {
+          if (value === '') return '';
+          return config.formatter ? config.formatter(value, { userTyping, input: state.inputText }) : String(value);
+        }
+
+        function parse(text) {
+          const raw = config.parser ? config.parser(text) : String(text).replace(/[^0-9+\-.]/g, '');
+          return transientPattern.test(String(raw)) ? String(raw) : null;
+        }
+
+        function isOutOfRange(value) {
+          if (value === '' || !decimalParts(value)) return false;
+          return (config.min !== undefined && decimalCompare(value, config.min) < 0) ||
+            (config.max !== undefined && decimalCompare(value, config.max) > 0);
+        }
+
+        function sync(userTyping = false) {
+          if (!userTyping) {
+            state.inputText = format(state.value, false);
+            input.value = state.inputText;
+          }
+          if (config.min !== undefined) input.setAttribute('aria-valuemin', String(config.min));
+          if (config.max !== undefined) input.setAttribute('aria-valuemax', String(config.max));
+          if (state.value !== '' && decimalParts(state.value)) input.setAttribute('aria-valuenow', state.value);
+          else input.removeAttribute('aria-valuenow');
+          const out = config.controlledOutOfRange || isOutOfRange(state.value);
+          root.classList.toggle('ant-input-number-out-of-range', out);
+          if (out || config.status === 'error') input.setAttribute('aria-invalid', 'true');
+          else input.removeAttribute('aria-invalid');
+          updateActionStates();
+        }
+
+        function updateActionStates() {
+          root.querySelectorAll('.ant-input-number-action').forEach(button => {
+            const direction = Number(button.dataset.direction);
+            const atMax = direction > 0 && config.max !== undefined && state.value !== '' && decimalCompare(state.value, config.max) >= 0;
+            const atMin = direction < 0 && config.min !== undefined && state.value !== '' && decimalCompare(state.value, config.min) <= 0;
+            button.disabled = atMax || atMin;
+            button.setAttribute('aria-disabled', String(button.disabled));
+          });
+        }
+
+        function emit(source, stepInfo) {
+          const external = state.value === '' ? null : config.stringMode ? state.value : Number(state.value);
+          config.onChange?.(external, source);
+          if (stepInfo) config.onStep?.(external, stepInfo);
+        }
+
+        function finalizeValue(source) {
+          const parsed = parse(input.value);
+          if (parsed === null || !decimalParts(parsed)) {
+            if (parsed === '') {
+              state.value = '';
+              state.inputText = '';
+              input.value = '';
+              sync(true);
+              emit(source);
+              return;
+            }
+            sync(false);
+            return;
+          }
+          let next = parsed;
+          if (config.changeOnBlur !== false || source === 'Enter') next = clamp(next, config.min, config.max);
+          next = decimalRound(next, config.precision);
+          state.value = next;
+          sync(false);
+          emit(source);
+        }
+
+        function step(direction, emitter, multiplier = 1) {
+          if (input.disabled || input.readOnly) return;
+          const next = clamp(decimalAdd(state.value || '0', config.step, direction, multiplier), config.min, config.max);
+          state.value = decimalRound(next, config.precision);
+          sync(false);
+          emit(emitter, {
+            offset: multiplier === 10 ? decimalAdd('0', config.step, 1, 10) : String(config.step),
+            type: direction > 0 ? 'up' : 'down',
+            emitter
+          });
+          input.focus({ preventScroll: true });
+        }
+
+        function createAction(direction) {
+          const actionClass = '.ant-input-number-action-' + (direction > 0 ? 'up' : 'down');
+          const button = root.querySelector(actionClass) || document.createElement('button');
+          button.type = 'button';
+          button.className = 'ant-input-number-action ant-input-number-action-' + (direction > 0 ? 'up' : 'down');
+          button.setAttribute('data-ant-semantic', 'action');
+          button.dataset.direction = String(direction);
+          if (!button.querySelector('svg')) button.innerHTML = config.mode === 'spinner'
+            ? direction > 0
+              ? '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+              : '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+            : direction > 0
+              ? '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5L8 5.5L12 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+              : '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          button.setAttribute('aria-label', direction > 0 ? '增加数值' : '减少数值');
+          if (button.dataset.bound === 'true') return button;
+          button.dataset.bound = 'true';
+          let delayTimer = 0;
+          let repeatTimer = 0;
+          const stop = () => {
+            window.clearTimeout(delayTimer);
+            window.clearInterval(repeatTimer);
+          };
+          button.addEventListener('pointerdown', event => {
+            if (button.disabled || event.button !== 0) return;
+            event.preventDefault();
+            step(direction, 'handler', event.shiftKey ? 10 : 1);
+            delayTimer = window.setTimeout(() => {
+              repeatTimer = window.setInterval(() => step(direction, 'handler', event.shiftKey ? 10 : 1), 200);
+            }, 600);
+          });
+          button.addEventListener('click', event => {
+            if (event.detail === 0) step(direction, 'handler', event.shiftKey ? 10 : 1);
+          });
+          button.addEventListener('pointerup', stop);
+          button.addEventListener('pointerleave', stop);
+          button.addEventListener('pointercancel', stop);
+          return button;
+        }
+
+        input.addEventListener('input', () => {
+          state.inputText = input.value;
+          const parsed = parse(input.value);
+          if (parsed !== null && parsed !== '' && decimalParts(parsed) && !isOutOfRange(parsed)) {
+            state.value = parsed;
+            emit('input');
+          }
+          sync(true);
+        });
+        input.addEventListener('blur', () => {
+          state.focused = false;
+          if (config.changeOnBlur !== false) finalizeValue('blur');
+        });
+        input.addEventListener('focus', () => { state.focused = true; });
+        input.addEventListener('keydown', event => {
+          if (event.key === 'Enter') {
+            finalizeValue('Enter');
+            config.onPressEnter?.(event);
+            return;
+          }
+          if (!state.keyboard) return;
+          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            step(event.key === 'ArrowUp' ? 1 : -1, 'keyboard', event.shiftKey ? 10 : 1);
+          }
+        });
+        input.addEventListener('wheel', event => {
+          if (!state.wheel || document.activeElement !== input) return;
+          event.preventDefault();
+          step(event.deltaY < 0 ? 1 : -1, 'wheel', event.shiftKey ? 10 : 1);
+        }, { passive: false });
+        root.addEventListener('pointerdown', event => {
+          if (event.target !== input && !event.target.closest('button')) {
+            input.focus({ preventScroll: true });
+            event.preventDefault();
+          }
+        });
+
+        sync(false);
+        return {
+          root,
+          input,
+          state,
+          step,
+          finalize: finalizeValue,
+          setKeyboard(value) { state.keyboard = value; },
+          setWheel(value) { state.wheel = value; },
+          setValue(value, controlledOutOfRange = false) {
+            state.value = value === null ? '' : String(value);
+            config.controlledOutOfRange = controlledOutOfRange;
+            sync(false);
+          }
+        };
+      }
+
+      const registry = {};
+      const liveRegion = document.querySelector('#input-number-live');
+      const eventText = (name, text) => {
+        const line = document.querySelector('[data-event="' + name + '"]');
+        if (line) line.textContent = text;
+        if (liveRegion) liveRegion.textContent = text;
+      };
+      const mount = (name, config) => {
+        registry[name] = createInputNumber(document.querySelector('[data-number="' + name + '"]'), config);
+        return registry[name];
+      };
+
+      mount('quantity', { id: 'qty-basic', value: '8', min: '1', max: '99', controlsVisible: true,
+        onChange: value => eventText('basic', '采购数量 · ' + (value ?? 'null')),
+        onStep: (value, info) => eventText('basic', '采购数量 · ' + value + ' · ' + info.emitter) });
+      mount('weight', { id: 'weight-basic', value: '2.5', min: '0', max: '50', step: '0.1', precision: 1, suffix: 'kg' });
+      mount('empty', { id: 'empty-basic', value: null, min: '0', max: '999', placeholder: '请输入阈值' });
+      mount('size-large', { id: 'size-large', value: '40', size: 'lg', controls: false, label: 'Large 40px' });
+      mount('size-medium', { id: 'size-medium', value: '32', controls: false, label: 'Medium 32px' });
+      mount('size-small', { id: 'size-small', value: '28', size: 'sm', controls: false, label: 'Small 28px' });
+      mount('variant-outlined', { id: 'variant-outlined', value: '32', controls: false, label: 'Outlined' });
+      mount('variant-filled', { id: 'variant-filled', value: '32', variant: 'filled', controls: false, label: 'Filled' });
+      mount('variant-borderless', { id: 'variant-borderless', value: '32', variant: 'borderless', controls: false, label: 'Borderless' });
+      mount('variant-underlined', { id: 'variant-underlined', value: '32', variant: 'underlined', controls: false, label: 'Underlined' });
+
+      mount('precision', { id: 'precision-value', value: '1.00000000000001', min: '0', max: '10', step: '0.00000000000001', stringMode: true, controlsVisible: true,
+        onChange: value => eventText('format', '精确系数真值 · ' + value) });
+      mount('currency', { id: 'currency-value', value: '128600.00', min: '0', precision: 2, prefix: '¥',
+        formatter: value => {
+          const [whole, decimal = ''] = String(value).split('.');
+          return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (decimal ? '.' + decimal : '');
+        },
+        parser: value => String(value).replace(/[¥,\s]/g, ''),
+        onChange: value => eventText('format', '订单金额真值 · ' + value) });
+      mount('percent', { id: 'percent-value', value: '86.5', min: '0', max: '100', step: '0.1', precision: 1, suffix: '%',
+        parser: value => String(value).replace('%', ''),
+        onChange: value => eventText('format', '完成率真值 · ' + value) });
+
+      const stepper = mount('step', { id: 'step-value', value: '20', min: '1', max: '200', controlsVisible: true,
+        onStep: (value, info) => eventText('step', '批次序号 · ' + value + ' · ' + info.emitter + ' · offset ' + info.offset) });
+      mount('deferred', { id: 'deferred-value', value: '12.50', min: '0', max: '100', precision: 2,
+        onChange: (value, source) => eventText('step', '失焦提交 · ' + value + ' · ' + source) });
+      document.querySelector('[data-toggle="keyboard"]').addEventListener('change', event => stepper.setKeyboard(event.target.checked));
+      document.querySelector('[data-toggle="wheel"]').addEventListener('change', event => stepper.setWheel(event.target.checked));
+
+      mount('mode-input', { id: 'mode-input', value: '10', min: '0', max: '10', controlsVisible: true });
+      mount('mode-spinner', { id: 'mode-spinner', value: '5', min: '0', max: '10', mode: 'spinner' });
+      mount('unit', { id: 'unit-value', value: '256', min: '1', max: '1024', controlsVisible: true });
+      mount('limit-min', { id: 'limit-min', value: '0', min: '0', max: '10', controlsVisible: true, label: 'Input 最小值' });
+      mount('limit-max', { id: 'limit-max', value: '10', min: '0', max: '10', controlsVisible: true, label: 'Input 最大值' });
+      mount('spinner-min', { id: 'spinner-min', value: '0', min: '0', max: '10', mode: 'spinner', label: 'Spinner 最小值' });
+      mount('spinner-max', { id: 'spinner-max', value: '10', min: '0', max: '10', mode: 'spinner', label: 'Spinner 最大值' });
+
+      const focus = mount('focus', { id: 'focus-value', value: '128600.00', prefix: '¥', suffix: 'CNY', controlsVisible: true });
+      document.querySelectorAll('[data-focus]').forEach(button => {
+        button.addEventListener('click', () => {
+          const mode = button.dataset.focus;
+          if (mode === 'blur') {
+            focus.input.blur();
+            eventText('focus', 'selection · blurred');
+            return;
+          }
+          focus.input.focus({ preventScroll: true });
+          const end = focus.input.value.length;
+          if (mode === 'start') focus.input.setSelectionRange(0, 0);
+          if (mode === 'end') focus.input.setSelectionRange(end, end);
+          if (mode === 'all') focus.input.select();
+          eventText('focus', 'selection · ' + focus.input.selectionStart + '-' + focus.input.selectionEnd);
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>

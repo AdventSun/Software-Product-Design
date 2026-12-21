@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.picker-view",
+  "canonical_id": "picker-view",
+  "name": "PickerView 选择器视图",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./picker-view.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["empty", "selected", "changing", "loading", "controlled", "uncontrolled"],
+  "purpose": "在页面内嵌显示一列或多列轮转选项，并即时提交选中值；不包含Popup、取消或确认事务。",
+  "choose_when": ["选择器需要直接嵌入当前页面并即时生效。", "需要多列独立或根据当前值动态生成的选项。"],
+  "avoid_when": ["需要确认/取消事务时使用Picker。", "少于5个简单选项优先Radio或Selector。"],
+  "ownership": {
+    "view": "负责columns解析、每列当前值、轮盘拖动/滚轮/点选、loading和onChange。",
+    "popup": "不负责弹层、Mask、取消、确认和回焦。",
+    "host": "业务label、校验和最终提交由宿主负责。"
+  },
+  "anatomy": {
+    "root": "内嵌轮盘视图。",
+    "column": "一列独立选项与当前值。",
+    "wheel": "可拖动的选项轨道。",
+    "item": "label/value/key选项；当前项带data-selected=true。",
+    "selection_window": "跨列对齐的当前行边界。",
+    "accessible_controls": "当前值及上一项/下一项按钮，作为拖动的单指与键盘替代。",
+    "loading": "稳定占位的加载内容。"
+  },
+  "props": {
+    "columns": {"type": "PickerColumn[] | value => PickerColumn[]", "default": null},
+    "value": {"type": "PickerValue[]", "default": "undefined"},
+    "defaultValue": {"type": "PickerValue[]", "default": []},
+    "mouseWheel": {"type": "boolean", "default": false},
+    "loading": {"type": "boolean", "default": false},
+    "loadingContent": {"type": "ReactNode", "default": "SpinLoading"},
+    "renderLabel": {"type": "item => ReactNode", "default": "item.label"},
+    "onChange": {"type": "(value, extend) => void", "default": null}
+  },
+  "value_model": {
+    "item": "string会规范化为{label:string,value:string}；对象值可为string或number。",
+    "value": "每列一个string | number | null。",
+    "extend": "onChange第二参数包含当前标准化columns和与value逐列匹配的items；未匹配为null。",
+    "dynamic_columns": "columns为函数时以当前value重新计算列。",
+    "fallback": "列为空时对应值变为null；当前值不在非空列时选中第一项。",
+    "controlled": "受控回写超过1秒未同步时视图回到props.value。"
+  },
+  "states": {
+    "empty": "列为空时显示明确无选项状态，对应value为null。",
+    "selected": "每列只有一个data-selected=true项。",
+    "changing": "拖动、滚轮、点选或替代按钮改变innerValue并异步发出onChange。",
+    "loading": "loading=true时使用稳定加载内容替代全部轮盘。",
+    "controlled": "value由宿主回写。",
+    "uncontrolled": "defaultValue提供初始值，后续由视图维护。"
+  },
+  "interaction": {
+    "drag": "垂直拖动实时跟随，释放结合速度吸附到最近项。",
+    "tap": "点按可见选项直接吸附并选中。",
+    "wheel": "mouseWheel=true时滚轮改变当前项。",
+    "keyboard_alternative": "上一项、下一项按钮及ArrowUp/ArrowDown提供拖动替代。",
+    "change": "选中改变后onChange(value, {columns,items})在当前事件后触发。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "height_px": 240,
+    "item_height_px": 44,
+    "layout": "列等分可用宽度，标签省略仅限单个不可预测值并保留完整可访问名称。",
+    "landscape": "视图高度压缩至176px，仍显示当前项和上下邻项。"
+  },
+  "accessibility": {
+    "listbox": "每列提供可访问名称、当前选项和值。",
+    "drag_alternative": "拖动不是唯一路径，上一项/下一项和方向键等价。",
+    "touch": "替代按钮不小于44px；整列拖动区宽度充足。",
+    "loading": "加载区使用aria-busy和可读状态，不暴露空轮盘。",
+    "focus": "所有替代操作具有2px可见焦点，不被选择Mask遮挡。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {"canvas": "#F6F8FB", "surface": "#FFFFFF", "text": "#2B3447", "secondary": "#5F697C", "divider": "#E9EDF3", "selection": "#F3F7FF", "primary": "#376FE6"},
+    "font_px": {"item": 16, "helper": 12},
+    "item_height_px": 44,
+    "radius_px": 6,
+    "motion": "只用transform/opacity，reduced-motion下立即吸附。"
+  },
+  "specimen_groups": [
+    {"id": "columns", "purpose": "单列、多列和动态列"},
+    {"id": "values", "purpose": "默认值、受控、未匹配与空列"},
+    {"id": "presentation", "purpose": "自定义标签、高度、loading和长标签"},
+    {"id": "interaction", "purpose": "点选、方向键、滚轮和拖动替代"}
+  ],
+  "required_variants": ["single-column", "multi-column", "dynamic-columns", "custom-label", "custom-height", "mouse-wheel"],
+  "required_states": ["empty", "selected", "changing", "loading", "controlled", "uncontrolled"],
+  "interaction_entry_points": [
+    {"id": "select", "selector": "button[data-interaction=picker-view-option]", "result": "点选并更新value/items"},
+    {"id": "next", "selector": "button[data-interaction=picker-view-next]", "result": "选择下一项"},
+    {"id": "previous", "selector": "button[data-interaction=picker-view-previous]", "result": "选择上一项"},
+    {"id": "keyboard", "selector": "[data-interaction=picker-view-keyboard]", "result": "方向键改变当前项"},
+    {"id": "controlled", "selector": "button[data-interaction=picker-view-reset]", "result": "外部受控值回写"}
+  ],
+  "boundary_cases": ["columns必须是二级数组", "空列值为null", "未匹配值回退首项", "动态列随前列变化", "受控回写超时恢复", "长标签不推宽页面"],
+  "json_to_html_coverage": [
+    {"capability_id": "single", "json_path": "$.props.columns", "specimen_id": "single-column", "dom_selector": "[data-variant=single-column]", "browser_assertion": "单列当前项唯一"},
+    {"capability_id": "multiple", "json_path": "$.props.columns", "specimen_id": "multi-column", "dom_selector": "[data-variant=multi-column]", "browser_assertion": "两列独立选择"},
+    {"capability_id": "dynamic", "json_path": "$.value_model.dynamic_columns", "specimen_id": "dynamic-columns", "dom_selector": "[data-variant=dynamic-columns]", "browser_assertion": "第一列改变后第二列选项更新"},
+    {"capability_id": "controlled", "json_path": "$.states.controlled", "specimen_id": "controlled", "dom_selector": "[data-state=controlled]", "browser_assertion": "外部按钮重置value"},
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty-column", "dom_selector": "[data-state=empty]", "browser_assertion": "空列明确且value=null"},
+    {"capability_id": "fallback", "json_path": "$.value_model.fallback", "specimen_id": "invalid-value", "dom_selector": "[data-state=value-fallback]", "browser_assertion": "未匹配值回退第一项"},
+    {"capability_id": "loading", "json_path": "$.props.loading", "specimen_id": "loading", "dom_selector": "[data-component-anatomy=loading]", "browser_assertion": "aria-busy且尺寸稳定"},
+    {"capability_id": "custom-label", "json_path": "$.props.renderLabel", "specimen_id": "custom-label", "dom_selector": "[data-variant=custom-label]", "browser_assertion": "标签自定义但值不变"},
+    {"capability_id": "height", "json_path": "$.responsive", "specimen_id": "custom-height", "dom_selector": "[data-variant=custom-height]", "browser_assertion": "自定义高度保持选中窗居中"},
+    {"capability_id": "select", "json_path": "$.interaction.tap", "specimen_id": "interactive", "dom_selector": "button[data-interaction=picker-view-option]", "browser_assertion": "值与items同步"},
+    {"capability_id": "alternative", "json_path": "$.accessibility.drag_alternative", "specimen_id": "interactive", "dom_selector": "button[data-interaction=picker-view-next]", "browser_assertion": "按钮和方向键可替代拖动"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=picker-view]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=picker-view-root]", "[data-component-anatomy=column]", "[data-component-anatomy=wheel]", "[data-component-anatomy=item]", "[data-component-anatomy=selection-window]", "[data-component-anatomy=accessible-controls]", "[data-component-anatomy=loading]"],
+    "state_selectors": ["[data-state=selected]", "[data-state=empty]", "[data-state=loading]", "[data-state=controlled]", "[data-state=uncontrolled]"],
+    "interaction_selectors": ["button[data-interaction=picker-view-option]", "button[data-interaction=picker-view-next]", "button[data-interaction=picker-view-previous]", "[data-interaction=picker-view-keyboard]", "button[data-interaction=picker-view-reset]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.wheel-option", "button.wheel-control", "button.ref-action"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 11,
+    "first_view_min_specimens": 3
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.picker-view"],
+  "audit_components": ["picker-view"],
+  "acceptance": [
+    "单列、多列、动态列、受控、空列、loading、自定义标签/高度和交互均有实物。",
+    "每列当前项唯一，value与extend.items同步，列变化时无效值按官方规则回退。",
+    "拖动具有点选、上一项/下一项和方向键替代。",
+    "横竖屏无页面溢出、外部请求或Console错误。"
+  ]
+}

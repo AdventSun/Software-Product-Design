@@ -1,0 +1,324 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.listy",
+  "name": "Listy 高性能列表",
+  "platform": "web",
+  "family": "data-display",
+  "library": {
+    "name": "Ant Design",
+    "version": "6.6.1",
+    "component": "Listy",
+    "available_since": "6.6.0"
+  },
+  "purpose": "以稳定 rowKey 渲染连续条目；为长列表提供内置虚拟滚动，为分组列表提供吸顶组头，并支持按条目、分组或像素位置进行程序化滚动。",
+  "preview": "./listy.html",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "basic",
+    "rich",
+    "virtual",
+    "height",
+    "row-key",
+    "group",
+    "sticky",
+    "scroll-to-item",
+    "scroll-to-group",
+    "scroll-to-pixel",
+    "rtl",
+    "loading",
+    "empty",
+    "error",
+    "retry",
+    "partial",
+    "end",
+    "keyboard",
+    "focus-not-obscured",
+    "responsive",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "platform": "web-d",
+    "family": "data-display",
+    "specialization": "high-performance-list",
+    "rule": "Listy 的颜色、字体、边界、密度、焦点和状态只从唯一 Web D 母规范派生；官方组件只提供列表、虚拟化、分组和滚动 API 语义。",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.interaction_roles",
+      "shared.surfaces",
+      "shared.typography.web_d",
+      "shared.spacing",
+      "shared.radius",
+      "shared.motion",
+      "shared.data_palette",
+      "platforms.web.component_density"
+    ],
+    "component_specific_tokens": {
+      "item_padding_block_px": 10,
+      "item_padding_inline_px": 14,
+      "compact_row_min_height_px": 44,
+      "group_header_height_px": 36,
+      "virtual_viewport_default_height_px": 264,
+      "sticky_focus_offset_px": 38
+    }
+  },
+  "routing": {
+    "kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "canonical_for": [
+      "长列表",
+      "虚拟列表",
+      "分组列表",
+      "吸顶分组",
+      "程序化滚动"
+    ],
+    "supersedes": {
+      "component": "List",
+      "reason": "Ant Design 6.6.1 已将 List 标记为 Deprecated，并指定 Listy 为替代组件。"
+    },
+    "read_with": [
+      "./button.json",
+      "./empty.json",
+      "./skeleton.json"
+    ],
+    "conditional_read_with": {
+      "pagination": "./pagination.json",
+      "loading": "./spin.json",
+      "card_grid": "./grid.json"
+    }
+  },
+  "selection": {
+    "use_when": [
+      "需要渲染大量连续条目并限制实际挂载的 DOM 数量",
+      "需要按业务属性分组并让组头在局部列表中吸顶",
+      "需要通过 ref 精确定位到条目、分组或像素位置",
+      "条目结构需要由 itemRender 完整控制"
+    ],
+    "do_not_use_when": [
+      "列结构稳定且需要横向比较、排序、筛选或批量选择，改用 Table",
+      "数据量很小且无需分组、虚拟化和程序化定位，可使用原生语义列表",
+      "需要响应式卡片网格，改用 Row、Col 与 Card",
+      "试图让 Listy 同时承担分页、加载反馈或错误处理；这些属于组合组件或业务层"
+    ],
+    "virtual_threshold": "是否启用 virtual 由真实数据规模和渲染成本决定，不以固定条目数机械判断；启用时必须同时提供 height。"
+  },
+  "official_baseline": {
+    "required_api": {
+      "items": "数据数组，默认空数组。",
+      "rowKey": "必填；字段名或返回唯一 Key 的函数，不再默认读取数据 key。",
+      "itemRender": "根据条目和索引返回自定义 ReactNode。"
+    },
+    "scroll_api": {
+      "height": "局部滚动容器高度；内容超过时产生容器滚动。",
+      "virtual": "启用内置虚拟滚动，必须与 height 配合。",
+      "onScroll": "原生滚动事件。",
+      "scrollTo_pixel": "数字或 {top,left}。",
+      "scrollTo_item": "{key,align,offset}，align 为 top、bottom 或 auto。",
+      "scrollTo_group": "{groupKey,align,offset}。"
+    },
+    "group_api": {
+      "group.key": "计算条目所属分组的 Key。",
+      "group.title": "根据分组 Key 与组内条目渲染组头。",
+      "sticky": "使分组标题在列表容器内吸顶。"
+    },
+    "semantic_customization": {
+      "classNames": [
+        "root",
+        "item",
+        "groupHeader"
+      ],
+      "styles": [
+        "root",
+        "item",
+        "groupHeader"
+      ]
+    },
+    "component_tokens": {
+      "itemPaddingBlock": "列表项纵向内距。",
+      "itemPaddingInline": "列表项横向内距。"
+    }
+  },
+  "common_pattern_mapping": {
+    "groupBy": "不作为 Listy 独立 prop；将分组计算映射为 group.key(item)，由官方 group 配置负责归组。",
+    "groupHeaderRender": "不作为 Listy 独立 prop；将组头渲染映射为 group.title(groupKey, items)。",
+    "overscan": "官方公开 API 未提供 overscan；仅作为虚拟窗口内部实现策略，不写入生成代码的 Listy props。",
+    "infinite": "不作为 Listy 独立 prop；使用 onScroll 触底判断，在 Listy 外维护 items 与 Spin/状态反馈。"
+  },
+  "official_contract": {
+    "introduced": "6.6.0",
+    "deprecated_replacement": {
+      "component": "List",
+      "status": "Deprecated",
+      "replacement": "Listy"
+    },
+    "apis": [
+      "items",
+      "rowKey",
+      "itemRender",
+      "height",
+      "virtual",
+      "group",
+      "sticky",
+      "onScroll",
+      "scrollTo"
+    ],
+    "semantic_dom": [
+      "root",
+      "item",
+      "groupHeader"
+    ]
+  },
+  "migration_from_deprecated_list": {
+    "data": "dataSource 改为 items。",
+    "renderer": "renderItem 改为 itemRender。",
+    "identity": "rowKey 保留语义但变为必填；原先依赖默认 key 时必须显式传入 rowKey=\"key\"。",
+    "item_structure": "List.Item、List.Item.Meta、actions 与 extra 改为 itemRender 内的普通 JSX 组合。",
+    "loading": "在 Listy 外组合 Spin 或 Skeleton。",
+    "pagination": "业务层切片 items，并在 Listy 外组合 Pagination。",
+    "grid": "不迁移为 Listy；使用 Row、Col 与 Card。",
+    "rule": "新原型默认选择 Listy；明确维护 Deprecated List API 页面时读取 list.json。"
+  },
+  "anatomy": {
+    "root": "Listy 局部滚动与语义根。",
+    "item": "由 itemRender 输出的连续条目，必须拥有稳定 rowKey。",
+    "group_header": "分组标题；sticky 时位于当前局部滚动容器顶部。",
+    "scrollbar": "仅属于明确设置 height 的 Listy，不替代 Web D 页面主滚动。",
+    "external_controls": "程序化定位、分页、筛选和加载操作位于 Listy 外部，由对应组件承担。"
+  },
+  "data_contract": {
+    "identity": [
+      "优先使用后端稳定业务 ID",
+      "无业务 ID 时使用不会随排序、筛选、分页改变的组合键",
+      "禁止对可变数据使用数组索引作为长期 rowKey"
+    ],
+    "item_render": [
+      "条目标题、辅助信息和操作均置于 min-width:0 的可收缩区域",
+      "长标识允许 overflow-wrap:anywhere；普通标题优先省略并提供完整名称",
+      "操作不依赖 hover 才出现",
+      "同一列表保持一致的条目骨架和垂直节奏"
+    ],
+    "group": [
+      "分组 Key 必须稳定且可读",
+      "组头显示组名和必要数量，不重复整组业务摘要",
+      "分组顺序由业务规则决定，不依赖对象遍历偶然顺序"
+    ]
+  },
+  "virtualization_contract": {
+    "requirements": [
+      "virtual=true 时必须提供明确 height",
+      "可见窗口外条目不应继续占用大量 DOM",
+      "滚动后条目身份仍由 rowKey 保持",
+      "交互焦点不得因回收行节点而无提示丢失",
+      "列表底部不得与页面主滚动形成无意嵌套"
+    ],
+    "accessibility_boundary": "虚拟列表无法让辅助技术一次遍历未挂载的全部条目；重要业务数据应提供筛选、定位、数量摘要或非虚拟替代视图。",
+    "performance": "条目渲染保持轻量；高频 onScroll 只更新必要状态并使用节流，不执行反复布局读取。"
+  },
+  "sticky_group_contract": {
+    "surface": "组头使用纯色轻表面和分隔线，Web D 禁止渐变。",
+    "focus": "滚动容器设置 scroll-padding-top，定位后焦点条目不得被吸顶组头遮挡。",
+    "z_index": "组头只高于列表条目，不越过页面顶栏、系统页签或浮层。",
+    "rtl": "方向从 ConfigProvider 继承，组头、条目与滚动定位不反转数据语义。"
+  },
+  "state_contract": {
+    "loading": "Listy 外组合 Spin 或无渐变 Skeleton；保留列表预期高度。",
+    "empty": "items 为空时显示 Empty，解释当前无数据并提供匹配原因的下一步操作。",
+    "error": "保留列表上下文，说明失败原因并提供可重试动作。",
+    "end": "无限加载结束时显示已加载全部，不继续触发请求。",
+    "partial": "已加载条目保留在原位，仅在列表尾展示追加加载或失败反馈。"
+  },
+  "interaction_contract": {
+    "scrollTo": [
+      "定位按钮必须说明目标是条目、分组还是顶部",
+      "定位后将焦点移入目标条目的首个操作，或用状态区说明定位结果",
+      "重复定位应取消或替换上一次反馈，不依赖动画结束保证状态"
+    ],
+    "keyboard": [
+      "所有条目操作按视觉顺序进入 Tab 序列",
+      "吸顶组头、滚动条和裁切不得遮挡焦点环",
+      "若业务增加行选择，使用原生 Checkbox、Radio 或 Button，不用可点击 div"
+    ],
+    "pointer": "条目点击、内部链接、拖拽和文本选择不得复用同一未区分热区。"
+  },
+  "visual_contract": {
+    "typography": "正文与操作为14px/22px；辅助信息为12px/18px；组头为12px/18px、600。",
+    "density": "默认条目最小44px；富内容条目由内容决定但保持统一内距。",
+    "surface": "浅灰页面画布、纯白列表、轻分隔线；完整列表可使用6px外轮廓，不给每项套独立卡片。头像等非语义分类标记只使用 shared.data_palette 的浅色 fill，并搭配中性深色文字。",
+    "controls": "外部 Select 与 Button 使用32px标准高度、14px文字和轻量控件边界。",
+    "motion": "只对 hover、反馈和必要位置变化使用共享动效；prefers-reduced-motion 下关闭。",
+    "forbidden": [
+      "渐变组头或渐变 Skeleton",
+      "大面积深色列表背景",
+      "每个条目独立浮动卡片",
+      "低于12px的可见说明文字",
+      "组件文件自行创建第二套色值"
+    ]
+  },
+  "responsive_contract": {
+    "wide": "条目标题、辅助信息、状态和操作保持单行结构；两个演示区可并列。",
+    "narrow": "演示区改为单列；条目内容可换行，状态和操作保持完整。",
+    "overflow": "局部纵向滚动只属于设置 height 的 Listy；页面不得产生横向滚动。",
+    "validation_viewports": [
+      "1280x720",
+      "720x900"
+    ]
+  },
+  "accessibility": {
+    "semantics": [
+      "普通预览使用 ul/li 或等价 list/listitem 语义",
+      "图标按钮具备可访问名称，装饰图标 aria-hidden",
+      "状态同时使用文字与语义色点",
+      "重试和定位结果通过单一 polite 状态区宣布"
+    ],
+    "focus": "所有操作具备2px可见焦点；吸顶组头不得完全遮挡焦点目标。",
+    "contrast": "普通文字不低于4.5:1；焦点与必要图形不低于3:1。",
+    "motion": "支持 prefers-reduced-motion。",
+    "virtual_list": "提供总数和当前范围；关键数据场景另提供筛选、搜索或非虚拟访问路径。"
+  },
+  "prototype_scenarios": [
+    "基础对象摘要列表",
+    "富内容通知列表",
+    "固定高度虚拟长列表",
+    "分组吸顶与按条目、分组定位",
+    "加载、空数据和错误恢复"
+  ],
+  "generation_contract": {
+    "sequence": [
+      "先判断 Table、Card Grid、原生短列表或 Listy",
+      "为每个条目确定稳定 rowKey",
+      "根据数据规模与渲染成本决定是否启用 virtual，并同步提供 height",
+      "按需增加 group、sticky 与 scrollTo，不默认全部启用",
+      "在 Listy 外组合 Loading、Empty、Error 或 Pagination",
+      "验证唯一局部滚动、焦点、长内容与全部状态"
+    ],
+    "forbidden": [
+      "新页面继续默认使用 Deprecated List",
+      "缺少 rowKey",
+      "virtual=true 但没有 height",
+      "把 Grid、Pagination、Loading 描述为 Listy 内置 API",
+      "在 Web D 页面中制造第二个页面级纵向滚动",
+      "把整个列表用 JavaScript 从空挂载节点动态拼装"
+    ]
+  },
+  "acceptance_contract": [
+    "HTML 首屏直接包含可读的基础、富内容、虚拟、分组和状态实物",
+    "JSON 中所有相对路径有效且无外部运行依赖",
+    "rowKey、virtual+height、group+sticky 与 scrollTo 边界准确",
+    "程序化定位、虚拟滚动和错误重试真实可操作",
+    "responsive-pattern在1280×720与720×900无页面横向溢出、遮挡或局部滚动冲突",
+    "普通文字、焦点、状态非颜色编码和 reduced-motion 通过门禁"
+  ],
+  "design_guidance": [
+    "纯白表面、规则网格、清晰层级、无装饰渐变",
+    "长列表按真实成本启用虚拟化",
+    "所有操作可键盘访问并有可见焦点",
+    "吸顶组头配合 scroll-padding，定位后保持目标可见",
+    "错误必须说明原因并提供重试",
+    "标识和用户内容在可收缩区域内处理溢出"
+  ]
+}

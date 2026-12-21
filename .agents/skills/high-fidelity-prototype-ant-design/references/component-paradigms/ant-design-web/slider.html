@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Slider 滑动输入条</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary:#376FE6;--primary-action:#376FE6;--primary-text:#2F64D8;--primary-hover:#2F64D8;--primary-active:#2859C5;
+      --primary-soft:#F3F7FF;--track:#A8C0FF;--canvas:#F6F8FB;
+      --surface:#FFFFFF;--surface-soft:#FCFDFE;--text:#2B3447;
+      --secondary:#5F697C;--muted:#5F697C;--border:#E3E8EF;
+      --divider:#E9EDF3;--rail:#F2F5F9;--disabled:#9AA7B8;
+      --control-border:#C9D2DE;--control-hover:#AAB5C4;--disabled-surface:#F2F4F7;
+      --selection-border:#C9D8FF;--warning-border:#F4D995;--warning-soft:#FFF8E8;
+      --danger:#F04455;--success:#12A06A;--warning:#F2A51A;
+      --focus-ring:rgba(55,111,230,0.14);--shadow-floating:0 6px 20px rgba(16,24,40,0.10);
+      --control-radius:4px;--module-radius:6px;--overlay-radius:10px;--z-dropdown:60;
+      --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-width: 0; margin: 0; }
+    body { background: var(--canvas); color: var(--text); font: 14px/22px var(--font); letter-spacing: 0; }
+    button, input { font: inherit; letter-spacing: 0; }
+    button { color: inherit; }
+    .page { width: min(1180px, calc(100% - 40px)); margin: 20px auto 36px; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+    .lead { margin: 3px 0 0; color: var(--secondary); }
+    .version { flex: none; color: var(--muted); font-size: 12px; line-height: 18px; }
+    .module { margin-bottom: 16px; overflow: visible; border: 1px solid var(--border); border-radius: var(--module-radius); background: var(--surface); }
+    .module-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-bottom: 1px solid var(--divider); }
+    .module-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+    .module-note { max-width: 62%; color: var(--muted); font-size: 12px; line-height: 18px; text-align: right; }
+    .rows { padding: 0 14px; }
+    .demo-row { display: grid; grid-template-columns: 156px minmax(260px, 1fr) 146px; min-height: 72px; align-items: center; gap: 20px; border-bottom: 1px solid var(--divider); }
+    .demo-row:last-child { border-bottom: 0; }
+    .row-copy strong, .row-copy span { display: block; }
+    .row-copy strong { font-weight: 500; }
+    .row-copy span { margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 18px; }
+    .value-box { min-width: 0; color: var(--secondary); font-variant-numeric: tabular-nums; }
+    .value-box strong { color: var(--text); font-weight: 500; }
+    .value-box .hint { display: block; color: var(--muted); font-size: 12px; line-height: 18px; }
+    .value-box.error { color: var(--danger); }
+    .control-pair { display: grid; grid-template-columns: minmax(180px, 1fr) 92px; align-items: center; gap: 16px; }
+    .number-input-root { position:relative; display:inline-flex; width:92px; height:32px; align-items:center; overflow:hidden; border:1px solid var(--control-border); border-radius:var(--control-radius); background:var(--surface); transition:border-color .18s,box-shadow .18s; }
+    .number-input-root:hover { border-color:var(--control-hover); }
+    .number-input-root:focus-within { border-color:var(--primary); box-shadow:0 0 0 2px var(--focus-ring); }
+    .number-input { width:100%; min-width:0; height:100%; padding:4px 26px 4px 9px; border:0; background:transparent; color:var(--text); font-variant-numeric:tabular-nums; outline:0; }
+    .number-input-actions { position:absolute; top:0; right:0; display:flex; width:22px; height:100%; flex-direction:column; border-left:1px solid var(--control-border); background:var(--surface); }
+    .number-input-action { display:flex; width:100%; height:50%; align-items:center; justify-content:center; padding:0; border:0; background:transparent; color:var(--secondary); cursor:pointer; }
+    .number-input-action + .number-input-action { border-top:1px solid var(--control-border); }
+    .number-input-action:hover { color:var(--primary-text); background:var(--surface-soft); }
+    .number-input-action:focus-visible { outline:0; box-shadow:inset 0 0 0 2px var(--focus-ring); }
+    .number-input-action svg { display:block; width:10px; height:10px; }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-flex; min-width: 0; min-height: 32px; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--surface); cursor: pointer; }
+    .btn:hover { border-color: var(--control-hover); color: var(--primary-text); }
+    .btn:focus-visible { color: var(--primary-text); outline: 2px solid var(--primary); outline-offset: 2px; }
+    .btn.primary { border-color: var(--primary-action); background: var(--primary-action); color: var(--surface); }
+    .btn.primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); color: #FFFFFF; }
+    .btn:disabled { border-color: var(--border); background: var(--disabled-surface); color: var(--disabled); cursor: not-allowed; }
+    .tag { display: inline-flex; min-height: 24px; align-items: center; padding: 0 7px; border: 1px solid var(--selection-border); border-radius: var(--control-radius); background: var(--primary-soft); color: var(--primary-text); font-size: 12px; line-height: 20px; }
+    .tag.warning { border-color: var(--warning-border); background: var(--warning-soft); color: var(--warning); }
+    .status-dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--success); vertical-align: 1px; }
+
+    .slider-shell { position: relative; min-width: 0; padding: 13px 6px; }
+    .slider-root { position: relative; width: 100%; height: 4px; border-radius: 2px; background: transparent; cursor: pointer; touch-action: none; }
+    .slider-rail { position:absolute; inset:0; border-radius:2px; background:var(--rail); pointer-events:none; }
+    .slider-root:hover .slider-rail { background: #D9E0E9; }
+    .slider-tracks { position:absolute; inset:0; pointer-events:none; }
+    .slider-track { position: absolute; top: 0; height: 4px; border-radius: 2px; background: var(--track); pointer-events: none; }
+    .slider-root:hover .slider-track { background: #7A9CFF; }
+    .slider-handle { position: absolute; z-index: 3; top: 50%; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; transform: translate(-50%, -50%); cursor: grab; outline: 0; }
+    .slider-handle::before { position:absolute;inset:7px;border:2px solid var(--primary);border-radius:50%;background:#FFFFFF;content:""; }
+    .slider-handle:hover::before { inset:6px;border-color:var(--primary-hover); }
+    .slider-handle:focus-visible::before, .slider-handle.dragging::before { border-color:var(--primary); box-shadow:0 0 0 2px var(--focus-ring); }
+    .slider-handle:active { cursor: grabbing; }
+    .slider-handle[aria-disabled="true"] { cursor: not-allowed; }.slider-handle[aria-disabled="true"]::before{border-color:var(--disabled)}
+    .slider-shell.is-disabled { color: var(--disabled); }
+    .slider-shell.is-disabled .slider-root { cursor: not-allowed; }
+    .slider-shell.is-disabled .slider-rail { background: var(--disabled-surface); }
+    .slider-shell.is-disabled .slider-track { background: #D9E0E9; }
+    .slider-tooltip { position: absolute; z-index:var(--z-dropdown); left: 50%; bottom: 16px; display: none; min-width: 28px; padding: 3px 7px; border-radius: var(--overlay-radius); background: #172033; color: var(--surface); font-size: 12px; line-height: 18px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; box-shadow:var(--shadow-floating); }
+    .slider-handle:hover .slider-tooltip, .slider-handle:focus-visible .slider-tooltip, .slider-handle.dragging .slider-tooltip, .slider-handle.is-open .slider-tooltip { display: block; }
+    .slider-marks { position: absolute; top: 11px; left: 0; width: 100%; height: 30px; }
+    .slider-dot { position: absolute; top: -15px; width: 8px; height: 8px; padding: 0; border: 2px solid var(--rail); border-radius: 50%; background: #fff; transform: translateX(-50%); cursor: pointer; }
+    .slider-dot.is-active { border-color: var(--primary); }
+    .slider-mark { position: absolute; top: 0; display:flex;align-items:center;min-width:24px;min-height:24px;max-width:74px;padding:0;overflow:hidden;border:0;background:transparent;color:var(--muted);font-size:12px;line-height:18px;white-space:nowrap;text-overflow:ellipsis;transform:translateX(-50%);cursor:pointer; }
+    .slider-mark.is-first { transform: none; text-align: left; }
+    .slider-mark.is-last { transform: translateX(-100%); text-align: right; }
+    .slider-mark:hover { color: var(--primary-text); }
+    .slider-mark:focus-visible { color: var(--primary-text); outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+    .has-marks { margin-bottom: 26px; }
+    .vertical-wrap { display: flex; min-height: 230px; align-items: stretch; gap: 54px; padding: 10px 38px 18px; }
+    .vertical-item { display: flex; align-items: flex-start; gap: 18px; }
+    .vertical-label { width: 76px; color: var(--secondary); }
+    .slider-shell.vertical { width: 30px; height: 190px; padding: 6px 13px; }
+    .slider-shell.vertical .slider-root { width: 4px; height: 100%; }
+    .slider-shell.vertical .slider-track { top: auto; bottom: 0; left: 0; width: 4px; height: auto; }
+    .slider-shell.vertical .slider-handle { top: auto; left: 50%; transform: translate(-50%, 50%); }
+    .slider-shell.vertical .slider-tooltip { left: 18px; bottom: 50%; transform: translateY(50%); }
+    .slider-shell.vertical.reverse .slider-track { top: 0; bottom: auto; }
+    .slider-shell.vertical.reverse .slider-handle { top: var(--pos); bottom: auto !important; transform: translate(-50%, -50%); }
+    .boundary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+    .boundary { min-width: 0; padding: 16px; border-right: 1px solid var(--border); }
+    .boundary:last-child { border-right: 0; }
+    .boundary h3 { margin: 0 0 6px; font-size: 14px; line-height: 22px; font-weight: 600; }
+    .boundary p { margin: 0; color: var(--secondary); }
+    .boundary .tag { margin-top: 10px; }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+    .event-note { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 18px; }
+    .migration-note { padding: 10px 14px; border-top: 1px solid var(--divider); color: var(--secondary); }
+    @media (max-width: 900px) {
+      .page { width: min(100% - 24px, 1180px); }
+      .demo-row { grid-template-columns: 120px minmax(180px, 1fr) 112px; gap: 12px; }
+      .control-pair { grid-template-columns: minmax(140px, 1fr) 84px; gap: 10px; }
+      .number-input { width: 84px; }
+    }
+    @media (max-width: 640px) {
+      .page { width: calc(100% - 24px); margin-top: 12px; }
+      .page-head { display: block; }
+      .version { margin-top: 4px; }
+      .demo-row { grid-template-columns: 1fr; gap: 8px; padding: 12px 0; }
+      .demo-row > * { min-width: 0; }
+      .value-box { padding-bottom: 4px; }
+      .module-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .module-note { max-width: none; text-align: left; }
+      .boundary-grid { grid-template-columns: 1fr; }
+      .boundary { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .boundary:last-child { border-bottom: 0; }
+      .vertical-wrap { gap: 16px; padding: 10px 8px 18px; min-width: 0; width: 100%; }
+      .vertical-item { gap: 8px; min-width: 0; }
+      .vertical-label { width: 58px; flex: 0 0 58px; }
+      .slider-shell.vertical { width: 24px; flex: 0 0 24px; }
+      .slider-shell.vertical .slider-tooltip { left: 0; max-width: calc(100vw - 48px); transform: translateY(50%); }
+      .slider-tooltip { max-width: calc(100vw - 48px); overflow: hidden; text-overflow: ellipsis; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-component="Slider" data-ant-slider-paradigm data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="slider">
+    <header class="page-head">
+      <div><h1>Slider 滑动输入条</h1><p class="lead">在明确数值范围内快速取值；需要精确结果时与数字输入框联动。</p></div>
+      <div class="version">Ant Design Web 6.6.1 · Web D</div>
+    </header>
+
+    <section class="module" data-section="basic">
+      <div class="module-head"><h2 class="module-title">基础取值</h2><div class="module-note">拖动、点击轨道或使用键盘；当前值始终就近反馈</div></div>
+      <div class="rows">
+        <div class="demo-row" data-demo="single"><div class="row-copy"><strong>单值</strong><span>连续范围快速调整</span></div><div data-slider="single"></div><output class="value-box" data-output="single"></output></div>
+        <div class="demo-row" data-demo="range"><div class="row-copy"><strong>范围</strong><span>同时设置下限与上限</span></div><div data-slider="range"></div><output class="value-box" data-output="range"></output></div>
+        <div class="demo-row" data-demo="input"><div class="row-copy"><strong>精确输入</strong><span>滑动与数字录入双向同步</span></div><div class="control-pair"><div data-slider="input"></div><span class="number-input-root" data-ant-component="InputNumber" data-ant-semantic="root"><input class="number-input" data-ant-semantic="input" type="text" inputmode="decimal" role="spinbutton" value="68" aria-label="目标完成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><span class="number-input-actions" data-ant-semantic="actions"><button class="number-input-action" data-ant-semantic="action" type="button" aria-label="增加目标完成率" data-number-step="1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 9.5 8 5.5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="number-input-action" data-ant-semantic="action" type="button" aria-label="减少目标完成率" data-number-step="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6.5 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></div><output class="value-box"><strong data-output="input">68%</strong><span class="hint">0–100%</span></output></div>
+      </div>
+    </section>
+
+    <section class="module" data-section="discrete">
+      <div class="module-head"><h2 class="module-title">离散刻度</h2><div class="module-note">Marks 只标关键值；step=null 时只能命中已定义节点</div></div>
+      <div class="rows">
+        <div class="demo-row" data-demo="marks"><div class="row-copy"><strong>带标记</strong><span>点击标签可直接取值</span></div><div data-slider="marks"></div><output class="value-box" data-output="marks"></output></div>
+        <div class="demo-row" data-demo="dots"><div class="row-copy"><strong>步点</strong><span>全部可用步长可见</span></div><div data-slider="dots"></div><output class="value-box" data-output="dots"></output></div>
+        <div class="demo-row" data-demo="fixed"><div class="row-copy"><strong>固定档位</strong><span>只允许低、中、高三档</span></div><div data-slider="fixed"></div><output class="value-box" data-output="fixed"></output></div>
+      </div>
+    </section>
+
+    <section class="module" data-section="advanced">
+      <div class="module-head"><h2 class="module-title">高级范围</h2><div class="module-note">多手柄、整体拖动和可编辑节点按需求单独启用</div></div>
+      <div class="rows">
+        <div class="demo-row" data-demo="drag-range"><div class="row-copy"><strong>整体拖动</strong><span>拖动蓝色区间并保持宽度</span></div><div data-slider="drag-range"></div><output class="value-box" data-output="drag-range"></output></div>
+        <div class="demo-row" data-demo="multiple"><div class="row-copy"><strong>多手柄与推挤</strong><span>pushable 保持相邻节点间距</span></div><div data-slider="multiple"></div><output class="value-box" data-output="multiple"></output></div>
+        <div class="demo-row" data-demo="editable"><div class="row-copy"><strong>可编辑节点</strong><span>点击轨道新增；Delete 删除</span></div><div><div data-slider="editable"></div><div class="toolbar"><button data-ant-component="Button" class="btn" type="button" data-add-node>新增节点</button><button data-ant-component="Button" class="btn" type="button" data-remove-node>删除末项</button></div></div><output class="value-box" data-output="editable"></output></div>
+      </div>
+    </section>
+
+    <section class="module" data-section="direction-state">
+      <div class="module-head"><h2 class="module-title">方向与状态</h2><div class="module-note">reverse 只改变坐标轴；禁用 Handle 同时构成移动边界</div></div>
+      <div class="rows">
+        <div class="demo-row" data-demo="reverse"><div class="row-copy"><strong>反向与 RTL</strong><span>坐标轴翻转，数值语义不变</span></div><div data-slider="reverse"></div><output class="value-box" data-output="reverse"></output></div>
+        <div class="demo-row" data-demo="partial-disabled"><div class="row-copy"><strong>局部禁用</strong><span>中间 Handle 固定为边界</span></div><div data-slider="partial-disabled"></div><output class="value-box" data-output="partial-disabled"></output></div>
+        <div class="demo-row" data-demo="disabled"><div class="row-copy"><strong>整体禁用</strong><span>不可聚焦、拖动或点击</span></div><div data-slider="disabled"></div><output class="value-box"><span class="status-dot"></span>只读配置</output></div>
+        <div class="demo-row" data-demo="vertical"><div class="row-copy"><strong>垂直方向</strong><span>容器提供稳定高度并支持反向</span></div><div class="vertical-wrap"><div class="vertical-item"><span class="vertical-label">由下到上</span><div data-slider="vertical"></div></div><div class="vertical-item"><span class="vertical-label">由上到下</span><div data-slider="vertical-reverse"></div></div></div><output class="value-box"><strong>45 / 72</strong><span class="hint">数值含义不变</span></output></div>
+      </div>
+    </section>
+
+    <section class="module" data-section="boundary">
+      <div class="module-head"><h2 class="module-title">选择边界</h2><div class="module-note">业务页面按需选用，不把高级能力默认全部打开</div></div>
+      <div class="boundary-grid">
+        <article class="boundary"><h3>什么时候使用</h3><p>值域明确，用户需要快速比较或调整数值；精确录入时与 InputNumber 联动。</p><span class="tag">连续或离散数值</span></article>
+        <article class="boundary"><h3>什么时候不用</h3><p>少量文字选项改用 Radio / Segmented；没有明确上下界时直接使用 InputNumber。</p><span class="tag warning">不要替代文字选项</span></article>
+        <article class="boundary"><h3>交互约束</h3><p>Editable 与整体拖动互斥；step=null 只命中 Marks；禁用 Handle 不可跨越。</p><span class="tag">键盘与指针等价</span></article>
+      </div>
+      <div class="migration-note"><strong>接口边界：</strong>Tooltip 使用对象字段 open、formatter、placement 与 getPopupContainer；完成事件使用 onChangeComplete。样式统一使用 styles.root、styles.track、styles.handle 与 styles.rail。</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+      const unique = values => [...new Set(values)].sort((a, b) => a - b);
+      const decimalPlaces = value => (String(value).split('.')[1] || '').length;
+
+      function createSlider(target, config = {}) {
+        const mount = typeof target === 'string' ? document.querySelector(target) : target;
+        const min = Number(config.min ?? 0);
+        const max = Number(config.max ?? 100);
+        const rangeConfig = typeof config.range === 'object' ? config.range : {};
+        const range = Boolean(config.range || Array.isArray(config.defaultValue));
+        const editable = Boolean(rangeConfig.editable);
+        const draggableTrack = Boolean(rangeConfig.draggableTrack);
+        const disabledAll = config.disabled === true;
+        const orientation = config.orientation === 'vertical' || config.vertical ? 'vertical' : 'horizontal';
+        const rtl = config.direction === 'rtl';
+        const reverseAxis = orientation === 'horizontal' ? Boolean(config.reverse) !== rtl : Boolean(config.reverse);
+        const step = config.step === null ? null : Number(config.step ?? 1);
+        const marks = Object.entries(config.marks || {}).map(([value, label]) => ({ value: Number(value), label: String(label) })).filter(item => item.value >= min && item.value <= max).sort((a, b) => a.value - b.value);
+        const minCount = Number(rangeConfig.minCount ?? 0);
+        const maxCount = Number(rangeConfig.maxCount ?? Infinity);
+        const shell = document.createElement('div');
+        shell.className = `slider-shell${orientation === 'vertical' ? ' vertical' : ''}${config.reverse ? ' reverse' : ''}${disabledAll ? ' is-disabled' : ''}${marks.length ? ' has-marks' : ''}`;
+        const root = document.createElement('div');
+        root.className = 'slider-root';
+        root.setAttribute('data-ant-component', 'Slider');
+        root.setAttribute('data-ant-semantic', 'root');
+        root.setAttribute('aria-label', config.rootLabel || config.label || '数值范围');
+        if (rtl) root.dir = 'rtl';
+        shell.append(root);
+        mount.replaceChildren(shell);
+        let values = (Array.isArray(config.defaultValue) ? config.defaultValue : [config.defaultValue ?? min]).map(Number).sort((a, b) => a - b);
+        const disabledHandles = Array.isArray(config.disabled) ? [...config.disabled] : [];
+        let dragging = null;
+
+        const candidates = () => {
+          if (step === null) return unique([min, max, ...marks.map(item => item.value)]);
+          const result = [min, max];
+          const precision = Math.max(decimalPlaces(min), decimalPlaces(step));
+          for (let value = min; value <= max; value += step) result.push(Number(value.toFixed(precision)));
+          return unique(result.filter(value => value >= min && value <= max));
+        };
+        const normalize = value => {
+          const list = candidates();
+          const bounded = clamp(Number(value), min, max);
+          return list.reduce((best, current) => Math.abs(current - bounded) < Math.abs(best - bounded) ? current : best, list[0]);
+        };
+        values = values.map(normalize).sort((a, b) => a - b);
+        if (range && values.length === 1) values.push(values[0]);
+        const percent = value => (value - min) / (max - min || 1) * 100;
+        const visualPercent = value => reverseAxis ? 100 - percent(value) : percent(value);
+        const publicValue = () => range ? [...values] : (values[0] ?? null);
+        const emit = type => config[type]?.(publicValue());
+        const nearestEnabled = value => {
+          let best = -1;
+          let distance = Infinity;
+          values.forEach((current, index) => {
+            if (disabledHandles[index]) return;
+            const nextDistance = Math.abs(current - value);
+            if (nextDistance < distance) { best = index; distance = nextDistance; }
+          });
+          return best;
+        };
+        const boundaryFor = index => ({
+          lower: disabledHandles.slice(0, index).reduce((result, disabled, offset) => disabled ? Math.max(result, values[offset]) : result, min),
+          upper: disabledHandles.slice(index + 1).reduce((result, disabled, offset) => disabled ? Math.min(result, values[index + 1 + offset]) : result, max)
+        });
+        function setAt(index, next, complete = false) {
+          if (disabledAll || disabledHandles[index] || index < 0) return false;
+          const preserveFocus = document.activeElement?.dataset?.handleIndex === String(index);
+          const boundary = boundaryFor(index);
+          let value = clamp(normalize(next), boundary.lower, boundary.upper);
+          if (config.allowCross === false) {
+            if (index > 0) value = Math.max(value, values[index - 1]);
+            if (index < values.length - 1) value = Math.min(value, values[index + 1]);
+          }
+          if (values[index] === value) return false;
+          values[index] = value;
+          const pushDistance = typeof config.pushable === 'number' ? config.pushable : config.pushable ? (step || 1) : 0;
+          if (range && pushDistance > 0) {
+            for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
+              if (disabledHandles[cursor]) break;
+              if (values[cursor + 1] - values[cursor] < pushDistance) values[cursor] = normalize(values[cursor + 1] - pushDistance);
+            }
+            for (let cursor = index + 1; cursor < values.length; cursor += 1) {
+              if (disabledHandles[cursor]) break;
+              if (values[cursor] - values[cursor - 1] < pushDistance) values[cursor] = normalize(values[cursor - 1] + pushDistance);
+            }
+          }
+          if (config.allowCross !== true) values.sort((a, b) => a - b);
+          render();
+          if (preserveFocus) root.querySelector(`[data-handle-index="${index}"]`)?.focus();
+          emit('onChange');
+          if (complete) emit('onChangeComplete');
+          return true;
+        }
+        function fromPoint(event) {
+          const rect = root.getBoundingClientRect();
+          let ratio = orientation === 'vertical' ? (rect.bottom - event.clientY) / rect.height : (event.clientX - rect.left) / rect.width;
+          ratio = clamp(ratio, 0, 1);
+          if (reverseAxis) ratio = 1 - ratio;
+          return normalize(min + ratio * (max - min));
+        }
+        function addValue(value) {
+          if (!editable || disabledAll || disabledHandles.some(Boolean) || values.length >= maxCount) return false;
+          const next = normalize(value);
+          if (values.includes(next)) return false;
+          values.push(next);
+          values.sort((a, b) => a - b);
+          render(); emit('onChange'); emit('onChangeComplete'); return true;
+        }
+        function removeAt(index) {
+          if (!editable || disabledAll || disabledHandles.some(Boolean) || values.length <= minCount || index < 0) return false;
+          values.splice(index, 1);
+          render(); emit('onChange'); emit('onChangeComplete'); return true;
+        }
+        function render() {
+          root.replaceChildren();
+          const rail = document.createElement('div');
+          rail.className = 'slider-rail';
+          rail.setAttribute('data-ant-semantic', 'rail');
+          root.append(rail);
+          if (values.length && config.included !== false) {
+            const tracks = document.createElement('div');
+            tracks.className = 'slider-tracks';
+            tracks.setAttribute('data-ant-semantic', 'tracks');
+            root.append(tracks);
+            const points = range ? values : [config.startPoint ?? min, values[0]];
+            for (let index = 0; index < points.length - 1; index += 1) {
+              const from = visualPercent(points[index]);
+              const to = visualPercent(points[index + 1]);
+              const track = document.createElement('div');
+              track.className = 'slider-track';
+              track.setAttribute('data-ant-semantic', 'track');
+              if (orientation === 'vertical') { track.style.bottom = `${Math.min(from, to)}%`; track.style.height = `${Math.abs(to - from)}%`; }
+              else { track.style.left = `${Math.min(from, to)}%`; track.style.width = `${Math.abs(to - from)}%`; }
+              if (draggableTrack && !editable && step !== null && !disabledHandles.some(Boolean)) {
+                track.style.pointerEvents = 'auto'; track.style.cursor = 'grab';
+                track.addEventListener('pointerdown', event => {
+                  event.preventDefault(); event.stopPropagation();
+                  const start = fromPoint(event); const snapshot = [...values];
+                  const move = moveEvent => {
+                    const delta = fromPoint(moveEvent) - start;
+                    const bounded = Math.max(min - snapshot[0], Math.min(max - snapshot[snapshot.length - 1], delta));
+                    const next = snapshot.map(value => normalize(value + bounded));
+                    if (next.some((value, index) => value !== values[index])) { values = next; render(); emit('onChange'); }
+                  };
+                  const up = () => { document.removeEventListener('pointermove', move); emit('onChangeComplete'); };
+                  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up, { once: true });
+                });
+              }
+              tracks.append(track);
+            }
+          }
+          if (config.dots || marks.length) {
+            const markLayer = document.createElement('div');
+            markLayer.className = 'slider-marks';
+            const dotValues = config.dots ? candidates() : marks.map(item => item.value);
+            dotValues.forEach(value => {
+              const dot = document.createElement('span');
+              dot.className = `slider-dot${value >= Math.min(...values) && value <= Math.max(...values) && config.included !== false ? ' is-active' : ''}`;
+              dot.style.left = `${visualPercent(value)}%`; dot.setAttribute('aria-hidden', 'true');
+              markLayer.append(dot);
+            });
+            marks.forEach((item, index) => {
+              const mark = document.createElement('button');
+              mark.type = 'button'; mark.className = `slider-mark${index === 0 ? ' is-first' : index === marks.length - 1 ? ' is-last' : ''}`;
+              mark.style.left = `${visualPercent(item.value)}%`; mark.textContent = item.label; mark.title = item.label;
+              mark.addEventListener('click', () => { const target = nearestEnabled(item.value); setAt(target, item.value, true); });
+              markLayer.append(mark);
+            });
+            root.append(markLayer);
+          }
+          values.forEach((value, index) => {
+            const handle = document.createElement('button');
+            const disabled = Boolean(disabledAll || disabledHandles[index]);
+            handle.type = 'button'; handle.className = 'slider-handle'; handle.dataset.handleIndex = String(index);
+            handle.setAttribute('data-ant-semantic', 'handle');
+            handle.setAttribute('role', 'slider'); handle.setAttribute('aria-valuemin', String(min)); handle.setAttribute('aria-valuemax', String(max)); handle.setAttribute('aria-valuenow', String(value));
+            handle.setAttribute('aria-orientation', orientation); handle.setAttribute('aria-disabled', String(disabled)); handle.setAttribute('aria-label', config.ariaLabelForHandle?.[index] || `${config.label || '数值'}${range ? index === 0 ? '下限' : index === values.length - 1 ? '上限' : `节点${index + 1}` : ''}`);
+            const configuredTabIndex = Array.isArray(config.tabIndex) ? config.tabIndex[index] : config.tabIndex;
+            handle.tabIndex = disabled ? -1 : Number.isFinite(configuredTabIndex) ? configuredTabIndex : 0;
+            if (config.ariaValueTextFormatterForHandle) handle.setAttribute('aria-valuetext', String(config.ariaValueTextFormatterForHandle(value, index)));
+            const pos = visualPercent(value);
+            if (orientation === 'vertical') { handle.style.bottom = `${pos}%`; }
+            else handle.style.left = `${pos}%`;
+            const tooltipConfig = typeof config.tooltip === 'object' ? config.tooltip : {};
+            if (tooltipConfig.open !== false && tooltipConfig.formatter !== null) {
+              const tooltip = document.createElement('span'); tooltip.className = `slider-tooltip tooltip-${tooltipConfig.placement || 'top'}`; tooltip.textContent = String(tooltipConfig.formatter ? tooltipConfig.formatter(value, index) : value); tooltip.setAttribute('aria-hidden', 'true'); handle.append(tooltip);
+              if (tooltipConfig.open === true) handle.classList.add('is-open');
+            }
+            handle.addEventListener('keydown', event => {
+              if (disabled || config.keyboard === false) return;
+              const list = candidates(); const current = list.indexOf(normalize(value)); let next = value;
+              if (event.key === 'Home') next = min;
+              else if (event.key === 'End') next = max;
+              else if (event.key === 'ArrowRight') next = list[clamp(current + (reverseAxis ? -1 : 1), 0, list.length - 1)];
+              else if (event.key === 'ArrowLeft') next = list[clamp(current + (reverseAxis ? 1 : -1), 0, list.length - 1)];
+              else if (event.key === 'ArrowUp') next = list[clamp(current + (orientation === 'vertical' && reverseAxis ? -1 : 1), 0, list.length - 1)];
+              else if (event.key === 'ArrowDown') next = list[clamp(current + (orientation === 'vertical' && reverseAxis ? 1 : -1), 0, list.length - 1)];
+              else if (event.key === 'PageUp') next = list[clamp(current + 2, 0, list.length - 1)];
+              else if (event.key === 'PageDown') next = list[clamp(current - 2, 0, list.length - 1)];
+              else if ((event.key === 'Delete' || event.key === 'Backspace') && editable) { event.preventDefault(); removeAt(index); return; }
+              else return;
+              event.preventDefault(); dragging = index; setAt(index, next, false);
+            });
+            handle.addEventListener('keyup', event => { if (['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(event.key) && dragging !== null) { dragging = null; emit('onChangeComplete'); } });
+            handle.addEventListener('pointerdown', event => {
+              if (disabled) return;
+              event.preventDefault(); event.stopPropagation(); dragging = index; handle.classList.add('dragging');
+              const startX = event.clientX; const startY = event.clientY; let deleteOut = false;
+              const move = moveEvent => { deleteOut = Boolean(editable && values.length > minCount && Math.abs(orientation === 'vertical' ? moveEvent.clientY - startY : moveEvent.clientX - startX) > 130); if (!deleteOut) setAt(index, fromPoint(moveEvent), false); };
+              const up = () => { document.removeEventListener('pointermove', move); if (deleteOut) removeAt(index); else emit('onChangeComplete'); dragging = null; render(); };
+              document.addEventListener('pointermove', move); document.addEventListener('pointerup', up, { once: true });
+            });
+            root.append(handle);
+          });
+          config.onRender?.(publicValue());
+        }
+        root.addEventListener('pointerdown', event => {
+          if ((event.target !== root && !event.target.classList.contains('slider-rail')) || disabledAll) return;
+          const next = fromPoint(event);
+          if (editable && !disabledHandles.some(Boolean) && values.length < maxCount && !values.includes(next)) addValue(next);
+          else if (!values.length && range) { values = [next, next]; render(); emit('onChange'); emit('onChangeComplete'); }
+          else setAt(nearestEnabled(next), next, true);
+        });
+        render();
+        return {
+          getValue: publicValue,
+          setValue(next) { values = (Array.isArray(next) ? next : [next ?? min]).map(normalize).sort((a, b) => a - b); if (range && values.length === 1) values.push(values[0]); render(); },
+          addValue, removeLast() { return removeAt(values.length - 1); }
+        };
+      }
+
+      const bindOutput = (name, format = value => String(value)) => value => { document.querySelector(`[data-output="${name}"]`).innerHTML = format(value); };
+      createSlider('[data-slider="single"]', { label: '容量阈值', defaultValue: 36, tooltip: { formatter: value => `${value}%` }, ariaValueTextFormatterForHandle: value => `${value} 百分比`, onRender: bindOutput('single', value => `<strong>${value}%</strong><span class="hint">容量阈值</span>`) });
+      createSlider('[data-slider="range"]', { label: '价格区间', range: true, defaultValue: [20, 68], allowCross: false, tooltip: { formatter: value => `¥${value}`, placement: 'top' }, ariaLabelForHandle: ['价格下限', '价格上限'], ariaValueTextFormatterForHandle: value => `${value} 元`, onRender: bindOutput('range', value => `<strong>¥${value[0]} – ¥${value[1]}</strong><span class="hint">已选区间</span>`) });
+      const input = document.querySelector('.number-input');
+      const inputSlider = createSlider('[data-slider="input"]', { label: '目标完成率', defaultValue: 68, tooltip: { formatter: value => `${value}%`, open: true }, ariaValueTextFormatterForHandle: value => `${value} 百分比`, onChange: value => { input.value = value; input.setAttribute('aria-valuenow', String(value)); }, onRender: value => { document.querySelector('[data-output="input"]').textContent = `${value}%`; } });
+      const syncNumberInput = next => {
+        const value = clamp(Number(next || 0), 0, 100);
+        input.value = String(value);
+        input.setAttribute('aria-valuenow', String(value));
+        inputSlider.setValue(value);
+      };
+      input.addEventListener('input', () => syncNumberInput(input.value));
+      input.addEventListener('keydown', event => {
+        if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        syncNumberInput(Number(input.value || 0) + (event.key === 'ArrowUp' ? 1 : -1));
+      });
+      document.querySelectorAll('[data-number-step]').forEach(button => {
+        button.addEventListener('click', () => {
+          syncNumberInput(Number(input.value || 0) + Number(button.dataset.numberStep));
+          input.focus({ preventScroll: true });
+        });
+      });
+      const workloadMarks = { 0: '低', 50: '适中', 100: '高' };
+      createSlider('[data-slider="marks"]', { label: '工作负载', defaultValue: 50, marks: workloadMarks, tooltip: { formatter: value => `${value}%` }, onRender: bindOutput('marks', value => `<strong>${workloadMarks[value] || `${value}%`}</strong><span class="hint">关键节点</span>`) });
+      createSlider('[data-slider="dots"]', { label: '重试次数', min: 0, max: 5, step: 1, dots: true, defaultValue: 3, tooltip: { open: true, formatter: value => `${value} 次` }, onRender: bindOutput('dots', value => `<strong>${value} 次</strong><span class="hint">步长 1</span>`) });
+      const fixedMarks = { 20: '低', 50: '中', 80: '高' };
+      createSlider('[data-slider="fixed"]', { label: '优先级档位', min: 20, max: 80, step: null, marks: fixedMarks, defaultValue: 50, included: false, tooltip: { open: true, formatter: value => fixedMarks[value] }, ariaValueTextFormatterForHandle: value => `${fixedMarks[value]}优先级`, onRender: bindOutput('fixed', value => `<strong>${fixedMarks[value]}优先级</strong><span class="hint">仅 3 个档位</span>`) });
+      createSlider('[data-slider="drag-range"]', { label: '排期区间', range: { draggableTrack: true }, defaultValue: [25, 55], allowCross: false, startPoint: 10, tooltip: { formatter: value => `第 ${value} 天`, placement: 'top' }, onRender: bindOutput('drag-range', value => `<strong>${value[0]} – ${value[1]} 天</strong><span class="hint">跨度 ${value[1] - value[0]} 天</span>`) });
+      createSlider('[data-slider="multiple"]', { label: '质量分段', range: true, defaultValue: [20, 52, 82], allowCross: false, pushable: 12, ariaLabelForHandle: ['基础线', '目标线', '卓越线'], tooltip: { formatter: value => `${value} 分` }, onRender: bindOutput('multiple', value => `<strong>${value.join(' / ')}</strong><span class="hint">3 个节点，最小间距 12</span>`) });
+      const editable = createSlider('[data-slider="editable"]', { label: '价格节点', range: { editable: true, minCount: 2, maxCount: 4 }, defaultValue: [20, 80], tooltip: { formatter: value => `¥${value}` }, onRender: bindOutput('editable', value => `<strong>${value.join(' / ')}</strong><span class="hint">${value.length} / 4 个节点</span>`) });
+      document.querySelector('[data-add-node]').addEventListener('click', () => editable.addValue(editable.getValue().includes(50) ? 35 : 50));
+      document.querySelector('[data-remove-node]').addEventListener('click', () => editable.removeLast());
+      createSlider('[data-slider="reverse"]', { label: '反向权重', reverse: true, direction: 'rtl', defaultValue: 28, tooltip: { formatter: value => `${value}%`, placement: 'bottom' }, onRender: bindOutput('reverse', value => `<strong>${value}%</strong><span class="hint">坐标轴反向</span>`) });
+      createSlider('[data-slider="partial-disabled"]', { label: '受限范围', range: true, defaultValue: [20, 50, 80], disabled: [false, true, false], allowCross: false, ariaLabelForHandle: ['下限', '固定边界', '上限'], onRender: bindOutput('partial-disabled', value => `<strong>${value.join(' / ')}</strong><span class="hint">50 为固定边界</span>`) });
+      createSlider('[data-slider="disabled"]', { label: '只读额度', defaultValue: 64, disabled: true, keyboard: false, tooltip: { open: false, formatter: null } });
+      createSlider('[data-slider="vertical"]', { label: '纵向值', orientation: 'vertical', defaultValue: 45, tooltip: { open: true, formatter: value => `${value}` } });
+      createSlider('[data-slider="vertical-reverse"]', { label: '纵向反向值', orientation: 'vertical', reverse: true, defaultValue: 72, tooltip: { open: true, formatter: value => `${value}` } });
+    })();
+  </script>
+</body>
+</html>

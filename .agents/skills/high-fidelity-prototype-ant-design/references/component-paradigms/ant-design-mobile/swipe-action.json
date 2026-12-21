@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.swipe-action",
+  "canonical_id": "swipe-action",
+  "name": "SwipeAction 滑动操作",
+  "platform": "mobile",
+  "family": "gesture-motion",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./swipe-action.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["closed", "left_open", "right_open", "dragging", "actioned", "disabled"],
+  "purpose": "在列表行左右滑动时揭示少量上下文操作，并支持动作归位、外部关闭和显式替代入口。",
+  "choose_when": ["移动列表行有一至三个低频上下文操作。"],
+  "avoid_when": ["主要操作必须直接可见。", "危险操作仍需确认。", "操作过多时使用 ActionSheet。"],
+  "ownership": {
+    "root": "负责手势、左右动作宽度、吸附、归位和事件阻断。",
+    "action": "负责 key、text、color 和 onClick。",
+    "host": "负责列表内容、危险确认和无手势替代入口。"
+  },
+  "anatomy": {
+    "root": "裁切容器。",
+    "track": "横向移动轨道。",
+    "content": "列表行内容。",
+    "left_actions": "左侧动作。",
+    "right_actions": "右侧动作。",
+    "action": "单个操作按钮。",
+    "confirmation": "危险动作的确认对话框。"
+  },
+  "props": {
+    "leftActions": {"type": "Action[]", "default": []},
+    "rightActions": {"type": "Action[]", "default": []},
+    "closeOnAction": {"type": "boolean", "default": true},
+    "closeOnTouchOutside": {"type": "boolean", "default": true},
+    "stopPropagation": {"type": "PropagationEvent[]", "default": []},
+    "onAction": {"type": "(action, event) => void", "default": null},
+    "onActionsReveal": {"type": "(side: left | right) => void", "default": null},
+    "onClose": {"type": "() => void", "default": null}
+  },
+  "ref": {
+    "show": {"type": "(side?: left | right) => void"},
+    "close": {"type": "() => void"}
+  },
+  "value_model": {
+    "snap": "松手后吸附到左开、关闭或右开。",
+    "action": "动作回调后触发 onAction；closeOnAction=true 时归位。",
+    "outside": "closeOnTouchOutside=true 时，打开后触摸外部归位。",
+    "content": "打开时点击内容只归位，不触发行主动作。"
+  },
+  "states": {
+    "closed": "轨道位移为0。",
+    "left_open": "左侧动作完全出现。",
+    "right_open": "右侧动作完全出现。",
+    "dragging": "轨道跟随指针并阻止内容点击。",
+    "actioned": "动作执行并按配置归位。",
+    "disabled": "左右动作数组均为空。"
+  },
+  "interaction": {
+    "swipe": "水平拖动，保留垂直页面滚动。",
+    "alternative": "可见按钮调用 show 或打开同等操作菜单。",
+    "close": "动作、外部触摸、内容点击或 ref.close 均可归位。",
+    "focus": "揭示后动作按钮可聚焦。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "操作区高度跟随列表行，按钮至少44px宽，列表总宽度不变。"
+  },
+  "accessibility": {
+    "alternative": "核心操作不可只靠滑动。",
+    "action": "动作按钮具有明确名称和44px热区。",
+    "danger": "危险动作使用文字和确认流程，不只用颜色。",
+    "motion": "reduced-motion 下立即显示或归位。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "fill": "#F2F4F7",
+    "primary": "#376FE6",
+    "success_fill": "#087F5B",
+    "warning_fill": "#A15C00",
+    "danger_fill": "#B42318",
+    "row_min_px": 60
+  },
+  "specimen_groups": [
+    {"id": "side", "purpose": "关闭、左开、右开和双侧动作"},
+    {"id": "action", "purpose": "动作颜色、执行归位和保持展开"},
+    {"id": "behavior", "purpose": "拖动、外部关闭和内容点击关闭"},
+    {"id": "boundary", "purpose": "无动作、危险确认和无手势替代"}
+  ],
+  "required_variants": ["left-actions", "right-actions", "both-sides", "stay-open", "alternative", "danger-confirmation", "no-actions"],
+  "required_states": ["closed", "left_open", "right_open", "dragging", "actioned", "disabled"],
+  "interaction_entry_points": [
+    {"id": "show-left", "selector": "button[data-interaction=swipe-left]", "result": "揭示左侧操作"},
+    {"id": "show-right", "selector": "button[data-interaction=swipe-right]", "result": "揭示右侧操作"},
+    {"id": "action", "selector": "button[data-interaction=swipe-action]", "result": "执行动作并按配置归位"},
+    {"id": "close", "selector": "button[data-interaction=swipe-close]", "result": "显式归位"}
+  ],
+  "boundary_cases": ["空动作不滑动", "主要操作不隐藏", "危险操作需确认", "内容点击仅归位", "外部触摸按配置归位", "滑动不阻断垂直滚动"],
+  "json_to_html_coverage": [
+    {"capability_id": "left-actions", "json_path": "$.states.left_open", "specimen_id": "left-open", "dom_selector": "[data-state=left_open]", "browser_assertion": "左侧动作完整显示"},
+    {"capability_id": "right-actions", "json_path": "$.states.right_open", "specimen_id": "right-open", "dom_selector": "[data-state=right_open]", "browser_assertion": "右侧动作完整显示"},
+    {"capability_id": "both-sides", "json_path": "$.props.leftActions", "specimen_id": "both-sides", "dom_selector": "[data-variant=both-sides]", "browser_assertion": "同一行配置左右动作"},
+    {"capability_id": "actioned", "json_path": "$.value_model.action", "specimen_id": "actioned", "dom_selector": "[data-state=actioned]", "browser_assertion": "动作执行后结果可读并归位"},
+    {"capability_id": "stay-open", "json_path": "$.props.closeOnAction", "specimen_id": "stay-open", "dom_selector": "[data-variant=stay-open]", "browser_assertion": "closeOnAction=false时保持展开"},
+    {"capability_id": "dragging", "json_path": "$.states.dragging", "specimen_id": "dragging", "dom_selector": "[data-state=dragging]", "browser_assertion": "拖动中轨道部分位移"},
+    {"capability_id": "outside", "json_path": "$.value_model.outside", "specimen_id": "outside-close", "dom_selector": "[data-close-outside=true]", "browser_assertion": "外部触摸后归位"},
+    {"capability_id": "alternative", "json_path": "$.interaction.alternative", "specimen_id": "alternative", "dom_selector": "[data-variant=alternative]", "browser_assertion": "可见按钮提供无手势入口"},
+    {"capability_id": "disabled", "json_path": "$.states.disabled", "specimen_id": "disabled", "dom_selector": "[data-state=disabled]", "browser_assertion": "空actions时不发生位移"},
+    {"capability_id": "danger-confirmation", "json_path": "$.accessibility.danger", "specimen_id": "danger-confirmation", "dom_selector": "[data-variant=danger-confirmation]", "browser_assertion": "危险动作进入确认流程"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=swipe-action]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=swipe-root]", "[data-component-anatomy=track]", "[data-component-anatomy=content]", "[data-component-anatomy=left-actions]", "[data-component-anatomy=right-actions]", "[data-component-anatomy=action]"],
+    "state_selectors": ["[data-state=closed]", "[data-state=left_open]", "[data-state=right_open]", "[data-state=dragging]", "[data-state=actioned]", "[data-state=disabled]"],
+    "interaction_selectors": ["button[data-interaction=swipe-left]", "button[data-interaction=swipe-right]", "button[data-interaction=swipe-action]", "button[data-interaction=swipe-close]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.swipe-command", "button.action-button"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 1, "844x390": 2, "1440x900": 4},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=swipe-root]", "minimum": 10},
+      {"selector": "[data-component-anatomy=content]", "minimum": 10},
+      {"selector": "[data-component-anatomy=action]", "minimum": 10}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.swipe-action", "mobile.button", "mobile.dialog"],
+  "audit_components": ["swipe-action", "button", "dialog"],
+  "acceptance": [
+    "关闭、左右揭示、双侧动作、拖动、动作执行和无动作均由真实SwipeAction实物呈现。",
+    "内容点击、外部触摸、动作和显式命令均可归位。",
+    "危险动作具有确认流程，手势始终存在可见替代入口。",
+    "滑动区域保留垂直滚动且横竖屏不改变列表宽度。"
+  ]
+}

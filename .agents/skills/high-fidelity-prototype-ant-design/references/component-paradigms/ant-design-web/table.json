@@ -1,0 +1,180 @@
+{
+  "schema_version": "2.0.0",
+  "id": "ant-design-web.table",
+  "name": "Table 表格",
+  "platform": "web",
+  "family": "data-display",
+  "library": "Ant Design Web 6.6.1",
+  "preview": "./table.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "Table 的视觉、尺寸、状态和交互边界从唯一 Web D 母规范及 data-display 组件族规则派生。"
+  },
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "loading",
+    "empty",
+    "error",
+    "selected",
+    "expanded",
+    "sorted",
+    "filtered",
+    "fixed-columns",
+    "fixed-header",
+    "long-content",
+    "tree-data",
+    "editable-composition",
+    "virtual",
+    "responsive-local-scroll"
+  ],
+  "purpose": "在 Web D 中稳定展示、筛选、排序和操作结构化业务数据。",
+  "anatomy": {
+    "toolbar": "承载搜索、刷新、导出和一个主操作；批量操作在选择后显示于表格上方。",
+    "header": "字段名称与排序、筛选入口；表头 36px 且语义明确。",
+    "selection_column": "位于最左侧，固定 48px；全选控件支持 checked、unchecked 和 indeterminate。",
+    "body": "使用稳定业务编号作为 rowKey 语义；行高 40px，整行 Hover 和 selected 背景不改变尺寸。",
+    "cell": "支持编号链接、左对齐文本、状态文字与语义点、等宽数字、负责人和操作。",
+    "expand_column": "详情展开和 tree data 分开示例；按钮提供 aria-label 与 aria-expanded。",
+    "pagination": "仅展示分页组合边界，不复制 Pagination 组件合同。",
+    "virtual": "以数值型局部 scroll.x/scroll.y 的固定行高示意大数据场景。"
+  },
+  "tokens": {
+    "header_height": 36,
+    "row_height": 40,
+    "cell_padding_inline": 12,
+    "border_radius": 6,
+    "table_surface": "#FFFFFF",
+    "header_background": "#F7F9FC",
+    "divider": "#E9EDF3",
+    "text": "#2B3447",
+    "text_secondary": "#5F697C",
+    "row_hover": "#FCFDFE",
+    "row_selected": "#F3F7FF",
+    "source_rule": "组件视觉值只引用唯一 Web D 合同及 data-display 派生规则。"
+  },
+  "row_contract": {
+    "row_key": "使用业务编号或稳定 UUID，禁止数组下标。",
+    "hover": "整行浅色反馈，不改变高度和边框。",
+    "selected": "主色浅背景并保留文本对比度；选择结果同时用复选框和批量状态文字表达。",
+    "disabled": "不可选择行保留控件位置并说明原因。",
+    "click": "行内按钮不冒泡触发行跳转；按钮保持独立键盘焦点。"
+  },
+  "column_contract": {
+    "order": [
+      "选择或展开列",
+      "业务识别列",
+      "核心描述字段",
+      "状态与时间",
+      "负责人等辅助字段",
+      "操作列"
+    ],
+    "width": "业务识别列、状态、时间和操作列设置稳定宽度，描述列可使用省略。",
+    "alignment": {
+      "text": "左对齐",
+      "number": "左对齐并使用等宽数字特性",
+      "status": "左对齐",
+      "actions": "左对齐"
+    },
+    "long_text": "单行 ellipsis，并通过 title 与 tabindex 让 Hover/Focus 可触达完整内容。",
+    "fixed": "宽表在自身容器滚动；固定关键识别列和最右操作列时使用不透明背景及连续边界。"
+  },
+  "selection": {
+    "type": "checkbox",
+    "default": "多选使用 checkbox；单选场景使用 radio。",
+    "preserve_selected_row_keys": "跨页批量操作保留 preserveSelectedRowKeys 语义。",
+    "batch_bar": "选中后显示数量、批量处理和清空选择，不遮挡表头。"
+  },
+  "sort_and_filter": {
+    "sort_cycle": [
+      "ascend",
+      "descend",
+      "none"
+    ],
+    "sort_keyboard": "表头排序为原生 button，Enter/Space 可触发，并同步 aria-sort。",
+    "filter": "枚举状态使用列头筛选浮层，提供重置和确定；生效时触发器高亮。",
+    "pagination_reset": "搜索或筛选变化后回到第一页的组合边界。"
+  },
+  "expand_and_tree": {
+    "expanded_row": "详情行只展示补充说明，不重复主表字段。",
+    "tree_data": "父子层级使用固定缩进和独立展开按钮；不与详情展开混用同一行模型。",
+    "accessibility": "展开按钮提供可访问名称并同步 aria-expanded。"
+  },
+  "state_contract": {
+    "loading": "保留表头和列宽，表体使用 Skeleton 并设置 aria-busy。",
+    "empty": "在表格框架内说明暂无数据，并提供新建事项下一步。",
+    "error": "在表格框架内说明加载失败，并提供重新加载动作。",
+    "ready": "提供可比较的真实业务字段和状态文字。"
+  },
+  "composition": {
+    "editable": "编辑操作列使用原生 input，失焦或 Enter 保存，Escape 取消；不把基础表格合同扩展为完整 Form。",
+    "virtual": "虚拟示例使用固定行高与组件内部局部纵向滚动；大数据接入时对应官方 virtual 与数值 scroll。",
+    "pagination": "分页仅作为组合边界，主 Table 不实现独立分页 API。"
+  },
+  "responsive": {
+    "desktop_scope": "目标为 Web D 1280px 参考容器，不压缩为移动卡片。",
+    "narrow_boundary": "窄容器保留表格语义，使用表格自身横向滚动，body 不产生横向滚动。",
+    "priority": "保留识别列、状态和操作列，低价值辅助字段不强行压缩。"
+  },
+  "accessibility": [
+    "使用原生 table、caption、thead、tbody、th、td 语义。",
+    "排序按钮同步 aria-sort，筛选浮层支持 Escape 关闭并归还焦点。",
+    "选择控件提供对应行的 aria-label，全选支持 indeterminate。",
+    "状态同时使用文字和语义点，颜色不是唯一线索。",
+    "省略文本通过 tabindex 与 title 可触达完整内容。",
+    "动态状态通过 aria-live 宣布，状态表格加载使用 aria-busy。",
+    "尊重 prefers-reduced-motion，焦点不被表格局部滚动区域遮挡。"
+  ],
+  "official_capability_check": [
+    {
+      "capability": "受控排序与 onChange action",
+      "official_reference": "Ant Design Table 文档与 6.6.1 interface 类型中的 sorter、sortOrder、SortOrder、onChange"
+    },
+    {
+      "capability": "列筛选与清空",
+      "official_reference": "Ant Design Table 文档与 6.6.1 interface 类型中的 filters、filterDropdown、filteredValue、clearFilters"
+    },
+    {
+      "capability": "行选择与批量操作",
+      "official_reference": "6.6.1 Table row-selection 与 row-selection-and-operation Demo；类型中的 TableRowSelection"
+    },
+    {
+      "capability": "详情展开与 tree data",
+      "official_reference": "6.6.1 expand 与 tree-data Demo；ExpandIcon 的 aria-expanded 语义"
+    },
+    {
+      "capability": "固定列、固定表头和内部滚动",
+      "official_reference": "6.6.1 fixed-columns、fixed-columns-header、fixed-header Demo；scroll 的 x/y 语义"
+    },
+    {
+      "capability": "长内容省略与 Tooltip",
+      "official_reference": "6.6.1 ellipsis 与 ellipsis-custom-tooltip Demo"
+    },
+    {
+      "capability": "editable composition",
+      "official_reference": "6.6.1 edit-cell Demo 的 components.body row/cell 组合"
+    },
+    {
+      "capability": "virtual table",
+      "official_reference": "6.6.1 virtual-list Demo；virtual 与数值 scroll.x/scroll.y 语义"
+    },
+    {
+      "capability": "Semantic DOM",
+      "official_reference": "6.6.1 Table Semantic DOM Demo 的 root、header、body、row、cell、footer 结构"
+    }
+  ],
+  "known_residual_risks": [
+    "固定列通过代表性宽表和局部滚动合同表达；最终业务接入仍需按真实列宽核对固定阴影和滚动边界。",
+    "虚拟示例展示局部滚动和固定行高，真实大数据接入需由 Ant Design virtual Table 承担行回收。"
+  ],
+  "design_guidance": [
+    "长内容使用 ellipsis 并提供 Hover/Focus 可触达的完整内容。",
+    "宽表只在自身容器横向滚动，避免 body 横向溢出。",
+    "交互控件使用原生 button/input 并提供可访问名称、状态和可见焦点。",
+    "批量操作使用多选与表格上方批量状态，不要求逐行重复操作。"
+  ]
+}

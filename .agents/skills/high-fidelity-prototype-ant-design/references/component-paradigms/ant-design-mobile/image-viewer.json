@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.image-viewer",
+  "canonical_id": "image-viewer",
+  "name": "ImageViewer 图片查看器",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./image-viewer.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["closed", "visible", "single", "multi", "zoomed", "custom_render", "closing"],
+  "purpose": "在厚遮罩中查看单张或多张图片，并支持切换、缩放、拖移、底部内容和关闭生命周期。",
+  "choose_when": ["缩略图需要全屏查看细节。", "多张图片需要连续浏览。"],
+  "avoid_when": ["无需放大时直接使用Image。", "非图片内容仅在imageRender正确绑定ref后使用。", "不要把宿主补充按钮误写成ImageViewer内置API。"],
+  "ownership": {
+    "viewer": "负责visible、image、maxZoom、renderFooter、imageRender、getContainer和关闭生命周期。",
+    "multi": "负责images、defaultIndex、onIndexChange和ref.swipeTo。",
+    "mask": "使用thick遮罩，并可通过mask.onClick接收蒙层点击。",
+    "host": "负责打开入口、关闭后的回焦、图片替代文本；需要显式关闭或翻页按钮时组合Button提供。"
+  },
+  "anatomy": {
+    "mask": "厚遮罩。",
+    "content": "100vw乘100vh的手势区域。",
+    "slide": "单张图片的缩放与拖移容器。",
+    "image": "当前图片或imageRender结果。",
+    "indicator": "Multi顶部页码。",
+    "footer": "可选renderFooter内容。",
+    "safe_area": "Footer底部安全区。"
+  },
+  "props": {
+    "visible": {"type": "boolean", "default": false},
+    "image": {"type": "string", "default": null},
+    "maxZoom": {"type": "number | auto", "default": 3},
+    "onClose": {"type": "()=>void", "default": null},
+    "afterClose": {"type": "()=>void", "default": null},
+    "renderFooter": {"type": "(image:string)=>ReactNode", "default": null},
+    "imageRender": {"type": "(image,{ref,index})=>ReactNode", "default": null},
+    "getContainer": {"type": "HTMLElement | ()=>HTMLElement | null", "default": null},
+    "classNames": {"type": "{mask?:string,body?:string}", "default": null},
+    "mask": {"type": "{onClick?:(event)=>void}", "default": null}
+  },
+  "multi_props": {
+    "images": {"type": "string[]", "default": []},
+    "defaultIndex": {"type": "number", "default": 0},
+    "onIndexChange": {"type": "(index:number)=>void", "default": null},
+    "renderFooter": {"type": "(image:string,index:number)=>ReactNode", "default": null},
+    "imageRender": {"type": "(image,{ref,index})=>ReactNode", "default": null},
+    "swipeTo": {"type": "(index:number,immediate?:boolean)=>void", "default": null}
+  },
+  "imperative_api": {
+    "show": "ImageViewer.show(props)或ImageViewer.Multi.show(props)返回控制器。",
+    "close": "handler.close()关闭当前指令式实例。",
+    "clear": "ImageViewer.clear()关闭全部指令式实例。"
+  },
+  "value_model": {
+    "default_index": "defaultIndex仅在挂载时读取，后续属性变化不会切图。",
+    "swipe_to": "Multi ref.swipeTo按范围收敛索引并触发onIndexChange。",
+    "zoom": "缩放范围为1到maxZoom；auto按图片与视口尺寸计算。",
+    "gesture": "单击图片调用onClose；横向滑动切图；捏合后可拖移。",
+    "empty_images": "images为空时不生成图片slide。",
+    "lifecycle": "Mask关闭后销毁内容并触发afterClose。"
+  },
+  "host_accessibility_complement": {
+    "scope": "以下按钮由宿主使用Ant Design Mobile Button组合，不属于ImageViewer内置anatomy或props。",
+    "close": "当用户不易发现单击图片关闭时提供明确关闭按钮。",
+    "previous_next": "为横向滑动提供可发现的替代操作。",
+    "zoom": "为捏合缩放提供可发现的替代操作。",
+    "focus": "打开后聚焦宿主关闭按钮，关闭后回到触发缩略图。"
+  },
+  "states": {
+    "closed": "visible=false，遮罩内容已销毁。",
+    "visible": "厚遮罩和查看内容已显示。",
+    "single": "单图Slide。",
+    "multi": "多图Slides与页码。",
+    "zoomed": "比例大于1，可在边界内拖移。",
+    "custom_render": "imageRender结果绑定官方ref。",
+    "closing": "执行onClose并在过渡完成后触发afterClose。"
+  },
+  "interaction": {
+    "tap": "单击当前图片调用onClose。",
+    "swipe": "Multi横向滑动后更新索引并触发onIndexChange。",
+    "pinch_drag": "捏合缩放后可在图像边界内拖移。",
+    "imperative": "show返回close控制器，clear关闭全部指令式实例。",
+    "host_buttons": "范式用Button提供关闭、切换和缩放替代入口，但这些按钮不是ImageViewer内置API。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "真实查看层占满视口；图片使用max-width/max-height 100%；Footer避开底部SafeArea。"
+  },
+  "accessibility": {
+    "mask": "官方Mask提供模态遮罩语义，宿主补齐明确可访问名称。",
+    "image": "当前图片具有描述。",
+    "gesture": "原生手势不应成为唯一操作方式，宿主按钮必须明确标注为组合能力。",
+    "focus": "宿主组合负责打开聚焦、关闭回焦和背景隔离。",
+    "motion": "reduced-motion下使用稳定终态。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "mask": "rgba(16, 24, 40, 0.92)",
+    "surface": "#FFFFFF",
+    "text": "#2B3447",
+    "primary": "#376FE6",
+    "border": "#E3E8EF",
+    "z_index": 140,
+    "host_control_size_px": 44,
+    "footer_safe_area": "env(safe-area-inset-bottom)"
+  },
+  "specimen_groups": [
+    {"id": "mode", "purpose": "单图、多图和defaultIndex"},
+    {"id": "zoom", "purpose": "默认上限、auto和放大状态"},
+    {"id": "content", "purpose": "Footer、自定义渲染和局部挂载"},
+    {"id": "lifecycle", "purpose": "组件式与指令式打开、关闭、切换和回焦"}
+  ],
+  "required_variants": ["single", "multi", "default-index", "max-zoom", "max-zoom-auto", "footer", "custom-render", "local-container", "imperative"],
+  "required_states": ["single", "multi", "zoomed", "custom_render"],
+  "interaction_entry_points": [
+    {"id": "open", "selector": "button[data-interaction=viewer-open]", "result": "组件式打开并保存触发器"},
+    {"id": "imperative", "selector": "button[data-interaction=viewer-imperative]", "result": "调用show并获得close控制器"},
+    {"id": "close", "selector": "button[data-interaction=viewer-close]", "result": "宿主Button关闭并回焦"},
+    {"id": "tap-close", "selector": "[data-interaction=viewer-tap-close]", "result": "单击图片触发onClose"},
+    {"id": "next", "selector": "button[data-interaction=viewer-next]", "result": "宿主Button调用swipeTo下一张"},
+    {"id": "zoom", "selector": "button[data-interaction=viewer-zoom-in]", "result": "宿主Button模拟捏合的可发现替代"}
+  ],
+  "boundary_cases": ["defaultIndex变化不触发切图", "空images不生成slide", "maxZoom=auto", "imageRender必须绑定ref", "Footer包含SafeArea", "关闭后销毁并回焦", "宿主控制不冒充官方内置结构"],
+  "json_to_html_coverage": [
+    {"capability_id": "single", "json_path": "$.props.image", "specimen_id": "single", "dom_selector": "[data-variant=single]", "browser_assertion": "单图Slide使用厚遮罩"},
+    {"capability_id": "multi", "json_path": "$.multi_props.images", "specimen_id": "multi", "dom_selector": "[data-state=multi]", "browser_assertion": "多图含页码"},
+    {"capability_id": "default-index", "json_path": "$.multi_props.defaultIndex", "specimen_id": "default-index", "dom_selector": "[data-variant=default-index]", "browser_assertion": "初始显示第三张"},
+    {"capability_id": "max-zoom", "json_path": "$.props.maxZoom", "specimen_id": "max-zoom", "dom_selector": "[data-variant=max-zoom]", "browser_assertion": "默认最大3倍"},
+    {"capability_id": "max-zoom-auto", "json_path": "$.value_model.zoom", "specimen_id": "max-zoom-auto", "dom_selector": "[data-variant=max-zoom-auto]", "browser_assertion": "auto按尺寸计算"},
+    {"capability_id": "zoomed", "json_path": "$.states.zoomed", "specimen_id": "zoomed", "dom_selector": "[data-state=zoomed]", "browser_assertion": "放大后图像比例大于1"},
+    {"capability_id": "footer", "json_path": "$.props.renderFooter", "specimen_id": "footer", "dom_selector": "[data-component-anatomy=footer]", "browser_assertion": "Footer与SafeArea同时存在"},
+    {"capability_id": "custom-render", "json_path": "$.props.imageRender", "specimen_id": "custom-render", "dom_selector": "[data-variant=custom-render]", "browser_assertion": "自定义节点具有ref绑定标记"},
+    {"capability_id": "local-container", "json_path": "$.props.getContainer", "specimen_id": "local-container", "dom_selector": "[data-variant=local-container]", "browser_assertion": "查看器挂载在局部宿主"},
+    {"capability_id": "imperative", "json_path": "$.imperative_api.show", "specimen_id": "interactive", "dom_selector": "button[data-interaction=viewer-imperative]", "browser_assertion": "show、close和clear生命周期可执行"},
+    {"capability_id": "lifecycle", "json_path": "$.value_model.lifecycle", "specimen_id": "interactive", "dom_selector": "button[data-interaction=viewer-open]", "browser_assertion": "关闭后内容销毁、afterClose执行并回焦", "verified": true}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=image-viewer]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=mask]", "[data-component-anatomy=content]", "[data-component-anatomy=slide]", "[data-component-anatomy=image]", "[data-component-anatomy=indicator]", "[data-component-anatomy=footer]", "[data-component-anatomy=safe-area]"],
+    "state_selectors": ["[data-state=single]", "[data-state=multi]", "[data-state=zoomed]", "[data-state=custom_render]"],
+    "interaction_selectors": ["button[data-interaction=viewer-open]", "button[data-interaction=viewer-imperative]"],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": ["button.viewer-trigger", "button.viewer-host-button"],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 3,
+    "first_view_min_specimens_by_viewport": {"390x844": 3, "844x390": 2, "1440x900": 4},
+    "minimum_dom_counts": [{"selector": "[data-component-anatomy=mask]", "minimum": 10}]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.image-viewer", "mobile.mask", "mobile.safe-area", "mobile.button"],
+  "audit_components": ["image-viewer", "mask", "safe-area", "button"],
+  "acceptance": [
+    "10种能力均由真实ImageViewer实物或可验证生命周期呈现。",
+    "单图、多图、页码、缩放、Footer、自定义渲染和局部挂载符合官方源码。",
+    "组件内置手势与宿主补充Button明确分层。",
+    "打开、切换、缩放、关闭销毁、afterClose和回焦经过浏览器验证。",
+    "图片全部自包含且无外部请求。"
+  ]
+}

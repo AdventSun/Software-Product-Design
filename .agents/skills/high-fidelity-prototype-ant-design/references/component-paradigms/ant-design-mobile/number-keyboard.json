@@ -1,0 +1,376 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.number-keyboard",
+  "canonical_id": "number-keyboard",
+  "name": "NumberKeyboard 数字键盘",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "experimental",
+  "preview": "./number-keyboard.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "hidden",
+    "visible",
+    "pressed",
+    "confirming",
+    "deleting",
+    "destroyed",
+    "forced"
+  ],
+  "purpose": "在原生数字键盘不能满足特殊输入场景时，提供底部数字、自定义键、删除和确认面板。",
+  "choose_when": [
+    "业务明确需要受控数字面板、自定义小数点或特殊符号。",
+    "与VirtualInput或PasscodeInput直接组合，并由输入组件维护值和焦点。"
+  ],
+  "avoid_when": [
+    "系统原生数字键盘已满足需求时优先使用原生inputMode。",
+    "不得宣称支持短信验证码自动读取。"
+  ],
+  "ownership": {
+    "keyboard": "负责可见性、数字键、自定义键、删除、确认、关闭、乱序和安全区。",
+    "value_host": "键盘不保存输入值；宿主通过onInput/onDelete更新值。",
+    "overlay": "内部使用无Mask的底部Popup语义，保持当前输入焦点和关闭路径。",
+    "long_press": "删除键触摸700ms后每150ms连续删除，释放或触摸取消必须停止。"
+  },
+  "anatomy": {
+    "root": "键盘根与底部面板。",
+    "header": "可选标题与关闭按钮，二者都不存在时整行省略。",
+    "main": "数字和自定义键的三列网格。",
+    "key": "数字、自定义字符或空占位。",
+    "delete_key": "短按删除一次，移动端长按连续删除。",
+    "confirm_key": "可选确认列；默认确认后调用onConfirm与onClose。",
+    "safe_area": "默认开启的底部安全区。"
+  },
+  "props": {
+    "visible": {
+      "type": "boolean",
+      "default": false
+    },
+    "title": {
+      "type": "string",
+      "default": null
+    },
+    "confirmText": {
+      "type": "string | null",
+      "default": null
+    },
+    "customKey": {
+      "type": "string | {key,title} | array",
+      "default": null
+    },
+    "randomOrder": {
+      "type": "boolean",
+      "default": false
+    },
+    "showCloseButton": {
+      "type": "boolean",
+      "default": true
+    },
+    "closeOnConfirm": {
+      "type": "boolean",
+      "default": true
+    },
+    "safeArea": {
+      "type": "boolean",
+      "default": true
+    },
+    "destroyOnClose": {
+      "type": "boolean",
+      "default": false
+    },
+    "forceRender": {
+      "type": "boolean",
+      "default": false
+    },
+    "getContainer": {
+      "type": "HTMLElement | () => HTMLElement | null",
+      "default": "document.body"
+    },
+    "onInput": {
+      "type": "value => void",
+      "default": null
+    },
+    "onDelete": {
+      "type": "() => void",
+      "default": null
+    },
+    "onConfirm": {
+      "type": "() => void",
+      "default": null
+    },
+    "onClose": {
+      "type": "() => void",
+      "default": null
+    }
+  },
+  "value_model": {
+    "stateless": "组件只发出按键事件，不组合或格式化业务值。",
+    "key_order": "默认1-9后0；randomOrder只打乱1-9并在每次重新显示时刷新。",
+    "custom_keys": "无confirmText时可占第10与第12格；有confirmText时与0共同调整主区排列。",
+    "confirm": "closeOnConfirm=true时确认后调用onClose；false时保留面板。"
+  },
+  "states": {
+    "hidden": "默认不可见；destroyOnClose决定DOM保留或移除。",
+    "visible": "底部面板显示，键盘表面和安全区完整。",
+    "pressed": "当前按键使用局部选择面反馈，不改变布局尺寸。",
+    "confirming": "确认键触发onConfirm并按策略关闭。",
+    "deleting": "短按删除一次；长按进入连续删除，释放立即停止。",
+    "destroyed": "destroyOnClose=true时关闭后移除键盘DOM。",
+    "forced": "forceRender=true时不可见也保留可测量DOM，但不暴露为可操作控件。"
+  },
+  "interaction": {
+    "input": "数字或有效customKey调用onInput(key)。空占位不触发。",
+    "delete": "删除键调用onDelete；touchstart启动长按计时，touchend/touchcancel停止。",
+    "confirm": "调用onConfirm，closeOnConfirm=true时继续调用onClose。",
+    "close": "标题栏关闭按钮调用onClose。",
+    "focus_preservation": "键盘pointerdown不得使关联VirtualInput或PasscodeInput意外失焦。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "面板宽度不超过视口，数字区三列，确认列占25%；按键高度48px。",
+    "landscape": "允许紧凑键高但触控目标仍不小于44px，面板不得遮住当前输入。",
+    "safe_area": "safeArea=true时底部保留设备安全区。"
+  },
+  "accessibility": {
+    "keys": "每个有效键具有button语义和明确名称；删除与关闭不能只依赖图形。",
+    "order": "可访问顺序跟随视觉键序；randomOrder变化后名称仍正确。",
+    "focus": "生成HTML中的键支持键盘操作和可见焦点；与宿主组合时关闭后焦点返回输入。",
+    "touch": "按键高度不小于44px，长按删除同时保留短按路径。",
+    "no_sms_read": "不提供或暗示自动读取短信验证码。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {
+      "canvas": "#F6F8FB",
+      "surface": "#FFFFFF",
+      "sunken": "#F2F5F9",
+      "text": "#2B3447",
+      "secondary": "#5F697C",
+      "divider": "#E9EDF3",
+      "primary": "#376FE6",
+      "pressed_surface": "#F3F7FF"
+    },
+    "overlay_shadow": "0 12px 32px rgba(16, 24, 40, 0.14)",
+    "key_height_px": 48,
+    "touch_target_min_px": 44,
+    "overlay_radius_px": 10
+  },
+  "specimen_groups": [
+    {
+      "id": "layouts",
+      "purpose": "默认、标题、确认和自定义键"
+    },
+    {
+      "id": "options",
+      "purpose": "乱序、关闭按钮、安全区与确认策略"
+    },
+    {
+      "id": "lifecycle",
+      "purpose": "隐藏、销毁、强制渲染和Pressed"
+    },
+    {
+      "id": "interaction",
+      "purpose": "输入、删除、长按、确认和关闭"
+    }
+  ],
+  "required_variants": [
+    "default",
+    "title",
+    "confirm",
+    "custom-key",
+    "two-custom-keys",
+    "random-order"
+  ],
+  "required_states": [
+    "hidden",
+    "visible",
+    "pressed",
+    "deleting",
+    "confirming",
+    "destroyed",
+    "forced"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "open",
+      "selector": "button[data-interaction=keyboard-open]",
+      "result": "底部键盘显示"
+    },
+    {
+      "id": "input",
+      "selector": "button[data-key='1']",
+      "result": "向宿主追加1"
+    },
+    {
+      "id": "delete",
+      "selector": "button[data-key=BACKSPACE]",
+      "result": "短按删除并支持长按连续删除"
+    },
+    {
+      "id": "confirm",
+      "selector": "button[data-key=OK]",
+      "result": "确认并按策略关闭"
+    },
+    {
+      "id": "close",
+      "selector": "button[data-interaction=keyboard-close]",
+      "result": "关闭面板"
+    }
+  ],
+  "boundary_cases": [
+    "customKey一项与两项布局",
+    "confirmText改变0键跨度",
+    "randomOrder重开刷新",
+    "长按删除释放即停",
+    "安全区与横屏高度",
+    "destroyOnClose与forceRender互斥语义"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "default",
+      "json_path": "$.value_model.key_order",
+      "specimen_id": "default",
+      "dom_selector": "[data-specimen-id=default]",
+      "browser_assertion": "默认数字与删除布局"
+    },
+    {
+      "capability_id": "title",
+      "json_path": "$.props.title",
+      "specimen_id": "title",
+      "dom_selector": "[data-component-anatomy=header]",
+      "browser_assertion": "标题与关闭并列"
+    },
+    {
+      "capability_id": "confirm",
+      "json_path": "$.props.confirmText",
+      "specimen_id": "confirm",
+      "dom_selector": "[data-component-anatomy=confirm-key]",
+      "browser_assertion": "确认列可见"
+    },
+    {
+      "capability_id": "custom",
+      "json_path": "$.props.customKey",
+      "specimen_id": "custom-key",
+      "dom_selector": "[data-key='.']",
+      "browser_assertion": "自定义小数点名称正确"
+    },
+    {
+      "capability_id": "two-custom",
+      "json_path": "$.value_model.custom_keys",
+      "specimen_id": "two-custom-keys",
+      "dom_selector": "[data-specimen-id=two-custom-keys]",
+      "browser_assertion": "两个自定义键均可见"
+    },
+    {
+      "capability_id": "random",
+      "json_path": "$.props.randomOrder",
+      "specimen_id": "random-order",
+      "dom_selector": "[data-variant=random-order]",
+      "browser_assertion": "1-9顺序非默认且0位置稳定"
+    },
+    {
+      "capability_id": "safe-area",
+      "json_path": "$.props.safeArea",
+      "specimen_id": "safe-area",
+      "dom_selector": "[data-component-anatomy=safe-area]",
+      "browser_assertion": "底部安全区存在"
+    },
+    {
+      "capability_id": "destroy",
+      "json_path": "$.states.destroyed",
+      "specimen_id": "destroyed",
+      "dom_selector": "[data-state=destroyed]",
+      "browser_assertion": "关闭后DOM移除语义可见"
+    },
+    {
+      "capability_id": "force",
+      "json_path": "$.states.forced",
+      "specimen_id": "forced",
+      "dom_selector": "[data-state=forced]",
+      "browser_assertion": "隐藏保留但不可操作"
+    },
+    {
+      "capability_id": "pressed",
+      "json_path": "$.states.pressed",
+      "specimen_id": "pressed",
+      "dom_selector": "[data-state=pressed]",
+      "browser_assertion": "Pressed不改变按键尺寸"
+    },
+    {
+      "capability_id": "interaction",
+      "json_path": "$.interaction",
+      "specimen_id": "interactive",
+      "dom_selector": "button[data-interaction=keyboard-open]",
+      "browser_assertion": "输入删除确认关闭完整"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=number-keyboard]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=keyboard-root]",
+      "[data-component-anatomy=header]",
+      "[data-component-anatomy=keyboard-main]",
+      "button[data-component-anatomy=key]",
+      "[data-component-anatomy=confirm-key]",
+      "[data-component-anatomy=safe-area]"
+    ],
+    "state_selectors": [
+      "[data-state=hidden]",
+      "[data-state=visible]",
+      "[data-state=pressed]",
+      "[data-state=destroyed]",
+      "[data-state=forced]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=keyboard-open]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.keyboard-key",
+        "button.keyboard-close",
+        "button.launcher"
+      ],
+      "static_state_selectors": [
+        "[data-static-state]"
+      ]
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 12,
+    "first_view_min_specimens": 3
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.number-keyboard"
+  ],
+  "audit_components": [
+    "number-keyboard"
+  ],
+  "acceptance": [
+    "默认、标题、确认、自定义键、乱序、关闭、安全区、销毁与强制渲染均有实物。",
+    "真实面板支持输入、短按/长按删除、确认和关闭，关闭后结果明确。",
+    "按键触控不小于44px，文字不低于12px，横竖屏不遮住关联输入。",
+    "HTML自包含，无外部请求、Console错误或随机默认输出。"
+  ]
+}

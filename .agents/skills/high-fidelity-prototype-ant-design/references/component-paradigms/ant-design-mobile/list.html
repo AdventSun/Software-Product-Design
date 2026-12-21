@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>List 列表实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --disabled-text: #9AA7B8;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --primary: #376FE6;
+      --primary-soft: #F3F7FF;
+      --primary-soft-pressed: #E7EFFF;
+      --disabled-surface: #F2F4F7;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius: 6px;
+      --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    .board { width: min(100%, 900px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .adm-list { overflow: visible; background: var(--surface); border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+    .adm-list[data-mode="card"] { border: 1px solid var(--border); border-radius: var(--radius); }
+    .adm-list[data-mode="card"] .list-item:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+    .adm-list[data-mode="card"] .list-item:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+    .list-item { min-width: 0; min-height: 56px; display: flex; align-items: stretch; width: 100%; padding-left: 12px; border: 0; border-bottom: 1px solid var(--divider); background: var(--surface); color: var(--text); text-align: left; text-decoration: none; touch-action: manipulation; }
+    .list-item:last-child { border-bottom: 0; }
+    .list-item[data-state="clickable"], .list-item[data-state="pressed"], .list-item[data-state="focus-visible"] { cursor: pointer; }
+    .list-item[data-state="clickable"]:hover { background: var(--surface-subtle); }
+    .list-item:active, .list-item[data-state="pressed"] { background: var(--primary-soft-pressed); }
+    .list-item:focus { outline: none; }
+    .list-item:focus-visible, .list-item[data-state="focus-visible"] { position: relative; z-index: 1; outline: 2px solid var(--primary); outline-offset: 2px; }
+    [data-static-state] { pointer-events: none; }
+    .list-item[data-state="disabled"] { background: var(--disabled-surface); color: var(--disabled-text); cursor: not-allowed; }
+    .item-content { min-width: 0; width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 0; }
+    .prefix { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 4px; background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .main { min-width: 0; flex: 1 1 auto; }
+    .title { display: block; color: var(--text-strong); font-weight: 500; overflow-wrap: anywhere; }
+    .description { display: block; margin-top: 1px; color: var(--secondary); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+    .extra { min-width: 48px; max-width: 38%; flex: 0 1 auto; color: var(--supporting); font-size: 12px; line-height: 18px; text-align: right; overflow-wrap: anywhere; }
+    .arrow { width: 20px; height: 20px; flex: 0 0 20px; display: grid; place-items: center; color: var(--supporting); }
+    .prefix svg, .arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .list-item[data-state="disabled"] .title, .list-item[data-state="disabled"] .description, .list-item[data-state="disabled"] .extra { color: var(--disabled-text); }
+    .result { min-height: 36px; margin-top: 8px; padding: 7px 10px; border-left: 3px solid var(--primary); background: var(--primary-soft); color: var(--secondary); }
+    .boundary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 430px) { .board { padding: 12px; } .extra { max-width: 34%; } .boundary-grid { grid-template-columns: 1fr; } }
+    @media (orientation: landscape) and (max-height: 500px) { .specimen-group { padding: 4px 0; } .list-item { min-height: 44px; } .item-content { padding-top: 4px; padding-bottom: 4px; } .boundary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="list">
+    <header class="board-head"><h1>List 列表</h1><span>连续行 · 区域 · 状态 · 长内容</span></header>
+
+    <section class="specimen-group" data-specimen-group="default">
+      <h2>默认连续列表</h2>
+      <div class="adm-list" data-specimen-id="default-list" data-ant-mobile-component="list" data-component-anatomy="list-root" data-mode="default" role="list">
+        <a class="list-item" data-specimen-id="clickable" data-first-view-specimen data-component-anatomy="item-root" data-state="clickable" data-interaction="open-item" data-value="可点击行" role="button" tabindex="0" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">可点击行</span></span></span></a>
+        <div class="list-item" data-specimen-id="prefix" data-first-view-specimen data-component-anatomy="item-root" data-state="read-only" data-ant-mobile-component="list"><span class="item-content"><span class="prefix" data-component-anatomy="prefix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6M9 13h6"/></svg></span><span class="main" data-component-anatomy="main"><span class="title">带prefix</span></span></span></div>
+        <div class="list-item" data-specimen-id="description" data-first-view-specimen data-component-anatomy="item-root" data-state="read-only" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">带description</span><span class="description" data-component-anatomy="description">辅助信息位于主内容下方</span></span></span></div>
+        <div class="list-item" data-specimen-id="extra" data-first-view-specimen data-component-anatomy="item-root" data-state="read-only" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">带extra</span></span><span class="extra" data-component-anatomy="extra">已完成</span></span></div>
+        <a class="list-item" data-specimen-id="arrow" data-first-view-specimen data-component-anatomy="item-root" data-state="clickable" data-interaction="open-item" data-value="进入下一级" role="button" tabindex="0" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">进入下一级</span></span><span class="arrow" data-component-anatomy="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></span></a>
+        <div class="list-item" data-specimen-id="disabled" data-first-view-specimen data-component-anatomy="item-root" data-state="disabled" data-interaction="disabled-item" aria-disabled="true" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">禁用行</span><span class="description" data-component-anatomy="description">当前权限不可用</span></span><span class="extra" data-component-anatomy="extra">不可用</span></span></div>
+        <div class="list-item" data-specimen-id="readonly" data-component-anatomy="item-root" data-state="read-only" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">无操作只读行</span><span class="description" data-component-anatomy="description">没有箭头、tabindex或点击事件</span></span></span></div>
+        <a class="list-item" data-specimen-id="pressed" data-component-anatomy="item-root" data-state="pressed" data-interaction="open-item" data-value="Pressed行" role="button" tabindex="0" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">Pressed</span></span></span></a>
+        <a class="list-item" data-specimen-id="focus" data-component-anatomy="item-root" inert data-static-state data-state="focus-visible" aria-disabled="true" role="button" tabindex="-1" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">Focus</span></span></span></a>
+      </div>
+      <div class="result" id="list-result" role="status" aria-live="polite">尚未激活列表行</div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="boundaries">
+      <h2>长内容边界</h2>
+      <div class="boundary-grid">
+        <div class="adm-list" data-ant-mobile-component="list" data-component-anatomy="list-root" data-mode="default"><div class="list-item" data-specimen-id="long-title" data-component-anatomy="item-root" data-state="long-title" data-ant-mobile-component="list"><span class="item-content"><span class="prefix" data-component-anatomy="prefix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8M8 13h5"/></svg></span><span class="main" data-component-anatomy="main"><span class="title">这是一个需要在窄屏自然换行但不能遮挡右侧状态值的超长列表标题</span><span class="description" data-component-anatomy="description">完整标题始终可读</span></span><span class="extra" data-component-anatomy="extra">处理中</span></span></div></div>
+        <div class="adm-list" data-ant-mobile-component="list" data-component-anatomy="list-root" data-mode="default"><div class="list-item" data-specimen-id="long-extra" data-component-anatomy="item-root" data-state="long-extra" data-ant-mobile-component="list"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">长辅助值</span><span class="description" data-component-anatomy="description">主内容仍保留稳定宽度</span></span><span class="extra" data-component-anatomy="extra" title="跨区域协同处理完成，等待最终归档">跨区域协同处理完成，等待最终归档</span></span></div></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="card">
+      <h2>官方card变体</h2>
+      <div class="adm-list" data-specimen-id="card-list" data-ant-mobile-component="list" data-component-anatomy="list-root" data-mode="card">
+        <div class="list-item" data-component-anatomy="item-root" data-state="read-only"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">整组card边界</span><span class="description" data-component-anatomy="description">组内仍使用连续行</span></span></span></div>
+        <div class="list-item" data-component-anatomy="item-root" data-state="read-only"><span class="item-content"><span class="main" data-component-anatomy="main"><span class="title">第二行</span></span><span class="extra" data-component-anatomy="extra">02</span></span></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const result = document.getElementById('list-result');
+      const activate = item => { result.textContent = `已激活：${item.dataset.value}`; };
+      document.querySelectorAll('[data-interaction="open-item"]').forEach(item => {
+        item.addEventListener('click', event => { event.preventDefault(); activate(item); });
+        item.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(item); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

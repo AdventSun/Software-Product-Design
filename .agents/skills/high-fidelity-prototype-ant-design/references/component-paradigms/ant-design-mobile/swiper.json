@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.swiper",
+  "canonical_id": "swiper",
+  "name": "Swiper 走马灯",
+  "platform": "mobile",
+  "family": "gesture-motion",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./swiper.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["first", "middle", "last", "dragging", "autoplay", "paused", "vertical"],
+  "purpose": "在固定区域内滑动切换少量平级图片或卡片，并用 PageIndicator 提示当前位置。",
+  "choose_when": ["平级媒体或卡片需要逐张浏览。"],
+  "avoid_when": ["核心信息不应隐藏在后续轮播项。", "大量条目使用列表。", "自动轮播不得承载关键决策。"],
+  "ownership": {
+    "swiper": "负责索引、方向、loop、autoplay、手势、slideSize、trackOffset和指示器。",
+    "item": "负责单张内容与可选点击。",
+    "host": "负责显式前后控制、图片替代文本和暂停策略。"
+  },
+  "anatomy": {
+    "root": "裁切轮播容器。",
+    "track": "手势区域。",
+    "track_inner": "移动轨道。",
+    "slide": "单项。",
+    "indicator": "PageIndicator 或自定义指示器。",
+    "controls": "前后和暂停按钮。"
+  },
+  "props": {
+    "defaultIndex": {"type": "number", "default": 0},
+    "allowTouchMove": {"type": "boolean", "default": true},
+    "autoplay": {"type": "boolean | reverse", "default": false},
+    "autoplayInterval": {"type": "number", "default": 3000},
+    "loop": {"type": "boolean", "default": false},
+    "direction": {"type": "horizontal | vertical", "default": "horizontal"},
+    "indicator": {"type": "false | (total, current) => ReactNode", "default": "PageIndicator"},
+    "indicatorProps": {"type": "PageIndicatorProps", "default": {}},
+    "slideSize": {"type": "number", "default": 100},
+    "trackOffset": {"type": "number", "default": 0},
+    "stuckAtBoundary": {"type": "boolean", "default": true},
+    "rubberband": {"type": "boolean", "default": true},
+    "total": {"type": "number", "default": null},
+    "stopPropagation": {"type": "PropagationEvent[]", "default": []}
+  },
+  "ref": {
+    "swipeNext": {"type": "() => void"},
+    "swipePrev": {"type": "() => void"},
+    "swipeTo": {"type": "(index: number) => void"}
+  },
+  "value_model": {
+    "index": "swipeTo将索引四舍五入，并按loop取模或按边界限制。",
+    "loop": "可见内容总宽度不足一个轨道时自动关闭loop。",
+    "virtual": "total配合render function，仅渲染当前前后两项且不支持loop。",
+    "vertical": "竖向Swiper必须显式设置--height。",
+    "autoplay": "拖拽时暂停，结束后恢复；用户必须具有暂停入口。"
+  },
+  "states": {
+    "first": "非循环模式首项。",
+    "middle": "中间项。",
+    "last": "非循环模式末项。",
+    "dragging": "轨道跟随手势并阻止slide误点击。",
+    "autoplay": "按autoplayInterval自动切换。",
+    "paused": "用户操作或reduced-motion暂停。",
+    "vertical": "纵向轨道。"
+  },
+  "interaction": {
+    "swipe": "水平或纵向拖动。",
+    "controls": "前后44px按钮调用Ref。",
+    "pause": "自动播放具有显式暂停和恢复按钮。",
+    "indicator": "默认指示器只指示当前位置，自定义指示器可显示精确页码。",
+    "keyboard": "显式控制按钮支持键盘。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "宽度100%，高度或比例稳定；slideSize小于100时允许露出相邻项。"
+  },
+  "accessibility": {
+    "region": "轮播区具有名称和当前页live文本。",
+    "controls": "前后按钮具有名称和非循环边界禁用状态。",
+    "autoplay": "提供暂停入口并尊重reduced-motion。",
+    "content": "每项内容具有可读名称，核心信息不只存在后续项。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "primary": "#376FE6",
+    "border": "#E3E8EF",
+    "slide_fills": ["#D8E5FF", "#D5F4EF", "#FDE8C6", "#E8E0FF"],
+    "radius_px": 6,
+    "control_px": 44,
+    "interval_ms": 3000
+  },
+  "specimen_groups": [
+    {"id": "position", "purpose": "首项、中间项、末项和自定义指示器"},
+    {"id": "layout", "purpose": "满宽、非满宽、居中偏移和竖向"},
+    {"id": "behavior", "purpose": "loop、autoplay、暂停和拖动"},
+    {"id": "virtual", "purpose": "水平与竖向虚拟渲染及Ref控制"}
+  ],
+  "required_variants": ["full-width", "custom-indicator", "peek", "centered", "vertical", "loop", "virtual", "virtual-vertical"],
+  "required_states": ["first", "middle", "last", "dragging", "autoplay", "paused", "vertical"],
+  "interaction_entry_points": [
+    {"id": "previous", "selector": "button[data-interaction=swiper-prev]", "result": "切换上一项"},
+    {"id": "next", "selector": "button[data-interaction=swiper-next]", "result": "切换下一项"},
+    {"id": "pause", "selector": "button[data-interaction=swiper-pause]", "result": "暂停或恢复自动轮播"}
+  ],
+  "boundary_cases": ["零项不渲染", "defaultIndex越界回到边界", "竖向必须显式高度", "virtual不支持loop", "slideSize小于100时处理边界", "reduced-motion停止自动播放"],
+  "json_to_html_coverage": [
+    {"capability_id": "first", "json_path": "$.states.first", "specimen_id": "first", "dom_selector": "[data-state=first]", "browser_assertion": "首项显示且上一项禁用"},
+    {"capability_id": "middle", "json_path": "$.states.middle", "specimen_id": "middle", "dom_selector": "[data-state=middle]", "browser_assertion": "中间项可前后切换"},
+    {"capability_id": "last", "json_path": "$.states.last", "specimen_id": "last", "dom_selector": "[data-state=last]", "browser_assertion": "末项显示且下一项禁用"},
+    {"capability_id": "custom-indicator", "json_path": "$.props.indicator", "specimen_id": "custom-indicator", "dom_selector": "[data-variant=custom-indicator]", "browser_assertion": "自定义指示器显示精确页码"},
+    {"capability_id": "peek", "json_path": "$.props.slideSize", "specimen_id": "peek", "dom_selector": "[data-variant=peek]", "browser_assertion": "78%滑块露出下一项"},
+    {"capability_id": "centered", "json_path": "$.props.trackOffset", "specimen_id": "centered", "dom_selector": "[data-variant=centered]", "browser_assertion": "trackOffset使当前项居中"},
+    {"capability_id": "vertical", "json_path": "$.value_model.vertical", "specimen_id": "vertical", "dom_selector": "[data-state=vertical]", "browser_assertion": "竖向具有显式高度"},
+    {"capability_id": "loop", "json_path": "$.value_model.loop", "specimen_id": "loop", "dom_selector": "[data-variant=loop]", "browser_assertion": "末项后切换到首项"},
+    {"capability_id": "autoplay", "json_path": "$.value_model.autoplay", "specimen_id": "autoplay", "dom_selector": "button[data-interaction=swiper-pause]", "browser_assertion": "自动播放可暂停和恢复"},
+    {"capability_id": "dragging", "json_path": "$.states.dragging", "specimen_id": "dragging", "dom_selector": "[data-state=dragging]", "browser_assertion": "轨道部分位移且不触发slide"},
+    {"capability_id": "virtual", "json_path": "$.value_model.virtual", "specimen_id": "virtual-horizontal", "dom_selector": "[data-variant=virtual]", "browser_assertion": "仅呈现当前附近虚拟项"},
+    {"capability_id": "virtual-vertical", "json_path": "$.value_model.virtual", "specimen_id": "virtual-vertical", "dom_selector": "[data-variant=virtual-vertical]", "browser_assertion": "竖向虚拟项保持显式高度"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=swiper]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=swiper-root]", "[data-component-anatomy=track]", "[data-component-anatomy=track-inner]", "[data-component-anatomy=slide]", "[data-component-anatomy=indicator]", "[data-component-anatomy=controls]"],
+    "state_selectors": ["[data-state=first]", "[data-state=middle]", "[data-state=last]", "[data-state=dragging]", "[data-state=autoplay]", "[data-state=paused]", "[data-state=vertical]"],
+    "interaction_selectors": ["button[data-interaction=swiper-prev]", "button[data-interaction=swiper-next]", "button[data-interaction=swiper-pause]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.swiper-command"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 14,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 1, "844x390": 2, "1440x900": 4},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=swiper-root]", "minimum": 14},
+      {"selector": "[data-component-anatomy=slide]", "minimum": 36},
+      {"selector": "[data-component-anatomy=indicator]", "minimum": 12}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.swiper", "mobile.page-indicator"],
+  "audit_components": ["swiper", "page-indicator"],
+  "acceptance": [
+    "首中末、指示器、非满宽、居中、竖向、loop、autoplay、拖动和virtual均由真实Swiper实物呈现。",
+    "手势具有44px显式控制替代。",
+    "自动播放可暂停并尊重reduced-motion。",
+    "全部实物保持稳定尺寸且页面无横向溢出。"
+  ]
+}

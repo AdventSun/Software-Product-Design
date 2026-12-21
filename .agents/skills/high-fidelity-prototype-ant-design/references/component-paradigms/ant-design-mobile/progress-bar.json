@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.progress-bar",
+  "canonical_id": "progress-bar",
+  "name": "ProgressBar 进度条",
+  "platform": "mobile",
+  "family": "data-display",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./progress-bar.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "empty",
+    "progress",
+    "complete",
+    "paused",
+    "error"
+  ],
+  "purpose": "以水平轨道表达可量化任务的完成百分比，并可显示默认或自定义文字。",
+  "choose_when": [
+    "任务有确定的0到100进度。",
+    "横向空间适合比较多个进度。"
+  ],
+  "avoid_when": [
+    "未知时长使用Loading。",
+    "环形紧凑展示使用ProgressCircle。"
+  ],
+  "ownership": {
+    "bar": "负责percent、rounded、text和CSS变量。",
+    "host": "负责百分比校验、状态词、暂停/错误语义和更新频率。"
+  },
+  "anatomy": {
+    "root": "进度与文字布局。",
+    "trail": "背景轨道。",
+    "fill": "完成部分。",
+    "text": "百分比或自定义内容。"
+  },
+  "props": {
+    "percent": {
+      "type": "number",
+      "default": 0
+    },
+    "rounded": {
+      "type": "boolean",
+      "default": true
+    },
+    "text": {
+      "type": "boolean | ReactNode | (percent)=>ReactNode",
+      "default": false
+    }
+  },
+  "value_model": {
+    "width": "fill宽度直接使用percent%。",
+    "validation": "组件不自动clamp；宿主必须限制0到100。",
+    "text": "true显示percent%；函数可映射自定义文案。"
+  },
+  "states": {
+    "empty": "0%。",
+    "progress": "1到99%。",
+    "complete": "100%。",
+    "paused": "保留进度并显示暂停。",
+    "error": "保留最后进度并提供错误词。"
+  },
+  "interaction": {
+    "none": "进度条本身不交互。",
+    "updates": "变化通过aria-valuenow和可见文本同步。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "轨道flex填满容器，文字固定最小宽度且不覆盖。"
+  },
+  "accessibility": {
+    "progress": "role=progressbar并提供min/max/now或valuetext。",
+    "status": "暂停、错误和完成有文字。",
+    "color": "不只靠填充色。",
+    "motion": "reduced-motion取消宽度过渡。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "primary": "#376FE6",
+    "track": "#E3E8EF",
+    "success": "#087F5B",
+    "warning": "#A15C00",
+    "danger": "#B42318",
+    "track_px": 8,
+    "text_width_px": 48
+  },
+  "specimen_groups": [
+    {
+      "id": "percent",
+      "purpose": "0、25、68和100"
+    },
+    {
+      "id": "text",
+      "purpose": "无文字、默认和自定义"
+    },
+    {
+      "id": "shape",
+      "purpose": "rounded、square和粗细"
+    },
+    {
+      "id": "semantic",
+      "purpose": "暂停、错误、完成和未知"
+    }
+  ],
+  "required_variants": [
+    "rounded",
+    "square",
+    "default-text",
+    "custom-text",
+    "thick"
+  ],
+  "required_states": [
+    "empty",
+    "progress",
+    "complete",
+    "paused",
+    "error"
+  ],
+  "interaction_entry_points": [],
+  "boundary_cases": [
+    "宿主限制0到100",
+    "text为0仍显示",
+    "函数文本",
+    "未知进度使用SpinLoading，不生成伪进度条",
+    "错误保留最后值",
+    "文字不覆盖轨道"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "percent",
+      "json_path": "$.props.percent",
+      "specimen_id": "percent",
+      "dom_selector": "[data-state=progress]",
+      "browser_assertion": "四百分比"
+    },
+    {
+      "capability_id": "text",
+      "json_path": "$.props.text",
+      "specimen_id": "custom-text",
+      "dom_selector": "[data-variant=custom-text]",
+      "browser_assertion": "三文字"
+    },
+    {
+      "capability_id": "shape",
+      "json_path": "$.props.rounded",
+      "specimen_id": "square",
+      "dom_selector": "[data-variant=square]",
+      "browser_assertion": "两形状"
+    },
+    {
+      "capability_id": "semantic",
+      "json_path": "$.states.paused",
+      "specimen_id": "semantic",
+      "dom_selector": "[data-state=paused]",
+      "browser_assertion": "状态词"
+    },
+    {
+      "capability_id": "validation",
+      "json_path": "$.value_model.validation",
+      "specimen_id": "boundary",
+      "dom_selector": "[data-variant=clamped]",
+      "browser_assertion": "范围规则"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=progress-bar]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=progress-root]",
+      "[data-component-anatomy=trail]",
+      "[data-component-anatomy=fill]",
+      "[data-component-anatomy=text]"
+    ],
+    "state_selectors": [
+      "[data-state=empty]",
+      "[data-state=progress]",
+      "[data-state=complete]",
+      "[data-state=paused]",
+      "[data-state=error]"
+    ],
+    "interaction_selectors": [],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 4
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.progress-bar",
+    "mobile.spin-loading"
+  ],
+  "audit_components": [
+    "progress-bar",
+    "spin-loading"
+  ],
+  "acceptance": [
+    "百分比、文字、形状、语义状态和未知进度替代均有实物。",
+    "宿主校验0到100。",
+    "ARIA数值和状态词同步。",
+    "横竖屏文字不覆盖轨道。"
+  ]
+}

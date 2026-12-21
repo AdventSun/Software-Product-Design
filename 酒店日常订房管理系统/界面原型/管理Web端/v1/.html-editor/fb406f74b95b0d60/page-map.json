@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "ecdab709802aef922b01db8bbfcf326c0bc1a1ba15f339328766bb754fc115e2",
+  "source": "agent",
+  "createdAt": "2026-12-09T06:32:43.476Z",
+  "pages": [
+    {
+      "id": "page:booking",
+      "key": "booking",
+      "title": "新建预订",
+      "scope": "page:booking",
+      "selector": "[data-page-scope=\"page:booking\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "前台业务",
+      "rootSelector": "[data-page-scope=\"page:booking\"]",
+      "activeSelector": "body[data-page=\"booking\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:booking-account",
+      "title": "切换员工账号",
+      "kind": "modal",
+      "pageId": "page:booking",
+      "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+      "openSelector": "[data-proto-route=\"modal:account\"]"
+    },
+    {
+      "id": "surface:booking-alerts",
+      "title": "当班提醒",
+      "kind": "modal",
+      "pageId": "page:booking",
+      "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+      "openSelector": "[data-proto-route=\"modal:alerts\"]"
+    },
+    {
+      "id": "surface:booking-calendar-start",
+      "title": "入住日期选择",
+      "kind": "popover",
+      "pageId": "page:booking",
+      "rootSelector": "#calendar",
+      "openSelector": "[data-calendar=\"start\"]"
+    },
+    {
+      "id": "surface:booking-calendar-end",
+      "title": "离店日期选择",
+      "kind": "popover",
+      "pageId": "page:booking",
+      "rootSelector": "#calendar",
+      "openSelector": "[data-calendar=\"end\"]"
+    },
+    {
+      "id": "surface:booking-confirm-booking",
+      "title": "核对并确认预订",
+      "kind": "modal",
+      "pageId": "page:booking",
+      "rootSelector": "body:has([data-proto-route=\"modal:confirm-booking\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:confirm-booking\"]",
+      "openSelector": "[data-proto-route=\"modal:confirm-booking\"]"
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.error-block",
+  "canonical_id": "error-block",
+  "name": "ErrorBlock 异常状态",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./error-block.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "disconnected",
+    "empty",
+    "busy",
+    "full_page",
+    "recoverable"
+  ],
+  "purpose": "用插画、标题、描述和可选恢复内容表达默认异常、断网、空内容和繁忙状态。",
+  "choose_when": [
+    "页面或区块无法正常显示且需要解释状态。",
+    "新空状态需要标题、原因或下一步。"
+  ],
+  "avoid_when": [
+    "短时结果用Toast。",
+    "字段错误留在字段附近。"
+  ],
+  "ownership": {
+    "block": "负责status、image、title、description、fullPage和children槽。",
+    "host": "重试、新建、授权等恢复动作通过children组合。",
+    "assets": "createErrorBlock按实际状态只包含需要的插画，减少资源。"
+  },
+  "anatomy": {
+    "root": "状态根。",
+    "image": "100px局部或200px整页插画。",
+    "title": "状态标题。",
+    "description": "原因或上下文。",
+    "content": "恢复动作槽。"
+  },
+  "props": {
+    "status": {
+      "type": "default | disconnected | empty | busy",
+      "default": "default"
+    },
+    "title": {
+      "type": "ReactNode",
+      "default": "locale status title"
+    },
+    "description": {
+      "type": "ReactNode",
+      "default": "locale status description"
+    },
+    "image": {
+      "type": "string | ReactElement",
+      "default": "status image"
+    },
+    "fullPage": {
+      "type": "boolean",
+      "default": false
+    },
+    "children": {
+      "type": "ReactNode",
+      "default": null
+    }
+  },
+  "value_model": {
+    "content_override": "显式传title/description（包括0或null）覆盖默认。",
+    "image": "字符串渲染img；ReactElement直接渲染。",
+    "factory": "createErrorBlock(imageRecord)只绑定给定状态素材。"
+  },
+  "states": {
+    "default": "通用异常。",
+    "disconnected": "网络中断并提供重试。",
+    "empty": "内容为空并给出创建/调整条件。",
+    "busy": "系统繁忙并说明稍后重试。",
+    "full_page": "整页居中且插画放大。",
+    "recoverable": "children提供明确下一步。"
+  },
+  "interaction": {
+    "retry": "宿主按钮执行重试并反馈进行中/结果。",
+    "none": "无children时组件本身不交互。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "局部状态不撑满页面；fullPage占当前主内容区而非新建第二页面壳。"
+  },
+  "accessibility": {
+    "status": "状态标题和描述按阅读顺序，插画装饰时aria-hidden。",
+    "action": "恢复按钮有明确动词和44px热区。",
+    "color": "四类状态不只依赖颜色。",
+    "image": "自定义有意义图片提供alt。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "border": "#E3E8EF",
+    "primary": "#376FE6",
+    "warning": "#F2A51A",
+    "danger": "#F04455",
+    "sizes_px": {
+      "block_image": 100,
+      "full_image": 160
+    }
+  },
+  "specimen_groups": [
+    {
+      "id": "statuses",
+      "purpose": "default、disconnected、empty和busy"
+    },
+    {
+      "id": "sizes",
+      "purpose": "局部与fullPage"
+    },
+    {
+      "id": "custom",
+      "purpose": "title、description、image和createErrorBlock"
+    },
+    {
+      "id": "recovery",
+      "purpose": "重试、新建和无动作"
+    }
+  ],
+  "required_variants": [
+    "default",
+    "disconnected",
+    "empty",
+    "busy",
+    "full-page",
+    "custom-image"
+  ],
+  "required_states": [
+    "default",
+    "disconnected",
+    "empty",
+    "busy",
+    "full-page",
+    "recoverable"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "retry",
+      "selector": "button[data-interaction=error-retry]",
+      "result": "重试并反馈"
+    },
+    {
+      "id": "create",
+      "selector": "button[data-interaction=empty-create]",
+      "result": "进入创建流程"
+    }
+  ],
+  "boundary_cases": [
+    "title/description显式null隐藏",
+    "数字0仍渲染",
+    "图片内嵌",
+    "fullPage不生成新壳",
+    "恢复动作属于children",
+    "createErrorBlock按需素材"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "statuses",
+      "json_path": "$.props.status",
+      "specimen_id": "statuses",
+      "dom_selector": "[data-variant=default]",
+      "browser_assertion": "四状态"
+    },
+    {
+      "capability_id": "full",
+      "json_path": "$.props.fullPage",
+      "specimen_id": "full-page",
+      "dom_selector": "[data-variant=full-page]",
+      "browser_assertion": "整页尺寸"
+    },
+    {
+      "capability_id": "custom",
+      "json_path": "$.value_model.content_override",
+      "specimen_id": "custom",
+      "dom_selector": "[data-variant=custom-image]",
+      "browser_assertion": "自定义内容"
+    },
+    {
+      "capability_id": "factory",
+      "json_path": "$.value_model.factory",
+      "specimen_id": "factory",
+      "dom_selector": "[data-variant=factory]",
+      "browser_assertion": "按需素材"
+    },
+    {
+      "capability_id": "retry",
+      "json_path": "$.interaction.retry",
+      "specimen_id": "recovery",
+      "dom_selector": "button[data-interaction=error-retry]",
+      "browser_assertion": "重试反馈"
+    },
+    {
+      "capability_id": "create",
+      "json_path": "$.states.recoverable",
+      "specimen_id": "empty-recovery",
+      "dom_selector": "button[data-interaction=empty-create]",
+      "browser_assertion": "空状态下一步"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=error-block]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=error-root]",
+      "[data-component-anatomy=image]",
+      "[data-component-anatomy=title]",
+      "[data-component-anatomy=description]",
+      "[data-component-anatomy=content]"
+    ],
+    "state_selectors": [
+      "[data-state=default]",
+      "[data-state=disconnected]",
+      "[data-state=empty]",
+      "[data-state=busy]",
+      "[data-state=full-page]",
+      "[data-state=recoverable]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=error-retry]",
+      "button[data-interaction=empty-create]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.recovery"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 3
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.error-block"
+  ],
+  "audit_components": [
+    "error-block"
+  ],
+  "acceptance": [
+    "四状态、两尺寸、自定义和恢复动作均有实物。",
+    "空状态使用 ErrorBlock 的 empty 状态。",
+    "图片自包含且恢复路径明确。",
+    "横竖屏无溢出、外部请求或Console错误。"
+  ]
+}

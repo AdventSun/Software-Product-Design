@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Form 表单实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --disabled-text: #9AA7B8;
+      --border: #E3E8EF;
+      --control-border: #C9D2DE;
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-pressed: #2859C5;
+      --primary-soft: #F3F7FF;
+      --disabled-surface: #F2F4F7;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-surface: #FFF2F3;
+      --danger-border: #F5C2C9;
+      --success: #12A06A;
+      --success-text: #087F5B;
+      --success-surface: #F0FBF6;
+      --warning-text: #A15C00;
+      --warning-surface: #FFF8E8;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius: 4px;
+      --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button, input { font: inherit; }
+    .board { width: min(100%, 940px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 10px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .field-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+    .form-item { min-width: 0; padding: 10px 12px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+    .label-row { min-height: 22px; display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+    .field-label { color: var(--text-strong); font-size: 12px; line-height: 18px; font-weight: 600; }
+    .form-item > .field-label { min-height: 22px; display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+    .required { color: var(--danger-text); }
+    .optional { color: var(--secondary); font-weight: 400; }
+    .help-control { width: 44px; height: 44px; margin: -11px -10px -11px auto; border: 0; background: transparent; color: var(--primary); font-weight: 600; cursor: pointer; }
+    .help-control:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .help-control svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .adm-input { min-width: 0; min-height: 44px; display: flex; align-items: center; padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--surface); }
+    .adm-input:focus-within, .adm-input[data-state="focus-visible"] { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .adm-input[data-state="disabled"] { background: var(--disabled-surface); border-color: var(--border); }
+    .adm-input[data-state="read-only"] { background: var(--surface-subtle); }
+    .adm-input[data-state="error"] { border-color: var(--danger); background: var(--danger-surface); }
+    .adm-input input { min-width: 0; width: 100%; height: 44px; padding: 10px 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 16px; line-height: 24px; }
+    .adm-input input:disabled { color: var(--disabled-text); }
+    .helper { min-height: 18px; margin: 4px 0 0; color: var(--supporting); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+    .helper.error { color: var(--danger-text); }
+    .error-summary { margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--danger-border); border-radius: var(--radius); background: var(--danger-surface); color: var(--danger-text); }
+    .error-summary[hidden] { display: none; }
+    .error-summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .error-summary strong { display: block; }
+    .error-summary ul { margin: 4px 0 0; padding-left: 18px; }
+    .error-summary a { min-height: 44px; display: inline-flex; align-items: center; color: var(--danger-text); }
+    .action-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .adm-button { min-width: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--surface); color: var(--primary); font-size: 13px; line-height: 20px; font-weight: 500; cursor: pointer; }
+    .adm-button.primary { background: var(--primary); color: #FFFFFF; }
+    .adm-button:hover:not(:disabled) { border-color: var(--primary-hover); color: var(--primary-hover); }
+    .adm-button.primary:hover:not(:disabled) { background: var(--primary-hover); color: #FFFFFF; }
+    .adm-button:active:not(:disabled) { background: var(--primary-soft); color: var(--primary-pressed); }
+    .adm-button.primary:active:not(:disabled) { background: var(--primary-pressed); color: #FFFFFF; }
+    .adm-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .adm-button:disabled, .adm-button[data-state="loading"] { background: var(--disabled-surface); border-color: var(--border); color: var(--disabled-text); cursor: not-allowed; }
+    .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 800ms linear infinite; }
+    .result { min-height: 40px; margin-top: 10px; padding: 9px 12px; border-left: 3px solid var(--border); background: var(--surface-subtle); color: var(--secondary); }
+    .result[data-kind="success"] { border-left-color: var(--success); background: var(--success-surface); color: var(--success-text); }
+    .result[data-kind="error"] { border-left-color: var(--danger); background: var(--danger-surface); color: var(--danger-text); }
+    .binding-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .binding-value { min-height: 44px; flex: 1 1 180px; padding: 10px 12px; border: 1px solid var(--border); background: var(--surface); color: var(--secondary); }
+    [data-static-state] { pointer-events: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) { .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .form-item[data-specimen-id="error"] { grid-column: 1 / -1; } .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 380px) { .board { padding: 12px; } .form-item { padding-inline: 9px; } }
+    @media (orientation: landscape) and (max-height: 500px) { .specimen-group { padding: 12px 0; } .field-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .action-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="form">
+    <header class="board-head"><h1>Form 表单</h1><span>字段 · 错误摘要 · 提交 · Reset</span></header>
+    <form id="specimen-form" data-specimen-id="form-root" data-ant-mobile-component="form" data-component-anatomy="form-root" data-layout="vertical" novalidate>
+      <section class="specimen-group" data-specimen-group="fields">
+        <h2>字段实物</h2>
+        <div class="field-grid">
+          <div class="form-item" data-specimen-id="regular" data-component-anatomy="form-item" data-state="filled" data-first-view-specimen><label class="field-label" data-component-anatomy="label" for="form-regular">常规字段</label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="filled"><input id="form-regular" type="text" value="华东运营组"></div><p class="helper">默认值已注入</p></div>
+          <div class="form-item" data-specimen-id="focused" data-component-anatomy="form-item" data-state="focused" data-first-view-specimen><span class="field-label" data-component-anatomy="label">Focused</span><div class="adm-input" inert data-static-state data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="focus-visible"><input id="form-focused" inert data-static-state tabindex="-1" aria-disabled="true" readonly type="text" value="焦点实物"></div><p class="helper">固定状态不接收焦点或指针</p></div>
+          <div class="form-item" data-specimen-id="required" data-component-anatomy="form-item" data-state="required" data-first-view-specimen><label class="field-label" data-component-anatomy="label" for="form-required">必填字段 <span class="required" aria-hidden="true">*</span></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root"><input id="form-required" type="text" aria-required="true" aria-describedby="required-error"></div><p class="helper error" id="required-error" hidden></p></div>
+          <div class="form-item" data-specimen-id="help" data-component-anatomy="form-item" data-state="help" data-first-view-specimen><div class="label-row"><label class="field-label" data-component-anatomy="label" for="form-help">帮助字段</label><button class="help-control" id="help-control" type="button" aria-label="查看编号帮助" aria-controls="help-text" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.5 2.5 0 0 1 4.8 1c0 2-2.5 2.2-2.5 4"/><path d="M12 18h.01"/></svg></button></div><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root"><input id="form-help" type="text" value="A-2026" aria-describedby="help-text"></div><p class="helper" id="help-text">编号由字母和数字组成</p></div>
+          <div class="form-item" data-specimen-id="disabled" data-component-anatomy="form-item" data-first-view-specimen><label class="field-label" data-component-anatomy="label" for="form-disabled">Disabled</label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="disabled"><input id="form-disabled" data-state="disabled" type="text" value="等待授权" disabled></div><p class="helper">不可聚焦和编辑</p></div>
+          <div class="form-item" data-specimen-id="readonly" data-component-anatomy="form-item" data-first-view-specimen><label class="field-label" data-component-anatomy="label" for="form-readonly">ReadOnly</label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="read-only"><input id="form-readonly" data-state="read-only" type="text" value="REG-0901" readonly></div><p class="helper">可聚焦和复制</p></div>
+          <div class="form-item" data-specimen-id="error" data-component-anatomy="form-item" data-state="error" data-first-view-specimen><label class="field-label" data-component-anatomy="label" for="form-error">Error字段</label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="error"><input id="form-error" type="text" value="0" aria-invalid="true" aria-describedby="form-error-text"></div><p class="helper error" id="form-error-text">数值必须大于0</p></div>
+        </div>
+      </section>
+
+      <section class="specimen-group" data-specimen-group="errors">
+        <h2>错误摘要与定位</h2>
+        <div class="error-summary" id="error-summary" data-component-anatomy="error-summary" role="alert" tabindex="-1" hidden><strong>请检查以下字段</strong><ul id="error-list"></ul></div>
+        <div class="action-grid">
+          <button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-specimen-id="single-error" data-interaction="validate-single">单错误</button>
+          <button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-specimen-id="multi-error" data-interaction="validate-multiple">多错误</button>
+        </div>
+      </section>
+
+      <section class="specimen-group" data-specimen-group="submission">
+        <h2>提交与恢复</h2>
+        <div class="action-grid">
+          <button class="adm-button" type="button" disabled data-ant-mobile-component="button" data-component-anatomy="button-control" data-specimen-id="submit-loading" data-state="loading"><span class="spinner" aria-hidden="true"></span>提交中</button>
+          <button class="adm-button primary" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-specimen-id="submit-success" data-interaction="submit-success" aria-busy="false">提交成功</button>
+          <button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-specimen-id="submit-failure" data-interaction="submit-failure" aria-busy="false">提交失败</button>
+          <button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-specimen-id="reset" data-interaction="reset">Reset</button>
+        </div>
+        <div class="result" id="form-result" role="status" aria-live="polite">等待操作</div>
+      </section>
+
+      <section class="specimen-group" data-specimen-group="binding">
+        <h2>值绑定</h2>
+        <div class="binding-strip"><div class="form-item" data-specimen-id="initial-values" data-ant-mobile-component="form" data-component-anatomy="form-item"><label class="field-label" data-component-anatomy="label" for="binding-initial">initialValues</label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root"><input id="binding-initial" type="text" value="华东运营组" readonly></div></div><div class="form-item" data-specimen-id="values-change" data-ant-mobile-component="form" data-component-anatomy="form-item"><label class="field-label" data-component-anatomy="label" for="binding-editable">onValuesChange</label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root"><input id="binding-editable" type="text" value="待修改"></div><div class="helper" id="values-output">尚未变更</div></div></div>
+      </section>
+    </form>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById('specimen-form');
+      const requiredInput = document.getElementById('form-required');
+      const regularInput = document.getElementById('form-regular');
+      const errorInput = document.getElementById('form-error');
+      const requiredError = document.getElementById('required-error');
+      const summary = document.getElementById('error-summary');
+      const errorList = document.getElementById('error-list');
+      const result = document.getElementById('form-result');
+      const initialValues = { regular: '华东运营组', required: '', error: '0' };
+
+      const setRequiredError = message => {
+        requiredError.textContent = message;
+        requiredError.hidden = !message;
+        requiredInput.setAttribute('aria-invalid', String(Boolean(message)));
+        requiredInput.closest('.adm-input').dataset.state = message ? 'error' : 'default';
+      };
+      const setNumberError = active => {
+        errorInput.setAttribute('aria-invalid', String(active));
+        errorInput.closest('.adm-input').dataset.state = active ? 'error' : 'default';
+      };
+      const showSummary = entries => {
+        errorList.replaceChildren();
+        entries.forEach(({ id, label, message }) => {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = `#${id}`;
+          link.textContent = `${label}：${message}`;
+          link.addEventListener('click', event => { event.preventDefault(); document.getElementById(id).focus(); });
+          item.append(link);
+          errorList.append(item);
+        });
+        summary.hidden = entries.length === 0;
+        if (entries.length) summary.focus();
+      };
+
+      document.querySelector('[data-interaction="validate-single"]').addEventListener('click', () => {
+        requiredInput.value = '';
+        errorInput.value = '12';
+        setRequiredError('请输入必填内容');
+        setNumberError(false);
+        showSummary([{ id: 'form-required', label: '必填字段', message: '请输入必填内容' }]);
+        result.dataset.kind = 'error';
+        result.textContent = '发现1个错误';
+      });
+      document.querySelector('[data-interaction="validate-multiple"]').addEventListener('click', () => {
+        requiredInput.value = '';
+        errorInput.value = '0';
+        setRequiredError('请输入必填内容');
+        setNumberError(true);
+        showSummary([
+          { id: 'form-required', label: '必填字段', message: '请输入必填内容' },
+          { id: 'form-error', label: 'Error字段', message: '数值必须大于0' }
+        ]);
+        result.dataset.kind = 'error';
+        result.textContent = '发现2个错误';
+      });
+
+      const submit = (button, succeeds) => {
+        if (button.disabled) return;
+        requiredInput.value = '完整资料';
+        errorInput.value = '12';
+        setRequiredError('');
+        setNumberError(false);
+        showSummary([]);
+        const width = button.getBoundingClientRect().width;
+        button.style.minWidth = `${width}px`;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.innerHTML = '<span class="spinner" aria-hidden="true"></span>提交中';
+        result.dataset.kind = '';
+        result.textContent = '提交进行中';
+        window.setTimeout(() => {
+          button.disabled = false;
+          button.setAttribute('aria-busy', 'false');
+          button.textContent = succeeds ? '提交成功' : '提交失败';
+          result.dataset.kind = succeeds ? 'success' : 'error';
+          result.textContent = succeeds ? '提交成功，按钮已恢复' : '提交失败，按钮已恢复并可重试';
+        }, 520);
+      };
+      document.querySelector('[data-interaction="submit-success"]').addEventListener('click', event => submit(event.currentTarget, true));
+      document.querySelector('[data-interaction="submit-failure"]').addEventListener('click', event => submit(event.currentTarget, false));
+      document.querySelector('[data-interaction="reset"]').addEventListener('click', () => {
+        regularInput.value = initialValues.regular;
+        requiredInput.value = initialValues.required;
+        errorInput.value = initialValues.error;
+        setRequiredError('');
+        setNumberError(true);
+        showSummary([]);
+        result.dataset.kind = '';
+        result.textContent = '已恢复initialValues、错误摘要和编辑状态';
+      });
+      document.getElementById('help-control').addEventListener('click', () => {
+        const control = document.getElementById('help-control');
+        const help = document.getElementById('help-text');
+        const expanded = control.getAttribute('aria-expanded') === 'true';
+        control.setAttribute('aria-expanded', String(!expanded));
+        help.textContent = expanded ? '编号由字母和数字组成' : '示例：A-2026，最多12位';
+      });
+      form.addEventListener('input', event => {
+        document.getElementById('values-output').textContent = `onValuesChange：${event.target.id}=${event.target.value}`;
+      });
+    })();
+  </script>
+</body>
+</html>

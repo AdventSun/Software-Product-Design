@@ -1,0 +1,315 @@
+{
+  "schema_version": "12.0.0",
+  "id": "ant-design-web.transfer",
+  "name": "Transfer 穿梭框",
+  "platform": "web",
+  "family": "data-entry",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "category": "数据录入",
+  "purpose": "在两个有序集合之间受控选择并批量移动项目，同时保留搜索、禁用、分页和组合列表的可访问操作路径。",
+  "preview": "./transfer.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "two-way",
+    "one-way",
+    "search",
+    "filter-option",
+    "selected-keys",
+    "target-keys",
+    "disabled-item",
+    "disabled-component",
+    "status-warning",
+    "status-error",
+    "show-select-all",
+    "select-all-labels",
+    "pagination",
+    "footer",
+    "custom-render",
+    "table-transfer",
+    "tree-transfer",
+    "empty",
+    "loading",
+    "semantic-dom",
+    "rtl",
+    "long-content",
+    "responsive",
+    "keyboard",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Transfer 穿梭框 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。",
+    "family": "data-entry",
+    "platform": "web-d",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.spacing_px",
+      "shared.surfaces",
+      "shared.semantic_colors",
+      "shared.typography.web_d",
+      "shared.radius",
+      "shared.interaction_roles",
+      "shared.motion",
+      "platforms.web.control_height_px",
+      "platforms.web.responsive"
+    ],
+    "component_specific_tokens": {
+      "section_width_px": 260,
+      "section_min_width_px": 220,
+      "section_height_px": 272,
+      "section_radius_ref": "../../design-system-contract.json#/platforms/web/radius_px/small",
+      "action_height_px": 32,
+      "local_scroll": "only the list body scrolls; header, search, footer and pagination remain visible"
+    },
+    "application_override": {
+      "target_keys_order": "The specimen keeps the controlled targetKeys order and does not sort during rendering.",
+      "section_height": "272px is the Web D component specimen height derived from the data-entry family rule; narrow containers reflow the two sections vertically.",
+      "basis": "Web D component-reference boundary and Transfer data-entry family rules."
+    }
+  },
+  "official_contract": {
+    "props": [
+      "dataSource",
+      "targetKeys",
+      "selectedKeys",
+      "oneWay",
+      "showSearch",
+      "pagination",
+      "disabled",
+      "status",
+      "footer",
+      "render",
+      "rowKey",
+      "filterOption",
+      "showSelectAll",
+      "selectAllLabels",
+      "actions",
+      "selectionsIcon",
+      "titles",
+      "locale",
+      "onScroll",
+      "children",
+      "styles",
+      "classNames"
+    ],
+    "state_boundary": "targetKeys 由外部回写；selectedKeys 传入时受控，未传入时组件维护当前选择。",
+    "callbacks": [
+      "onChange(nextTargetKeys, direction, moveKeys)",
+      "onSelectChange(sourceSelectedKeys, targetSelectedKeys)",
+      "onSearch(direction, value)"
+    ],
+    "render_shape": "render(record) 可返回 string、ReactElement、{label,value} 或 null；对象形态中的 value 参与 title 与默认过滤语义。",
+    "search_shape": "showSearch 为 boolean 或包含 placeholder/defaultValue 的对象；内部使用 Input + allowClear。默认过滤对 render 文本执行 includes(filterValue)，不自动 trim 或转小写；自定义 filterOption(inputValue, item, direction)。",
+    "current_api_boundary": "Use actions for the operation labels; operations is deprecated. Use styles.section/actions; listStyle and operationStyle are deprecated.",
+    "ref_boundary": "TransferRef.nativeElement is the supported native element access path.",
+    "pagination_boundary": "内建 pagination 同时作用于左右两侧，默认 pageSize=10/simple=true，并与 children render-props Table/Tree 内容冲突。",
+    "api_exclusions": [
+      "无 selections prop；selections 只属于 Table rowSelection",
+      "无 virtual prop",
+      "无 loading prop",
+      "无 direction prop；RTL 来自 ConfigProvider"
+    ]
+  },
+  "usage_decision": {
+    "use_when": [
+      "从较大的候选集合中批量选择成员、权限、字段或资源",
+      "用户需要同时比较未选和已选内容，并能撤回选择",
+      "候选项需要显示比 Select 更多的信息或层级"
+    ],
+    "avoid_when": [
+      "只有少量选项或单选，改用 Select、Checkbox 或 Radio",
+      "只需在树中完成选择而无需左右比较，改用 TreeSelect",
+      "数据量大且依赖服务端实时搜索，优先使用可搜索 Select 或专用选择页",
+      "需要通过拖拽排序目标项；Transfer 不提供内建排序语义"
+    ],
+    "default_policy": "默认使用双向列表；只有业务明确禁止从目标集合批量返回时才使用 oneWay。"
+  },
+  "anatomy": {
+    "root": "源列表、动作区和目标列表的横向容器",
+    "section": "单侧列表容器",
+    "header": "全选入口、计数和列表标题",
+    "title": "说明当前集合的业务含义",
+    "body": "搜索与列表的布局容器",
+    "search": "当前侧独立过滤输入",
+    "list": "当前侧唯一纵向滚动区",
+    "item": "可选择、禁用或移除的数据项",
+    "itemIcon": "复选框或 oneWay 移除入口",
+    "itemContent": "单行主内容及可选辅助信息",
+    "footer": "可选的方向相关补充操作",
+    "pagination": "单侧内建分页",
+    "actions": "在两侧之间移动已选项目的动作区"
+  },
+  "visual_contract": {
+    "source": "../../design-system-contract.json#/platforms/web",
+    "font": {
+      "body": "14px/22px",
+      "control": "14px/22px",
+      "helper": "12px/18px",
+      "title": "14px/22px 500"
+    },
+    "section": {
+      "default_width": "260px",
+      "minimum_width": "220px",
+      "height": "272px",
+      "radius": "4px",
+      "surface": "#FFFFFF",
+      "border": "#E3E8EF"
+    },
+    "header": {
+      "height": "40px",
+      "padding_inline": "12px",
+      "divider": "#E9EDF3"
+    },
+    "search": {
+      "height": "32px",
+      "margin": "8px 12px 4px",
+      "radius": "4px"
+    },
+    "item": {
+      "minimum_height": "34px",
+      "padding": "6px 12px",
+      "selected_surface": "#F3F7FF",
+      "hover_surface": "#F9FAFC"
+    },
+    "actions": {
+      "button_height": "32px",
+      "gap": "6px",
+      "section_gap": "12px"
+    },
+    "scroll": "header、search、footer 和 pagination 固定在 section 内；只有 list 纵向滚动"
+  },
+  "data_contract": {
+    "data_source": "完整候选记录数组；每条记录必须提供稳定且唯一的 key，或显式设置 rowKey",
+    "target_keys": "目标侧 key 的受控数组；顺序决定目标侧展示顺序",
+    "selected_keys": "受控数组，同时包含源侧和目标侧当前选中项；每次选择或全选都通过 onSelectChange 回传两侧数组",
+    "move_result": "移动后由外部回写 nextTargetKeys、direction 和 moveKeys，并清除本次移动项的选择；向右时 newMoveKeys 置于现有 targetKeys 前，向左后源侧恢复 dataSource 顺序；整体 disabled 或禁用项不触发移动回调",
+    "immutability": "不得原地修改 dataSource、targetKeys 或冻结记录"
+  },
+  "selection_contract": {
+    "item": "点击复选框或整行切换选择；禁用项不可选择",
+    "range": "桌面端允许 Shift 连续选择同一侧相邻可用项",
+    "select_all": "仅作用于当前侧当前过滤结果；禁用项不计入可选集合",
+    "header_count": "展示当前过滤结果中的已选数 / 过滤后总数；分页模式使用过滤后的侧列表总数而不是仅当前页数量。禁用项不计入可选数，但仍保留在记录总数中。",
+    "move_button": "只有对应侧至少存在一个已选且可用项时启用"
+  },
+  "search_contract": {
+    "scope": "左右两侧搜索值独立，onSearch 回调必须携带 direction",
+    "filter": "默认对 render 文本执行 includes(filterValue)，不自动 trim/小写；本 HTML 明确演示自定义 filterOption 的不 trim、大小写不敏感名称/区域匹配，并保持稳定 rowKey。",
+    "clear": "输入非空时提供可读清除入口",
+    "empty": "显示‘未找到匹配项’和清除建议，不保留空白列表",
+    "selection": "过滤不会清除已选状态；过滤后全选不得选中隐藏项"
+  },
+  "direction_contract": {
+    "two_way": "默认显示向右与向左动作，分别移动源侧或目标侧已选项",
+    "one_way": "只显示向右动作；目标项提供逐项移除。showSelectAll 默认表头菜单仍提供 removeAll；启用分页时还可提供 removeCurrent。",
+    "disabled": "整体 disabled 时所有复选框、动作、搜索、分页和移除入口不可交互",
+    "item_disabled": "禁用项可展示但不能选择、移动或移除"
+  },
+  "pagination_contract": {
+    "use_when": "单侧项目超过可读列表容量，且无需自定义 render-props 列表",
+    "page_state": "左右两侧独立维护页码；搜索不会固定回到第 1 页，仅在当前页超过过滤后的最大页码时回退到最后有效页。",
+    "data_change": "数据移动或刷新后，当前页超过最大页码时回退到最后有效页",
+    "incompatibility": "内建 pagination 不与 Table/Tree 等自定义 render-props 列表同时使用；本范式的 Table/Tree 样本不启用 pagination"
+  },
+  "composition_contract": {
+    "table": {
+      "use_when": "每项需要同时比较 2-3 个短字段",
+      "selection": "Table rowSelection 必须转发到 Transfer children render-props 的 onItemSelect/onItemSelectAll，且沿用同一份 selectedKeys；本 HTML 的选择与左右移动共享同一状态。",
+      "layout": "两侧列宽可不同，但复选框、搜索和动作仍由同一 Transfer 状态管理；Web D Table 保持 40px 表头和 48px 单行数据行。"
+    },
+    "tree": {
+      "use_when": "源集合具有层级且目标集合需要平铺确认",
+      "data": "树节点扁平化提供给 Transfer，目标节点在源树中禁用",
+      "selection": "是否父子联动由 Tree 业务规则决定；默认示例使用 checkStrictly 与 oneWay，不擅自级联；已加入节点在源树禁用，目标侧平铺并共享 targetKeys。"
+    },
+    "custom_item": "需要主副信息时返回 label/value；label 负责展示，value 负责 title 与默认检索语义",
+    "footer": "只放与当前侧直接相关的轻量操作，不重复页面级提交按钮"
+  },
+  "states": {
+    "default": "双栏可用，未选择时动作按钮禁用",
+    "selected": "当前行使用浅主色背景，表头显示部分选择或全选状态",
+    "disabled": "整体降低强调并停止所有交互",
+    "item_disabled": "单项保留位置但不可勾选或移动",
+    "empty": "当前侧显示明确无数据状态",
+    "search_empty": "显示未找到与清除建议",
+    "error": "两侧使用错误边框，并在组件下方给出具体纠正信息",
+    "warning": "两侧使用警告边框，并说明风险或限制",
+    "loading": "Transfer 无 loading API；远程数据加载由外层 Spin/业务容器管理，显示明确加载状态并保留当前搜索与选择，不用空列表伪装完成",
+    "rtl": "Transfer 无 direction API；RTL 由 ConfigProvider direction=rtl 提供，DOM 数据顺序和 targetKeys 语义不变。"
+  },
+  "semantic_dom": {
+    "root": "Transfer 根容器，声明 data-ant-component=Transfer",
+    "section": "源侧与目标侧可命名 region",
+    "header": "全选、标题和计数",
+    "title": "侧列表标题",
+    "body": "搜索、列表和局部滚动承载区",
+    "list": "官方普通列表使用 ul；Table/Tree 组合使用各自列表承载，不强加 listbox role",
+    "item": "官方普通列表使用 li；组合项使用 Table row 或 Tree item，不强加 option/aria-selected",
+    "itemIcon": "普通项由 Ant Checkbox 承担；oneWay remove 是 item 内独立 Button，不冒充 Checkbox/itemIcon",
+    "itemContent": "label/value 与辅助描述",
+    "footer": "当前侧轻量补充操作或说明",
+    "actions": "源侧与目标侧移动动作区",
+    "source_target": "DOM 顺序固定为 source → actions → target，并在窄容器改为纵向"
+  },
+  "accessibility": [
+    "两侧 section 使用可命名 region，标题分别建立可读名称",
+    "普通列表保持官方 ul/li + Ant Checkbox 结构；不虚构 listbox/option 键盘模型",
+    "Checkbox、Input、Button、Dropdown、Pagination、Table、Tree 和移除入口均使用真实 Ant 语义并提供可读名称",
+    "Tab 顺序遵循源列表、动作区、目标列表的视觉顺序，不创建键盘陷阱",
+    "Focus（焦点）环清晰可见；禁用态使用原生 disabled 或 aria-disabled",
+    "错误和警告同时提供 aria-describedby 关联的恢复文本，不只依赖边框颜色；整体 disabled 使用真实 disabled 控件",
+    "prefers-reduced-motion 时移除非必要过渡"
+  ],
+  "generation_rules": [
+    "先为两侧写清业务标题，再决定是否需要搜索、分页或组合列表",
+    "dataSource、targetKeys 和 selectedKeys 必须共享稳定 key，不通过数组下标维持身份",
+    "默认生成双向模式；oneWay 必须有明确业务理由和目标侧移除路径",
+    "动作按钮始终位于两栏之间并垂直居中，不放到页面工具栏",
+    "搜索后的全选只选择当前过滤结果，移动后保留未移动项的选择",
+    "禁用项不参与全选、移动和删除，但仍计入当前侧总记录",
+    "目标侧顺序跟随 targetKeys，不在渲染阶段擅自排序",
+    "文本过长时单行省略并保留可访问完整值，不能撑宽 section",
+    "Table/Tree 组合复用 Transfer 选择状态，不建立第二套选中数据",
+    "分页与自定义 render-props 列表不同时生成",
+    "列表正文承担局部纵向滚动，页面不得因单个 Transfer 产生横向滚动",
+    "所有视觉值从 Web D 与本组件合同派生，不创建第二套默认 Token"
+  ],
+  "forbidden": [
+    "把 Transfer 当作双栏信息展示而没有真实选择与移动",
+    "用拖拽作为唯一移动方式或宣称官方内建拖拽排序",
+    "过滤后全选整个 dataSource",
+    "移动禁用项或整体禁用后仍触发回调",
+    "oneWay 隐藏返回动作后不提供目标项移除路径",
+    "同时启用内建 pagination 和 Table/Tree 自定义列表",
+    "通过复制数据制造左右两套不一致状态",
+    "把 API、源码、测试计数、源码版本标识或研发日志作为 HTML 主体",
+    "引入外部 CDN、网络字体、绝对路径或其他 UI 组件库"
+  ],
+  "html_modules": [
+    {
+      "id": "basic",
+      "purpose": "基础双向受控移动与禁用项"
+    },
+    {
+      "id": "search-oneway",
+      "purpose": "双侧搜索、过滤空态与单向移除"
+    },
+    {
+      "id": "pagination-status",
+      "purpose": "分页、错误、警告和整体禁用"
+    },
+    {
+      "id": "compositions",
+      "purpose": "Table Transfer 与 Tree Transfer"
+    },
+    {
+      "id": "boundaries",
+      "purpose": "空集合、自定义内容和长文本边界"
+    }
+  ]
+}

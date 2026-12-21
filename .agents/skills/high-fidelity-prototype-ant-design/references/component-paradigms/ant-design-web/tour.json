@@ -1,0 +1,376 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.tour",
+  "name": "Tour 漫游式引导",
+  "version": "6.6.1",
+  "platform": "web",
+  "presentation_archetype": "overlay-specimen-runtime",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "open",
+    "closed",
+    "controlled-current",
+    "default",
+    "primary",
+    "mask",
+    "no-mask",
+    "custom-mask",
+    "disabled-interaction",
+    "target",
+    "center-without-target",
+    "13-placements",
+    "arrow",
+    "point-at-center",
+    "gap-offset",
+    "gap-offset-pair",
+    "gap-radius",
+    "keyboard",
+    "scroll-into-view",
+    "close",
+    "finish",
+    "change",
+    "custom-indicator",
+    "custom-actions",
+    "step-button-props",
+    "cover",
+    "step-overrides",
+    "semantic-dom",
+    "rtl",
+    "reduced-motion"
+  ],
+  "category": "反馈",
+  "preview": "./tour.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "component_override": "../../design-system-component-derivation.json#/family_archetype_map/component_overrides/web.tour",
+    "profile": "web-d",
+    "rule": "Tour 的组件归类遵循 data-display；由于其运行职责是遮罩、目标高亮、浮层、关闭和焦点闭环，呈现骨架使用 web.tour 的 overlay-specimen-runtime 覆盖。",
+    "family": "data-display"
+  },
+  "usage_decision": {
+    "use_when": [
+      "首次进入复杂功能，需要按顺序介绍多个相关入口",
+      "版本更新后，需要把用户带到具体目标并说明下一步",
+      "流程开始或结束需要一段无稳定目标的居中说明"
+    ],
+    "avoid_when": [
+      "只需解释一个图标或字段，改用 Tooltip",
+      "内容包含结构化信息或轻量操作但无需分步，改用 Popover",
+      "用户必须确认危险操作，改用 Popconfirm 或 Modal",
+      "用引导弥补混乱的信息架构或隐藏关键功能"
+    ],
+    "default_policy": "优先使用 3-5 步带遮罩引导，每步聚焦一个目标；只有背景操作不会破坏步骤状态时才使用 mask=false。"
+  },
+  "official_contract": {
+    "source": "Ant Design 6.6.1 / @rc-component/tour 2.4.x",
+    "tour_level": [
+      "steps",
+      "open",
+      "defaultOpen",
+      "current",
+      "defaultCurrent",
+      "onChange(current)",
+      "onClose(current)",
+      "onFinish()",
+      "keyboard",
+      "disabledInteraction",
+      "gap",
+      "zIndex",
+      "getPopupContainer",
+      "indicatorsRender",
+      "actionsRender",
+      "arrow",
+      "mask",
+      "placement",
+      "scrollIntoViewOptions",
+      "type"
+    ],
+    "step_level": [
+      "target",
+      "title",
+      "description",
+      "cover",
+      "arrow",
+      "mask",
+      "placement",
+      "scrollIntoViewOptions",
+      "type",
+      "closable",
+      "closeIcon",
+      "nextButtonProps",
+      "prevButtonProps",
+      "onClose"
+    ],
+    "defaults": {
+      "placement": "bottom",
+      "mask": true,
+      "keyboard": true,
+      "disabledInteraction": false,
+      "gap": {
+        "offset": 6,
+        "radius": 2
+      },
+      "zIndex": 1001
+    },
+    "keyboard": "仅 Escape、ArrowLeft、ArrowRight；可编辑控件与 Slider 等方向键控件内不切换步骤。Escape 仅在当前步骤允许关闭时生效。",
+    "semantic_dom": [
+      "root",
+      "mask",
+      "section",
+      "cover",
+      "close",
+      "header",
+      "title",
+      "description",
+      "footer",
+      "actions",
+      "indicators",
+      "indicator"
+    ],
+    "target": "只接受 HTMLElement、返回 HTMLElement 的函数或 null；CSS selector string 只是旧 Preview 私有写法，禁止生成。"
+  },
+  "application_override": {
+    "visual": "V3 将面板映射为 520px、10px、floating shadow、z130，并把 gap.radius 默认派生为 4px；这些不是 Ant 官方默认值。",
+    "accessibility": "官方 6.6.1 popup 使用 role=tooltip 且不提供焦点闭环。Web D 对含交互动作的 Tour 使用 role=dialog；mask=true 且 disabledInteraction=true 时追加 aria-modal、背景 inert、焦点进入主操作、Tab 环和关闭/完成回焦。该增强不改变 Ant API。",
+    "single_active": "同一页面同时只打开一个 Tour，避免多个遮罩和键盘监听冲突；这是生成约束，不是 Ant API。"
+  },
+  "anatomy": {
+    "root": "真实 Tour 根；承载组件身份、定位、层级、当前步骤与 Web D 交互式 dialog 语义",
+    "mask": "遮罩及目标高亮孔；非模态时不显示",
+    "section": "当前步骤的内容卡片",
+    "cover": "与当前步骤直接相关的可选视觉内容",
+    "close": "提前退出引导的按钮",
+    "header": "标题容器",
+    "title": "当前步骤的简短名称",
+    "description": "只说明当前目标和下一步动作",
+    "footer": "指示器与操作区",
+    "actions": "跳过、上一步、下一步或完成",
+    "indicators": "整组步骤进度",
+    "indicator": "单个进度点或当前/总数"
+  },
+  "visual_contract": {
+    "font": {
+      "body": "14px/22px",
+      "panel_body": "14px/22px",
+      "title": "14px/22px 600",
+      "control": "14px"
+    },
+    "panel": {
+      "width": "520px",
+      "padding": "16px",
+      "radius": "10px",
+      "surface": "#FFFFFF",
+      "border": "#E3E8EF",
+      "shadow": "0 6px 20px rgba(16, 24, 40, 0.10)"
+    },
+    "control": {
+      "height": "32px inside panel",
+      "radius": "4px",
+      "primary": "#376FE6",
+      "primary_hover": "#2F64D8"
+    },
+    "close": {
+      "size": "24px",
+      "position": "top 8px right 8px"
+    },
+    "indicator": {
+      "dot": "6px",
+      "gap": "6px",
+      "active": "#376FE6"
+    },
+    "mask": {
+      "color": "rgba(16, 24, 40, 0.42)",
+      "highlight_border": "2px #FFFFFF"
+    },
+    "layer": {
+      "root": 130,
+      "official_default": 1001,
+      "rule": "V3 显式映射为 130，必须高于页面内容并低于系统级紧急反馈；不得误写成 Ant 官方默认。"
+    }
+  },
+  "step_contract": {
+    "target": "元素、返回元素的函数或 null；null 时卡片居中且没有目标孔",
+    "content_order": [
+      "close",
+      "cover",
+      "header/title",
+      "description",
+      "footer",
+      "indicators",
+      "actions"
+    ],
+    "tour_level_only": [
+      "gap",
+      "disabledInteraction",
+      "keyboard",
+      "zIndex",
+      "getPopupContainer",
+      "indicatorsRender",
+      "actionsRender",
+      "open/current callbacks"
+    ],
+    "step_level_only": [
+      "target",
+      "title",
+      "description",
+      "cover",
+      "closable/closeIcon",
+      "nextButtonProps/prevButtonProps"
+    ],
+    "global_then_step_override": [
+      "arrow",
+      "mask",
+      "type",
+      "placement",
+      "scrollIntoViewOptions"
+    ],
+    "recommended_length": "3-5 步；超过 5 步应拆分或只保留关键路径",
+    "copy_rule": "标题说明目标；描述说明价值或下一步，不重复按钮名称。"
+  },
+  "mask_contract": {
+    "masked_default": true,
+    "non_modal": "mask=false；推荐使用 primary 卡片增强识别，且背景操作不得使当前目标失效",
+    "target_interaction_default": "允许点击高亮目标",
+    "disabled_interaction": "Tour 级 API；写操作、会改变页面结构或会使后续目标失效时设为 true，Step 不能覆盖。",
+    "gap": {
+      "offset": "数字或 [x,y]，直接扩大高亮孔",
+      "radius": "Tour 级 API；官方默认 2，V3 显式映射为 4；包括 0 在内的非负值直接改变孔洞圆角"
+    }
+  },
+  "placement_contract": {
+    "default": "bottom",
+    "target_null": "center",
+    "values": [
+      "center",
+      "topLeft",
+      "top",
+      "topRight",
+      "leftTop",
+      "left",
+      "leftBottom",
+      "rightTop",
+      "right",
+      "rightBottom",
+      "bottomLeft",
+      "bottom",
+      "bottomRight"
+    ],
+    "overflow": "主方向空间不足时 flip 到相反方向，再把卡片限制在当前容器边界内",
+    "arrow": "默认显示并指向目标；无目标居中或显式 arrow=false 时隐藏"
+  },
+  "action_contract": {
+    "first": [
+      "可选跳过",
+      "下一步"
+    ],
+    "middle": [
+      "可选跳过",
+      "上一步",
+      "下一步"
+    ],
+    "last": [
+      "上一步",
+      "完成"
+    ],
+    "close": "提前退出；触发 onClose(current)。",
+    "finish": "完成最后一步；触发无参数 onFinish()，不与关闭混用。",
+    "change": "步骤变化后触发 onChange(current)，参数是新的 current，不传 previous 或 reason。",
+    "button_props": "Step 使用 nextButtonProps/prevButtonProps 的 children、onClick、className 与 style；先执行默认前进/后退/完成，再执行其 onClick。",
+    "extension": "Ant actionsRender 可以替换默认动作；本 Skill 为避免破坏基本流程，要求保留默认前进和完成能力，只附加跳过、了解更多等次要动作。"
+  },
+  "indicator_contract": {
+    "dots": "默认方式；total > 1 时显示，适合 2-5 步",
+    "count": "通过 Tour 级 indicatorsRender 返回当前 / 总数；适合空间有限或需要明确数量",
+    "empty_steps": "不创建面板、遮罩或空操作区"
+  },
+  "states": {
+    "closed": "遮罩、目标孔和卡片均卸载",
+    "open": "目标、卡片、指示器和 current 同步",
+    "masked_blocking": "显示遮罩；Web D 在 disabledInteraction=true 时启用 dialog/aria-modal、背景 inert、焦点约束和回焦，这是 accessibility override。",
+    "non_modal": "无背景遮罩，页面保持可操作",
+    "primary": "主色卡片，推荐与非模态更新引导组合",
+    "finished": "末步完成并进入后续产品状态"
+  },
+  "accessibility": [
+    "Ant 官方 6.6.1 使用 role=tooltip，但 Tooltip 角色不能包含交互控件；Web D 因此把交互式 Tour 增强为 dialog。",
+    "只有 mask=true 与 disabledInteraction=true 同时成立时设置 aria-modal=true、背景 inert 和 Tab 焦点环。",
+    "标题和描述存在时分别建立 aria-labelledby 与 aria-describedby",
+    "关闭、上一步、下一步和完成使用原生 button",
+    "关闭图标必须有可读 aria-label",
+    "阻断式引导打开后背景使用 inert，Tab/Shift+Tab 在引导卡片内循环，关闭后焦点返回触发入口",
+    "打开后把焦点移到当前步骤主操作；关闭或完成后返回启动元素",
+    "键盘只保留 Ant 6.6.1 已核验的 Escape、ArrowLeft 与 ArrowRight；可编辑控件、Slider、Combobox、Spinbutton 和 Textbox 内不拦截方向键。",
+    "不得依赖遮罩颜色单独表达目标是否可交互",
+    "prefers-reduced-motion 时移除卡片和高亮孔的位移动画"
+  ],
+  "generation_rules": [
+    "默认生成 3-5 步，每步只绑定一个稳定目标",
+    "目标尚未挂载时不要传入失效引用；开始或结束说明可显式使用 target=null",
+    "默认使用 mask=true；只有明确允许背景操作时才用非模态",
+    "会改变状态或破坏后续目标的高亮控件必须 disabledInteraction=true",
+    "第一步不显示上一步，最后一步把下一步替换为完成",
+    "关闭、跳过和完成分别记录结果，不共用一个回调",
+    "actionsRender 必须保留默认动作节点，只附加次要操作",
+    "目标可能在视区外时使用 scrollIntoViewOptions，并保持页面唯一主滚动区",
+    "placement 由目标附近可用空间决定，不用固定坐标伪装定位",
+    "gap 作用于高亮孔，而不是卡片 margin",
+    "cover 只有能明显帮助理解当前步骤时才出现，并提供文本替代",
+    "所有视觉值从 Web D 与本组件合同读取，不在页面里创建第二套默认样式"
+  ],
+  "supporting_components": {
+    "preview_controls": [
+      "Button",
+      "Slider",
+      "Switch"
+    ],
+    "rule": "Preview 设置区必须使用真实 Ant 语义；禁止原生 range 或无身份自绘控件冒充 Slider/Switch。"
+  },
+  "preview_private_helpers": {
+    "names": [
+      "createTour",
+      "open(source,current)",
+      "go",
+      "render",
+      "update",
+      "activeTour"
+    ],
+    "rule": "仅用于自包含 HTML 行为模拟，不是 Ant Design Tour API；生成 React 或产品接口时不得照搬。"
+  },
+  "forbidden": [
+    "把 Tour 当作长期公告或帮助文档",
+    "一次引导超过 5 步仍不拆分",
+    "每一步同时高亮多个无关目标",
+    "非模态引导允许背景操作后使当前步骤失效",
+    "用透明全屏层伪装 mask=false",
+    "隐藏关闭路径或强迫用户完成引导",
+    "扩展动作后删除上一步、下一步或完成",
+    "只画目标边框而没有真实遮罩孔和定位",
+    "把 API、源码、测试计数或研发日志作为范式页面主体",
+    "引入外部 CDN、网络图片、绝对路径或其他 UI 组件库"
+  ],
+  "html_modules": [
+    {
+      "id": "flow",
+      "purpose": "三步完整流程与关闭/完成分流"
+    },
+    {
+      "id": "policy",
+      "purpose": "模态、非模态与目标交互策略"
+    },
+    {
+      "id": "placement",
+      "purpose": "center 与 12 个目标相对方位"
+    },
+    {
+      "id": "highlight",
+      "purpose": "gap、圆角和 disabledInteraction"
+    },
+    {
+      "id": "content",
+      "purpose": "cover、指示器、primary 与扩展动作"
+    }
+  ]
+}

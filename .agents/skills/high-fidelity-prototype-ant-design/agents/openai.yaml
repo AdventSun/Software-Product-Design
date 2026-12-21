@@ -1,0 +1,4 @@
+interface:
+  display_name: "高保真原型设计（Ant Design）"
+  short_description: "根据需求和项目现状，创建或局部更新 Web D 或 Mobile C 高保真原型"
+  default_prompt: "使用 $high-fidelity-prototype-ant-design 确认本次范围和目标端，结合 PRD、代码和已有原型制作或更新可交互页面，并验证受影响的流程。"

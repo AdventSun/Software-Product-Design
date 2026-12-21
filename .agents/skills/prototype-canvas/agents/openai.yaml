@@ -1,0 +1,4 @@
+interface:
+  display_name: "原型画布"
+  short_description: "按系统、模块或局部流程生成和更新单 HTML 原型画布，保留已有人工调整"
+  default_prompt: "使用 $prototype-canvas 确认本轮范围，结合指定的自包含 HTML 原型和已有资料生成或更新画布，保留无关内容并验证跳转。"

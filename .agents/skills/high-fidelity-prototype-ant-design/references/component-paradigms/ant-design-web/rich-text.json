@@ -1,0 +1,428 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.rich-text",
+  "name": "Rich Text 富文本组合",
+  "platform": "web",
+  "version": "6.6.1",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "edit",
+    "preview",
+    "saved",
+    "dirty",
+    "selection",
+    "undo-available",
+    "redo-available",
+    "inline-format",
+    "block-format",
+    "alignment",
+    "list",
+    "text-color",
+    "fill-color",
+    "single-color",
+    "gradient",
+    "border",
+    "image-valid",
+    "image-invalid",
+    "invalid-color",
+    "table",
+    "popup-open",
+    "popup-closed",
+    "focus-return",
+    "empty-selection",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "category": "数据录入 / 业务组合",
+  "component_scope": "business-composite-extension",
+  "preview": "./rich-text.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "family": "data-entry",
+    "rule": "Rich Text 富文本组合 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。"
+  },
+  "purpose": "为公告、内容运营和图文说明组织稳定的富文本编辑器外壳，同时明确 Ant Design 原语与编辑器引擎的职责边界。",
+  "selection_boundary": {
+    "use_rich_text_when": [
+      "需要标题、列表、行内格式、颜色、图片或表格中的两项及以上",
+      "内容需要独立预览、净化、版本或发布流程"
+    ],
+    "use_textarea_when": [
+      "纯文本备注、原因或短说明",
+      "不需要结构化文档模型和媒体内容"
+    ],
+    "official_fact": "Ant Design 不提供官方 RichTextEditor；工具栏和浮层使用官方组件组合，文档模型由成熟编辑器引擎承担。"
+  },
+  "official_composition": {
+    "Button_Tooltip": "撤销、重做、清除、行内格式、对齐、列表、图片、表格和边框入口；图标按钮具有可访问名称，提示同时响应 hover 与 focus。",
+    "Select": "字体、字号、大小写、段落格式和边框线型；使用 combobox trigger、listbox popup、option、键盘导航和 Escape 回焦。",
+    "Tabs": "ColorPicker 内切换单色与渐变；使用 tablist、tab、tabpanel、唯一选中态和方向键切换。",
+    "Slider": "色相及饱和度/亮度取值；使用 slider role、数值文本、方向键、Home 和 End。",
+    "Input": "Hex、渐变端点和边框颜色输入；非法值显示文字错误和恢复示例。",
+    "ColorPicker": "文字色、填充色和边框色；支持单色、渐变、预设、Hex 与完成事件。",
+    "Popover": "承载颜色与边框设置，不创建页面级 Modal；点击外部或 Escape 可关闭。",
+    "InputNumber": "边框宽度，范围 1–20px，支持键盘与上下步进按钮。",
+    "Upload": "图片类型、5MB 上限、读取状态、失败反馈和离线预览。",
+    "Segmented": "编辑与预览模式切换，使用互斥值和即时内容联动。"
+  },
+  "engine_boundary": {
+    "prototype": "自包含 HTML 可模拟选区、格式、撤销、插图和预览，以验证需求与交互。",
+    "production_candidates": [
+      "Tiptap / ProseMirror",
+      "Slate",
+      "Lexical",
+      "Quill"
+    ],
+    "production_responsibilities": [
+      "文档 Schema 与选区映射",
+      "IME、粘贴净化和撤销历史",
+      "HTML/Markdown 序列化",
+      "协同、评论、版本和权限冲突"
+    ],
+    "forbidden_fictitious_official_api": [
+      "RichTextEditor",
+      "toolbarItems",
+      "emojiMode",
+      "borderPanel"
+    ]
+  },
+  "anatomy": {
+    "modebar": [
+      "编辑/预览 Segmented",
+      "保存状态",
+      "字数"
+    ],
+    "toolbar": [
+      "8 个任务组",
+      "组间分隔",
+      "32px 控件",
+      "Tooltip"
+    ],
+    "surface": [
+      "contenteditable 原型面",
+      "只读预览面",
+      "唯一正文滚动归属"
+    ],
+    "statusbar": [
+      "操作反馈",
+      "当前块",
+      "生产引擎边界"
+    ],
+    "floating": [
+      "Select Popup（trigger + listbox + option）",
+      "ColorPicker Popover（Tabs + Slider + Input）",
+      "Border Popover（Select + InputNumber + ColorPicker）"
+    ]
+  },
+  "toolbar_groups": [
+    {
+      "id": "history",
+      "label": "历史与清除",
+      "items": [
+        "undo",
+        "redo",
+        "clearFormat"
+      ]
+    },
+    {
+      "id": "font",
+      "label": "字体",
+      "items": [
+        "fontFamily"
+      ]
+    },
+    {
+      "id": "size",
+      "label": "字号",
+      "items": [
+        "fontSize",
+        "decreaseFontSize",
+        "increaseFontSize"
+      ]
+    },
+    {
+      "id": "inline",
+      "label": "文字样式",
+      "items": [
+        "bold",
+        "italic",
+        "underline",
+        "strike",
+        "textTransform"
+      ]
+    },
+    {
+      "id": "color",
+      "label": "颜色",
+      "items": [
+        "textColor",
+        "fillColor"
+      ]
+    },
+    {
+      "id": "block",
+      "label": "段落",
+      "items": [
+        "paragraph",
+        "heading1",
+        "heading2",
+        "heading3"
+      ]
+    },
+    {
+      "id": "align",
+      "label": "对齐",
+      "items": [
+        "left",
+        "center",
+        "right",
+        "justify"
+      ]
+    },
+    {
+      "id": "insert-border",
+      "label": "插入与边框",
+      "items": [
+        "bulletList",
+        "orderedList",
+        "image",
+        "table",
+        "border"
+      ]
+    }
+  ],
+  "document_state": {
+    "mode": [
+      "edit",
+      "preview"
+    ],
+    "save": [
+      "saved",
+      "dirty"
+    ],
+    "selection": "触发工具前保存编辑区选区；应用后恢复选区或把焦点交给当前浮层。",
+    "history": "每次真实变更前写入 undo 栈；新变更清空 redo 栈；撤销与重做保留正文结构。",
+    "preview": "切换前同步当前正文，返回编辑不丢内容或历史。"
+  },
+  "format_contract": {
+    "font_families": [
+      "默认字体",
+      "苹方",
+      "微软雅黑",
+      "宋体"
+    ],
+    "font_sizes_px": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      24,
+      28,
+      32
+    ],
+    "inline": [
+      "strong",
+      "em",
+      "u",
+      "s",
+      "text-transform"
+    ],
+    "blocks": [
+      "p",
+      "h1",
+      "h2",
+      "h3"
+    ],
+    "alignment": [
+      "left",
+      "center",
+      "right",
+      "justify"
+    ],
+    "insertions": [
+      "ul",
+      "ol",
+      "2x2 table",
+      "image figure"
+    ]
+  },
+  "color_contract": {
+    "targets": [
+      "text",
+      "fill"
+    ],
+    "modes": [
+      "single",
+      "gradient"
+    ],
+    "preset_colors": 16,
+    "gradient_presets": 8,
+    "single_controls": [
+      "HSV palette",
+      "Hue slider",
+      "Hex input",
+      "preview",
+      "apply"
+    ],
+    "gradient_controls": [
+      "from",
+      "to",
+      "preview",
+      "apply"
+    ],
+    "component_mapping": {
+      "container": "ColorPicker + Popover",
+      "mode": "Tabs",
+      "hue_and_palette": "Slider semantics",
+      "hex_and_gradient_endpoints": "Input",
+      "apply_action": "Button"
+    },
+    "interaction": "面板内持续更新草稿；无效 Hex 显示文字错误并保留焦点；点击应用后写入选区，关闭浮层并保留明确反馈。"
+  },
+  "border_contract": {
+    "styles": [
+      "solid",
+      "dashed",
+      "dotted",
+      "double"
+    ],
+    "width": {
+      "min": 1,
+      "max": 20,
+      "unit": "px"
+    },
+    "edges": [
+      "top",
+      "right",
+      "bottom",
+      "left"
+    ],
+    "shortcuts": [
+      "all",
+      "none"
+    ],
+    "component_mapping": {
+      "container": "Popover",
+      "style": "Select",
+      "width": "InputNumber",
+      "color": "ColorPicker",
+      "edges_and_actions": "Button"
+    },
+    "target": "当前块级节点",
+    "apply": "只修改启用边；禁用边计算样式为 none。"
+  },
+  "upload_contract": {
+    "accept": "image/*",
+    "max_size_mb": 5,
+    "valid_path": [
+      "validate",
+      "read",
+      "insert figure",
+      "caption",
+      "dirty feedback"
+    ],
+    "invalid_path": "不插入节点，正文保持原状，状态栏和 aria-live 说明原因。",
+    "prototype_source": "Data URL，仅用于离线原型。",
+    "production_source": "Upload 服务端流程和持久化 URL。"
+  },
+  "floating_contract": {
+    "single_open": true,
+    "placement": "优先位于触发器下方 6px，并限制在视口左右 12px 内。",
+    "maximum": "min(320px, viewport - 24px)",
+    "close": [
+      "再次点击触发器",
+      "点击外部",
+      "Escape",
+      "关闭按钮",
+      "提交或取消"
+    ],
+    "focus": "打开后进入当前已选项或首个可操作控件；Select 支持方向键、Home、End、Enter 与 Space；Escape 或取消后返回触发器。",
+    "nested": "边框 Popover 内的 Select 与 ColorPicker 先关闭自身，再由第二次 Escape 关闭父级 Popover。"
+  },
+  "visual_contract": {
+    "design_profile": "Web D",
+    "body_font_px": 14,
+    "page_title_px": 18,
+    "section_title_px": 16,
+    "helper_px": 12,
+    "control_height_px": 32,
+    "radius_px": 4,
+    "canvas": "#F6F8FB",
+    "surface": "#ffffff",
+    "primary": "#376FE6",
+    "gradient_boundary": "仅 ColorPicker 色谱、用户内容渐变和预览条允许功能性渐变；页面、模块和普通控件表面禁止渐变",
+    "editor_min_height_px": 360
+  },
+  "responsive_contract": {
+    "formal_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "desktop": "8 个任务组优先保持一行；空间不足时按完整组换行，不压缩 32px 控件。",
+    "narrow_container": "浮层限制在视口内，表格只在编辑区内部横向滚动，页面不得出现横向滚动。"
+  },
+  "accessibility": [
+    "图标按钮使用 aria-label，Tooltip 同时响应 hover 与 focus。",
+    "格式按钮使用 aria-pressed，选择触发器同步 aria-expanded。",
+    "编辑区使用 role=textbox、aria-multiline 和明确标签。",
+    "浮层关闭后恢复触发器焦点，状态变化通过 aria-live 宣告。",
+    "颜色、图标和形状之外始终保留可见文字反馈。",
+    "ColorPicker 的 Tabs、Slider、Input 和错误文本分别暴露角色、当前值与恢复路径。",
+    "Upload 失败不插入破损节点，状态栏与唯一 aria-live 同步说明原因。"
+  ],
+  "security_contract": [
+    "粘贴与导入 HTML 必须使用标签、属性和 URL 协议白名单净化。",
+    "链接只允许 http、https、mailto 等业务许可协议。",
+    "图片同时校验 MIME、大小、尺寸和服务端扫描结果。",
+    "保存文档模型或已净化 HTML，并携带版本号处理并发覆盖。"
+  ],
+  "generation_rules": [
+    "先判断 TextArea 是否足够，不能为短说明默认生成富文本。",
+    "Rich Text 是组合范式，不得称为 Ant Design 官方组件。",
+    "第一屏必须显示真实编辑器和工具栏，不生成 API 表或说明墙。",
+    "需求没有颜色、表格或边框时删减对应工具，不展示无效入口。",
+    "每个可见按钮必须真实改变选区、内容、模式或浮层状态。",
+    "图片失败不得插入破损占位，预览必须与编辑正文同步。"
+  ],
+  "anti_patterns": [
+    "使用 document.execCommand 作为生产方案。",
+    "只改变按钮选中态，正文选区没有变化。",
+    "同时打开多个 Select、ColorPicker 或 Popover。",
+    "直接保存未经净化的 innerHTML。"
+  ],
+  "preview_contract": {
+    "file": "./rich-text.html",
+    "self_contained": true,
+    "external_dependencies": false,
+    "root": "[data-rich-text-paradigm]",
+    "editor": "[data-editor]",
+    "toolbar": "[data-toolbar]",
+    "color_panel": "[data-color-panel]",
+    "border_panel": "[data-border-panel]",
+    "required_component_roots": [
+      "Button",
+      "Select",
+      "Tabs",
+      "Slider",
+      "Input",
+      "ColorPicker",
+      "Popover",
+      "InputNumber",
+      "Upload",
+      "Segmented"
+    ],
+    "forbidden_native_substitutes": [
+      "visible select",
+      "input[type=range]",
+      "input[type=color]",
+      "input[type=number]"
+    ]
+  }
+}

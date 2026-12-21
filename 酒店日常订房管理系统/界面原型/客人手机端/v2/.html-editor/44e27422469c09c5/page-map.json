@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "8386cbe20cce0ca1cc36c9d43a1dd59b35c350b8f45ad0e48f18df0c3d286ce8",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T12:26:17.823Z",
+  "pages": [
+    {
+      "id": "page:booking-result",
+      "title": "预订结果",
+      "scope": "page:booking-result",
+      "selector": "[data-proto-scope^=\"page:booking-result\"]",
+      "key": "booking-result",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": []
+}

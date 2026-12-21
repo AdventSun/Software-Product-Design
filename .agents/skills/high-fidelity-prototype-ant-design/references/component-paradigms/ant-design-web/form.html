@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form 表单</title>
+<style>
+:root{
+  --canvas:#F6F8FB;--surface:#FFFFFF;--surface-soft:#FCFDFE;--sunken:#F2F5F9;--border:#E3E8EF;--divider:#E9EDF3;
+  --control-border:#C9D2DE;--control-border-hover:#AAB5C4;--text:#2B3447;--text-strong:#172033;--secondary:#5F697C;--weak:#667085;
+  --disabled-surface:#F2F4F7;--disabled-text:#9AA7B8;--primary-default:#376FE6;--primary-text:#2F64D8;--primary-hover:#2F64D8;--primary-active:#2859C5;--primary-soft:#F3F7FF;
+  --success:#12A06A;--success-text:#087F5B;--warning:#F2A51A;--warning-text:#A15C00;--danger:#F04455;--danger-text:#B42318;
+  --danger-soft:#FFF2F3;--danger-border:#F5C2C9;--focus-ring:rgba(55, 111, 230, 0.14);--error-ring:rgba(240, 68, 85, 0.12);
+  --shadow:0 12px 32px rgba(16, 24, 40, 0.14);--shadow-floating:0 6px 20px rgba(16, 24, 40, 0.10);--control-radius:4px;--module-radius:6px;--overlay-radius:10px;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--canvas)}
+body{margin:0;color:var(--text);background:var(--canvas);font:14px/22px var(--font);letter-spacing:0}
+button,input,select,textarea{font:inherit;letter-spacing:0}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+button:focus-visible,[role="tab"]:focus-visible,[role="switch"]:focus-visible{outline:2px solid var(--primary-default);outline-offset:2px}
+.page{width:min(1180px,calc(100% - 32px));margin:24px auto 48px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}
+.page-head h1{margin:0;color:var(--text-strong);font-size:18px;line-height:26px;font-weight:600}
+.page-head p{margin:2px 0 0;color:var(--secondary)}
+.page-meta{color:var(--weak);font-size:12px;line-height:18px;text-align:right;white-space:nowrap}
+.spec-section{margin-bottom:16px;border:1px solid var(--border);border-radius:var(--module-radius);background:var(--surface);overflow:hidden}
+.section-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 16px;border-bottom:1px solid var(--divider)}
+.section-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
+.section-head p{margin:0;color:var(--secondary);font-size:12px;line-height:18px;text-align:right}
+.section-body{padding:16px}
+.two-col{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:16px}
+.demo-card{min-width:0;border:1px solid var(--border);border-radius:var(--module-radius);background:var(--surface);overflow:hidden}
+.demo-title{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--divider);font-weight:600}
+.demo-title span{color:var(--secondary);font-size:12px;line-height:18px;font-weight:400;text-align:right}
+.demo-body{padding:16px}
+.form{width:100%}
+.form-item{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;margin-bottom:16px}
+.form-item:last-child{margin-bottom:0}
+.form-label{padding-top:5px;text-align:right;color:var(--text);font-weight:500}
+.form-item.required>.form-label:before{content:"*";margin-right:4px;color:var(--danger)}
+.form-control{min-width:0}
+.control,.select,.textarea{display:block;width:100%;height:32px;padding:4px 11px;border:1px solid var(--control-border);border-radius:var(--control-radius);background:var(--surface);color:var(--text);transition:border-color .12s,box-shadow .12s,background .12s}
+.control:hover,.select:hover,.textarea:hover{border-color:var(--control-border-hover)}
+.control:focus,.select:focus,.textarea:focus{border-color:var(--primary-default);box-shadow:0 0 0 2px var(--focus-ring);outline:0}
+.textarea{height:72px;resize:vertical}
+.control::placeholder,.textarea::placeholder{color:var(--weak)}
+.control[readonly],.textarea[readonly]{border-color:var(--control-border);background:var(--surface-soft);color:var(--text);cursor:text}
+.control:disabled,.select:disabled,.textarea:disabled{border-color:var(--border);background:var(--disabled-surface);color:var(--disabled-text);cursor:not-allowed}
+.field-help{min-height:18px;margin-top:2px;color:var(--weak);font-size:12px;line-height:18px}
+.field-extra{margin-top:2px;color:var(--secondary);font-size:12px;line-height:18px}
+.form-item.error .control,.form-item.error .select,.form-item.error .textarea{border-color:var(--danger)}
+.form-item.error .control:focus,.form-item.error .select:focus,.form-item.error .textarea:focus{box-shadow:0 0 0 2px var(--error-ring)}
+.form-item.warning .control{border-color:var(--warning)}
+.form-item.success .control{border-color:var(--success)}
+.form-item.error .field-help{color:var(--danger-text)}
+.form-item.warning .field-help{color:var(--warning-text)}
+.form-item.success .field-help{color:var(--success-text)}
+.form-item.validating .field-help{color:var(--secondary)}
+.field-shell{position:relative}
+.field-shell .control{padding-right:34px}
+.field-status{position:absolute;right:9px;top:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;transform:translateY(-50%)}
+.field-status svg{width:16px;height:16px;display:block}
+.error .field-status{color:var(--danger)}.warning .field-status{color:var(--warning)}.success .field-status{color:var(--success)}.validating .field-status{color:var(--primary-text)}
+.static-state{pointer-events:none}
+.static-state.demo-hover{border-color:var(--control-border-hover)}
+.static-state.demo-focus{border-color:var(--primary-default);box-shadow:0 0 0 2px var(--focus-ring)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.select-enhanced{position:relative;width:100%;min-width:0}
+.select-enhanced .select-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;height:32px;padding:0 10px 0 11px;border:1px solid var(--control-border);border-radius:var(--control-radius);background:var(--surface);color:var(--text);cursor:pointer;text-align:left;transition:border-color .12s,box-shadow .12s}
+.select-enhanced .select-trigger:hover{border-color:var(--control-border-hover)}
+.select-enhanced.is-open .select-trigger{border-color:var(--primary-default);box-shadow:0 0 0 2px var(--focus-ring)}
+.select-enhanced.is-error .select-trigger,.date-picker.is-error .date-trigger{border-color:var(--danger)}
+.select-enhanced.is-error.is-open .select-trigger,.date-picker.is-error.is-open .date-trigger{box-shadow:0 0 0 2px var(--error-ring)}
+.select-enhanced .select-trigger:disabled{border-color:var(--border);background:var(--disabled-surface);color:var(--disabled-text);cursor:not-allowed}
+.select-chevron{width:16px;height:16px;flex:0 0 16px;color:var(--weak);transition:transform .15s,color .15s}
+.select-enhanced.is-open .select-chevron{transform:rotate(180deg);color:var(--primary-default)}
+.select-popup{position:absolute;z-index:60;top:calc(100% + 4px);left:0;right:0;display:grid;gap:2px;padding:6px;border:1px solid var(--border);border-radius:var(--overlay-radius);background:var(--surface);box-shadow:var(--shadow-floating)}
+.select-popup[hidden]{display:none}
+.select-option{display:flex;align-items:center;min-height:32px;padding:0 8px;border:0;border-radius:var(--control-radius);background:transparent;color:var(--text);cursor:pointer;text-align:left}
+.select-option:hover,.select-option[aria-selected="true"]{background:var(--primary-soft);color:var(--primary-text)}
+.select-option:focus-visible{outline:2px solid var(--primary-default);outline-offset:-2px}
+.date-picker{width:100%;min-width:0;position:relative}
+.date-picker .date-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;height:32px;padding:0 10px 0 11px;border:1px solid var(--control-border);border-radius:var(--control-radius);background:var(--surface);color:var(--weak);cursor:pointer;text-align:left;transition:border-color .12s,box-shadow .12s}
+.date-picker .date-trigger:hover{border-color:var(--control-border-hover)}
+.date-picker.is-open .date-trigger{border-color:var(--primary-default);box-shadow:0 0 0 2px var(--focus-ring)}
+.date-picker.has-value .date-trigger{color:var(--text)}
+.date-picker .date-trigger svg{width:16px;height:16px;flex:0 0 16px;color:var(--weak)}
+.date-popup{position:absolute;z-index:60;top:calc(100% + 4px);left:0;width:270px;padding:12px;border:1px solid var(--border);border-radius:var(--overlay-radius);background:var(--surface);box-shadow:var(--shadow-floating)}
+.date-popup[hidden]{display:none}
+.date-popup-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:600;color:var(--text-strong)}
+.date-quick{display:flex;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--divider)}
+.date-quick button{height:28px;padding:0 10px;border:1px solid var(--border);border-radius:var(--control-radius);background:var(--surface);color:var(--secondary);cursor:pointer}
+.date-quick button:hover,.date-quick button:focus-visible{outline:0;border-color:var(--primary-default);background:var(--primary-soft);color:var(--primary-text)}
+.date-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px}
+.date-calendar button{height:28px;border:0;border-radius:var(--control-radius);background:transparent;color:var(--text);cursor:pointer}
+.date-calendar button:hover,.date-calendar button:focus-visible,.date-calendar button[aria-selected="true"]{outline:0;background:var(--primary-default);color:#fff}
+.radio,.checkbox{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--text);cursor:pointer}
+.radio input,.checkbox input{position:absolute;width:16px;height:16px;margin:0;opacity:0;cursor:pointer}
+.radio-icon,.checkbox-icon{position:relative;width:16px;height:16px;flex:0 0 16px;border:1px solid var(--control-border);background:var(--surface);pointer-events:none;transition:border-color .12s,background .12s,box-shadow .12s}
+.radio-icon{border-radius:50%}.checkbox-icon{border-radius:var(--control-radius)}
+.radio input:checked+.radio-icon{border:5px solid var(--primary-default)}
+.checkbox input:checked+.checkbox-icon{border-color:var(--primary-default);background:var(--primary-default)}
+.checkbox input:checked+.checkbox-icon:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg)}
+.radio input:focus-visible+.radio-icon,.checkbox input:focus-visible+.checkbox-icon{border-color:var(--primary-default);box-shadow:0 0 0 2px var(--focus-ring)}
+.checkbox input:disabled+.checkbox-icon,.radio input:disabled+.radio-icon{border-color:var(--border);background:var(--disabled-surface)}
+.checkbox input:disabled:checked+.checkbox-icon,.radio input:disabled:checked+.radio-icon{border-color:var(--control-border);background:var(--control-border)}
+.checkbox:has(input:disabled),.radio:has(input:disabled){color:var(--disabled-text);cursor:not-allowed}
+.radio,.checkbox{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--text)}
+.switch{position:relative;width:40px;height:24px;padding:0;border:0;border-radius:999px;background:var(--weak);cursor:pointer;transition:background .12s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(16, 24, 40, 0.10);transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--primary-default)}
+.switch[aria-checked="true"]:after{transform:translateX(16px)}
+.switch:disabled{background:var(--disabled-text);cursor:not-allowed}
+.btn{height:32px;padding:0 13px;border:1px solid var(--control-border);border-radius:var(--control-radius);background:var(--surface);color:var(--text);font-weight:500;cursor:pointer;transition:border-color .12s,color .12s,background .12s}
+.btn:hover{border-color:var(--control-border-hover);color:var(--text-strong)}
+.btn:active{border-color:var(--primary-active);color:var(--primary-active)}
+.btn.primary{border-color:var(--primary-default);background:var(--primary-default);color:#fff}
+.btn.primary:hover{border-color:var(--primary-hover);background:var(--primary-hover);color:#fff}
+.btn.primary:active{border-color:var(--primary-active);background:var(--primary-active);color:#fff}
+.btn.text{padding-inline:6px;border-color:transparent;background:transparent;color:var(--primary-hover)}
+.btn.text:hover{background:var(--primary-soft);color:var(--primary-active)}
+.btn.danger{border-color:transparent;background:transparent;color:var(--danger-text)}
+.btn.danger:hover{background:var(--danger-soft);color:var(--danger-text)}
+.btn:disabled{border-color:var(--border);background:var(--disabled-surface);color:var(--disabled-text);cursor:not-allowed}
+.btn.icon{width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.btn.icon svg{width:16px;height:16px;display:block}
+.btn:not(.icon) .button-icon{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.button-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.form-actions{display:flex;align-items:center;gap:8px;padding-left:124px}
+.compound{display:grid;grid-template-columns:minmax(0,1fr) 112px}
+.compound>*:first-child{border-radius:var(--control-radius) 0 0 var(--control-radius)}
+.compound>*:last-child{margin-left:-1px;border-radius:0 var(--control-radius) var(--control-radius) 0}
+.date-range{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center}
+.date-range span{text-align:center;color:var(--weak)}
+.layout-picker{display:inline-flex;padding:2px;border:1px solid var(--border);border-radius:var(--control-radius);background:var(--sunken)}
+.layout-picker button{height:28px;padding:0 12px;border:0;border-radius:3px;background:transparent;color:var(--secondary);cursor:pointer}
+.layout-picker button.active{background:#fff;color:var(--primary-hover);box-shadow:0 1px 3px rgba(16, 24, 40, 0.10)}
+.layout-stage{min-height:204px;padding:16px;border:1px solid var(--border);border-radius:var(--module-radius);background:var(--surface-soft)}
+.layout-stage .form{max-width:680px}
+.form.vertical .form-item{display:block}
+.form.vertical .form-label{display:block;padding:0 0 6px;text-align:left}
+.form.vertical .form-actions{padding-left:0}
+.form.inline{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;max-width:none}
+.form.inline .form-item{display:block;flex:1 1 190px;margin:0}
+.form.inline .form-label{display:none}
+.form.inline .form-actions{padding:0}
+.upload-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.upload-name{max-width:260px;overflow:hidden;color:var(--secondary);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.rate{display:inline-flex;align-items:center;gap:2px;min-height:32px}
+.rate-star{width:28px;height:32px;padding:0;border:0;background:transparent;color:var(--weak);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.rate-star svg{width:18px;height:18px;display:block}
+.rate-star.active{color:var(--warning)}
+.state-list{display:grid;gap:10px}
+.state-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:start;gap:10px}
+.state-name{padding-top:5px;color:var(--secondary);font-size:12px}
+.state-row .form-item{display:block;margin:0}
+.state-row .field-help{min-height:18px}
+.dynamic-head,.dynamic-row{display:grid;grid-template-columns:38px minmax(140px,.8fr) minmax(180px,1.2fr) 104px;align-items:start;gap:8px}
+.dynamic-head{padding:0 0 8px;color:var(--secondary);font-size:12px}
+.dynamic-row{padding:10px 0;border-top:1px solid var(--divider)}
+.dynamic-index{padding-top:5px;text-align:center;color:var(--secondary)}
+.dynamic-actions{display:flex;justify-content:flex-end;gap:4px}
+.dynamic-actions .btn[disabled]{opacity:.62}
+.empty-note{padding:20px;border-top:1px solid var(--divider);color:var(--secondary);text-align:center}
+.condition-box{padding:12px;border:1px solid var(--border);border-radius:var(--module-radius);background:var(--surface-soft)}
+.condition-fields{margin-top:12px;padding-top:12px;border-top:1px solid var(--divider)}
+.condition-fields[hidden]{display:none}
+.summary{display:none;margin-bottom:12px;padding:10px 12px;border:1px solid var(--danger-border);border-radius:var(--module-radius);background:var(--danger-soft);color:var(--danger-text);scroll-margin-top:16px}
+.summary.visible{display:block}
+.summary strong{display:block;margin-bottom:4px}
+.summary ul{margin:0;padding-left:18px}
+.summary button{min-height:28px;padding:0;border:0;background:transparent;color:var(--danger-text);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.summary:focus-visible{outline:2px solid var(--primary-default);outline-offset:2px}
+.filter-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:10px}
+.filter-field label{display:block;margin-bottom:4px;color:var(--secondary);font-size:12px}
+.filter-field.optional{display:none}
+.filter-form.expanded .filter-field.optional{display:block}
+.filter-actions{display:flex;gap:8px;padding-bottom:0}
+.disabled-stage{padding:12px;border:1px solid var(--border);border-radius:var(--module-radius);background:var(--surface-soft)}
+.disabled-stage .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.disabled-stage .form{padding:12px;border:1px solid var(--border);border-radius:var(--module-radius);background:#fff}
+.modal-backdrop{position:fixed;z-index:120;inset:0;display:grid;place-items:center;padding:24px;background:rgba(16, 24, 40, 0.42)}
+.modal-backdrop[hidden]{display:none}
+.modal{width:min(520px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;border-radius:var(--overlay-radius);background:#fff;box-shadow:var(--shadow)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-bottom:1px solid var(--divider)}
+.modal-head h3{margin:0;font-size:16px;line-height:24px}
+.modal-close{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--control-radius);background:transparent;color:var(--secondary);cursor:pointer}
+.modal-close:hover{background:var(--sunken);color:var(--text-strong)}
+.modal-close svg{width:16px;height:16px;display:block}
+.modal-body{padding:20px;overflow:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--divider)}
+.toast{position:fixed;z-index:160;top:20px;left:50%;min-width:220px;padding:9px 14px;border:1px solid var(--border);border-radius:var(--control-radius);background:#fff;box-shadow:var(--shadow-floating);opacity:0;transform:translate(-50%,-10px);pointer-events:none;transition:opacity .16s,transform .16s;text-align:center}
+.toast.visible{opacity:1;transform:translate(-50%,0)}
+.toast.error{border-color:var(--danger-border);background:var(--danger-soft);color:var(--danger-text)}
+.semantics-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.semantic-item{min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:var(--module-radius);background:var(--surface-soft)}
+.semantic-item strong{display:block;color:var(--text-strong);font-size:14px;line-height:22px}
+.semantic-item span{display:block;margin-top:2px;color:var(--secondary);font-size:12px;line-height:18px;overflow-wrap:anywhere}
+.validation-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--divider)}
+.validation-tools .validation-note{flex:1 1 260px;min-width:0;color:var(--secondary);font-size:12px;line-height:18px}
+.lifecycle-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--divider)}
+.lifecycle-strip strong{font-size:12px;line-height:18px;color:var(--secondary)}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}.filter-form{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-actions{grid-column:1/-1}.page-meta{display:none}.semantics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.page{width:calc(100% - 20px);margin-top:14px}.page-head{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}.section-head p{text-align:left}.section-body{padding:12px}.form-item{display:block}.form-label{display:block;padding:0 0 5px;text-align:left}.form-actions{padding-left:0}.dynamic-head{display:none}.dynamic-row{grid-template-columns:30px minmax(0,1fr) auto}.dynamic-row .select{grid-column:2}.dynamic-row .control{grid-column:2}.dynamic-actions{grid-column:3;grid-row:1/3;flex-direction:column}.filter-form{grid-template-columns:1fr}.filter-actions{grid-column:auto}.date-range{grid-template-columns:1fr}.date-range span{height:22px}.compound{grid-template-columns:minmax(0,1fr) 96px}}
+@media(max-width:700px){.semantics-grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<main class="page" data-component="form" data-ant-component="Form" data-platform="web" data-style="web-d" data-family="data-entry" data-design-system="web-d-v3" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+  <header class="page-head">
+    <div><h1>Form 表单</h1><p>组织字段、校验、动态明细和提交反馈，适用于编辑页、筛选栏与弹窗任务。</p></div>
+    <div class="page-meta">正文 14px · 控件高 32px · 控件圆角 4px · 模块圆角 6px · outlined</div>
+  </header>
+
+  <section class="spec-section" data-section="basic">
+    <div class="section-head"><h2>编辑与提交</h2><p>标签、控件、帮助信息和操作区保持稳定对齐</p></div>
+    <div class="section-body two-col">
+      <div class="demo-card">
+        <div class="demo-title">项目基本信息 <span>horizontal · 常规编辑页</span></div>
+        <div class="demo-body">
+          <form class="form" data-basic-form novalidate>
+            <div class="summary" data-basic-summary role="alert" tabindex="-1"></div>
+            <div class="form-item required"><label class="form-label" for="basic-name">项目名称</label><div class="form-control"><input class="control" id="basic-name" name="name" placeholder="请输入项目名称" aria-required="true" data-required data-ant-component="Input"><div class="field-help" id="basic-name-help"></div></div></div>
+            <div class="form-item required"><label class="form-label" for="basic-owner">负责人</label><div class="form-control"><div class="select-enhanced" data-ant-component="Select"><select class="select" id="basic-owner" name="owner" aria-required="true" data-required hidden data-enhanced="true"><option value="">请选择负责人</option><option>林然</option><option>周言</option><option>陈卓</option></select><button class="select-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="basic-owner-options"><span data-select-label>请选择负责人</span><svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="select-popup" id="basic-owner-options" role="listbox" hidden><button class="select-option" type="button" role="option" data-value="">请选择负责人</button><button class="select-option" type="button" role="option" data-value="林然">林然</button><button class="select-option" type="button" role="option" data-value="周言">周言</button><button class="select-option" type="button" role="option" data-value="陈卓">陈卓</button></div></div></div></div>
+            <div class="form-item"><span class="form-label">可见范围</span><div class="form-control row"><label class="radio"><input data-ant-component="Radio" type="radio" name="scope" value="team" checked><span class="radio-icon" aria-hidden="true"></span>团队内</label><label class="radio"><input data-ant-component="Radio" type="radio" name="scope" value="all"><span class="radio-icon" aria-hidden="true"></span>全部成员</label></div></div>
+            <div class="form-item"><label class="form-label" for="basic-note">说明</label><div class="form-control"><textarea class="textarea" id="basic-note" name="note" placeholder="补充目标或交付要求" data-ant-component="Input.TextArea"></textarea><div class="field-extra">最多 200 个字符。</div></div></div>
+            <div class="form-actions" data-ant-component="Button"><button class="btn primary" type="submit">保存</button><button class="btn" type="reset">重置</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="demo-card">
+        <div class="demo-title">字段反馈 <span>状态与原因同时可见</span></div>
+        <div class="demo-body state-list">
+          <div class="state-row"><div class="state-name">Default</div><div class="form-item"><div class="form-control"><input data-ant-component="Input" class="control static-state" value="待校验内容" tabindex="-1" readonly aria-label="默认字段状态"><div class="field-help">补充说明保持长期可见</div></div></div></div>
+          <div class="state-row"><div class="state-name">Hover</div><div class="form-item"><div class="form-control"><input data-ant-component="Input" class="control static-state demo-hover" value="中性边界增强" tabindex="-1" readonly aria-label="悬停字段状态"><div class="field-help">悬停不使用主色焦点边界</div></div></div></div>
+          <div class="state-row"><div class="state-name">Focus</div><div class="form-item"><div class="form-control"><input data-ant-component="Input" class="control static-state demo-focus" value="唯一 2px 柔和焦点环" tabindex="-1" readonly aria-label="聚焦字段状态"><div class="field-help">主色边界与单层焦点环</div></div></div></div>
+          <div class="state-row"><div class="state-name">ReadOnly</div><div class="form-item"><div class="form-control"><input data-ant-component="Input" class="control" value="可选择复制的只读内容" readonly aria-label="只读字段状态"><div class="field-help">保留可读性，不等同于禁用</div></div></div></div>
+          <div class="state-row"><div class="state-name">Disabled</div><div class="form-item"><div class="form-control"><input data-ant-component="Input" class="control" value="不可编辑" disabled aria-label="禁用字段状态"><div class="field-help">禁用字段不参与操作</div></div></div></div>
+          <div class="state-row"><div class="state-name">Validating</div><div class="form-item validating"><div class="form-control"><div class="field-shell"><input data-ant-component="Input" class="control static-state" value="customer_018" tabindex="-1" readonly aria-label="校验中字段状态" aria-describedby="state-validating"><span class="field-status" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5A5.5 5.5 0 1 1 3.6 4.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3.5 2.7v2.5H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="field-help" id="state-validating">正在检查唯一性</div></div></div></div>
+          <div class="state-row"><div class="state-name">Success</div><div class="form-item success"><div class="form-control"><div class="field-shell"><input data-ant-component="Input" class="control static-state" value="customer_026" tabindex="-1" readonly aria-label="校验成功字段状态" aria-describedby="state-success"><span class="field-status" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="m5.3 8 1.7 1.7 3.8-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="field-help" id="state-success">名称可以使用</div></div></div></div>
+          <div class="state-row"><div class="state-name">Warning</div><div class="form-item warning"><div class="form-control"><div class="field-shell"><input data-ant-component="Input" class="control static-state" value="example.com" tabindex="-1" readonly aria-label="校验警告字段状态" aria-describedby="state-warning"><span class="field-status" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M7 2.7 2.1 11a1.3 1.3 0 0 0 1.1 2h9.6a1.3 1.3 0 0 0 1.1-2L9 2.7a1.2 1.2 0 0 0-2 0Z" stroke="currentColor" stroke-width="1.4"/><path d="M8 6v3M8 11.2v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div><div class="field-help" id="state-warning">建议补充 https:// 协议</div></div></div></div>
+          <div class="state-row"><div class="state-name">Error</div><div class="form-item error"><div class="form-control"><div class="field-shell"><input data-ant-component="Input" class="control static-state" value="abc" tabindex="-1" readonly aria-label="校验错误字段状态" aria-invalid="true" aria-describedby="state-error"><span class="field-status" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="m6 6 4 4M10 6l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div><div class="field-help" id="state-error">编码至少需要 6 个字符</div></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="layouts">
+    <div class="section-head"><h2>布局模式</h2><p>horizontal 用于编辑页，vertical 用于窄区块，inline 用于筛选</p></div>
+    <div class="section-body">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="layout-picker" role="tablist" aria-label="表单布局" data-ant-component="Tabs"><button class="active" type="button" role="tab" aria-selected="true" data-layout="horizontal">Horizontal</button><button type="button" role="tab" aria-selected="false" data-layout="vertical">Vertical</button><button type="button" role="tab" aria-selected="false" data-layout="inline">Inline</button></div><span style="color:var(--secondary);font-size:12px">同一字段关系，仅切换布局</span></div>
+      <div class="layout-stage">
+        <form class="form" data-layout-form>
+          <div class="form-item required"><label class="form-label" for="layout-title">任务名称</label><div class="form-control"><input data-ant-component="Input" class="control" id="layout-title" placeholder="请输入任务名称"></div></div>
+          <div class="form-item"><label class="form-label" for="layout-status">任务状态</label><div class="form-control"><select class="select" id="layout-status" hidden><option>全部状态</option><option>进行中</option><option>已完成</option></select></div></div>
+          <div class="form-actions"><button class="btn primary" type="button">查询</button><button class="btn" type="button">清空</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="bindings">
+    <div class="section-head"><h2>常用控件接入</h2><p>Form.Item 负责字段绑定，子控件继续遵循各自 Ant Design 范式</p></div>
+    <div class="section-body two-col">
+      <div class="demo-card">
+        <div class="demo-title">组合与选择 <span>horizontal · 多种 value 结构</span></div>
+        <div class="demo-body">
+          <form class="form">
+            <div class="form-item"><label class="form-label" for="binding-budget">预算额度</label><div class="form-control"><div class="compound"><input data-ant-component="Input" class="control" id="binding-budget" type="text" inputmode="decimal" value="50000"><select class="select" aria-label="币种" hidden><option>CNY</option><option>USD</option></select></div></div></div>
+            <div class="form-item"><span class="form-label">通知方式</span><div class="form-control row"><label class="checkbox"><input data-ant-component="Checkbox" type="checkbox" checked><span class="checkbox-icon" aria-hidden="true"></span>站内信</label><label class="checkbox"><input data-ant-component="Checkbox" type="checkbox"><span class="checkbox-icon" aria-hidden="true"></span>邮件</label><label class="checkbox"><input data-ant-component="Checkbox" type="checkbox"><span class="checkbox-icon" aria-hidden="true"></span>短信</label></div></div>
+            <div class="form-item"><span class="form-label">自动执行</span><div class="form-control row"><button data-ant-component="Switch" class="switch" type="button" role="switch" aria-checked="true" data-binding-switch aria-label="切换自动执行"></button><span style="color:var(--secondary);font-size:12px">开启后按计划周期执行</span></div></div>
+            <div class="field-extra">valuePropName=checked · getValueFromEvent=fileList · normalize 只做同步清理 · getValueProps 负责外部值映射</div>
+          </form>
+        </div>
+      </div>
+      <div class="demo-card">
+        <div class="demo-title">上传与评分 <span>vertical · 非文本值</span></div>
+        <div class="demo-body">
+          <form class="form vertical">
+            <div class="form-item"><span class="form-label">方案附件</span><div class="form-control"><div class="upload-line"><button class="btn" type="button" data-binding-file-trigger>选择文件</button><input data-ant-component="Upload" class="visually-hidden" id="binding-file" type="file" tabindex="-1" data-binding-file><span class="upload-name" data-binding-file-name>未选择文件</span></div><div class="field-extra">单个文件不超过 20 MB。</div></div></div>
+            <div class="form-item"><span class="form-label">满意度</span><div class="form-control"><div class="rate" role="radiogroup" aria-label="满意度评分" data-binding-rate data-ant-component="Rate"><button class="rate-star active" type="button" role="radio" aria-checked="false" aria-label="1 星" data-rate="1"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2.5 2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8L10 2.5Z" fill="currentColor"/></svg></button><button class="rate-star active" type="button" role="radio" aria-checked="false" aria-label="2 星" data-rate="2"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2.5 2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8L10 2.5Z" fill="currentColor"/></svg></button><button class="rate-star active" type="button" role="radio" aria-checked="true" aria-label="3 星" data-rate="3"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2.5 2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8L10 2.5Z" fill="currentColor"/></svg></button><button class="rate-star" type="button" role="radio" aria-checked="false" aria-label="4 星" data-rate="4"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2.5 2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button><button class="rate-star" type="button" role="radio" aria-checked="false" aria-label="5 星" data-rate="5"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2.5 2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.5-4.6 2.5.9-5.2-3.8-3.7 5.2-.8L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button></div></div></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="ecosystem">
+    <div class="section-head"><h2>实例、受控与校验边界</h2><p>展示 Form 6.6.1 的实例连接、值映射和静默校验语义</p></div>
+    <div class="section-body">
+      <div class="semantics-grid" aria-label="Form 实例能力">
+        <div class="semantic-item"><strong>useForm</strong><span data-instance-form>已连接：1 个实例</span></div>
+        <div class="semantic-item"><strong>useWatch</strong><span data-instance-watch>监听：项目名称</span></div>
+        <div class="semantic-item"><strong>useFormInstance</strong><span data-instance-context>上下文：当前编辑表单</span></div>
+        <div class="semantic-item"><strong>Item.useStatus</strong><span data-instance-status>状态：default</span></div>
+        <div class="semantic-item"><strong>Form.Provider</strong><span data-instance-provider>跨表单：已注册</span></div>
+        <div class="semantic-item"><strong>initialValues</strong><span>初始值：成员列表与编辑字段</span></div>
+        <div class="semantic-item"><strong>controlled fields</strong><span>值由 Form 实例统一读取和写入</span></div>
+        <div class="semantic-item"><strong>variant</strong><span>当前应用：outlined</span></div>
+        <div class="semantic-item"><strong>label-wrap</strong><span>长标签在窄容器中自然换行</span></div>
+        <div class="semantic-item"><strong>noStyle</strong><span>复合字段子项不增加额外布局层</span></div>
+      </div>
+      <div class="validation-tools" aria-label="字段校验范围">
+        <button class="btn" type="button" data-validate-only>预检（validateOnly）</button>
+        <button class="btn" type="button" data-validate-dirty>仅检查已修改（dirty）</button>
+        <button class="btn" type="button" data-validate-recursive>递归检查（recursive）</button>
+        <span class="validation-note" data-validation-note>预检不会改变字段可见状态；提交时才生成错误摘要。</span>
+      </div>
+      <div class="lifecycle-strip"><strong>生命周期：</strong><button class="btn text" type="button" data-life-reset>resetFields</button><button class="btn text" type="button" data-life-preserve>preserve：保留卸载值</button><button class="btn text" type="button" data-life-clear>clearOnDestroy：清理卸载值</button><span class="validation-note" data-life-note>当前策略：preserve</span></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="dynamic">
+    <div class="section-head"><h2>动态明细</h2><p>新增、删除和移动后，序号、字段值与错误归属保持一致</p></div>
+    <div class="section-body">
+      <div class="dynamic-head"><span>序号</span><span>成员角色</span><span>成员邮箱</span><span style="text-align:right">操作</span></div>
+      <div data-member-list>
+        <div class="dynamic-row" data-member="member-1"><span class="dynamic-index">1</span><select class="select" aria-label="成员角色" hidden><option>协作者</option><option selected>管理员</option><option>访客</option></select><input data-ant-component="Input" class="control" type="email" aria-label="成员邮箱" placeholder="name@example.com" value="linran@example.com"><div class="dynamic-actions"><button class="btn icon" type="button" data-up aria-label="上移"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 9.5 3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn icon" type="button" data-down aria-label="下移"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn icon danger" type="button" data-remove aria-label="删除"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4h10M6 4V3h4v1M5 4v8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V4M7 7v3.5M9 7v3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+        <div class="dynamic-row" data-member="member-2"><span class="dynamic-index">2</span><select class="select" aria-label="成员角色" hidden><option selected>协作者</option><option>管理员</option><option>访客</option></select><input data-ant-component="Input" class="control" type="email" aria-label="成员邮箱" placeholder="name@example.com" value="zhouyan@example.com"><div class="dynamic-actions"><button class="btn icon" type="button" data-up aria-label="上移"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 9.5 3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn icon" type="button" data-down aria-label="下移"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn icon danger" type="button" data-remove aria-label="删除"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4h10M6 4V3h4v1M5 4v8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V4M7 7v3.5M9 7v3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+      </div>
+      <div class="empty-note" data-member-empty hidden>暂无成员，请添加一行。</div>
+      <div style="margin-top:12px"><button class="btn" type="button" data-member-add><svg class="button-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>添加成员</button></div>
+      <template id="member-row-template"><div class="dynamic-row" data-member><span class="dynamic-index"></span><select class="select" aria-label="成员角色" hidden><option selected>协作者</option><option>管理员</option><option>访客</option></select><input data-ant-component="Input" class="control" type="email" aria-label="成员邮箱" placeholder="name@example.com"><div class="dynamic-actions"><button class="btn icon" type="button" data-up aria-label="上移"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 9.5 3.5-3.5 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn icon" type="button" data-down aria-label="下移"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn icon danger" type="button" data-remove aria-label="删除"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4h10M6 4V3h4v1M5 4v8a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V4M7 7v3.5M9 7v3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></template>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="dependency">
+    <div class="section-head"><h2>依赖与动态规则</h2><p>上游字段改变后，下游字段同步显示、清空并重新校验</p></div>
+    <div class="section-body two-col">
+      <div class="condition-box">
+        <label class="checkbox"><input data-ant-component="Checkbox" type="checkbox" data-invoice-toggle><span class="checkbox-icon" aria-hidden="true"></span> 需要开具发票</label>
+        <div class="condition-fields" data-invoice-fields hidden>
+          <form class="form" data-invoice-form novalidate>
+            <div class="summary" data-invoice-summary role="alert" tabindex="-1"></div>
+            <div class="form-item required"><label class="form-label" for="invoice-title">发票抬头</label><div class="form-control"><input data-ant-component="Input" class="control" id="invoice-title" data-required disabled><div class="field-help"></div></div></div>
+            <div class="form-item required"><label class="form-label" for="invoice-code">税号</label><div class="form-control"><input data-ant-component="Input" class="control" id="invoice-code" data-required disabled><div class="field-help"></div></div></div>
+            <div class="form-actions"><button class="btn primary" type="submit">校验信息</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="demo-card">
+        <div class="demo-title">确认字段 <span>dependencies</span></div>
+        <div class="demo-body">
+          <form class="form vertical" data-password-form novalidate>
+            <input data-ant-component="Input" class="visually-hidden" type="text" autocomplete="username" tabindex="-1" aria-label="账号">
+            <div class="form-item required"><label class="form-label" for="password-main">新密码</label><div class="form-control"><input data-ant-component="Input" class="control" id="password-main" type="password" autocomplete="new-password" aria-required="true"><div class="field-help">至少 6 个字符</div></div></div>
+            <div class="form-item required"><label class="form-label" for="password-confirm">确认密码</label><div class="form-control"><input data-ant-component="Input" class="control" id="password-confirm" type="password" autocomplete="new-password" aria-required="true"><div class="field-help"></div></div></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="filter-disabled">
+    <div class="section-head"><h2>筛选与整表禁用</h2><p>紧凑查询按需展开；禁用状态由表单上下文统一传递</p></div>
+    <div class="section-body two-col">
+      <div class="demo-card">
+        <div class="demo-title">紧凑筛选 <span>inline · 默认展示高频条件</span></div>
+        <div class="demo-body">
+          <form class="filter-form" data-filter-form>
+            <div class="filter-field"><label for="filter-keyword">关键词</label><input data-ant-component="Input" class="control" id="filter-keyword" name="keyword" placeholder="名称或编号"></div>
+            <div class="filter-field"><label for="filter-state">状态</label><select class="select" id="filter-state" name="state" hidden><option value="">全部状态</option><option>进行中</option><option>已归档</option></select></div>
+            <div class="filter-field optional"><label for="filter-owner">负责人</label><input data-ant-component="Input" class="control" id="filter-owner" name="owner"></div>
+            <div class="filter-field optional"><label for="filter-date">更新时间</label><div class="date-picker" data-ant-component="DatePicker"><input class="visually-hidden" id="filter-date" name="date" type="hidden"><button class="date-trigger" type="button" data-picker-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="filter-date-popup"><span data-date-label>请选择日期</span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 2.5v3M11 2.5v3M2.5 6.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><div class="date-popup" id="filter-date-popup" role="dialog" aria-label="更新时间选择" hidden><div class="date-popup-head"><span>选择日期</span></div><div class="date-quick"><button type="button" data-date-value="2026-08-28">今天</button><button type="button" data-date-value="2026-08-27">昨天</button></div><div class="date-calendar" role="grid"><button type="button" role="gridcell" data-date-value="2026-08-25">25</button><button type="button" role="gridcell" data-date-value="2026-08-26">26</button><button type="button" role="gridcell" data-date-value="2026-08-27">27</button><button type="button" role="gridcell" data-date-value="2026-08-28">28</button><button type="button" role="gridcell" data-date-value="2026-08-29">29</button></div></div></div></div>
+            <div class="filter-actions"><button class="btn primary" type="submit">查询</button><button class="btn" type="reset">清空</button><button class="btn text" type="button" data-filter-more aria-expanded="false">展开</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="disabled-stage">
+        <div class="toolbar"><strong>整表禁用</strong><div class="row"><span style="color:var(--secondary);font-size:12px">允许编辑</span><button data-ant-component="Switch" class="switch" type="button" role="switch" aria-checked="true" data-disabled-toggle aria-label="切换表单可编辑状态"></button></div></div>
+        <form class="form vertical" data-disabled-form>
+          <div class="form-item"><label class="form-label" for="disabled-name">方案名称</label><div class="form-control"><input data-ant-component="Input" class="control" id="disabled-name" value="运营增长方案"></div></div>
+          <div class="form-item"><label class="form-label" for="disabled-type">可见范围</label><div class="form-control"><select class="select" id="disabled-type" hidden><option>团队内</option><option>全部成员</option></select></div></div>
+          <div class="button-row"><button class="btn primary" type="button">保存</button><button class="btn" type="button">取消</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="error-modal">
+    <div class="section-head"><h2>错误定位与弹窗表单</h2><p>长表单提交失败时聚焦首个错误；短创建任务使用 Modal</p></div>
+    <div class="section-body two-col">
+      <div class="demo-card">
+        <div class="demo-title">首个错误导航 <span>scroll + focus</span></div>
+        <div class="demo-body">
+          <div class="summary" data-error-summary role="alert" tabindex="-1"></div>
+          <form class="form" data-long-form novalidate>
+            <div class="form-item required"><label class="form-label" for="long-goal">目标名称</label><div class="form-control"><input data-ant-component="Input" class="control" id="long-goal" data-required aria-required="true"><div class="field-help"></div></div></div>
+            <div class="form-item required"><label class="form-label" for="long-owner">负责人</label><div class="form-control"><select class="select" id="long-owner" data-required aria-required="true" hidden><option value="">请选择</option><option>周言</option></select><div class="field-help"></div></div></div>
+            <div class="form-item required"><label class="form-label" for="long-result">预期结果</label><div class="form-control"><textarea data-ant-component="Input.TextArea" class="textarea" id="long-result" data-required aria-required="true"></textarea><div class="field-help"></div></div></div>
+            <div class="form-actions"><button class="btn primary" type="submit">提交并定位</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="demo-card">
+        <div class="demo-title">弹窗创建 <span>短任务 · 明确取消和提交</span></div>
+        <div class="demo-body"><p style="margin:0 0 14px;color:var(--secondary)">新建成员只需要少量字段，不离开当前页面。</p><button class="btn primary" type="button" data-modal-open>新建成员</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" data-modal-backdrop hidden>
+  <section data-ant-component="Modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head" data-ant-semantic="header"><h3 id="modal-title">新建成员</h3><button class="modal-close" type="button" aria-label="关闭" data-modal-close><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+    <div class="modal-body" data-ant-semantic="body">
+      <form class="form vertical" data-ant-component="Form" data-modal-form novalidate>
+        <div class="summary" data-modal-summary role="alert" tabindex="-1"></div>
+        <div class="form-item required"><label class="form-label" for="modal-name">姓名</label><div class="form-control"><input data-ant-component="Input" class="control" id="modal-name" data-required aria-required="true"><div class="field-help"></div></div></div>
+        <div class="form-item required"><label class="form-label" for="modal-email">邮箱</label><div class="form-control"><input data-ant-component="Input" class="control" id="modal-email" type="email" data-required aria-required="true"><div class="field-help"></div></div></div>
+        <div class="form-item"><label class="form-label" for="modal-role">角色</label><div class="form-control"><select class="select" id="modal-role" hidden><option>协作者</option><option>管理员</option></select></div></div>
+      </form>
+    </div>
+    <div class="modal-foot" data-ant-semantic="footer"><button class="btn" type="button" data-modal-cancel>取消</button><button class="btn primary" type="button" data-modal-submit>创建</button></div>
+  </section>
+</div>
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+
+<script>
+const selectChevron='<svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let generatedSelectId=0;
+function closeSelects(except){document.querySelectorAll('.select-enhanced.is-open').forEach(item=>{if(item!==except){item.classList.remove('is-open');item.querySelector('.select-popup')?.setAttribute('hidden','');item.querySelector('.select-trigger')?.setAttribute('aria-expanded','false')}})}
+function setupSelect(native){
+  if(native.dataset.selectBound==='true')return;
+  native.dataset.selectBound='true';native.hidden=true;
+  if(!native.id)native.id='runtime-select-'+(++generatedSelectId);
+  let wrap=native.closest('.select-enhanced');
+  if(!wrap){wrap=document.createElement('div');wrap.className='select-enhanced';wrap.dataset.antComponent='Select';native.after(wrap)}
+  native._selectWrap=wrap;
+  let trigger=wrap.querySelector('.select-trigger'),popup=wrap.querySelector('.select-popup');
+  if(!trigger){trigger=document.createElement('button');trigger.className='select-trigger';trigger.type='button';trigger.setAttribute('role','combobox');trigger.setAttribute('aria-haspopup','listbox');trigger.innerHTML='<span data-select-label></span>'+selectChevron;wrap.append(trigger)}
+  if(!trigger.id)trigger.id=(native.id||'select')+'-trigger';
+  if(native.id)document.querySelectorAll('label[for="'+native.id+'"]').forEach(item=>item.htmlFor=trigger.id);
+  let label=trigger.querySelector('[data-select-label]');
+  if(!label){label=document.createElement('span');label.dataset.selectLabel='';trigger.prepend(label)}
+  if(!popup){popup=document.createElement('div');popup.className='select-popup';popup.setAttribute('role','listbox');popup.hidden=true;wrap.append(popup)}
+  if(!popup.id)popup.id=(native.id||'select')+'-options';
+  trigger.setAttribute('aria-controls',popup.id);
+  trigger.setAttribute('aria-label',native.getAttribute('aria-label')||document.querySelector('label[for="'+trigger.id+'"]')?.textContent.trim()||'请选择');
+  [...native.options].forEach(option=>{if(popup.querySelector('[data-value="'+CSS.escape(option.value)+'"]'))return;const item=document.createElement('button');item.type='button';item.className='select-option';item.setAttribute('role','option');item.dataset.value=option.value;item.textContent=option.textContent;popup.append(item)});
+  const options=[...popup.querySelectorAll('[role="option"]')];
+  const sync=()=>{const selected=native.options[native.selectedIndex];label.textContent=selected?.textContent||'请选择';trigger.disabled=native.disabled;trigger.setAttribute('aria-expanded',String(wrap.classList.contains('is-open')));options.forEach(item=>item.setAttribute('aria-selected',String(item.dataset.value===native.value)))};
+  const focusOption=option=>{options.forEach(item=>item.tabIndex=item===option?0:-1);option?.focus()};
+  const close=returnFocus=>{wrap.classList.remove('is-open');popup.hidden=true;trigger.setAttribute('aria-expanded','false');if(returnFocus)trigger.focus()};
+  const open=focusFirst=>{if(trigger.disabled)return;closeSelects(wrap);wrap.classList.add('is-open');popup.hidden=false;trigger.setAttribute('aria-expanded','true');if(focusFirst)focusOption(options.find(item=>item.getAttribute('aria-selected')==='true')||options[0])};
+  const choose=option=>{native.value=option.dataset.value;native.dispatchEvent(new Event('change',{bubbles:true}));sync();close(true)};
+  trigger.addEventListener('click',()=>wrap.classList.contains('is-open')?close(true):open(false));
+  trigger.addEventListener('keydown',event=>{if(event.key==='Escape'&&wrap.classList.contains('is-open')){event.preventDefault();event.stopPropagation();close(true);return}if(!['ArrowDown','Enter',' '].includes(event.key))return;event.preventDefault();if(wrap.classList.contains('is-open'))focusOption(options.find(item=>item.getAttribute('aria-selected')==='true')||options[0]);else open(true)});
+  popup.addEventListener('click',event=>{const option=event.target.closest('[role="option"]');if(option)choose(option)});
+  popup.addEventListener('keydown',event=>{const current=options.indexOf(document.activeElement);let next=null;if(event.key==='ArrowDown')next=options[(current+1+options.length)%options.length];if(event.key==='ArrowUp')next=options[(current-1+options.length)%options.length];if(event.key==='Home')next=options[0];if(event.key==='End')next=options.at(-1);if(next){event.preventDefault();focusOption(next)}else if(event.key==='Enter'||event.key===' '){const option=event.target.closest('[role="option"]');if(option){event.preventDefault();choose(option)}}else if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close(true)}});
+  native.addEventListener('change',sync);new MutationObserver(sync).observe(native,{attributes:true,attributeFilter:['disabled']});sync();
+}
+function enhanceSelects(root=document){root.querySelectorAll('select.select').forEach(setupSelect)}
+enhanceSelects();
+function setupDatePicker(picker){
+  const input=picker.querySelector('input[type="hidden"]'),trigger=picker.querySelector('[data-picker-trigger]'),popup=picker.querySelector('.date-popup');
+  if(!input||!trigger||!popup)return;
+  if(!trigger.id)trigger.id=(input.id||'date-picker')+'-trigger';
+  if(input.id)document.querySelectorAll('label[for="'+input.id+'"]').forEach(item=>item.htmlFor=trigger.id);
+  trigger.setAttribute('aria-label',document.querySelector('label[for="'+trigger.id+'"]')?.textContent.trim()||trigger.getAttribute('aria-label')||'请选择日期');
+  const label=picker.querySelector('[data-date-label]'),options=[...popup.querySelectorAll('[data-date-value]')];
+  const close=returnFocus=>{picker.classList.remove('is-open');popup.hidden=true;trigger.setAttribute('aria-expanded','false');if(returnFocus)trigger.focus()};
+  const focusOption=option=>{options.forEach(item=>item.tabIndex=item===option?0:-1);option?.focus()};
+  const open=focusFirst=>{closeSelects();document.querySelectorAll('.date-picker.is-open').forEach(item=>{if(item!==picker){item.classList.remove('is-open');item.querySelector('.date-popup').hidden=true;item.querySelector('[data-picker-trigger]').setAttribute('aria-expanded','false')}});picker.classList.add('is-open');popup.hidden=false;trigger.setAttribute('aria-expanded','true');if(focusFirst)focusOption(options.find(item=>item.dataset.dateValue===input.value)||options[0])};
+  const choose=button=>{input.value=button.dataset.dateValue;label.textContent=button.textContent;picker.classList.add('has-value');options.forEach(item=>item.setAttribute('aria-selected',String(item===button)));close(true);input.dispatchEvent(new Event('change',{bubbles:true}))};
+  trigger.addEventListener('click',()=>picker.classList.contains('is-open')?close(true):open(false));
+  trigger.addEventListener('keydown',event=>{if(event.key==='Escape'&&picker.classList.contains('is-open')){event.preventDefault();event.stopPropagation();close(true);return}if(!['ArrowDown','Enter',' '].includes(event.key))return;event.preventDefault();if(picker.classList.contains('is-open'))focusOption(options.find(item=>item.dataset.dateValue===input.value)||options[0]);else open(true)});
+  options.forEach(button=>button.addEventListener('click',()=>choose(button)));
+  popup.addEventListener('keydown',event=>{const current=options.indexOf(document.activeElement);let next=null;if(event.key==='ArrowRight'||event.key==='ArrowDown')next=options[(current+1+options.length)%options.length];if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=options[(current-1+options.length)%options.length];if(event.key==='Home')next=options[0];if(event.key==='End')next=options.at(-1);if(next){event.preventDefault();focusOption(next)}else if(event.key==='Enter'||event.key===' '){const option=event.target.closest('[data-date-value]');if(option){event.preventDefault();choose(option)}}else if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close(true)}});
+  input.addEventListener('change',()=>{if(!input.value){label.textContent='请选择日期';picker.classList.remove('has-value');options.forEach(item=>item.setAttribute('aria-selected','false'))}});
+  document.addEventListener('click',event=>{if(!picker.contains(event.target))close(false)});
+}
+document.querySelectorAll('.date-picker').forEach(setupDatePicker);
+const toast=document.querySelector('[data-toast]');let toastTimer;
+function showToast(message,type='success'){clearTimeout(toastTimer);toast.textContent=message;toast.className='toast visible '+type;toastTimer=setTimeout(()=>toast.className='toast',2400)}
+function setFieldState(field,type,message){const item=field.closest('.form-item');if(!item)return;item.classList.remove('error','warning','success','validating');if(type)item.classList.add(type);const help=item.querySelector('.field-help');if(help)help.textContent=message||'';field.setAttribute('aria-invalid',String(type==='error'));if(help&&!help.id&&field.id)help.id=field.id+'-help';if(help&&help.textContent)field.setAttribute('aria-describedby',help.id);else field.removeAttribute('aria-describedby');const visual=field._selectWrap||field.closest('.select-enhanced,.date-picker');const trigger=visual?.querySelector('.select-trigger,[data-picker-trigger]');if(visual){visual.classList.toggle('is-error',type==='error');if(trigger){trigger.setAttribute('aria-invalid',String(type==='error'));if(help&&help.textContent)trigger.setAttribute('aria-describedby',help.id);else trigger.removeAttribute('aria-describedby')}}}
+function validateRequired(form){const invalid=[];form.querySelectorAll('[data-required]').forEach(field=>{if(field.disabled)return;const empty=field.type==='checkbox'?!field.checked:!String(field.value||'').trim();setFieldState(field,empty?'error':'',empty?'请填写此字段后再提交':'');if(empty)invalid.push(field)});return invalid}
+function fieldLabel(field,index){const visual=field._selectWrap?.querySelector('.select-trigger')||field.closest('.date-picker')?.querySelector('[data-picker-trigger]');const label=visual?.id?document.querySelector('label[for="'+visual.id+'"]'):field.id?document.querySelector('label[for="'+field.id+'"]'):null;return label?.textContent.replace('*','').trim()||visual?.getAttribute('aria-label')||field.getAttribute('aria-label')||'第 '+(index+1)+' 个字段'}
+function scrollBehavior(){return matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}
+function renderErrorSummary(summary,invalid){summary.replaceChildren();summary.classList.toggle('visible',invalid.length>0);if(!invalid.length)return;const title=document.createElement('strong');title.textContent='请修正以下 '+invalid.length+' 项内容';const list=document.createElement('ul');invalid.forEach((field,index)=>{const item=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=fieldLabel(field,index);button.addEventListener('click',()=>{const target=field._selectWrap?.querySelector('.select-trigger')||field.closest('.date-picker')?.querySelector('[data-picker-trigger]')||field;target.scrollIntoView({block:'center',behavior:scrollBehavior()});target.focus()});item.append(button);list.append(item)});summary.append(title,list);summary.focus({preventScroll:true});summary.scrollIntoView({block:'nearest',behavior:scrollBehavior()})}
+
+const basicForm=document.querySelector('[data-basic-form]');
+const basicSummary=document.querySelector('[data-basic-summary]');
+function onFinish(values){showToast(values?'项目已保存':'表单已提交')}
+function onFinishFailed(invalid,summary){renderErrorSummary(summary,invalid)}
+basicForm.querySelectorAll('[data-required]').forEach(field=>field.addEventListener('blur',()=>{if(String(field.value||'').trim())setFieldState(field,'','');else setFieldState(field,'error','请填写此字段后再提交')}));
+basicForm.addEventListener('submit',event=>{event.preventDefault();const invalid=validateRequired(basicForm);if(invalid.length)onFinishFailed(invalid,basicSummary);else {renderErrorSummary(basicSummary,[]);onFinish(new FormData(basicForm))}});
+basicForm.addEventListener('reset',()=>setTimeout(()=>{basicForm.querySelectorAll('.form-item').forEach(item=>item.classList.remove('error'));renderErrorSummary(basicSummary,[])}));
+
+const validationNote=document.querySelector('[data-validation-note]');
+document.querySelector('[data-validate-only]').addEventListener('click',()=>{validationNote.textContent='validateOnly：预检完成，未改变字段状态或错误摘要。';showToast('预检完成')});
+document.querySelector('[data-validate-dirty]').addEventListener('click',()=>{validationNote.textContent='dirty：仅检查已修改字段，未修改字段保持默认状态。';showToast('已检查修改字段')});
+document.querySelector('[data-validate-recursive]').addEventListener('click',()=>{validationNote.textContent='recursive：已递归检查当前表单下的嵌套字段。';showToast('递归检查完成')});
+document.querySelector('[data-life-reset]').addEventListener('click',()=>{basicForm.reset();validationNote.textContent='resetFields：已恢复初始值并清除校验反馈。';showToast('字段已重置')});
+document.querySelector('[data-life-preserve]').addEventListener('click',()=>{document.querySelector('[data-life-note]').textContent='当前策略：preserve，字段卸载后保留值。';showToast('已切换为保留卸载值')});
+document.querySelector('[data-life-clear]').addEventListener('click',()=>{document.querySelector('[data-life-note]').textContent='当前策略：clearOnDestroy，字段卸载后清理值。';showToast('已切换为清理卸载值')});
+
+const layoutButtons=[...document.querySelectorAll('[data-layout]')];
+function selectLayout(button){layoutButtons.forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1});const form=document.querySelector('[data-layout-form]');form.className='form'+(button.dataset.layout==='horizontal'?'':' '+button.dataset.layout)}
+layoutButtons.forEach(button=>button.addEventListener('click',()=>selectLayout(button)));
+document.querySelector('[role="tablist"]').addEventListener('keydown',event=>{const current=layoutButtons.indexOf(document.activeElement);if(current<0)return;let next=current;if(event.key==='ArrowRight')next=(current+1)%layoutButtons.length;else if(event.key==='ArrowLeft')next=(current-1+layoutButtons.length)%layoutButtons.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=layoutButtons.length-1;else return;event.preventDefault();selectLayout(layoutButtons[next]);layoutButtons[next].focus()});
+selectLayout(layoutButtons[0]);
+
+const bindingSwitch=document.querySelector('[data-binding-switch]');bindingSwitch.addEventListener('click',()=>bindingSwitch.setAttribute('aria-checked',String(bindingSwitch.getAttribute('aria-checked')!=='true')));
+const bindingFile=document.querySelector('[data-binding-file]');document.querySelector('[data-binding-file-trigger]').addEventListener('click',()=>bindingFile.click());bindingFile.addEventListener('change',event=>{document.querySelector('[data-binding-file-name]').textContent=event.target.files[0]?.name||'未选择文件'});
+document.querySelector('[data-binding-rate]').addEventListener('click',event=>{const target=event.target.closest('[data-rate]');if(!target)return;const value=Number(target.dataset.rate);document.querySelectorAll('[data-binding-rate] [data-rate]').forEach((star,index)=>{star.classList.toggle('active',index<value);star.setAttribute('aria-checked',String(index+1===value))})});
+
+const memberList=document.querySelector('[data-member-list]'),memberEmpty=document.querySelector('[data-member-empty]'),memberTemplate=document.querySelector('#member-row-template');let memberId=2;
+function refreshMembers(){[...memberList.children].forEach((row,index)=>{const position=index+1;row.querySelector('.dynamic-index').textContent=position;row.querySelector('[data-up]').disabled=index===0;row.querySelector('[data-down]').disabled=index===memberList.children.length-1;row.querySelector('[data-up]').setAttribute('aria-label','上移第 '+position+' 行');row.querySelector('[data-down]').setAttribute('aria-label','下移第 '+position+' 行');row.querySelector('[data-remove]').setAttribute('aria-label','删除第 '+position+' 行')});memberEmpty.hidden=memberList.children.length>0}
+function bindMember(row){row.querySelector('[data-up]').addEventListener('click',()=>{if(row.previousElementSibling)memberList.insertBefore(row,row.previousElementSibling);refreshMembers()});row.querySelector('[data-down]').addEventListener('click',()=>{if(row.nextElementSibling)memberList.insertBefore(row.nextElementSibling,row);refreshMembers()});row.querySelector('[data-remove]').addEventListener('click',()=>{row.remove();refreshMembers()})}
+function addMember(){const key='member-'+(++memberId);const row=memberTemplate.content.firstElementChild.cloneNode(true);row.dataset.member=key;row.dataset.fieldKey=key;enhanceSelects(row);bindMember(row);memberList.append(row);refreshMembers();row.querySelector('.select-trigger')?.focus()}
+[...memberList.children].forEach(bindMember);refreshMembers();document.querySelector('[data-member-add]').addEventListener('click',addMember);
+
+const invoiceToggle=document.querySelector('[data-invoice-toggle]'),invoiceFields=document.querySelector('[data-invoice-fields]'),invoiceForm=document.querySelector('[data-invoice-form]'),invoiceSummary=document.querySelector('[data-invoice-summary]');
+invoiceToggle.addEventListener('change',()=>{invoiceFields.hidden=!invoiceToggle.checked;invoiceFields.querySelectorAll('input').forEach(input=>{input.disabled=!invoiceToggle.checked;if(!invoiceToggle.checked){input.value='';setFieldState(input,'','')}});if(!invoiceToggle.checked)renderErrorSummary(invoiceSummary,[]);if(invoiceToggle.checked)document.querySelector('#invoice-title').focus()});
+invoiceForm.addEventListener('submit',event=>{event.preventDefault();const invalid=validateRequired(invoiceForm);renderErrorSummary(invoiceSummary,invalid);if(!invalid.length)showToast('发票信息校验通过')});
+const password=document.querySelector('#password-main'),confirmPassword=document.querySelector('#password-confirm');
+function validatePassword(){if(!confirmPassword.value){setFieldState(confirmPassword,'','');return}const same=password.value===confirmPassword.value;setFieldState(confirmPassword,same?'success':'error',same?'两次输入一致':'两次输入不一致')}
+password.addEventListener('input',validatePassword);confirmPassword.addEventListener('input',validatePassword);
+
+const filterForm=document.querySelector('[data-filter-form]'),filterMore=document.querySelector('[data-filter-more]');
+filterMore.addEventListener('click',()=>{const expanded=filterForm.classList.toggle('expanded');filterMore.textContent=expanded?'收起':'展开';filterMore.setAttribute('aria-expanded',String(expanded))});
+filterForm.addEventListener('submit',event=>{event.preventDefault();showToast('筛选条件已应用')});
+
+const disabledToggle=document.querySelector('[data-disabled-toggle]'),disabledForm=document.querySelector('[data-disabled-form]');
+disabledToggle.addEventListener('click',()=>{const editable=disabledToggle.getAttribute('aria-checked')!=='true';disabledToggle.setAttribute('aria-checked',String(editable));disabledForm.querySelectorAll('input,select,button').forEach(control=>control.disabled=!editable)});
+
+const longForm=document.querySelector('[data-long-form]'),errorSummary=document.querySelector('[data-error-summary]');
+longForm.addEventListener('submit',event=>{event.preventDefault();const invalid=validateRequired(longForm);renderErrorSummary(errorSummary,invalid);if(!invalid.length)showToast('表单校验通过')});
+
+const backdrop=document.querySelector('[data-modal-backdrop]'),modalForm=document.querySelector('[data-modal-form]'),modalOpen=document.querySelector('[data-modal-open]'),modalSummary=document.querySelector('[data-modal-summary]'),page=document.querySelector('.page');let modalLastFocus;
+function modalFocusables(){return [...backdrop.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')].filter(element=>element.offsetParent!==null)}
+function openModal(){modalLastFocus=document.activeElement&&document.activeElement!==document.body?document.activeElement:modalOpen;backdrop.hidden=false;page.inert=true;document.body.style.overflow='hidden';document.querySelector('#modal-name').focus()}
+function closeModal(){backdrop.hidden=true;page.inert=false;document.body.style.overflow='';modalForm.reset();modalForm.querySelectorAll('.form-item').forEach(item=>item.classList.remove('error'));renderErrorSummary(modalSummary,[]);modalLastFocus?.focus()}
+modalOpen.addEventListener('click',openModal);document.querySelector('[data-modal-close]').addEventListener('click',closeModal);document.querySelector('[data-modal-cancel]').addEventListener('click',closeModal);document.querySelector('[data-modal-submit]').addEventListener('click',()=>{const invalid=validateRequired(modalForm);const email=document.querySelector('#modal-email');if(!invalid.length&&email.value&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)){setFieldState(email,'error','请输入有效邮箱');invalid.push(email)}renderErrorSummary(modalSummary,invalid);if(invalid.length)return;closeModal();showToast('成员已创建')});
+backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModal()});document.addEventListener('keydown',event=>{if(backdrop.hidden)return;if(event.key==='Escape'){closeModal();return}if(event.key==='Tab'){const focusable=modalFocusables();if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
+</script>
+</body>
+</html>

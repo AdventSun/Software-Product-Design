@@ -1,0 +1,366 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.card",
+  "name": "Card 卡片",
+  "platform": "web",
+  "family": "data-display",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "outlined",
+    "borderless",
+    "medium",
+    "small",
+    "header",
+    "extra",
+    "cover",
+    "body",
+    "actions",
+    "hoverable",
+    "loading",
+    "grid",
+    "meta",
+    "tabs",
+    "inner",
+    "no-body",
+    "rtl",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "category": "数据展示",
+  "description": "围绕单个重复对象、媒体对象、能力矩阵或明确独立实体组织标题、正文、封面、Meta、页签和动作。",
+  "preview": "./card.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "组件语义保持 Ant Design Card；颜色、字体、边界、圆角、状态与组合规则只从唯一 V3 合同派生。"
+  },
+  "design_system": {
+    "name": "V3 独立设计体系",
+    "library": "Ant Design Web",
+    "component": "Card",
+    "style": "web-d",
+    "contract": "../../design-system-contract.json"
+  },
+  "official_semantics": {
+    "library_version": "6.6.1",
+    "purpose": "围绕一个主题承载标题、额外信息、封面、正文、操作、Meta、Grid、局部 Tabs 与加载状态。",
+    "current_api": [
+      "actions",
+      "activeTabKey",
+      "classNames",
+      "cover",
+      "defaultActiveTabKey",
+      "extra",
+      "hoverable",
+      "loading",
+      "size",
+      "styles",
+      "tabBarExtraContent",
+      "tabList",
+      "tabProps",
+      "title",
+      "type",
+      "variant",
+      "onTabChange"
+    ],
+    "semantic_dom": [
+      "root",
+      "header",
+      "title",
+      "extra",
+      "cover",
+      "body",
+      "actions",
+      "meta.root",
+      "meta.section",
+      "meta.avatar",
+      "meta.title",
+      "meta.description"
+    ],
+    "deprecated_boundary": [
+      "bordered 改用 variant",
+      "bodyStyle 改用 styles.body",
+      "headStyle 改用 styles.header"
+    ],
+    "grid_boundary": "Card.Grid 的 hoverable 默认开启；只有真实可点击时保留 hoverable。",
+    "token_mapping_rule": "官方 Token 只用于确认 Card 区域职责；实际颜色、尺寸、圆角和动效只映射到唯一 V3 合同，不保存第二套官方色值。"
+  },
+  "use_when": [
+    "同一页面重复展示多个项目、内容、成员、客户或商品等独立对象",
+    "媒体封面、Meta 和少量动作需要形成一个可扫描实体",
+    "一组相关能力需要使用 Card.Grid 形成矩阵",
+    "对象内部确有少量局部页签，且不会与系统内页签混淆",
+    "异步内容需要在加载期间保留标题、封面和动作位置"
+  ],
+  "do_not_use_when": [
+    "普通页面区段、筛选区、表格区或详情字段只需要分隔线组织",
+    "需要表达系统级多页面导航，应使用固定系统内页签",
+    "信息本质是连续列表且每项内容很少，应使用 List",
+    "为了装饰页面而给每个模块增加圆角、阴影和外边距",
+    "Card 内继续嵌套无明确主从关系的 Card"
+  ],
+  "anatomy": {
+    "root": "卡片根容器，承载 variant、size、hoverable、type、loading 与 RTL",
+    "header": "title、extra 或 Card Tabs 任一存在时生成；先呈现标题行，再呈现 Tabs",
+    "title": "单行标题，空间不足时省略但保留完整可访问名称",
+    "extra": "标题行右侧的次级操作、状态或简短补充信息",
+    "cover": "位于 Header 之后、Body 之前的媒体封面",
+    "body": "普通内容、Meta、Grid 或 Skeleton；无 children 且非 loading 时不生成",
+    "actions": "位于卡片底部的等宽操作组；空数组或非法值不生成",
+    "meta": "Avatar 与 Section 并列，Section 内含 title 和 description",
+    "grid": "Body 的直接同级子项；只有直接子项才触发 contain-grid"
+  },
+  "visual_contract": {
+    "typography": {
+      "body": "14px/22px",
+      "title": "14px/22px，font-weight 600",
+      "helper": "12px/18px",
+      "data_value": "24px/32px，font-weight 600"
+    },
+    "medium": {
+      "header_min_height": 44,
+      "header_inline_padding": 16,
+      "body_padding": 16
+    },
+    "small": {
+      "header_min_height": 36,
+      "header_inline_padding": 12,
+      "body_padding": 12
+    },
+    "actions": {
+      "min_height": 40,
+      "item_margin": "8px 0",
+      "font": "14px/22px",
+      "distribution": "每项等宽，使用逻辑方向分隔线"
+    },
+    "surfaces": {
+      "page": "#/shared/surfaces/canvas",
+      "card": "#/shared/surfaces/module",
+      "header": "transparent",
+      "inner_header": "#/shared/surfaces/module_subtle",
+      "border": "#/shared/surfaces/border",
+      "divider": "#/shared/surfaces/divider",
+      "hover": "#/shared/neutral_scale/50"
+    },
+    "focus": "#/shared/control_states/focus",
+    "radius": 6,
+    "rules": [
+      "Card 与内部 Button、Tag、Tabs 均引用唯一 V3 角色，不在组件内创建同义 Token 或临时 Hex",
+      "outlined 默认只有 1px 边框，不叠加阴影",
+      "borderless 只在可明确区分的浅灰承载区使用，不额外添加普通模块阴影",
+      "Header、Body、Cover 和 Actions 之间只保留单条分隔边界，不出现双线或露白",
+      "Card 表面不使用装饰性大面积渐变；媒体、图表或明确功能状态可在组件内部使用受控局部渐变"
+    ]
+  },
+  "variants": [
+    {
+      "name": "outlined",
+      "purpose": "大多数独立业务对象",
+      "structure": "1px 边框、6px 圆角、纯白背景，不加阴影"
+    },
+    {
+      "name": "borderless",
+      "purpose": "浅灰画布上的独立重复对象",
+      "structure": "无边框、无普通模块阴影；仅在浅灰承载区使用，纯白页面上禁止使用"
+    },
+    {
+      "name": "small",
+      "purpose": "紧凑侧栏、密集列表或窄宽区域",
+      "structure": "Header 36px、Header/Body 12px 内边距，正文仍为 14px"
+    },
+    {
+      "name": "media",
+      "purpose": "内容、项目或商品等图文摘要",
+      "structure": "Cover → Body/Meta → Actions，封面建议固定 16:9 比例"
+    },
+    {
+      "name": "loading",
+      "purpose": "正文数据异步获取",
+      "structure": "只把 Body children 替换为四行 active Skeleton"
+    },
+    {
+      "name": "tabs",
+      "purpose": "同一对象内部的少量局部内容切换",
+      "structure": "标题行之后显示 Card Tabs，Body 呈现当前 tabpanel"
+    },
+    {
+      "name": "grid",
+      "purpose": "同一主题下的能力矩阵或快捷入口",
+      "structure": "Grid 直接放入 Body，默认三列；宽屏可明确改为四列"
+    },
+    {
+      "name": "inner",
+      "purpose": "Card 内存在明确主从关系的次级内容",
+      "structure": "弱背景 Header 与紧凑 Body；不得作为普通页面嵌套模板"
+    },
+    {
+      "name": "cover-actions-only",
+      "purpose": "媒体本身就是主体且只需要底部动作",
+      "structure": "Cover 直接连接 Actions，不生成空 Body"
+    },
+    {
+      "name": "rtl",
+      "purpose": "从右向左语言环境",
+      "structure": "Root 设置 RTL，Header、Meta、Grid、Tabs 与 Actions 使用逻辑方向属性"
+    }
+  ],
+  "states": {
+    "default": "outlined、白底、正文色，Header 和 Body 结构稳定",
+    "hoverable": "仅整卡真实可点击时使用；悬停只改变边框和浅表面，不增加位移或普通模块阴影",
+    "focus": "卡片内可交互元素使用主色 focus ring，不能只依赖 hover",
+    "loading": "Body 使用 Skeleton 并维护 aria-busy，Header、Cover 和 Actions 保持",
+    "disabled": "Card 本身无 disabled；禁用具体 Action、Grid 或 Tab，不给整卡套低透明度",
+    "empty_actions": "不生成 Actions 底栏",
+    "empty_body": "无 children 且非 loading 时不生成 Body",
+    "rtl": "视觉与键盘方向同时遵循当前文档方向"
+  },
+  "content_contract": {
+    "single_subject": "一张 Card 只对应一个主题；标题、状态、指标、描述和动作都服务于同一对象",
+    "title": "使用短名词或对象名称，优先单行；过长时省略并提供完整名称",
+    "extra": "最多一个次级操作或一个短状态，不能挤入按钮组",
+    "body": "优先展示 2 至 5 条核心信息；大量字段改用 Descriptions 或详情页",
+    "actions": "底部 2 至 3 项最合适；主要操作不超过一个，低频动作收进 Dropdown",
+    "media": "封面必须内嵌 data URI 并提供准确 alt；装饰图片使用空 alt",
+    "metrics": "数值可使用固定 24px 层级，趋势色来自语义色，不让主色承担全部数据含义"
+  },
+  "meta_contract": {
+    "avatar": "40px 圆形头像或图标，固定尺寸且不挤压文本",
+    "section": "min-width:0、flex:1，允许标题和描述省略",
+    "title": "14px/22px、font-weight 600、单行省略",
+    "description": "12px/18px 次级文字，单行或最多两行",
+    "boundary": "Meta 用于对象摘要，不作为通用表单行或详情字段容器"
+  },
+  "actions_contract": {
+    "structure": "ul/li 等宽分栏，Action 使用 Button 或可访问链接",
+    "count": "建议 2 至 3 项；更多动作进入 Dropdown",
+    "icon": "纯图标操作必须提供 aria-label 和 Tooltip",
+    "loading": "加载时 Actions 仍保持位置；是否禁用由业务是否允许操作决定",
+    "danger": "危险操作使用 Popconfirm/Modal 二次确认，不把整个 Actions 区染红"
+  },
+  "tabs_contract": {
+    "boundary": "只切换单一 Card 内的局部内容，不能替代 40px 系统内页签",
+    "size": "medium Card 使用 large Tabs 语义并映射到 Web D 高度；small Card 使用 small",
+    "selection": "click、Enter/Space 与方向键同步 aria-selected、tabindex 和 tabpanel",
+    "keyboard": "ArrowLeft/ArrowRight 循环移动，Home/End 定位首尾可用 Tab",
+    "disabled": "禁用 Tab 不可点击、不可被方向键选中，并设置 aria-disabled",
+    "extra": "tabBarExtraContent 可放左右两侧的简短附加内容，不与 Header extra 重复堆叠",
+    "editable": "editable-card 的新增、关闭和溢出能力属于 Tabs；需要时直接遵循 Tabs 范式，不在 Card 内自造另一套"
+  },
+  "loading_contract": {
+    "scope": "只替换 Body children，Header、Cover、Actions 和根尺寸继续存在",
+    "skeleton": "默认无标题、四行 paragraph、active；最后一行约 61% 宽",
+    "padding": "即使业务正文使用 0 padding，Skeleton 仍需保留有效内边距",
+    "accessibility": "Card 使用 aria-busy，Skeleton 使用 status/live 区域提供可读状态且不接受焦点",
+    "transition": "加载完成后在同一 Body 位置替换内容，不产生页面横向或纵向跳动"
+  },
+  "grid_contract": {
+    "direct_child": "只有 Card Body 的直接 Card.Grid 子项触发 contain-grid，Fragment 或其他容器内的不计",
+    "default_columns": 3,
+    "wide_override": "只有内容和宽度都允许时通过 wide-grid 明确改为四列；1080px 以下仍收缩为两列",
+    "responsive": "1080px 以下两列，720px 以下一列；字号不随视口缩放",
+    "hoverable": "Grid 默认 hoverable=true；不可点击项关闭 hoverable 并改用非 button 语义",
+    "boundary": "Grid 以单线网格连接，不给每项增加独立圆角、外边距或嵌套 Card"
+  },
+  "interaction_contract": {
+    "whole_card": "只有整卡有明确目标页时才可点击，并同时提供可访问链接语义",
+    "nested_actions": "整卡点击与内部 Actions 并存时阻止事件冲突，键盘焦点分别可达",
+    "tab_change": "只提交真实 key；受控模式等待外部值更新，非受控模式立即更新当前面板",
+    "action_feedback": "轻量成功反馈使用 Message；需补充信息使用 Popover/Drawer；危险操作使用确认组件",
+    "rtl": "逻辑方向同步作用于布局、分隔线、键盘和内容顺序"
+  },
+  "responsive_contract": {
+    "desktop": "1440px 可展示四张基础 Card 或三张媒体 Card，保持最小可读宽度",
+    "medium": "1080px 以下重复 Card 改为两列，Card.Grid 改为两列",
+    "narrow": "720px 以下所有 Card 单列，Grid 单列，Header 标题与 extra 仍保持可读",
+    "overflow": "标题和 Meta 文本省略；Card、Body 和页面不得产生横向滚动条",
+    "height": "同一重复集合可使用等高 Card，Actions 固定在底部；不同职责的 Card 不强制等高"
+  },
+  "accessibility": [
+    "Card 使用 article/section 等与内容职责匹配的语义，标题通过 heading 或 aria-labelledby 建立关系",
+    "整卡可点击时提供真实链接或按钮语义，不能只绑定 div click",
+    "图片提供准确 alt，装饰图使用空 alt；自包含 HTML 不依赖远程图片",
+    "纯图标动作提供 aria-label 和 Tooltip，Action 键盘顺序与视觉顺序一致",
+    "Card Tabs 使用 tablist/tab/tabpanel、aria-selected、aria-controls 和 roving tabindex",
+    "Loading 使用 aria-busy 与状态文本，Skeleton 不接受焦点",
+    "颜色不单独表达状态，同时保留文字、图标、形状或可访问名称",
+    "RTL 使用逻辑方向属性，不硬编码 left/right"
+  ],
+  "composition_rules": [
+    "重复 Card 由页面 Grid/Row/Col 控制列数和间距，Card 自身不承担外层布局",
+    "筛选、表格、详情和普通内容区域继续使用连续白色工作区加分隔线",
+    "Card 内优先组合 Avatar、Tag、Badge、Progress、List、Descriptions、Tabs 和 Button 等 Ant Design 组件",
+    "Card.Meta 适合媒体摘要；大量结构化字段改用 Descriptions",
+    "Card Tabs 与系统内页签必须在层级、位置和职责上明确区分",
+    "Inner 只在明确主从信息中使用，禁止形成连续多层卡片套卡片"
+  ],
+  "generation_recipe": [
+    "先判断内容是否是一个独立对象；普通页面区段不使用 Card",
+    "选择 outlined 或有底色场景下的 borderless，并确定 medium/small",
+    "按 Header → Cover → Body → Actions 顺序生成，仅在有内容时创建对应区域",
+    "媒体对象使用 Cover 与 Meta，并内嵌图片、补全 alt 和文本省略边界",
+    "Loading 只替换 Body；无 children 且非 loading 时不生成空 Body",
+    "需要局部 Tabs 时生成完整 tab/tabpanel 状态，不替代系统内页签",
+    "需要能力矩阵时让 Grid 成为直接同级子项，并明确列数与不可点击项",
+    "Actions 使用等宽 2 至 3 项并为危险操作补充确认路径",
+    "应用 Web D 固定字号、间距、圆角、边框和阴影；Card 表面禁用装饰性大面积渐变，但不禁止媒体、图表或功能状态的局部受控渐变",
+    "验证 1440、1366、1280 与窄宽参考下的换列、省略、键盘、RTL 和无横向滚动"
+  ],
+  "anti_patterns": [
+    "把筛选、表格、详情和每个页面区块都包成 Card",
+    "Card 外再加同样边框、圆角和阴影的装饰容器",
+    "纯展示 Card 开启 hoverable，却没有真实点击目标",
+    "Loading 删除 Header 或 Actions，造成结构跳动",
+    "无 children 时强行保留空 Body",
+    "Actions 使用不等宽按钮、超过三项仍全部展开或只画图标无名称",
+    "让 Card Tabs 代替系统内页签或随机改变页签交互",
+    "在 Grid 每项外再包独立 Card，形成双重边界",
+    "封面使用远程 URL、无 alt 或不固定比例",
+    "同时出现官方 56px/24px 默认值与 Web D 44px/16px 值而不声明唯一优先级",
+    "在 HTML 中加入开发元数据、配置调试区、过程审计面板或自建组件运行层"
+  ],
+  "output_checks": {
+    "structure": [
+      "静态 HTML 中可直接读到每张 Card 的 Header、Cover、Body、Actions、Meta 与 Grid 结构",
+      "Header、Body 和 Actions 只在有内容时生成",
+      "Grid 是 Body 的直接同级子项，Inner 只用于明确主从层级",
+      "运行脚本只处理必要状态，不负责动态生成整套 Card DOM"
+    ],
+    "visual": [
+      "正文 14px、辅助 12px、模块圆角 6px、内部控件圆角 4px、Header 44/36px、Body 16/12px",
+      "outlined 单边框无阴影，borderless 只在灰底使用且不添加普通模块阴影",
+      "页面浅灰、Card 纯白、无大面积装饰渐变、无双线和无多余装饰卡片",
+      "Actions 等宽且对齐，图片比例固定并清晰"
+    ],
+    "interaction": [
+      "hoverable 只有真实点击目标",
+      "Loading 切换只改变 Body 内容",
+      "Tabs 支持点击、方向键、Home/End、ARIA 状态和正文同步",
+      "Action 反馈、危险确认和 RTL 方向符合统一组件规则"
+    ],
+    "layout": [
+      "1440、1366、1280 下无页面横向滚动和内容遮挡",
+      "1080 以下两列、720 以下一列，字号不缩放",
+      "标题、Meta 和 extra 在窄宽下正确省略或换行",
+      "页面只保留一个纵向主滚动区"
+    ],
+    "content": [
+      "示例使用通用行业数据，不含组织专属标识、业务、路径、Token 或文案",
+      "图片内嵌且具有准确 alt",
+      "JSON 只保留生成所需合同，不含开发来源、完整接口搬运、过程审计或运行引擎字段"
+    ]
+  },
+  "design_guidance": [
+    "使用纯白表面、轻边界和明确 Header/Body/Actions 层级，不采用装饰性卡片堆叠",
+    "hover、focus、loading、disabled 与 selected 保持可区分且不改变布局尺寸",
+    "整卡链接、操作按钮、局部 Tabs、Switch 与 Grid 均有键盘语义和可见焦点",
+    "重复 Card 网格响应式换列，文本子项允许收缩，长内容不制造页面横向滚动",
+    "封面和 Avatar 使用内嵌媒体、稳定比例与准确替代文本",
+    "14px 正文与 12px 辅助层级",
+    "标题、动作、正文与重复网格边界清晰",
+    "加载、悬停和状态反馈保持稳定尺寸"
+  ]
+}

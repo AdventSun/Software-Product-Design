@@ -1,0 +1,434 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.datepicker-composition",
+  "name": "DatePicker 日期选择组合",
+  "platform": "web",
+  "category": "data-entry-composition",
+  "family": "data-entry",
+  "official_component": false,
+  "description": "基于已验证 DatePicker、RangePicker 与 TimePicker 合同，为产品原型固化日期粒度、值结构、选择过程、提交时机和错误恢复。",
+  "preview": "./datepicker.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "date",
+    "week",
+    "month",
+    "quarter",
+    "year",
+    "single",
+    "range",
+    "multiple",
+    "date-time",
+    "presets",
+    "default",
+    "hover",
+    "focus",
+    "read-only",
+    "disabled",
+    "empty",
+    "warning",
+    "error",
+    "loading",
+    "finite-navigation",
+    "keyboard",
+    "responsive",
+    "reduced-motion"
+  ],
+  "routing_status": {
+    "canonical": false,
+    "component_kind": "business-composition",
+    "runtime_default": true,
+    "default_priority": 40,
+    "extends": "./date-picker.json",
+    "selection_mode": "conditional-append",
+    "use_only_when": "需求明确包含多日期粒度、业务预设、组合提交、Form 校验或跨字段日期约束；必须与 date-picker.json 一起读取。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "shared": "../../design-system-contract.json#/shared",
+    "platform": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "先读取官方 date-picker.json，再追加本组合合同；所有视觉角色从唯一 V3 shared 与 Web D 平台节点派生，不建立第二套 Token。"
+  },
+  "official_contracts": [
+    {
+      "component": "DatePicker",
+      "contract": "./date-picker.json"
+    },
+    {
+      "component": "TimePicker",
+      "contract": "./time-picker.json"
+    },
+    {
+      "component": "Form",
+      "contract": "./form.json"
+    }
+  ],
+  "composition_boundary": {
+    "rule": "本文件不创建 Datepicker 新 API；只组合官方 DatePicker、DatePicker.RangePicker、TimePicker 和 Form.Item。",
+    "picker_vs_mode": "picker 决定最终数据粒度；mode 只描述当前浏览面板，不得替代 picker。",
+    "single_active_popup": "同一页面同一时刻只保留一个活动日期弹层。"
+  },
+  "selection_matrix": [
+    {
+      "business_value": "一个自然日",
+      "component": "DatePicker",
+      "configuration": "picker=date",
+      "submission": "选中即提交",
+      "avoid": "用范围并强制起止相同"
+    },
+    {
+      "business_value": "一个自然周",
+      "component": "DatePicker",
+      "configuration": "picker=week",
+      "submission": "选中整周值",
+      "avoid": "选择某日后由系统猜周"
+    },
+    {
+      "business_value": "一个月、季度或年份",
+      "component": "DatePicker",
+      "configuration": "picker=month|quarter|year",
+      "submission": "选中对应周期值",
+      "avoid": "逐级钻取到日期"
+    },
+    {
+      "business_value": "连续起止区间",
+      "component": "DatePicker.RangePicker",
+      "configuration": "range",
+      "submission": "第二端完成后提交",
+      "avoid": "拼接两个互不约束的单日字段"
+    },
+    {
+      "business_value": "多个离散日期",
+      "component": "DatePicker",
+      "configuration": "multiple",
+      "submission": "按业务决定即时或确认",
+      "avoid": "伪装为连续范围"
+    },
+    {
+      "business_value": "日期与具体时刻",
+      "component": "DatePicker",
+      "configuration": "showTime + needConfirm",
+      "submission": "确认后提交",
+      "avoid": "与 multiple 同时使用"
+    }
+  ],
+  "anatomy": {
+    "trigger": [
+      "visible_label",
+      "input_or_tags",
+      "range_separator_optional",
+      "clear_optional",
+      "suffix_icon",
+      "inline_error_optional"
+    ],
+    "popup": [
+      "presets_optional",
+      "calendar_header",
+      "weekday_row",
+      "selection_grid",
+      "time_columns_optional",
+      "status_or_footer_optional"
+    ],
+    "calendar_header": [
+      "previous_period",
+      "current_period",
+      "next_period"
+    ],
+    "cell": [
+      "full_accessible_date",
+      "today",
+      "selected",
+      "range_start_or_end",
+      "in_range",
+      "disabled"
+    ]
+  },
+  "value_models": {
+    "single": {
+      "shape": "Dayjs | null",
+      "use_for": [
+        "生效日",
+        "截止日",
+        "预约日"
+      ]
+    },
+    "period": {
+      "shape": "Dayjs | null",
+      "grain": [
+        "week",
+        "month",
+        "quarter",
+        "year"
+      ],
+      "rule": "提交周期值，不提交被选中的任意日。"
+    },
+    "range": {
+      "shape": "[Dayjs | null, Dayjs | null]",
+      "allow_empty": "仅在业务允许开放起点或终点时分别配置。",
+      "order": "自动排序或明确报错，不静默提交倒置范围。"
+    },
+    "multiple": {
+      "shape": "Dayjs[]",
+      "unsupported": [
+        "showTime"
+      ],
+      "rules": [
+        "允许逐项移除",
+        "设置数量上限",
+        "长值折叠不改变字段高度"
+      ]
+    },
+    "datetime": {
+      "shape": "Dayjs | null",
+      "draft": "日期和时间在面板内形成草稿，确定后提交。"
+    }
+  },
+  "visible_specimens": [
+    "单日空值、RangePicker 已选范围、multiple 折叠标签和日期时间",
+    "Warning、Error、Disabled 与 Underlined 触发器",
+    "单日和整周完整面板",
+    "连续范围双面板",
+    "月、季、年网格与离散多日",
+    "日期时间、草稿确认、最小最大日期、动态跨度和格式错误"
+  ],
+  "trigger_contract": {
+    "height_px": 32,
+    "radius_px": 4,
+    "font_size_px": 14,
+    "label": "始终可见，不以 placeholder 代替。",
+    "placeholder": "包含明确粒度，如请选择生效日期、请选择月份。",
+    "focus": "使用唯一 Web D 的 control_focus：焦点边界和 2px 低透明外环；悬停仅使用中性 control_hover，不提前显示主色。",
+    "clear": "只在有值时出现，不导致布局位移。",
+    "error": "Error 使用 danger marker 边界、独立 danger ring，并在字段下方 4px 显示 danger text 的原因与修复方法；关联 aria-invalid 与 aria-describedby。",
+    "disabled": "保留当前值和禁用语义，不响应打开操作。",
+    "sizes_px": {
+      "large": 36,
+      "medium": 32,
+      "small": 28
+    },
+    "warning": "Warning 使用 warning marker 边界、独立 warning ring 和就近 warning text；不得复用 Error 色。"
+  },
+  "panel_contract": {
+    "surface": "唯一 Web D 的纯白 module surface；页面框架不使用大面积渐变，组件局部仅在有明确状态语义时允许浅色效果。",
+    "radius_px": 10,
+    "placement": [
+      "bottomLeft",
+      "bottomRight",
+      "topLeft",
+      "topRight"
+    ],
+    "default": "从触发器边缘展开；空间不足时自动翻转并在视口内水平限位。",
+    "presets": {
+      "max": 8,
+      "dynamic": "今天、本月等在点击时计算，页面打开后不冻结。"
+    },
+    "calendar_scroll": "日期网格不滚动；时间列和过长快捷项仅在自身内部滚动。",
+    "z_index": 60,
+    "embedded_preview_radius_px": 8,
+    "shadow": "#/shared/elevation/overlay"
+  },
+  "selection_states": {
+    "today": "边框或文字标识今天，不等于已选。",
+    "selected": "主色实心单元格并公开 aria-selected。",
+    "range": "起止使用主色实心，中间使用连续浅色底；当前阶段有文字提示。",
+    "week": "整周连续高亮，周首尾可辨，提交周值。",
+    "disabled": "保留在原位置，降低权重并使用 disabled 语义，不能只删除日期。",
+    "hover_preview": "只更新临时预览，不写入正式值。"
+  },
+  "constraints": {
+    "disabledDate": "控制日期单元格；范围第二端可读取第一端动态计算。",
+    "disabledTime": "只在 showTime 下生效；范围需区分 start 和 end。",
+    "minDate_maxDate": "同时限制可选值和面板可导航区间。",
+    "range_span": "选择第一端后即时更新第二端可选范围。",
+    "time_zone": "输入、面板、快捷项和提交值使用同一时区与日期边界。",
+    "locale": "界面 locale 与日期库 locale 一致，统一周起始日、月份和格式。"
+  },
+  "submission_policy": {
+    "immediate": [
+      "普通单日期",
+      "周",
+      "月",
+      "季",
+      "年"
+    ],
+    "range": "第二端确定后提交；选择过程只更新草稿和状态提示。",
+    "multiple": "默认即时更新集合；复杂批量场景可增加确认。",
+    "needConfirm": "日期时间或明确需要复核时使用。",
+    "cancel": "点击外部或 Escape 关闭时回滚未确认草稿并恢复上次正式值。",
+    "focus_restore": "提交、取消或 Escape 后焦点返回原触发器。"
+  },
+  "format_and_validation": {
+    "display": "使用 locale 明确格式，避免 01/02/03 等歧义写法。",
+    "parse": "可接受多个输入格式，但只用第一项统一显示。",
+    "mask": "只辅助日期格式输入，不替代权限、工作日、结算周期等业务校验。",
+    "invalid_input": "保留用户输入并就近显示具体格式或范围错误，不静默改值。"
+  },
+  "keyboard": {
+    "trigger": {
+      "Enter|Space|ArrowDown": "打开面板",
+      "Escape": "关闭并返回焦点"
+    },
+    "calendar": {
+      "ArrowKeys": "移动焦点日期",
+      "PageUp|PageDown": "切换月份",
+      "Home|End": "移动到行首或行尾",
+      "Enter|Space": "选择焦点日期"
+    },
+    "range": "选择开始后继续停留在网格以选择结束，并播报当前阶段。",
+    "tab_order": "按可见顺序经过快捷项、导航、网格和确认栏，不形成键盘陷阱。"
+  },
+  "accessibility": [
+    "触发器提供可读名称、aria-expanded、aria-controls、disabled 和 invalid 状态。",
+    "日期网格使用 grid/gridcell；单元格名称包含完整日期，不只播报数字。",
+    "今天、选中、范围起止和禁用同时用 aria 属性与视觉线索表达。",
+    "清除和多选移除按钮名称包含具体日期。",
+    "焦点环可见，错误与字段关联，选择阶段通过 aria-live 播报。",
+    "所有上一项、下一项、范围分隔和移除动作均使用具名 SVG 图标，不使用文字箭头；几何中心偏差不超过 1px。"
+  ],
+  "responsive": {
+    "desktop": "单面板从触发器边缘对齐；RangePicker 双面板横向排列。",
+    "supported_widths": [
+      1280,
+      1366,
+      1440
+    ],
+    "narrow_web": "弹层限制在视口内，必要时双面板纵向排列；页面只保留主纵向滚动。",
+    "touch_boundary": "触控环境保持 44px 命中区；空间不足时将日期与时间面板纵向排列。"
+  },
+  "generation_rules": [
+    "先确定业务值粒度，再确定 single、range、multiple 或 datetime 值模型。",
+    "HTML 应直接展示适用的完整触发器和展开面板，不只展示 API 表或模式切换说明。",
+    "普通单日不增加确认；日期时间和未完成复合输入使用 needConfirm。",
+    "RangePicker 必须展示开始、结束、区间和当前选择阶段。",
+    "快捷项点击时动态计算，最多 8 个。",
+    "同页只保留一个活动 popup，Escape 和点击外部均有明确关闭路径。",
+    "最终原型单 HTML 自包含，不依赖 CDN、外部字体、网络图片或外部运行时。",
+    "悬停使用中性边界，焦点使用唯一 2px focus ring；不得把 Hover 和 Focus 混成同一主色状态。"
+  ],
+  "pitfalls": [
+    "把 mode 当作最终 picker 粒度。",
+    "用两个独立 DatePicker 拼接范围。",
+    "multiple 与 showTime 同时启用。",
+    "只限制日期却遗漏 disabledTime。",
+    "快捷项使用页面初始化时冻结的今天或此刻。",
+    "RangePicker 关闭时提交未完成的起点草稿。",
+    "禁用日期从网格移除导致布局和键盘位置变化。",
+    "弹层溢出视口或制造页面第二个纵向滚动区。",
+    "在可见范式页堆放全量 API、源码证据或测试日志。"
+  ],
+  "tokens": {
+    "source": "../../design-system-contract.json",
+    "text": "#/shared/surfaces/text",
+    "text_strong": "#/shared/surfaces/text_strong",
+    "secondary_text": "#/shared/surfaces/secondary_text",
+    "placeholder_text": "#/shared/surfaces/placeholder_text",
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module",
+    "divider": "#/shared/surfaces/divider",
+    "control_default": "#/shared/control_states/default",
+    "control_hover": "#/shared/control_states/hover",
+    "control_focus": "#/shared/control_states/focus",
+    "control_disabled": "#/shared/control_states/disabled",
+    "warning_state": "#/shared/control_states/warning",
+    "warning_marker": "#/shared/semantic_colors/warning",
+    "warning_text": "#/shared/semantic_text_colors/warning",
+    "error_state": "#/shared/control_states/error",
+    "error_marker": "#/shared/semantic_colors/danger",
+    "error_text": "#/shared/semantic_text_colors/danger",
+    "primary_action": "#/shared/interaction_roles/action_default",
+    "primary_text": "#/shared/interaction_roles/link",
+    "action_text": "#/shared/interaction_roles/action_text",
+    "selection_surface": "#/shared/interaction_roles/selection_surface",
+    "trigger_radius": "#/shared/radius/medium",
+    "embedded_panel_radius": "#/shared/radius/large",
+    "popup_radius": "#/shared/radius/overlay",
+    "popup_shadow": "#/shared/elevation/overlay",
+    "fast_motion_ms": "#/shared/motion/fast_ms",
+    "standard_motion_ms": "#/shared/motion/standard_ms",
+    "popup_z_index": "#/platforms/web/z_index/dropdown"
+  },
+  "icon_contract": {
+    "source": "Ant Design 图标语义，使用自包含 inline SVG，不使用字体字符或 CSS content 伪造箭头。",
+    "navigation_box_px": 28,
+    "navigation_svg_px": 16,
+    "suffix_svg_px": 16,
+    "alignment": "按钮与图标盒使用 flex 双轴居中，SVG display:block、line-height:0；浏览器实测图标中心与容器中心偏差不超过 1px。",
+    "range_separator": "使用 14px inline SVG，固定在 20px 居中盒内。"
+  },
+  "official_basis": {
+    "library": "Ant Design Web",
+    "version": "6.6.1",
+    "current_capabilities": [
+      "DatePicker",
+      "RangePicker",
+      "picker=date|week|month|quarter|year",
+      "multiple",
+      "showTime",
+      "needConfirm",
+      "minDate/maxDate",
+      "disabledDate/disabledTime",
+      "presets callback",
+      "cellRender",
+      "classNames/styles semantic DOM",
+      "prefix/suffixIcon",
+      "separator",
+      "onClear"
+    ],
+    "current_size_names": [
+      "small",
+      "medium",
+      "large"
+    ],
+    "deprecated_or_replaced": {
+      "bordered": "variant",
+      "dateRender": "cellRender",
+      "popupStyle": "styles.popup.root"
+    },
+    "composition_boundary": "本文件只组合真实 DatePicker、RangePicker、TimePicker 与 Form 能力，不创造 Datepicker 私有 API。"
+  },
+  "field_states": {
+    "default": "中性 control_border；无焦点环。",
+    "hover": "只增强为中性 control_border_hover，不提前显示主色。",
+    "focus": "主色边界与唯一 2px focus ring。",
+    "warning": "warning marker 边界与 warning ring；就近文字说明风险和确认动作。",
+    "error": "danger marker 边界与 danger ring；就近文字说明原因和修复方式。",
+    "disabled": "disabled 表面与文字；不可聚焦、不可打开。"
+  },
+  "acceptance": {
+    "static": [
+      "JSON、内联脚本、single-html、UI strict 与组件合同均通过",
+      "HTML 与 JSON 的 Warning/Error marker、text、ring 角色一致",
+      "无旧近似语义色、无第二套 Token、无字符箭头"
+    ],
+    "browser_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "browser_interactions": [
+      "打开/关闭与焦点返回",
+      "月份和年份导航",
+      "范围草稿与31天限制",
+      "多选移除",
+      "时间草稿取消/确认",
+      "Warning/Error 焦点环",
+      "Disabled 阻断"
+    ],
+    "runtime": [
+      "0 根横向溢出",
+      "0 Console/Page error",
+      "0 外部请求"
+    ]
+  },
+  "design_guidance": [
+    "可见标签与就近帮助/错误信息",
+    "所有可操作控件有可见键盘焦点",
+    "错误使用文字说明且可被辅助技术关联",
+    "日期格式明确且不使用歧义缩写",
+    "弹层焦点不得被固定内容遮挡"
+  ]
+}

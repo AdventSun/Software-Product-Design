@@ -1,0 +1,318 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.dropdown",
+  "name": "Dropdown 下拉菜单",
+  "component": "Dropdown",
+  "platform": "web",
+  "family": "navigation",
+  "library": "Ant Design Web 6.6.1",
+  "preview": "./dropdown.html",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "basic",
+    "icon",
+    "group",
+    "extra",
+    "selected",
+    "disabled",
+    "danger",
+    "submenu",
+    "closed",
+    "open",
+    "loading",
+    "click",
+    "hover-boundary",
+    "context-menu",
+    "single-selectable",
+    "multiple-selectable",
+    "space-compact",
+    "rtl",
+    "long-menu",
+    "keyboard",
+    "responsive",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "Dropdown 的组件语义与 API 服从 Ant Design 6.6.1；颜色、字体、边界、圆角、阴影、层级和动效只从唯一 V3 Web D 合同派生。",
+    "contract": "../../design-system-contract.json",
+    "platform_node": "platforms.web",
+    "style_id": "web-d",
+    "body": "shared.typography.web_d.roles.body",
+    "surface": "shared.surfaces.module",
+    "border": "shared.surfaces.border",
+    "control_radius": "shared.radius.small",
+    "module_radius": "shared.radius.medium",
+    "popup_radius": "shared.radius.overlay",
+    "z_index": "platforms.web.z_index.dropdown",
+    "gradient": "Dropdown 普通触发器与菜单表面不使用渐变；其他组件的局部功能渐变是否允许，必须回到唯一 master 合同判断，不能由本文件全局禁止。"
+  },
+  "purpose": "在页面操作过多时收纳一组相关命令；菜单项执行动作，不承担普通字段选值。",
+  "selection_boundary": {
+    "use_dropdown": [
+      "收纳编辑、复制、导出、归档、删除等命令",
+      "提供工具栏的更多操作",
+      "提供带明确可见替代入口的右键菜单",
+      "组合主要动作与次要动作"
+    ],
+    "use_select_instead": [
+      "表单字段需要选择并回填一个或多个值",
+      "用户需要持续查看当前字段值"
+    ],
+    "use_popover_instead": [
+      "弹层主体为说明、表单或任意复杂内容"
+    ],
+    "do_not_use": [
+      "只有一个直接动作",
+      "把主导航树塞入 Dropdown",
+      "触屏设备仅依赖 hover",
+      "把危险动作与常用动作无分隔地混排"
+    ]
+  },
+  "anatomy": {
+    "trigger": "可聚焦的 Button、链接或明确操作区域",
+    "popup": "纯白浮层，使用Web D边框、10px浮层圆角、overlay shadow与z-index 60",
+    "menu": "纵向命令集合",
+    "item": [
+      "itemIcon",
+      "itemTitle",
+      "itemContent",
+      "extra"
+    ],
+    "optional": [
+      "group",
+      "divider",
+      "submenu",
+      "selected mark",
+      "arrow"
+    ]
+  },
+  "trigger_patterns": [
+    {
+      "trigger": "click",
+      "recommended": true,
+      "use_for": "按钮、链接和移动指针共用场景"
+    },
+    {
+      "trigger": "hover",
+      "recommended": false,
+      "use_for": "仅桌面端的辅助预览；必须同时支持 focus 或 click"
+    },
+    {
+      "trigger": "contextMenu",
+      "recommended": "conditional",
+      "use_for": "高频上下文操作；必须同时提供可见按钮和 Shift+F10 键盘入口"
+    }
+  ],
+  "official_trigger_default": "hover；通用产品原型为兼容键盘和触屏，默认生成click，并保留明确的hover适用边界。",
+  "placements": {
+    "default_ltr": "bottomLeft",
+    "default_rtl": "bottomRight",
+    "allowed": [
+      "bottomLeft",
+      "bottom",
+      "bottomRight",
+      "topLeft",
+      "top",
+      "topRight",
+      "leftTop",
+      "left",
+      "leftBottom",
+      "rightTop",
+      "right",
+      "rightBottom"
+    ],
+    "auto_adjust_overflow": true,
+    "generation_rule": "默认使用 bottomLeft；靠近右侧边缘时使用 bottomRight，并保持自动避让。不要生成 12 方位调试矩阵。",
+    "deprecated_values": [
+      "topCenter",
+      "bottomCenter"
+    ]
+  },
+  "menu_item_contract": {
+    "minimum_fields": [
+      "key",
+      "label"
+    ],
+    "optional_fields": [
+      "icon",
+      "extra",
+      "disabled",
+      "danger",
+      "children",
+      "type"
+    ],
+    "group": "使用 type=group 和 children 组织相关命令，group 标题不可执行",
+    "divider": "使用 type=divider 分隔语义区域，divider 不进入键盘焦点",
+    "extra": "仅放快捷键或短辅助信息，位于行尾且不挤压主标签",
+    "long_label": "单行省略；关键命令名称不得仅靠 Tooltip 才能理解"
+  },
+  "states": {
+    "item": [
+      "default",
+      "hover",
+      "active",
+      "selected",
+      "disabled",
+      "danger"
+    ],
+    "trigger": [
+      "closed",
+      "open",
+      "disabled",
+      "loading"
+    ],
+    "clarity": "disabled 使用语义属性和降级视觉；danger 使用文字与颜色共同表达，不只靠红色。"
+  },
+  "close_policy": {
+    "normal_item": "执行动作并关闭，onOpenChange source=menu",
+    "disabled_item": "不执行、不改变 open",
+    "submenu_parent": "展开子菜单，不关闭根菜单",
+    "selectable_single": "更新选中项后关闭",
+    "selectable_multiple": "更新选中项并保持打开",
+    "keep_open_action": "仅在连续操作确有需要时使用受控 open，并显式判断 item key",
+    "outside_click": "关闭",
+    "escape": "关闭并把焦点归还触发器"
+  },
+  "keyboard": {
+    "trigger": {
+      "Enter_or_Space": "打开或关闭",
+      "ArrowDown": "打开并聚焦第一个可用项",
+      "Shift_F10": "在支持 contextMenu 的区域打开菜单"
+    },
+    "menu": {
+      "ArrowDown_ArrowUp": "在可用项间循环",
+      "Home_End": "跳到首个或末个可用项",
+      "ArrowRight": "打开并进入子菜单",
+      "ArrowLeft": "返回父菜单",
+      "Enter_or_Space": "执行当前项",
+      "Escape": "关闭当前层或整个弹层并归还焦点"
+    },
+    "focus_rule": "Trigger进入Tab顺序；Popup内部使用roving focus与方向键移动，Tab可离开且不形成焦点陷阱；焦点环始终可见。"
+  },
+  "submenu": {
+    "supported": true,
+    "depth_guidance": "产品原型默认不超过 2 层；更深的信息架构改用独立页面或导航组件。",
+    "rtl": "箭头和展开方向随 RTL 反转",
+    "touch": "不得依赖 hover 作为唯一展开方式"
+  },
+  "selectable": {
+    "meaning": "命令菜单中的临时选中状态，不等同于表单字段值",
+    "single": "单选后关闭",
+    "multiple": "多选后保持打开，并用勾选图标与 aria-checked 同时表达",
+    "fallback": "若选择结果需要持续显示、校验或提交，改用 Select"
+  },
+  "split_action": {
+    "implementation": "Dropdown.Button 在 Ant Design 6.6.1 已 deprecated；Split Action 使用 Space.Compact + Dropdown + Button。",
+    "main_button": "直接执行最高频、低风险或可撤销的主动作。",
+    "menu_button": "打开同一动作族的其他操作，必须有可访问名称。",
+    "use_space_compact_when": "仅当多个独立控件需要视觉连接，而不是同一 Split Button 语义时。",
+    "loading": "loading 作用于主 Button；保持整体宽度并防止重复提交。",
+    "forbidden": "不得把无关动作强行拼为 Split Button，也不得继续使用已 deprecated 的 Dropdown.Button。"
+  },
+  "context_menu": {
+    "pointer": "使用点击坐标定位并限制在视口内",
+    "keyboard": "支持 Shift+F10",
+    "visible_fallback": "同一区域必须有可见的“更多操作”按钮",
+    "selection_preservation": "只有文本编辑等高级场景才保留选区，默认不启用"
+  },
+  "popup_extension": {
+    "popupRender": "只在 Menu 基础上添加短说明或固定页脚动作",
+    "not_allowed": "不得把完整表单或非菜单内容伪装成 Dropdown；此类内容使用 Popover、Modal 或 Drawer。"
+  },
+  "overflow": {
+    "vertical": "长菜单独立纵向滚动，最大高度不得超过可用视口；不产生第二条页面主滚动条",
+    "horizontal": "不允许横向滚动；长标签单行省略，extra 固定在行尾",
+    "viewport_edge": "保留安全间距并启用 autoAdjustOverflow"
+  },
+  "accessibility": {
+    "trigger": "使用 aria-haspopup=menu、aria-expanded、aria-controls",
+    "popup": "使用 role=menu",
+    "item": "使用 role=menuitem；多选项使用 menuitemcheckbox 与 aria-checked",
+    "disabled": "使用 aria-disabled=true 并从执行与焦点序列中排除",
+    "context": "右键操作必须有键盘和可见替代入口",
+    "motion": "150-200ms 有因果的显隐过渡，并尊重 prefers-reduced-motion"
+  },
+  "content_rules": [
+    "命令使用动宾短语，避免含糊的“确定”“处理”",
+    "常用命令在上，危险命令在末尾并用 divider 分隔",
+    "extra 只显示短快捷键或状态，不放长说明",
+    "同组菜单宽度保持稳定，标签不得因状态切换导致布局抖动"
+  ],
+  "prototype_generation": {
+    "default_recipe": [
+      "确认这里是命令集合而不是字段选值",
+      "选择 click 触发和 bottomLeft 方位",
+      "按任务频率排序菜单项",
+      "危险项置底并分隔",
+      "补齐 disabled、键盘、焦点归还和视口避让",
+      "长菜单设置独立纵向滚动",
+      "生成后验证关闭策略和唯一主滚动区"
+    ],
+    "required_examples_in_reference_html": [
+      "基础命令、图标、分组、extra、选中、禁用和危险状态",
+      "click、键盘打开、contextMenu 与可见替代入口",
+      "selectable single 与 multiple 的不同关闭策略",
+      "二级菜单、长标签和弹层内部滚动",
+      "Space.Compact + Dropdown + Button 组合动作",
+      "RTL、边缘对齐、loading 与 reduced motion"
+    ]
+  },
+  "generation_checks": [
+    "正文为 14px；Web D 页面框架不使用大面积渐变，Dropdown 普通控件和菜单表面不使用渐变；其他组件局部功能渐变按 master 合同判断",
+    "菜单内容直接可读，不出现 API、源码、日志或 QA 面板",
+    "所有触发器可通过键盘打开",
+    "Escape 关闭并归还焦点",
+    "disabled 不执行，danger 与普通项分隔",
+    "multiple 选择保持打开，普通动作执行后关闭",
+    "contextMenu 同时具备 Shift+F10 和可见按钮",
+    "长菜单仅在弹层内部纵向滚动",
+    "responsive-pattern在1280×720与720×900无根横向滚动和内容裁切，不承担application-shell三视口验收",
+    "所有路径均为相对路径，运行时不依赖网络资源"
+  ],
+  "official_api_6_6_1": {
+    "semantic_structure": [
+      "root",
+      "item",
+      "itemTitle",
+      "itemIcon",
+      "itemContent"
+    ],
+    "primary_props": [
+      "menu",
+      "trigger",
+      "placement",
+      "arrow",
+      "autoAdjustOverflow",
+      "disabled",
+      "open",
+      "onOpenChange"
+    ],
+    "lifecycle_and_extension": [
+      "destroyOnHidden",
+      "popupRender",
+      "getPopupContainer",
+      "classNames",
+      "styles"
+    ],
+    "event_source": "onOpenChange(open, { source: 'trigger' | 'menu' })",
+    "deprecated": [
+      "Dropdown.Button -> Space.Compact + Dropdown + Button",
+      "dropdownRender -> popupRender",
+      "destroyPopupOnHide -> destroyOnHidden",
+      "overlayClassName -> classNames.root",
+      "overlayStyle -> styles.root"
+    ]
+  },
+  "design_guidance": [
+    "所有可操作项具有可见 focus-visible",
+    "键盘顺序与视觉顺序一致，Escape 关闭并归还焦点",
+    "按下状态立即反馈，禁用项不进入执行路径",
+    "装饰图标对辅助技术隐藏，方向图标使用对称 SVG",
+    "弹层只使用轻量阴影与稳定边界，不使用玻璃、拟物或装饰渐变"
+  ]
+}

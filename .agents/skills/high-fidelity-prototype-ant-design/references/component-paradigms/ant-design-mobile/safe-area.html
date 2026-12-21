@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SafeArea 安全区实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --primary: #376FE6;
+      --primary-soft: #F3F7FF;
+      --gradient-start: #F8FBFF;
+      --gradient-end: #EEF5FF;
+      --radius: 6px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button { font: inherit; }
+    .board { width: min(100%, 920px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .specimen-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+    .specimen { min-width: 0; min-height: 86px; padding: 8px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+    .specimen-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: var(--text-strong); font-size: 12px; line-height: 18px; font-weight: 600; }
+    .specimen-label output { color: var(--secondary); font-weight: 400; }
+    .safe-area { display: block; width: 100%; --multiple: var(--adm-safe-area-multiple, 1); }
+    .safe-area[data-position="top"] { padding-top: calc(env(safe-area-inset-top, 0px) * var(--multiple)); }
+    .safe-area[data-position="bottom"] { padding-bottom: calc(env(safe-area-inset-bottom, 0px) * var(--multiple)); }
+    .edge-surface { min-height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: var(--primary-soft); color: var(--secondary); font-size: 12px; }
+    .mini-navbar { height: 52px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; border: 1px solid var(--border); background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end)); }
+    .mini-navbar strong { text-align: center; color: var(--text-strong); }
+    .mini-navbar span { text-align: center; color: var(--secondary); }
+    .action-bar { min-height: 52px; display: flex; gap: 8px; align-items: center; padding: 4px 8px; border: 1px solid var(--border); background: var(--surface); }
+    .action-bar button { min-height: 44px; flex: 1 1 0; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--surface); color: var(--primary); }
+    .action-bar button:last-child { background: var(--primary); color: #FFFFFF; }
+    .action-bar button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .mini-tabbar { min-height: 64px; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border); background: var(--surface); }
+    .mini-tabbar span { display: grid; place-items: center; color: var(--secondary); font-size: 12px; }
+    .mini-tabbar span:first-child { color: var(--primary); background: var(--primary-soft); }
+    .formula { min-height: 32px; display: flex; align-items: center; padding: 4px 8px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--secondary); font-size: 12px; overflow-wrap: anywhere; }
+    @media (max-width: 700px) { .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 390px) { .board { padding: 12px; } .specimen { min-height: 78px; } }
+    @media (orientation: landscape) and (max-height: 500px) { .specimen-group { padding: 10px 0; } .specimen-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="safe-area">
+    <header class="board-head"><h1>SafeArea 安全区</h1><span>真实env · 空节点 · 单次处理</span></header>
+
+    <section class="specimen-group" data-specimen-group="positions">
+      <h2>位置与环境值</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="top" data-first-view-specimen><div class="specimen-label">top <output data-inset-for="safe-top">-</output></div><div id="safe-top" class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" data-position="top" aria-hidden="true"></div><div class="edge-surface">顶部内容</div></div>
+        <div class="specimen" data-specimen-id="bottom" data-first-view-specimen><div class="specimen-label">bottom <output data-inset-for="safe-bottom">-</output></div><div class="edge-surface">底部内容</div><div id="safe-bottom" class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" data-position="bottom" aria-hidden="true"></div></div>
+        <div class="specimen" data-specimen-id="env-zero" data-state="env-zero" data-first-view-specimen><div class="specimen-label">env=0 <output data-inset-for="safe-zero">-</output></div><div id="safe-zero" class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" data-position="bottom" aria-hidden="true"></div><div class="formula">节点保留，桌面计算可为0px</div></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="integrations">
+      <h2>固定区域组合</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="top-navbar" data-first-view-specimen><div class="specimen-label">top + NavBar <output data-inset-for="safe-navbar">-</output></div><div id="safe-navbar" class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" data-position="top" aria-hidden="true"></div><div class="mini-navbar"><span>‹</span><strong>今日任务</strong><span></span></div></div>
+        <div class="specimen" data-specimen-id="bottom-actions" data-first-view-specimen><div class="specimen-label">bottom + 操作栏 <output data-inset-for="safe-actions">-</output></div><div class="action-bar"><button type="button">取消</button><button type="button">提交</button></div><div id="safe-actions" class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" data-position="bottom" aria-hidden="true"></div></div>
+        <div class="specimen" data-specimen-id="bottom-tabbar"><div class="specimen-label">bottom + TabBar <output data-inset-for="safe-tabbar">-</output></div><div class="mini-tabbar"><span>概览</span><span>任务</span><span>洞察</span><span>我的</span></div><div id="safe-tabbar" class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" data-position="bottom" aria-hidden="true"></div></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="multiple">
+      <h2>缩放补偿</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="multiple"><div class="specimen-label">multiple=2 <output data-inset-for="safe-multiple">-</output></div><div id="safe-multiple" class="safe-area" style="--multiple:2" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" data-position="bottom" data-multiple="2" aria-hidden="true"></div><div class="formula">env(bottom) × 2，仅补偿整体缩放</div></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="single-handling">
+      <h2>不重复叠加</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="single-handling" data-state="single-handling"><div class="specimen-label">单次处理 <output data-inset-for="safe-single">-</output></div><div class="action-bar"><button type="button">稍后</button><button type="button">继续</button></div><div id="safe-single" class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area-root" data-position="bottom" aria-hidden="true"></div><div class="formula" data-boundary="single-safe-area">本边缘只有1个SafeArea节点</div></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const update = () => {
+        document.querySelectorAll('[data-ant-mobile-component="safe-area"]').forEach(node => {
+          const style = getComputedStyle(node);
+          const value = node.dataset.position === 'top' ? style.paddingTop : style.paddingBottom;
+          const output = document.querySelector(`[data-inset-for="${node.id}"]`);
+          if (output) output.textContent = value;
+        });
+      };
+      update();
+      window.addEventListener('resize', update);
+    })();
+  </script>
+</body>
+</html>

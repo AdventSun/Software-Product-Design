@@ -1,0 +1,44 @@
+{
+  "required_component_ids": [
+    "mobile.app-shell",
+    "mobile.nav-bar",
+    "mobile.tab-bar",
+    "mobile.safe-area",
+    "mobile.dialog",
+    "mobile.toast",
+    "mobile.auto-center",
+    "mobile.button",
+    "mobile.center-popup",
+    "mobile.mask",
+    "mobile.form",
+    "mobile.image",
+    "mobile.text-area",
+    "mobile.form-list",
+    "mobile.input",
+    "mobile.list"
+  ],
+  "audit_components": [
+    "app-shell",
+    "nav-bar",
+    "tab-bar",
+    "safe-area",
+    "dialog",
+    "toast",
+    "auto-center",
+    "button",
+    "center-popup",
+    "mask",
+    "form",
+    "image",
+    "text-area",
+    "form-list",
+    "input",
+    "list"
+  ],
+  "required_screens": [
+    "book"
+  ],
+  "required_flows": [
+    "book-stay"
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.tab-bar",
+  "canonical_id": "tab-bar",
+  "name": "TabBar 标签栏",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./tab-bar.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "required_component_ids": [
+    "mobile.tab-bar",
+    "mobile.safe-area"
+  ],
+  "audit_components": [
+    "tab-bar",
+    "safe-area"
+  ],
+  "purpose": "在四个稳定的移动端一级页面之间切换，并保持当前入口、正文让位和底部安全区一致。",
+  "choose_when": [
+    "移动应用需要固定四个一级入口",
+    "图标和短标题共同表达当前位置"
+  ],
+  "avoid_when": [
+    "同页内容分组使用Tabs",
+    "二级页面返回使用NavBar",
+    "超过四个入口先调整信息架构"
+  ],
+  "ownership": {
+    "component": [
+      "四项等分、active状态、Item点击和可选安全区"
+    ],
+    "page_shell": [
+      "底部定位、正文让位和一级路由"
+    ]
+  },
+  "official_contract": {
+    "documentation": "TabBar 标签栏",
+    "export_name": "TabBar"
+  },
+  "responsibility_boundary": {
+    "does": [
+      "承载当前 Mobile C 页面的一组稳定一级入口",
+      "管理当前项的 active 状态并发出 onChange",
+      "为每个入口提供图标、短标题和可选的点击行为"
+    ],
+    "does_not": [
+      "不负责 fixed 或 sticky 定位，由页面壳负责贴靠底部",
+      "不负责页面历史返回、路由实现或正文滚动管理",
+      "不替代 Badge、Form label 或其他无关组件"
+    ]
+  },
+  "anatomy": {
+    "root": "TabBar 根容器，Item 等分排列",
+    "item": "每项由 24px 图标和短标题组成，最小触控包络 44px",
+    "active_item": "图标与标题同时使用 active 视觉，不只依靠颜色",
+    "page_shell": "固定底栏外壳，正文通过 bottom padding 避免被遮挡",
+    "safe_area": "TabBar 后追加一次 bottom SafeArea 占位"
+  },
+  "props": {
+    "activeKey": {
+      "type": "string | null",
+      "default": "undefined",
+      "description": "受控模式下的当前 Item key；显式null表示无激活项"
+    },
+    "defaultActiveKey": {
+      "type": "string",
+      "default": "第一个有效字符串 key",
+      "description": "非受控模式的初始 active key"
+    },
+    "onChange": {
+      "type": "(key: string) => void",
+      "default": null,
+      "description": "切换到新 Item 后触发一次"
+    },
+    "safeArea": {
+      "type": "boolean",
+      "default": false,
+      "description": "官方默认 false；本 Mobile C 页面壳通过独立 mobile.safe-area 处理"
+    }
+  },
+  "item_value_model": {
+    "key": "稳定且唯一的字符串 key",
+    "icon": "默认图标尺寸 24px；可根据 active 状态提供视觉变化",
+    "title": "2-4 字短标题，和图标共同表达入口",
+    "badge": "官方Item能力；仅作为dot或短数字提醒边界展示，文字不低于12px，不能遮挡图标或替代标题",
+    "onClick": "5.38.0 起支持；在 onChange 之后触发，重复当前项时仍触发"
+  },
+  "value_model": {
+    "activeKey": "string | null；受控时由一级路由回写",
+    "defaultActiveKey": "未提供activeKey时使用第一个有效字符串key",
+    "change_payload": "onChange只返回新key；重复当前项不触发onChange",
+    "item_click": "每次Item点击均触发，包括重复当前项"
+  },
+  "states": {
+    "default": "四项均显示图标和标题",
+    "active": "当前项同时使用aria-current、主色、图标和指示线",
+    "pressed": "按压只改变颜色或表面，不移动几何",
+    "focus_visible": "键盘焦点显示可见轮廓",
+    "badge_boundary": "badge属于Item能力，不能遮挡图标或替代标题",
+    "safe_area": "底部SafeArea只处理一次"
+  },
+  "state_and_event_contract": {
+    "controlled": "activeKey 由外部状态提供，onChange 只通知外部，页面壳据此更新渲染",
+    "uncontrolled": "使用 defaultActiveKey；未提供时取第一个有效字符串 key",
+    "new_item_order": [
+      "更新 active 状态",
+      "触发 TabBar onChange",
+      "触发当前 Item onClick"
+    ],
+    "repeat_current_order": [
+      "保持 active 状态",
+      "不重复触发 TabBar onChange",
+      "仍触发当前 Item onClick"
+    ],
+    "feedback": "切换立即更新正文；重复点击当前项就近将正文滚动位置回到顶部"
+  },
+  "information_architecture": {
+    "count": 4,
+    "entries": [
+      {
+        "key": "overview",
+        "title": "概览",
+        "role": "查看当前工作台摘要"
+      },
+      {
+        "key": "tasks",
+        "title": "任务",
+        "role": "处理待办工作"
+      },
+      {
+        "key": "insights",
+        "title": "洞察",
+        "role": "查看趋势与分析"
+      },
+      {
+        "key": "profile",
+        "title": "我的",
+        "role": "管理个人设置"
+      }
+    ],
+    "rule": "Mobile C 固定四个稳定一级入口，不扩展为超过四项的 TabBar"
+  },
+  "page_shell_positioning": {
+    "tab_bar_content_height": "72px",
+    "positioning_owner": "页面壳",
+    "positioning": "fixed; inset-inline: 0; bottom: 0; z-index 由页面壳管理",
+    "scroll_owner": "正文是唯一纵向滚动区域",
+    "content_clearance": "正文 padding-bottom 至少为 72px 加底部 SafeArea 实际占位"
+  },
+  "safe_area_contract": {
+    "component_id": "mobile.safe-area",
+    "placement": "紧随 TabBar 内容之后",
+    "implementation": "空 div，position=bottom，padding-bottom:calc(env(safe-area-inset-bottom)*var(--multiple))",
+    "multiple_default": 1,
+    "aria_hidden": true,
+    "single_handling": "页面壳只追加一次 SafeArea，不在 TabBar 内容和正文重复计算设备底部安全区"
+  },
+  "interaction": {
+    "pointer": "点击新项切换并更新正文，点击当前项将正文回顶",
+    "keyboard": "button 原生支持 Enter 与 Space；focus-visible 提供清晰焦点环",
+    "press_feedback": "按下改变视觉层级但不位移，不改变触控区尺寸"
+  },
+  "responsive": {
+    "breakpoints": "以容器宽度适配，不依赖固定设备宽度",
+    "item_layout": "四项等分，图标固定 24px，标题不压缩到触控区外",
+    "small_viewport": "窄屏保持四项、允许标题自然收缩，页面不产生横向溢出",
+    "motion": "prefers-reduced-motion 时关闭切换动画"
+  },
+  "accessibility": {
+    "navigation_landmark": "root 使用 role=navigation 并提供 aria-label",
+    "current_state": "当前入口使用 aria-current=page；非当前项移除该属性",
+    "control": "每项使用 button，拥有可见标题和可操作焦点",
+    "icon": "装饰性 SVG 使用 aria-hidden=true，不重复朗读标题"
+  },
+  "design_system_mapping": {
+    "platform": "Mobile C",
+    "component_mapping": [
+      "mobile.tab-bar",
+      "mobile.safe-area"
+    ],
+    "tokens": "../../design-system-contract.json#/shared 与 #/platforms/mobile",
+    "touch_target": "入口触控包络至少 44px，TabBar 内容高度固定 72px"
+  },
+  "required_component_mapping": {
+    "required_component_ids": [
+      "mobile.tab-bar",
+      "mobile.safe-area"
+    ],
+    "audit_components": [
+      "tab-bar",
+      "safe-area"
+    ],
+    "html_markers": [
+      "data-ant-mobile-component=tab-bar",
+      "data-ant-mobile-component=safe-area"
+    ]
+  },
+  "specimen_groups": [
+    {
+      "id": "default",
+      "purpose": "四项图标+标题默认与active"
+    },
+    {
+      "id": "badge",
+      "purpose": "Badge内容边界和标题可读性"
+    },
+    {
+      "id": "behavior",
+      "purpose": "新项和重复当前项事件顺序"
+    },
+    {
+      "id": "clearance",
+      "purpose": "正文让位、SafeArea单次处理和横屏"
+    }
+  ],
+  "required_variants": [
+    "four-items",
+    "icon-title",
+    "active",
+    "badge-dot",
+    "badge-number",
+    "safe-area"
+  ],
+  "required_states": [
+    "default",
+    "active",
+    "pressed",
+    "focus-visible",
+    "repeat-current",
+    "body-clearance",
+    "landscape"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "change-item",
+      "selector": "button[data-interaction=tabbar-change]",
+      "result": "change后itemClick且active更新"
+    },
+    {
+      "id": "repeat-current",
+      "selector": "button[data-interaction=tabbar-repeat]",
+      "result": "不触发change、仍触发itemClick并回顶"
+    }
+  ],
+  "boundary_cases": [
+    "固定四项不扩展",
+    "Badge不遮挡24px图标或替代标题",
+    "正文底部与TabBar顶部不相交",
+    "SafeArea节点只出现一次",
+    "844x390仍保持四项等分"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "four-items",
+      "json_path": "$.information_architecture",
+      "specimen_id": "default-four",
+      "dom_selector": "[data-specimen-id=default-four]",
+      "browser_assertion": "四个Item等分且顺序固定"
+    },
+    {
+      "capability_id": "icon-title",
+      "json_path": "$.item_value_model",
+      "specimen_id": "default-four",
+      "dom_selector": "[data-component-anatomy=tab-bar-item]",
+      "browser_assertion": "每项24px图标和12px标题"
+    },
+    {
+      "capability_id": "active",
+      "json_path": "$.states.active",
+      "specimen_id": "active",
+      "dom_selector": "[data-state=active]",
+      "browser_assertion": "aria-current、图标、文字和指示线同步"
+    },
+    {
+      "capability_id": "badge-dot",
+      "json_path": "$.states.badge_boundary",
+      "specimen_id": "badge-dot",
+      "dom_selector": "[data-badge=dot]",
+      "browser_assertion": "dot不遮挡图标且标题保留"
+    },
+    {
+      "capability_id": "badge-number",
+      "json_path": "$.states.badge_boundary",
+      "specimen_id": "badge-number",
+      "dom_selector": "[data-badge=number]",
+      "browser_assertion": "数字与完整入口名称同时可读"
+    },
+    {
+      "capability_id": "change",
+      "json_path": "$.state_and_event_contract.new_item_order",
+      "specimen_id": "change",
+      "dom_selector": "button[data-interaction=tabbar-change]",
+      "browser_assertion": "事件顺序change后itemClick"
+    },
+    {
+      "capability_id": "repeat",
+      "json_path": "$.state_and_event_contract.repeat_current_order",
+      "specimen_id": "repeat",
+      "dom_selector": "button[data-interaction=tabbar-repeat]",
+      "browser_assertion": "重复项无change且正文回顶"
+    },
+    {
+      "capability_id": "clearance",
+      "json_path": "$.page_shell_positioning.content_clearance",
+      "specimen_id": "clearance",
+      "dom_selector": "[data-state=body-clearance]",
+      "browser_assertion": "正文bottom不超过TabBar top"
+    },
+    {
+      "capability_id": "safe-area",
+      "json_path": "$.safe_area_contract",
+      "specimen_id": "safe-area",
+      "dom_selector": "[data-component-anatomy=safe-area-root]",
+      "browser_assertion": "bottom SafeArea空节点且只出现一次"
+    },
+    {
+      "capability_id": "landscape",
+      "json_path": "$.responsive",
+      "specimen_id": "clearance",
+      "dom_selector": "[data-boundary=landscape]",
+      "browser_assertion": "844x390四项无重叠"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=tab-bar]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "nav[data-component-anatomy=tab-bar-root]",
+      "button[data-component-anatomy=tab-bar-item]",
+      "[data-component-anatomy=icon]",
+      "[data-component-anatomy=title]",
+      "[data-component-anatomy=safe-area-root]"
+    ],
+    "state_selectors": [
+      "[data-state=active]",
+      "[data-state=pressed]",
+      "[data-state=focus-visible]",
+      "[data-badge=dot]",
+      "[data-badge=number]",
+      "[data-state=body-clearance]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=tabbar-change]",
+      "button[data-interaction=tabbar-repeat]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button[data-component-anatomy=tab-bar-item]"
+      ],
+      "static_state_selectors": [
+        "button[data-static-state]"
+      ]
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".tabbar-root",
+        "foreground": "#2B3447",
+        "background": "#FFFFFF",
+        "minimum": 4.5
+      },
+      {
+        "selector": ".badge[data-badge=number]",
+        "foreground": "#FFFFFF",
+        "background": "#B42318",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 5
+  },
+  "local_functional_colors": [],
+  "acceptance": [
+    "四个入口均可切换正文，active 同时由图标与标题状态表达",
+    "新项事件顺序为 change 后 item click，重复当前项只有 item click",
+    "页面壳固定底栏，正文不被 72px 内容区和真实 SafeArea 遮挡",
+    "四项均为 24px 同风格内联图标与 2-4 字标题，具备 button、aria-current、focus-visible",
+    "支持点击、Enter、Space，按下不位移，reduced-motion 生效",
+    "四类视口无横向溢出、遮挡和小目标，且无外部网络请求"
+  ]
+}

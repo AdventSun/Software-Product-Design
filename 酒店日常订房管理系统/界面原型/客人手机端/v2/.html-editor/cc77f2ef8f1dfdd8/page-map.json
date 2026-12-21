@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "93f5806d5dc0191f431f7a1b4c87d90545ca2a8cda73cc905758e7ed129174fe",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T12:25:22.761Z",
+  "pages": [
+    {
+      "id": "page:booking-form",
+      "title": "确认预订",
+      "scope": "page:booking-form",
+      "selector": "[data-proto-scope^=\"page:booking-form\"]",
+      "key": "booking-form",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": []
+}

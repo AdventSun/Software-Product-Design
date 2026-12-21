@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209093145-f1f23713",
+  "prototypeKey": "7120aae0247a1eff",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/order-detail.html",
+  "sourceHash": "7ae24221730b34bb794006681a37120d9bf373d0660641ba94c2e48f0266964e",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:detail",
+      "key": "detail",
+      "title": "订单详情",
+      "scope": "page:detail",
+      "selector": "[data-screen-id=\"detail\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "rootSelector": "[data-screen-id=\"detail\"]",
+      "activeSelector": "[data-screen-id=\"detail\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:front-desk",
+      "title": "联系酒店前台",
+      "kind": "modal",
+      "pageId": "page:detail",
+      "rootSelector": "#dialog-layer:is([hidden],:not(:has(.danger)))",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "#mobile-action[data-act=\"contact\"]"
+    },
+    {
+      "id": "surface:cancel-booking",
+      "title": "取消预订确认",
+      "kind": "modal",
+      "pageId": "page:detail",
+      "rootSelector": "body:has([data-page-actions]:not([hidden]) [data-act=\"cancel-open\"]:not([hidden])) #dialog-layer:is([hidden],:has(.danger))",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "[data-act=\"cancel-open\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T09:31:45.978Z",
+  "updatedAt": "2026-12-09T12:26:25.787Z",
+  "server": null
+}

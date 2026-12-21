@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Timeline 时间轴 · Ant Design Web</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-soft: #F3F7FF;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-hover: #AAB5C4;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --success: #12A06A;
+      --warning: #F2A51A;
+      --danger: #F04455;
+      --neutral: #8490A3;
+      --timeline-custom: #8B6CF6;
+      --sunken: #F2F5F9;
+      --rail: #D9E0E9;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 0; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; letter-spacing: 0; }
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .page {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 20px 0 40px;
+    }
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+    .page-head h1 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 18px;
+      line-height: 26px;
+      font-weight: 600;
+    }
+    .page-head p { margin: 2px 0 0; color: var(--secondary); }
+    .profile { color: var(--supporting); font-size: 12px; white-space: nowrap; }
+    .module {
+      margin-bottom: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .module-head {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .module-head h2 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+    .module-head p { margin: 0; color: var(--secondary); font-size: 12px; text-align: right; }
+    .module-body { padding: 0 16px; }
+    .demo-row {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr);
+      gap: 20px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .demo-row:last-child { border-bottom: 0; }
+    .row-label strong { display: block; font-weight: 500; }
+    .row-label span { color: var(--supporting); font-size: 12px; }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      min-width: 0;
+    }
+    .demo-case { min-width: 0; }
+    .demo-case > strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--text-strong);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .segmented {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 4px;
+      background: var(--sunken);
+    }
+    .segmented button {
+      min-width: 64px;
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--secondary);
+      cursor: pointer;
+    }
+    .segmented button:hover { color: var(--primary-hover); }
+    .segmented button[aria-checked="true"] {
+      background: var(--surface);
+      color: var(--primary-hover);
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.10);
+    }
+    .secondary-button {
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .secondary-button:hover { border-color: var(--control-hover); }
+    .interaction-note { margin-top: 8px; color: var(--secondary); font-size: 12px; }
+
+    .ant-timeline {
+      --title-span: 112px;
+      list-style: none;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .timeline-item {
+      --item-color: var(--primary);
+      position: relative;
+      min-width: 0;
+      min-height: 48px;
+      padding-bottom: 20px;
+    }
+    .timeline-item.color-green { --item-color: var(--success); }
+    .timeline-item.color-red { --item-color: var(--danger); }
+    .timeline-item.color-gray { --item-color: var(--neutral); }
+    .timeline-item.color-warning { --item-color: var(--warning); }
+    .timeline-item.color-custom { --item-color: var(--timeline-custom); }
+    .timeline-item-wrapper {
+      position: relative;
+      min-width: 0;
+    }
+    .timeline-item-icon {
+      position: absolute;
+      z-index: 2;
+      top: 4px;
+      left: 0;
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+    }
+    .timeline-dot {
+      display: block;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--item-color);
+      border-radius: 50%;
+      background: var(--surface);
+    }
+    .ant-timeline.filled .timeline-dot { background: var(--item-color); }
+    .timeline-dot.custom {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      border: 0;
+      background: var(--item-color);
+      color: #FFFFFF;
+    }
+    .timeline-dot.custom svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .timeline-item.loading .timeline-dot {
+      width: 16px;
+      height: 16px;
+      border-color: var(--primary-soft);
+      border-top-color: var(--item-color);
+      animation: spin 900ms linear infinite;
+    }
+    .timeline-item-rail {
+      position: absolute;
+      z-index: 1;
+      top: 14px;
+      bottom: -20px;
+      left: 9px;
+      width: 2px;
+      background: var(--rail);
+    }
+    .timeline-item.loading .timeline-item-rail {
+      background: transparent;
+      border-left: 2px dashed var(--rail);
+    }
+    .timeline-item:last-child .timeline-item-rail { display: none; }
+    .timeline-item-section { min-width: 0; padding-left: 30px; }
+    .timeline-item-header { min-width: 0; }
+    .timeline-item-content { min-width: 0; overflow-wrap: anywhere; }
+    .timeline-item-content strong { color: var(--text-strong); font-weight: 500; }
+    .timeline-meta { margin-top: 2px; color: var(--secondary); font-size: 12px; }
+
+    .ant-timeline.with-title .timeline-item-icon {
+      left: calc(var(--title-span) + 17px);
+    }
+    .ant-timeline.with-title .timeline-item-rail {
+      left: calc(var(--title-span) + 26px);
+    }
+    .ant-timeline.with-title .timeline-item-section {
+      display: grid;
+      grid-template-columns: minmax(0, var(--title-span)) minmax(0, 1fr);
+      gap: 44px;
+      padding-left: 0;
+    }
+    .ant-timeline.with-title .timeline-item-header {
+      display: block;
+      grid-column: 1;
+      text-align: right;
+    }
+    .ant-timeline.with-title .timeline-item-title {
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .ant-timeline.with-title .timeline-item-content { grid-column: 2; }
+
+    .ant-timeline.mode-end.with-title .timeline-item-icon {
+      right: calc(var(--title-span) + 17px);
+      left: auto;
+    }
+    .ant-timeline.mode-end.with-title .timeline-item-rail {
+      right: calc(var(--title-span) + 26px);
+      left: auto;
+    }
+    .ant-timeline.mode-end.with-title .timeline-item-section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--title-span));
+    }
+    .ant-timeline.mode-end.with-title .timeline-item-header {
+      grid-column: 2;
+      text-align: left;
+    }
+    .ant-timeline.mode-end.with-title .timeline-item-content {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: right;
+    }
+
+    .ant-timeline.mode-alternate.with-title .timeline-item-icon {
+      right: auto;
+      left: calc(50% - 10px);
+    }
+    .ant-timeline.mode-alternate.with-title .timeline-item-rail {
+      right: auto;
+      left: calc(50% - 1px);
+    }
+    .ant-timeline.mode-alternate.with-title .timeline-item-section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 44px;
+    }
+    .ant-timeline.mode-alternate .timeline-item[data-placement="start"] .timeline-item-header {
+      grid-column: 1;
+      text-align: right;
+    }
+    .ant-timeline.mode-alternate .timeline-item[data-placement="start"] .timeline-item-content {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: left;
+    }
+    .ant-timeline.mode-alternate .timeline-item[data-placement="end"] .timeline-item-header {
+      grid-column: 2;
+      text-align: left;
+    }
+    .ant-timeline.mode-alternate .timeline-item[data-placement="end"] .timeline-item-content {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: right;
+    }
+    .ant-timeline.rtl { direction: rtl; }
+
+    .horizontal-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding: 2px 2px 8px;
+    }
+    .horizontal-case + .horizontal-case {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--divider);
+    }
+    .horizontal-case > strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .ant-timeline.horizontal {
+      display: flex;
+      min-width: 760px;
+      padding: 0 12px;
+    }
+    .ant-timeline.horizontal .timeline-item {
+      flex: 1;
+      min-width: 168px;
+      min-height: 96px;
+      padding: 0;
+    }
+    .ant-timeline.horizontal .timeline-item-wrapper {
+      display: grid;
+      grid-template-rows: 34px 20px 34px;
+      justify-items: center;
+    }
+    .ant-timeline.horizontal .timeline-item-icon {
+      position: relative;
+      top: 0;
+      left: auto;
+      grid-row: 2;
+    }
+    .ant-timeline.horizontal .timeline-item-rail {
+      top: 43px;
+      right: -50%;
+      bottom: auto;
+      left: 50%;
+      width: auto;
+      height: 2px;
+    }
+    .ant-timeline.horizontal .timeline-item.loading .timeline-item-rail {
+      border-top: 2px dashed var(--rail);
+      border-left: 0;
+    }
+    .ant-timeline.horizontal .timeline-item-section {
+      grid-row: 1;
+      padding: 0 10px;
+      text-align: center;
+    }
+    .ant-timeline.horizontal .timeline-item-content {
+      line-height: 20px;
+      text-align: center;
+    }
+    .ant-timeline.horizontal.mode-end .timeline-item-section { grid-row: 3; }
+    .ant-timeline.horizontal.mode-alternate .timeline-item:nth-child(even) .timeline-item-section { grid-row: 3; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 760px) {
+      .page { width: calc(100% - 24px); padding-top: 12px; }
+      .page-head,
+      .module-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .profile { white-space: normal; }
+      .module-head p { text-align: left; }
+      .demo-row { grid-template-columns: 1fr; gap: 12px; }
+      .demo-grid { grid-template-columns: 1fr; gap: 20px; }
+      .ant-timeline.with-title .timeline-item-icon,
+      .ant-timeline.mode-end.with-title .timeline-item-icon,
+      .ant-timeline.mode-alternate.with-title .timeline-item-icon {
+        right: auto;
+        left: 0;
+      }
+      .ant-timeline.with-title .timeline-item-rail,
+      .ant-timeline.mode-end.with-title .timeline-item-rail,
+      .ant-timeline.mode-alternate.with-title .timeline-item-rail {
+        right: auto;
+        left: 9px;
+      }
+      .ant-timeline.with-title .timeline-item-section,
+      .ant-timeline.mode-end.with-title .timeline-item-section,
+      .ant-timeline.mode-alternate.with-title .timeline-item-section {
+        display: block;
+        padding-left: 30px;
+      }
+      .ant-timeline.with-title .timeline-item-header,
+      .ant-timeline.mode-end.with-title .timeline-item-header,
+      .ant-timeline.mode-alternate.with-title .timeline-item[data-placement] .timeline-item-header {
+        display: block;
+        margin-bottom: 2px;
+        text-align: left;
+      }
+      .ant-timeline.with-title .timeline-item-content,
+      .ant-timeline.mode-end.with-title .timeline-item-content,
+      .ant-timeline.mode-alternate.with-title .timeline-item[data-placement] .timeline-item-content {
+        display: block;
+        text-align: left;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="timeline" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-head">
+      <div>
+        <h1>Timeline 时间轴</h1>
+        <p>按先后关系呈现过程、历史与里程碑；长内容优先纵向，短阶段可使用横向。</p>
+      </div>
+      <span class="profile">Ant Design Web 6.6.1 · Web D</span>
+    </header>
+
+    <section class="module" aria-labelledby="timeline-basic-title">
+      <div class="module-head">
+        <h2 id="timeline-basic-title">节点与状态</h2>
+        <p>Outlined 为默认；颜色只增强含义，正文同时写明状态</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-row">
+          <div class="row-label"><strong>节点外观</strong><span>默认 / 语义状态 / 自定义色 / 图标</span></div>
+          <div class="demo-grid">
+            <div class="demo-case">
+              <strong>Outlined</strong>
+              <ol class="ant-timeline vertical mode-start" data-ant-component="Timeline" data-ant-semantic="root" data-semantic="root">
+                <li class="timeline-item color-green" data-ant-semantic="item" data-semantic="item">
+                  <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                    <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div>
+                    <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                      <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>需求已确认</strong><div class="timeline-meta">今天 09:12 · 已完成</div></div>
+                    </div>
+                  </div>
+                </li>
+                <li class="timeline-item color-red" data-ant-semantic="item" data-semantic="item">
+                  <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                    <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div>
+                    <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                      <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>校验未通过</strong><div class="timeline-meta">今天 11:05 · 有异常，等待处理</div></div>
+                    </div>
+                  </div>
+                </li>
+                <li class="timeline-item color-custom" data-ant-semantic="item" data-semantic="item">
+                  <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                    <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon">
+                      <span class="timeline-dot custom" aria-hidden="true">
+                        <svg viewBox="0 0 16 16"><path d="M4 13V3m0 .5h6L8.8 5.6 10 8H4"></path></svg>
+                      </span>
+                    </div>
+                    <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                      <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>关键里程碑</strong><div class="timeline-meta">自定义颜色与图标只作辅助</div></div>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <div class="demo-case">
+              <strong>Filled</strong>
+              <ol class="ant-timeline vertical mode-start filled" data-ant-component="Timeline" data-ant-semantic="root" data-semantic="root">
+                <li class="timeline-item color-green" data-ant-semantic="item" data-semantic="item">
+                  <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                    <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div>
+                    <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                      <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>资料准备完成</strong><div class="timeline-meta">今天 10:20 · 已完成</div></div>
+                    </div>
+                  </div>
+                </li>
+                <li class="timeline-item loading" data-ant-semantic="item" aria-current="step" data-semantic="item">
+                  <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                    <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div>
+                    <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                      <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>正在执行检查</strong><div class="timeline-meta">进行中 · 完成后自动进入下一阶段</div></div>
+                    </div>
+                  </div>
+                </li>
+                <li class="timeline-item color-gray" data-ant-semantic="item" data-semantic="item">
+                  <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                    <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div>
+                    <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                      <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>等待发布</strong><div class="timeline-meta">尚未开始</div></div>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="timeline-layout-title">
+      <div class="module-head">
+        <h2 id="timeline-layout-title">标题、模式与方向</h2>
+        <p>titleSpan 使用 CSS 长度或 24 栅格数值；alternate 忽略 titleSpan</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-row">
+          <div class="row-label"><strong>Mode</strong><span>start / end / alternate / RTL</span></div>
+          <div>
+            <div class="toolbar">
+              <div class="segmented" data-ant-component="Segmented" role="radiogroup" aria-label="时间轴排列模式">
+                <button type="button" data-ant-component="Radio" role="radio" data-mode="start" aria-checked="true">Start</button>
+                <button type="button" data-ant-component="Radio" role="radio" data-mode="end" aria-checked="false">End</button>
+                <button type="button" data-ant-component="Radio" role="radio" data-mode="alternate" aria-checked="false">Alternate</button>
+              </div>
+              <button type="button" class="secondary-button" data-ant-component="Button" data-rtl aria-pressed="false">切换 RTL</button>
+            </div>
+            <ol class="ant-timeline vertical with-title mode-start" data-ant-component="Timeline" data-ant-semantic="root" style="--title-span:112px" data-mode-timeline data-semantic="root">
+              <li class="timeline-item" data-ant-semantic="item" data-placement="start" data-semantic="item">
+                <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                  <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div>
+                  <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection">
+                    <div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle" data-semantic="itemTitle">08-10 09:12</div><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                    <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>提交评审</strong><div class="timeline-meta">方案进入跨团队评审</div></div>
+                  </div>
+                </div>
+              </li>
+              <li class="timeline-item color-green" data-ant-semantic="item" data-placement="end" data-semantic="item">
+                <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                  <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div>
+                  <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection">
+                    <div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle" data-semantic="itemTitle">08-10 14:30</div><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                    <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>评审通过</strong><div class="timeline-meta">确认范围与交付时间</div></div>
+                  </div>
+                </div>
+              </li>
+              <li class="timeline-item loading" data-ant-semantic="item" data-placement="start" aria-current="step" data-semantic="item">
+                <div class="timeline-item-wrapper" data-ant-semantic="itemWrapper" data-semantic="itemWrapper">
+                  <div class="timeline-item-icon" data-ant-semantic="itemIcon" data-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div>
+                  <div class="timeline-item-section" data-ant-semantic="itemSection" data-semantic="itemSection">
+                    <div class="timeline-item-header" data-ant-semantic="itemHeader" data-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle" data-semantic="itemTitle">08-12 10:00</div><span class="timeline-item-rail" data-ant-semantic="itemRail" data-semantic="itemRail" aria-hidden="true"></span></div>
+                    <div class="timeline-item-content" data-ant-semantic="itemContent" data-semantic="itemContent"><strong>发布准备中</strong><div class="timeline-meta">正在完成上线前检查</div></div>
+                  </div>
+                </div>
+              </li>
+            </ol>
+            <div class="interaction-note" data-mode-note>当前：start，titleSpan 112px</div>
+          </div>
+        </div>
+        <div class="demo-row">
+          <div class="row-label"><strong>TitleSpan</strong><span>字符串长度 / 百分比</span></div>
+          <div class="demo-grid">
+            <div class="demo-case">
+              <strong>100px</strong>
+              <ol class="ant-timeline vertical with-title mode-start" data-ant-component="Timeline" data-ant-semantic="root" style="--title-span:100px" data-semantic="root">
+                <li class="timeline-item" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">09:00</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">创建发布计划</div></div></div></li>
+                <li class="timeline-item color-green" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">11:30</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">完成资源确认</div></div></div></li>
+                <li class="timeline-item loading" data-ant-semantic="item" aria-current="step"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">16:00</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">执行上线检查</div></div></div></li>
+              </ol>
+            </div>
+            <div class="demo-case">
+              <strong>25%</strong>
+              <ol class="ant-timeline vertical with-title mode-start" data-ant-component="Timeline" data-ant-semantic="root" style="--title-span:25%" data-semantic="root">
+                <li class="timeline-item" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">09:00</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">创建发布计划</div></div></div></li>
+                <li class="timeline-item color-green" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">11:30</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">完成资源确认</div></div></div></li>
+                <li class="timeline-item loading" data-ant-semantic="item" aria-current="step"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">16:00</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">执行上线检查</div></div></div></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="timeline-horizontal-title">
+      <div class="module-head">
+        <h2 id="timeline-horizontal-title">水平阶段</h2>
+        <p>适合少量短阶段；空间不足时只在组件内部横向滚动</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-row">
+          <div class="row-label"><strong>Orientation</strong><span>horizontal + 三种 mode</span></div>
+          <div class="horizontal-scroll" tabindex="0" aria-label="水平时间轴，可横向滚动">
+            <div class="horizontal-case">
+              <strong>Start</strong>
+              <ol class="ant-timeline horizontal mode-start" data-ant-component="Timeline" data-ant-semantic="root">
+                <li class="timeline-item" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">方案确认</div></div></div></li>
+                <li class="timeline-item color-green" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">开发完成</div></div></div></li>
+                <li class="timeline-item loading" data-ant-semantic="item" aria-current="step"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">验收检查</div></div></div></li>
+                <li class="timeline-item color-gray" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">正式发布</div></div></div></li>
+              </ol>
+            </div>
+            <div class="horizontal-case">
+              <strong>End</strong>
+              <ol class="ant-timeline horizontal mode-end" data-ant-component="Timeline" data-ant-semantic="root">
+                <li class="timeline-item" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">方案确认</div></div></div></li>
+                <li class="timeline-item color-green" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">开发完成</div></div></div></li>
+                <li class="timeline-item loading" data-ant-semantic="item" aria-current="step"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">验收检查</div></div></div></li>
+                <li class="timeline-item color-gray" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">正式发布</div></div></div></li>
+              </ol>
+            </div>
+            <div class="horizontal-case">
+              <strong>Alternate</strong>
+              <ol class="ant-timeline horizontal mode-alternate" data-ant-component="Timeline" data-ant-semantic="root">
+                <li class="timeline-item" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">方案确认</div></div></div></li>
+                <li class="timeline-item color-green" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">开发完成</div></div></div></li>
+                <li class="timeline-item loading" data-ant-semantic="item" aria-current="step"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">验收检查</div></div></div></li>
+                <li class="timeline-item color-gray" data-ant-semantic="item"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">正式发布</div></div></div></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="timeline-order-title">
+      <div class="module-head">
+        <h2 id="timeline-order-title">倒序与进行中</h2>
+        <p>reverse 必须改变 DOM 顺序；loading 同时使用图标、文字和 aria-current</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-row">
+          <div class="row-label"><strong>Reverse</strong><span>最早 → 最新 / 最新 → 最早</span></div>
+          <div>
+            <div class="toolbar"><button type="button" class="secondary-button" data-ant-component="Button" data-reverse aria-pressed="false">最新在上</button></div>
+            <ol class="ant-timeline vertical with-title mode-start" data-ant-component="Timeline" data-ant-semantic="root" style="--title-span:100px" data-reverse-timeline>
+              <li class="timeline-item" data-ant-semantic="item" data-key="v1"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">08-01</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">建立首个版本</div></div></div></li>
+              <li class="timeline-item color-green" data-ant-semantic="item" data-key="v2"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">08-06</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">完成流程优化</div></div></div></li>
+              <li class="timeline-item loading" data-ant-semantic="item" data-key="v3" aria-current="step"><div class="timeline-item-wrapper" data-ant-semantic="itemWrapper"><div class="timeline-item-icon" data-ant-semantic="itemIcon"><span class="timeline-dot" aria-hidden="true"></span></div><div class="timeline-item-section" data-ant-semantic="itemSection"><div class="timeline-item-header" data-ant-semantic="itemHeader"><div class="timeline-item-title" data-ant-semantic="itemTitle">08-12</div><span class="timeline-item-rail" data-ant-semantic="itemRail" aria-hidden="true"></span></div><div class="timeline-item-content" data-ant-semantic="itemContent">正在发布当前版本</div></div></div></li>
+            </ol>
+            <div class="interaction-note" data-reverse-note>当前顺序：最早 → 最新（v1 / v2 / v3）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" data-announcer></div>
+  </main>
+  <script>
+    (function () {
+      var timeline = document.querySelector("[data-mode-timeline]");
+      var note = document.querySelector("[data-mode-note]");
+      var announcer = document.querySelector("[data-announcer]");
+      var modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
+      var rtlButton = document.querySelector("[data-rtl]");
+      var direction = "ltr";
+
+      function setMode(mode) {
+        timeline.classList.remove("mode-start", "mode-end", "mode-alternate");
+        timeline.classList.add("mode-" + mode);
+        modeButtons.forEach(function (button) {
+          button.setAttribute("aria-checked", String(button.dataset.mode === mode));
+        });
+        var spanText = mode === "alternate" ? "忽略 titleSpan，使用中心轨道" : "titleSpan 112px";
+        note.textContent = "当前：" + mode + "，" + spanText + (direction === "rtl" ? " · RTL" : "");
+        announcer.textContent = "时间轴已切换为 " + mode + " 模式";
+      }
+
+      modeButtons.forEach(function (button) {
+        button.addEventListener("click", function () { setMode(button.dataset.mode); });
+      });
+      rtlButton.addEventListener("click", function () {
+        direction = direction === "ltr" ? "rtl" : "ltr";
+        timeline.classList.toggle("rtl", direction === "rtl");
+        timeline.dir = direction;
+        rtlButton.setAttribute("aria-pressed", String(direction === "rtl"));
+        rtlButton.textContent = direction === "rtl" ? "切换 LTR" : "切换 RTL";
+        var current = modeButtons.find(function (button) { return button.getAttribute("aria-checked") === "true"; });
+        setMode(current ? current.dataset.mode : "start");
+      });
+
+      var reverseButton = document.querySelector("[data-reverse]");
+      var reverseTimeline = document.querySelector("[data-reverse-timeline]");
+      var reverseNote = document.querySelector("[data-reverse-note]");
+      var reversed = false;
+      reverseButton.addEventListener("click", function () {
+        Array.from(reverseTimeline.children).reverse().forEach(function (item) {
+          reverseTimeline.appendChild(item);
+        });
+        reversed = !reversed;
+        reverseButton.setAttribute("aria-pressed", String(reversed));
+        reverseButton.textContent = reversed ? "最早在上" : "最新在上";
+        var keys = Array.from(reverseTimeline.children).map(function (item) { return item.dataset.key; });
+        reverseNote.textContent = "当前顺序：" + (reversed ? "最新 → 最早" : "最早 → 最新") + "（" + keys.join(" / ") + "）";
+        announcer.textContent = "时间轴已按" + (reversed ? "最新优先" : "最早优先") + "排列";
+      });
+    })();
+  </script>
+</body>
+</html>

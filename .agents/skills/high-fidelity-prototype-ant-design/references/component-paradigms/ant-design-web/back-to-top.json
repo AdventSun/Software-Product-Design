@@ -1,0 +1,180 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.back-to-top",
+  "name": "BackTop 返回顶部",
+  "version": "6.6.1",
+  "platform": "web",
+  "family": "navigation",
+  "category": "导航组合",
+  "preview": "./back-to-top.html",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "hidden-before-threshold",
+    "visible-after-threshold",
+    "window-target",
+    "document-target",
+    "element-target",
+    "target-change",
+    "null-target",
+    "non-scrollable",
+    "duration",
+    "reduced-motion",
+    "show-progress",
+    "resize-recalculate",
+    "circle",
+    "square",
+    "default",
+    "primary",
+    "custom-icon",
+    "tooltip",
+    "disabled",
+    "on-click",
+    "native-element-ref",
+    "rtl"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "family": "navigation",
+    "profile": "web-d",
+    "rule": "BackTop 返回顶部只组合 Ant Design FloatButton.BackTop；视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 navigation 组件族规则派生。",
+    "component_contracts": [
+      "./float-button.json",
+      "./tooltip.json"
+    ]
+  },
+  "purpose": "长页面或局部滚动容器超过阈值后，提供回到同一目标顶部的辅助操作，不改变页面层级。",
+  "decision_boundary": {
+    "use": [
+      "长报表",
+      "长文章",
+      "抽屉内长详情",
+      "有明确主滚动区的工作台"
+    ],
+    "do_not_use": [
+      "返回上一页",
+      "关闭弹层",
+      "回到列表",
+      "切换栏目",
+      "提交或保存"
+    ],
+    "replacement": "页面层级变化使用 Back/Breadcrumb，当前页面操作使用 Button，复杂浮动菜单使用 FloatButton.Group 或 Dropdown。"
+  },
+  "anatomy": {
+    "target": "可读取 scrollTop、监听 scroll 并执行回顶的 Window、Document 或 HTMLElement。",
+    "root": "40px FloatButton.BackTop，默认圆形并支持 square；固定在目标可视区安全角落。",
+    "icon": "18px 向上图标，aria-hidden=true。",
+    "accessible_name": "原生 button 提供具体名称，例如‘返回长内容顶部’。",
+    "tooltip": "hover 和 focus 时显示短提示‘返回顶部’。",
+    "live_feedback": "需要时简短播报回顶开始和完成，不在动画每帧播报。"
+  },
+  "fixed_contract": {
+    "size_px": 40,
+    "shape": "circle",
+    "page_inset_inline_end_px": 24,
+    "page_inset_block_end_px": 48,
+    "local_container_inset_px": 24,
+    "visibility_height_px": 400,
+    "duration_ms": 450,
+    "z_index": 130,
+    "target_rule": "监听对象和执行回顶的对象必须是同一个真实滚动节点。",
+    "collision_rule": "不得遮挡分页、表格横向滚动条、固定提交栏、客服入口或系统消息。"
+  },
+  "state_machine": {
+    "hidden": "scrollTop < 400；opacity=0、visibility=hidden、pointer-events=none、tabIndex=-1、aria-hidden=true。",
+    "visible": "scrollTop >= 400；按钮显示且进入 Tab 顺序。",
+    "hover_focus": "边框或表面使用主色反馈，同时显示 Tooltip 和清晰焦点环。",
+    "scrolling": "点击后启动一次回顶；按钮随实时 scrollTop 更新，并在低于阈值后隐藏。",
+    "complete": "scrollTop=0，动画停止，按钮隐藏，按需播报完成。",
+    "unavailable": "目标无法解析时不渲染按钮，并记录可诊断错误。"
+  },
+  "interaction_contract": {
+    "show": "使用目标的被动 scroll 监听更新显隐，不轮询；window、document、HTMLElement 与 null 都按当前 target 解析。",
+    "click": "onClick 只在启动回顶时触发一次，不能在动画每帧重复触发。",
+    "keyboard": "原生 button 支持 Tab、Enter 和 Space；隐藏时不聚焦。",
+    "interrupt": "用户滚轮、触摸或重新操作时取消尚未完成的自定义动画。",
+    "target_change": "目标节点变化时先解绑旧监听，再绑定新节点并立即同步状态。",
+    "reduced_motion": "prefers-reduced-motion: reduce 或 duration=0 时直接设置 scrollTop=0。",
+    "progress": "showProgress=false 默认无环；true 时按 scrollTop/(scrollHeight-clientHeight) 绘制 0 到 1 圈，并以 aria-valuetext 提供百分比。",
+    "unavailable": "null 或不可滚动目标进度为 0，不抛出错误；resize 后按最新 clientHeight 重算。",
+    "ref": "只暴露 nativeElement；本范式使用原生 button 作为 ref 语义样本。",
+    "rtl": "固定位置使用 inset-inline-end 与 inset-block-end，RTL 只改变逻辑方向，不改变命中区。"
+  },
+  "visual_contract": {
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "primary_action": "#376FE6",
+    "primary_hover": "#2F64D8",
+    "primary_pressed": "#2859C5",
+    "body": "14px/22px 400",
+    "helper": "12px/18px 400",
+    "module_radius_px": 6,
+    "control_radius_px": 4,
+    "button_radius": "50%",
+    "button_shadow": "0 6px 20px rgba(16, 24, 40, 0.10)",
+    "page_surface_gradient": "页面画布、普通模块和普通控件不使用大面积渐变；BackTop进度使用SVG，不创建装饰渐变。",
+    "rule": "HTML 首屏先展示成形状态，再展示真实滚动场景；主色 BackTop 在 hover 时使用唯一 Web D 的 primary.hover；不生成参数实验台、API 表或源码面板。"
+  },
+  "placement": {
+    "logical_properties": "使用 inset-inline-end 和 inset-block-end，支持 RTL。",
+    "safe_area": "固定底栏、横向滚动条或其他浮钮存在时，由页面合同增加安全距离。",
+    "single_authority": "同一角落只保留一个 BackTop 或一个统一 FloatButton.Group。",
+    "local_container": "父容器 position=relative 且不裁切按钮；按钮跟随容器可视区，不跟随长内容流动。"
+  },
+  "accessibility": [
+    "使用原生 button，并提供包含目标语义的 aria-label。",
+    "隐藏状态不进入 Tab 顺序，也不拦截指针。",
+    "hover 与 focus 都显示 Tooltip，且焦点环对比清晰。",
+    "减少动态效果时取消平滑回顶。",
+    "状态变化不能只依赖透明度或颜色，必要时使用简短文本反馈。"
+  ],
+  "responsive": {
+    "viewports": [
+      "1280x720",
+      "375x812"
+    ],
+    "rule": "responsive-pattern在标准桌面和窄容器验证按钮、阈值、进度与碰撞；完整应用视口矩阵由application-shell和generated-prototype承担。按钮保持40px，不随视口缩放。",
+    "overflow": "BackTop 不创建第二个页面滚动区，只服务既有主滚动区或明确局部容器。"
+  },
+  "generation_sequence": [
+    "确认需求是回到同一滚动目标顶部，而不是返回业务层级。",
+    "定位页面唯一主滚动区或明确局部滚动容器。",
+    "固定 40px 按钮、400px 阈值、450ms 时长和 Web D 安全位置。",
+    "绑定同一目标的 scroll 监听与回顶动作，并同步 hidden/visible 状态。",
+    "补齐 aria-label、Tooltip、键盘、reduced motion、动画中断和目标变化。",
+    "检查分页、横向滚动条、固定提交栏、其他浮钮和三档桌面视口碰撞。"
+  ],
+  "forbidden": [
+    "页面实际滚动内容容器却监听 window。",
+    "隐藏时只设置 opacity=0，仍可点击或聚焦。",
+    "首屏始终显示或把阈值设得过低。",
+    "把返回上一页、关闭、保存或提交做成 BackTop。",
+    "使用大面积渐变、8px 模块圆角、第二套 Token 或其他 UI 组件库。",
+    "引入 CDN、网络图片、外部字体、绝对路径、组织专属标识、业务或路径、源码或开发来源信息。"
+  ],
+  "acceptance": {
+    "behavior": [
+      "阈值前隐藏",
+      "阈值后显示",
+      "点击回到同一目标顶部",
+      "完成后隐藏",
+      "键盘可操作",
+      "reduced motion 立即回顶"
+    ],
+    "layout": [
+      "1280x720与375x812组件边界",
+      "按钮 40px",
+      "不遮挡关键操作",
+      "无页面横向滚动",
+      "无双滚动"
+    ],
+    "runtime": [
+      "单 HTML 离线自包含",
+      "0 Error",
+      "0 Warning",
+      "无组织专属标识、业务或路径"
+    ]
+  }
+}

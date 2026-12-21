@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "dc1f16cc0f508a0b32644ef3d735927d57e1f78fe35b04566740c25844f15a34",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T13:38:01.758Z",
+  "pages": [
+    {
+      "id": "page:account",
+      "title": "我的",
+      "scope": "page:account",
+      "selector": "[data-proto-scope^=\"page:account\"]",
+      "key": "account",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:dialog-layer",
+      "title": "dialog layer",
+      "kind": "modal",
+      "pageId": "page:account",
+      "rootSelector": "#dialog-layer",
+      "activeSelector": "#dialog-layer.active,#dialog-layer.is-open,#dialog-layer[aria-hidden=\"false\"]",
+      "openSelector": "[data-proto-route=\"dialog:front-desk\"]"
+    }
+  ]
+}

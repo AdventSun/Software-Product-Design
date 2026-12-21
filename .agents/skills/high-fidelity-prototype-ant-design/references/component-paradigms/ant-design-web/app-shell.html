@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Web D - 高密度控制台</title>
+  <style>
+  :root {
+    --ds-primary: #376FE6;
+    --ds-primary-hover: #2F64D8;
+    --ds-primary-active: #2859C5;
+    --ds-primary-action: #376FE6;
+    --ds-primary-text: #2F64D8;
+    --ds-primary-soft: #F3F7FF;
+    --ds-canvas: #F6F8FB;
+    --ds-surface: #FFFFFF;
+    --ds-surface-subtle: #FCFDFE;
+    --ds-sunken: #F2F5F9;
+    --ds-text: #2B3447;
+    --ds-text-strong: #172033;
+    --ds-text-secondary: #5F697C;
+    --ds-supporting: #667085;
+    --ds-disabled-text: #9AA7B8;
+    --ds-border: #E3E8EF;
+    --ds-divider: #E9EDF3;
+    --ds-control-border: #C9D2DE;
+    --ds-control-border-hover: #AAB5C4;
+    --ds-info: #376FE6;
+    --ds-success: #12A06A;
+    --ds-warning: #F2A51A;
+    --ds-danger: #F04455;
+    --ds-radius: 6px;
+    --ds-radius-overlay: 10px;
+    --ds-shadow-floating: 0 6px 20px rgba(16, 24, 40, .10);
+    --ds-shadow-overlay: 0 12px 32px rgba(16, 24, 40, .14);
+    --chart-blue: #4F7DF3;
+    --chart-blue-fill: #DCE6FF;
+    --chart-teal: #168E84;
+    --chart-orange: #D97706;
+    --chart-purple: #8B6CF6;
+    --shell-sider-expanded: 196px;
+    --shell-sider-collapsed: 56px;
+    --shell-topbar: 48px;
+    --shell-system-tabs: 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+    color: var(--ds-text);
+    background: var(--ds-canvas);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { min-width: 1280px; height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--ds-canvas); color: var(--ds-text); font-size: 14px; line-height: 22px; letter-spacing: 0; }
+  button, input, select { font: inherit; letter-spacing: 0; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  input::placeholder { color: var(--ds-supporting); }
+  :focus-visible { outline: 2px solid var(--ds-primary); outline-offset: 2px; }
+  .icon { display: block; flex: none; }
+  [hidden] { display: none !important; }
+
+  .skip-link { position: fixed; top: 8px; left: 50%; z-index: 180; transform: translate(-50%, -56px); height: 32px; padding: 5px 12px; border-radius: var(--ds-radius); background: var(--ds-primary-action); color: #FFFFFF; text-decoration: none; }
+  .skip-link:focus { transform: translate(-50%, 0); }
+  .web-d { display: grid; grid-template: var(--shell-topbar) var(--shell-system-tabs) minmax(0, 1fr) / var(--shell-sider-expanded) minmax(0, 1fr); height: 100vh; overflow: hidden; }
+  .web-d.is-collapsed { grid-template-columns: var(--shell-sider-collapsed) minmax(0, 1fr); }
+
+  .sider { grid-row: 1 / 4; display: flex; min-height: 0; flex-direction: column; border-right: 1px solid var(--ds-border); background: var(--ds-surface); }
+  .brand { display: flex; flex: none; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-bottom: 1px solid var(--ds-divider); color: var(--ds-text-strong); font-weight: 600; }
+  .brand-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--ds-radius); background: var(--ds-primary-action); color: #FFFFFF; }
+  .brand-copy { min-width: 0; white-space: nowrap; }
+  .brand-copy small { display: block; color: var(--ds-supporting); font-size: 12px; line-height: 18px; font-weight: 400; }
+  .app-menu { flex: 1; min-height: 0; padding: 8px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ds-control-border) transparent; }
+  .menu-branch + .menu-branch, .menu-leaf + .menu-branch, .menu-branch + .menu-leaf, .menu-leaf + .menu-leaf { margin-top: 4px; }
+  .menu-node, .menu-leaf, .nav-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 36px; border: 0; border-radius: var(--ds-radius); background: transparent; color: var(--ds-text-secondary); text-align: left; white-space: nowrap; }
+  .menu-node:hover, .menu-leaf:hover, .nav-item:hover { background: var(--ds-sunken); color: var(--ds-text); }
+  .menu-node.level-1, .menu-leaf.level-1 { padding: 0 10px; }
+  .menu-node.level-2, .menu-leaf.level-2 { padding: 0 10px 0 30px; }
+  .menu-node.level-3, .menu-leaf.level-3 { padding: 0 10px 0 46px; }
+  .menu-node.level-4, .menu-leaf.level-4 { padding: 0 10px 0 62px; }
+  .menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .menu-arrow { margin-left: auto; transition: transform 180ms cubic-bezier(.22, 1, .36, 1); }
+  .menu-branch.is-open > .menu-node > .menu-arrow { transform: rotate(90deg); }
+  .menu-branch:not(.is-open) > .menu-children { display: none; }
+  .menu-leaf[aria-current="page"] { background: var(--ds-primary-soft); color: var(--ds-primary-text); font-weight: 500; box-shadow: inset 3px 0 0 var(--ds-primary); }
+  .menu-branch.has-active > .menu-node { color: var(--ds-primary-text); }
+  .collapse { flex: none; padding: 8px; border-top: 1px solid var(--ds-divider); }
+  .collapse .nav-item { padding: 0 10px; }
+  .is-collapsed .brand { justify-content: center; padding: 0; }
+  .is-collapsed .brand-copy, .is-collapsed .menu-label, .is-collapsed .menu-arrow, .is-collapsed .menu-children, .is-collapsed .nav-text { display: none !important; }
+  .is-collapsed .app-menu .menu-node.level-1, .is-collapsed .app-menu .menu-leaf.level-1, .is-collapsed .collapse .nav-item { justify-content: center; padding: 0; }
+  .is-collapsed .app-menu .menu-branch.has-active > .menu-node.level-1 { background: var(--ds-primary-soft); color: var(--ds-primary-text); box-shadow: inset 3px 0 0 var(--ds-primary); }
+  .is-collapsed .collapse .icon { transform: rotate(180deg); }
+
+  .topbar { grid-column: 2; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0 16px; border-bottom: 1px solid var(--ds-divider); background: var(--ds-surface); }
+  .breadcrumb { min-width: 0; overflow: hidden; color: var(--ds-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+  .quick-search { display: flex; align-items: center; gap: 8px; width: 280px; height: 32px; margin-left: auto; padding: 0 10px; border: 1px solid var(--ds-control-border); border-radius: var(--ds-radius); background: var(--ds-surface); color: var(--ds-supporting); transition: border-color 120ms ease, box-shadow 120ms ease; }
+  .quick-search:hover { border-color: var(--ds-control-border-hover); }
+  .quick-search:focus-within { border-color: var(--ds-primary); box-shadow: 0 0 0 2px rgba(55, 111, 230, .14); }
+  .quick-search input { min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: var(--ds-text); }
+  .avatar { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--ds-radius); background: var(--ds-primary-soft); color: var(--ds-primary-text); font-size: 12px; font-weight: 600; }
+  .icon-btn, .tab-icon-btn { display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--ds-radius); background: transparent; color: var(--ds-text-secondary); }
+  .icon-btn:hover, .tab-icon-btn:hover { background: var(--ds-sunken); color: var(--ds-text); }
+
+  .system-tabs { position: relative; grid-column: 2; display: flex; align-items: stretch; min-width: 0; height: 40px; padding: 0 8px; border-bottom: 1px solid var(--ds-border); background: var(--ds-surface); overflow: visible; }
+  .tabs-viewport { flex: 1; min-width: 0; overflow: hidden; }
+  .tabs-list { display: flex; width: max-content; height: 100%; overflow: visible; }
+  .tab-item { position: relative; display: flex; align-items: center; min-width: 112px; max-width: 156px; height: 40px; padding: 0 4px 0 12px; border-right: 1px solid var(--ds-divider); background: var(--ds-surface); }
+  .tab-item:has(.system-tab[aria-selected="true"]) { background: var(--ds-canvas); }
+  .tab-item:has(.system-tab[aria-selected="true"])::after { position: absolute; right: 8px; bottom: 0; left: 8px; height: 2px; background: var(--ds-primary); content: ""; }
+  .system-tab { min-width: 0; height: 38px; padding: 0; border: 0; background: transparent; color: var(--ds-text-secondary); text-align: left; }
+  .system-tab span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .system-tab[aria-selected="true"] { color: var(--ds-text-strong); font-weight: 500; }
+  .tab-inline-actions { display: flex; align-items: center; margin-left: auto; }
+  .tab-icon-btn { width: 28px; height: 28px; }
+  .tab-refresh { display: none; }
+  .tab-item:has(.system-tab[aria-selected="true"]) .tab-refresh { display: grid; }
+  .tab-item.is-refreshing .tab-refresh .icon { animation: tab-spin 550ms linear infinite; }
+  @keyframes tab-spin { to { transform: rotate(360deg); } }
+  .tab-tools { display: flex; flex: none; align-items: center; gap: 2px; padding-left: 6px; border-left: 1px solid var(--ds-divider); background: var(--ds-surface); }
+  .tab-popup { position: absolute; top: 40px; right: 8px; z-index: 80; min-width: 196px; padding: 6px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); box-shadow: var(--ds-shadow-floating); }
+  .tab-popup button { display: flex; align-items: center; width: 100%; height: 36px; padding: 0 10px; border: 0; border-radius: var(--ds-radius); background: var(--ds-surface); color: var(--ds-text); text-align: left; }
+  .tab-popup button:hover { background: var(--ds-sunken); }
+  .tab-popup button:disabled { color: var(--ds-disabled-text); }
+  .tab-popup .menu-divider { height: 1px; margin: 4px; background: var(--ds-divider); }
+  .tab-toast { position: fixed; top: 18px; left: 50%; z-index: 160; transform: translateX(-50%); padding: 8px 14px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-shadow-floating); }
+
+  .workspace { grid-column: 2; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 16px; min-width: 0; min-height: 0; padding: 20px; overflow-x: hidden; overflow-y: auto; background: var(--ds-canvas); scrollbar-gutter: stable; }
+  .page-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 32px; }
+  .page-head h1 { margin: 0; color: var(--ds-text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 12px; border: 1px solid var(--ds-control-border); border-radius: var(--ds-radius); background: var(--ds-surface); color: var(--ds-text); font-weight: 500; transition: border-color 120ms ease, color 120ms ease, background 120ms ease; }
+  .btn:hover { border-color: var(--ds-control-border-hover); background: var(--ds-surface-subtle); }
+  .btn:active { background: var(--ds-sunken); }
+  .btn.primary { border-color: var(--ds-primary-action); background: var(--ds-primary-action); color: #FFFFFF; }
+  .btn.primary:hover { border-color: var(--ds-primary-hover); background: var(--ds-primary-hover); }
+  .btn.primary:active { border-color: var(--ds-primary-active); background: var(--ds-primary-active); }
+  .btn:disabled { border-color: var(--ds-border); background: var(--ds-sunken); color: var(--ds-disabled-text); }
+  .link-command { min-height: 28px; padding: 0; border: 0; background: transparent; color: var(--ds-primary-text); font: inherit; text-align: inherit; }
+  .link-command:hover { color: var(--ds-primary-hover); text-decoration: underline; }
+
+  .alert { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px; border: 1px solid #C9D8FF; border-radius: var(--ds-radius); background: var(--ds-primary-soft); }
+  .alert-mark { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ds-primary); color: #FFFFFF; }
+  .alert-copy { min-width: 0; }
+  .alert strong { display: block; color: var(--ds-text-strong); font-weight: 500; }
+  .alert small { display: block; color: var(--ds-text-secondary); font-size: 12px; line-height: 18px; }
+  .alert .btn { margin-left: auto; background: var(--ds-surface); }
+  .metric-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); overflow: hidden; }
+  .metric { min-width: 0; padding: 12px 16px; border-right: 1px solid var(--ds-divider); }
+  .metric:last-child { border-right: 0; }
+  .metric-label { display: flex; justify-content: space-between; color: var(--ds-text-secondary); }
+  .metric-label .icon { color: var(--ds-primary-text); }
+  .metric strong { display: block; margin: 4px 0 0; color: var(--ds-text-strong); font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .metric small { color: var(--ds-supporting); font-size: 12px; line-height: 18px; }
+  .panel { min-width: 0; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); overflow: hidden; }
+  .trend { grid-column: span 8; }
+  .dist { grid-column: span 4; }
+  .table-panel { grid-column: 1 / -1; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border-bottom: 1px solid var(--ds-divider); }
+  .panel-head h2 { margin: 0; color: var(--ds-text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+  .panel-head span { color: var(--ds-supporting); font-size: 12px; line-height: 18px; }
+  .panel-body { padding: 12px 14px; }
+  .table-panel .panel-body { padding: 0; }
+  .chart { display: block; width: 100%; height: auto; }
+  .donut-layout { display: flex; align-items: center; justify-content: center; gap: 24px; min-height: 176px; }
+  .donut-svg { position: relative; width: 126px; height: 126px; }
+  .donut-svg svg { display: block; width: 100%; height: 100%; }
+  .donut-svg > div { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; }
+  .donut-svg b { color: var(--ds-text-strong); font-size: 20px; line-height: 26px; font-variant-numeric: tabular-nums; }
+  .donut-svg span { color: var(--ds-supporting); font-size: 12px; }
+  .legend { display: grid; gap: 10px; width: 116px; margin: 0; padding: 0; list-style: none; }
+  .legend li { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 8px; color: var(--ds-text-secondary); font-size: 12px; line-height: 18px; }
+  .legend i { width: 8px; height: 8px; border-radius: 2px; }
+  .legend b { color: var(--ds-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .table-wrap { max-width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+  .data-table { width: 100%; min-width: 760px; border-collapse: collapse; }
+  .data-table th, .data-table td { height: 40px; padding: 0 14px; border-bottom: 1px solid var(--ds-divider); color: var(--ds-text); text-align: left; white-space: nowrap; }
+  .data-table th { height: 36px; background: var(--ds-sunken); color: var(--ds-text-secondary); font-weight: 500; }
+  .data-table tr:last-child td { border-bottom: 0; }
+  .status { display: inline-flex; align-items: center; gap: 7px; color: var(--ds-text); white-space: nowrap; }
+  .status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-info); content: ""; }
+  .status.success::before { background: var(--ds-success); }
+  .status.warning::before { background: var(--ds-warning); }
+  .status.danger::before { background: var(--ds-danger); }
+
+  .layer { position: fixed; inset: 0; z-index: 120; display: flex; background: rgba(16, 24, 40, .42); }
+  .modal-layer { align-items: center; justify-content: center; }
+  .drawer-layer { justify-content: flex-end; }
+  .modal, .drawer { display: flex; flex-direction: column; max-height: calc(100vh - 48px); overflow: hidden; background: var(--ds-surface); box-shadow: var(--ds-shadow-overlay); }
+  .modal { width: min(520px, calc(100vw - 48px)); border-radius: var(--ds-radius-overlay); }
+  .drawer { width: min(420px, 90vw); height: 100%; max-height: none; }
+  .layer-head, .layer-foot { display: flex; flex: none; align-items: center; min-height: 56px; padding: 12px 20px; }
+  .layer-head { justify-content: space-between; border-bottom: 1px solid var(--ds-divider); }
+  .layer-head h2 { margin: 0; color: var(--ds-text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+  .layer-body { flex: 1; min-height: 0; padding: 20px; overflow-y: auto; }
+  .layer-foot { justify-content: flex-end; gap: 8px; border-top: 1px solid var(--ds-divider); }
+  .field { display: grid; gap: 6px; margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label, .field-label { color: var(--ds-text); font-weight: 500; }
+  .field input, .field-select { height: 32px; padding: 0 10px; border: 1px solid var(--ds-control-border); border-radius: var(--ds-control-radius); outline: 0; background: var(--ds-surface); color: var(--ds-text); transition: border-color 120ms ease, box-shadow 120ms ease; }
+  .field input:hover, .field-select:hover { border-color: var(--ds-control-border-hover); }
+  .field input:focus, .field-select:focus { border-color: var(--ds-primary); box-shadow: 0 0 0 2px rgba(55, 111, 230, .14); }
+  .field-select-root { position: relative; }
+  .field-select { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; }
+  .field-select svg { width: 16px; height: 16px; }
+  .field-select-popup { position: absolute; z-index: 140; width: 100%; margin-top: 4px; padding: 4px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-overlay); background: var(--ds-surface); box-shadow: var(--ds-shadow-floating); }
+  .field-select-option { display: flex; align-items: center; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: var(--ds-control-radius); background: transparent; color: var(--ds-text); text-align: left; }
+  .field-select-option:hover, .field-select-option[aria-selected="true"] { background: var(--ds-primary-soft); color: var(--ds-primary-text); }
+  .field small { color: var(--ds-supporting); font-size: 12px; line-height: 18px; }
+
+  @media (max-width: 1366px) {
+    .workspace { gap: 12px; padding: 16px; }
+    .quick-search { width: 240px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body><div class="web-d" data-web-app data-proto-app data-proto-platform="web" data-platform="web" data-shell-version="web-d-3.0.0" data-style-id="web-d" data-style="web-d" data-artifact-role="application-shell" data-validation-profile="platform-shell" data-composition-mode="shell-demo" data-nav-depth-capacity="4"><aside class="sider ant-layout-sider" data-shell-region="sider" data-ant-component="Layout.Sider"><div class="brand"><span class="brand-mark">D</span><span class="brand-copy">Delta Console<small>高密度控制台</small></span></div><nav class="app-menu ant-menu" data-ant-component="Menu" aria-label="业务导航">
+    <button type="button" class="menu-leaf level-1" data-menu-leaf data-depth="1" data-title="工作台" data-path="工作台" title="工作台"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="menu-label">工作台</span></button>
+    <div class="menu-branch is-open has-active" data-menu-branch>
+      <button type="button" class="menu-node level-1" data-menu-toggle data-depth="1" aria-expanded="true" title="供应链中心"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9 5-9-5 9-5 9 5Z"/><path d="m3 8 9 5 9-5M3 8v8l9 5 9-5V8M12 13v8"/></svg><span class="menu-label">供应链中心</span><span class="menu-arrow"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+      <div class="menu-children">
+        <div class="menu-branch is-open has-active" data-menu-branch>
+          <button type="button" class="menu-node level-2" data-menu-toggle data-depth="2" aria-expanded="true"><span class="menu-label">库存管理</span><span class="menu-arrow"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <div class="menu-children">
+            <div class="menu-branch is-open has-active" data-menu-branch>
+              <button type="button" class="menu-node level-3" data-menu-toggle data-depth="3" aria-expanded="true"><span class="menu-label">仓库管理</span><span class="menu-arrow"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <div class="menu-children">
+                <button type="button" class="menu-leaf level-4" data-menu-leaf data-depth="4" data-title="库位库存" data-path="供应链中心 / 库存管理 / 仓库管理 / 库位库存" aria-current="page"><span class="menu-label">库位库存</span></button>
+                <button type="button" class="menu-leaf level-4" data-menu-leaf data-depth="4" data-title="库存盘点" data-path="供应链中心 / 库存管理 / 仓库管理 / 库存盘点"><span class="menu-label">库存盘点</span></button>
+              </div>
+            </div>
+            <button type="button" class="menu-leaf level-3" data-menu-leaf data-depth="3" data-title="批次管理" data-path="供应链中心 / 库存管理 / 批次管理"><span class="menu-label">批次管理</span></button>
+          </div>
+        </div>
+        <div class="menu-branch" data-menu-branch>
+          <button type="button" class="menu-node level-2" data-menu-toggle data-depth="2" aria-expanded="false"><span class="menu-label">采购管理</span><span class="menu-arrow"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <div class="menu-children"><button type="button" class="menu-leaf level-3" data-menu-leaf data-depth="3" data-title="采购订单" data-path="供应链中心 / 采购管理 / 采购订单"><span class="menu-label">采购订单</span></button><button type="button" class="menu-leaf level-3" data-menu-leaf data-depth="3" data-title="供应商管理" data-path="供应链中心 / 采购管理 / 供应商管理"><span class="menu-label">供应商管理</span></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="menu-branch" data-menu-branch>
+      <button type="button" class="menu-node level-1" data-menu-toggle data-depth="1" aria-expanded="false" title="订单中心"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="menu-label">订单中心</span><span class="menu-arrow"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+      <div class="menu-children"><button type="button" class="menu-leaf level-2" data-menu-leaf data-depth="2" data-title="订单列表" data-path="订单中心 / 订单列表"><span class="menu-label">订单列表</span></button><button type="button" class="menu-leaf level-2" data-menu-leaf data-depth="2" data-title="售后处理" data-path="订单中心 / 售后处理"><span class="menu-label">售后处理</span></button></div>
+    </div>
+    <button type="button" class="menu-leaf level-1" data-menu-leaf data-depth="1" data-title="数据看板" data-path="数据看板" title="数据看板"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20V7"/></svg><span class="menu-label">数据看板</span></button>
+  </nav><div class="collapse"><button type="button" class="nav-item" id="collapseBtn" aria-expanded="true" title="展开或收起左侧导航"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><span class="nav-text">收起导航</span></button></div></aside><header class="topbar" data-shell-region="topbar"><span class="breadcrumb" id="routeBreadcrumb">供应链中心 / 库位库存</span><label class="quick-search" data-ant-component="Input.Search"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input aria-label="搜索" placeholder="搜索"></label><button type="button" class="icon-btn" title="通知" aria-label="通知"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M14 21h-4"/></svg></button><span class="avatar">陈</span></header><nav class="system-tabs ant-tabs" data-shell-region="system-tabs" data-ant-component="Tabs+Dropdown" aria-label="系统内页签"><div class="tabs-viewport"><div class="tabs-list" role="tablist"><div class="tab-item is-pinned" data-tab-item data-tab-key="home"><button type="button" class="system-tab" role="tab" data-system-tab data-title="工作台概览" aria-selected="false" title="工作台"><span>工作台</span></button><span class="tab-inline-actions"><button type="button" class="tab-icon-btn tab-refresh" data-tab-refresh aria-label="刷新工作台" title="刷新"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6.2 6.2L4 9M5.5 15A7 7 0 0 0 17.8 17.8L20 15"/></svg></button><span class="tab-icon-btn" aria-label="已固定" title="固定页签"><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 3 6 0-1 5 3 3v2H7v-2l3-3Z"/><path d="M12 13v8"/></svg></span></span></div><div class="tab-item" data-tab-item data-tab-key="inventory"><button type="button" class="system-tab" role="tab" data-system-tab data-title="库位库存" aria-selected="true" title="库位库存"><span>库位库存</span></button><span class="tab-inline-actions"><button type="button" class="tab-icon-btn tab-refresh" data-tab-refresh aria-label="刷新库位库存" title="刷新"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6.2 6.2L4 9M5.5 15A7 7 0 0 0 17.8 17.8L20 15"/></svg></button><button type="button" class="tab-icon-btn" data-close-tab aria-label="关闭库位库存页签" title="关闭"><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></span></div><div class="tab-item" data-tab-item data-tab-key="orders"><button type="button" class="system-tab" role="tab" data-system-tab data-title="订单列表" aria-selected="false" title="订单列表"><span>订单列表</span></button><span class="tab-inline-actions"><button type="button" class="tab-icon-btn tab-refresh" data-tab-refresh aria-label="刷新订单列表" title="刷新"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6.2 6.2L4 9M5.5 15A7 7 0 0 0 17.8 17.8L20 15"/></svg></button><button type="button" class="tab-icon-btn" data-close-tab aria-label="关闭订单列表页签" title="关闭"><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></span></div><div class="tab-item" data-tab-item data-tab-key="customers"><button type="button" class="system-tab" role="tab" data-system-tab data-title="客户分析" aria-selected="false" title="客户分析"><span>客户分析</span></button><span class="tab-inline-actions"><button type="button" class="tab-icon-btn tab-refresh" data-tab-refresh aria-label="刷新客户分析" title="刷新"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6.2 6.2L4 9M5.5 15A7 7 0 0 0 17.8 17.8L20 15"/></svg></button><button type="button" class="tab-icon-btn" data-close-tab aria-label="关闭客户分析页签" title="关闭"><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></span></div><div class="tab-item" data-tab-item data-tab-key="tasks"><button type="button" class="system-tab" role="tab" data-system-tab data-title="事项中心" aria-selected="false" title="事项中心"><span>事项中心</span></button><span class="tab-inline-actions"><button type="button" class="tab-icon-btn tab-refresh" data-tab-refresh aria-label="刷新事项中心" title="刷新"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6.2 6.2L4 9M5.5 15A7 7 0 0 0 17.8 17.8L20 15"/></svg></button><button type="button" class="tab-icon-btn" data-close-tab aria-label="关闭事项中心页签" title="关闭"><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></span></div></div></div><div class="tab-tools"><button type="button" class="tab-icon-btn" data-tab-list-trigger aria-label="打开页签列表" title="全部页签"><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button type="button" class="tab-icon-btn" data-tab-fullscreen aria-label="全屏显示" title="全屏"><svg class="icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></svg></button><button type="button" class="tab-icon-btn" data-tab-more aria-label="页签更多操作" title="更多操作"><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></svg></button></div><div class="tab-popup" data-tab-list-menu role="menu" hidden><button type="button" data-tab-jump="home" role="menuitem">工作台</button><button type="button" data-tab-jump="inventory" role="menuitem">库位库存</button><button type="button" data-tab-jump="orders" role="menuitem">订单列表</button><button type="button" data-tab-jump="customers" role="menuitem">客户分析</button><button type="button" data-tab-jump="tasks" role="menuitem">事项中心</button></div><div class="tab-popup" data-tab-action-menu role="menu" hidden><button type="button" data-tab-action="refresh" role="menuitem">刷新当前页</button><div class="menu-divider"></div><button type="button" data-tab-action="close-current" role="menuitem">关闭当前页</button><button type="button" data-tab-action="close-left" role="menuitem">关闭左侧</button><button type="button" data-tab-action="close-right" role="menuitem">关闭右侧</button><button type="button" data-tab-action="close-others" role="menuitem">关闭其他</button><button type="button" data-tab-action="close-all" role="menuitem">关闭全部可关闭页</button></div><div class="tab-toast" data-tab-toast role="status" aria-live="polite" hidden></div></nav><main class="workspace" data-shell-region="workspace" data-page-scroll-owner data-proto-scroll-container><header class="page-head"><div><h1 id="pageTitle">运行监控</h1></div><div class="actions"><button type="button" class="btn" data-open-drawer>运行详情</button><button type="button" class="btn primary" data-open-modal><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>新建任务</button></div></header><section class="alert" role="status" data-ant-component="Alert"><span class="alert-mark" aria-hidden="true"><svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></span><div class="alert-copy"><strong>2 项任务需要关注</strong><small>最近一次检查：10:32</small></div><button type="button" class="btn">立即处理</button></section><section class="metric-strip"><article class="metric ant-card ant-statistic" data-ant-component="Card+Statistic"><div class="metric-label"><span>运行中</span><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6.2 6.2L4 9M5.5 15A7 7 0 0 0 17.8 17.8L20 15"/></svg></div><strong>42</strong><small>较昨日 +6</small></article><article class="metric ant-card ant-statistic" data-ant-component="Card+Statistic"><div class="metric-label"><span>等待中</span><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><strong>18</strong><small>预计 12 分钟</small></article><article class="metric ant-card ant-statistic" data-ant-component="Card+Statistic"><div class="metric-label"><span>成功率</span><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div><strong>99.2%</strong><small>近 24 小时</small></article><article class="metric ant-card ant-statistic" data-ant-component="Card+Statistic"><div class="metric-label"><span>异常数</span><svg class="icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16l2 11v5H2v-5L4 4Z"/><path d="M2 15h5l2 3h6l2-3h5"/></svg></div><strong>2</strong><small>均已定位</small></article></section><section class="panel trend"><header class="panel-head"><h2>执行趋势</h2><span>每小时</span></header><div class="panel-body"><svg class="chart" viewBox="0 0 720 214" role="img" aria-label="最近六个月指标总体呈上升趋势">
+    <g stroke="#E9EDF3" stroke-width="1"><path d="M44 24H700M44 65H700M44 106H700M44 147H700"/></g>
+    <path d="M44 151C110 145 142 91 208 112s112 31 168-24 103-23 158-11 104-42 166-35V194H44Z" fill="#DCE6FF" fill-opacity=".56"/>
+    <path d="M44 151C110 145 142 91 208 112s112 31 168-24 103-23 158-11 104-42 166-35" fill="none" stroke="#4F7DF3" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 165c85-9 126-28 190-13s111-24 165-18 117-28 176-19 78-12 125-17" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 6"/>
+    <g fill="#667085" font-size="12"><text x="44" y="211">3月</text><text x="172" y="211">4月</text><text x="300" y="211">5月</text><text x="428" y="211">6月</text><text x="556" y="211">7月</text><text x="680" y="211">8月</text></g>
+  </svg></div></section><section class="panel dist"><header class="panel-head"><h2>任务分布</h2><span>实时</span></header><div class="panel-body"><div class="donut-layout"><div class="donut-svg" role="img" aria-label="渠道构成：直达34%，协作27%，内容22%，其他17%"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="#E9EDF3" stroke-width="18"/><g fill="none" stroke-width="18" transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="42" stroke="#4F7DF3" stroke-dasharray="89.7 174.2" stroke-dashoffset="0"/><circle cx="60" cy="60" r="42" stroke="#D97706" stroke-dasharray="71.3 192.6" stroke-dashoffset="-89.7"/><circle cx="60" cy="60" r="42" stroke="#8B6CF6" stroke-dasharray="58.1 205.8" stroke-dashoffset="-161"/><circle cx="60" cy="60" r="42" stroke="#168E84" stroke-dasharray="44.8 219.1" stroke-dashoffset="-219.1"/></g></svg><div><b>2,846</b><span>总量</span></div></div><ul class="legend"><li><i style="background:#4F7DF3"></i><span>直达</span><b>34%</b></li><li><i style="background:#D97706"></i><span>协作</span><b>27%</b></li><li><i style="background:#8B6CF6"></i><span>内容</span><b>22%</b></li><li><i style="background:#168E84"></i><span>其他</span><b>17%</b></li></ul></div></div></section><section class="panel table-panel"><header class="panel-head"><h2>执行记录</h2><div class="actions"><button type="button" class="btn"><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v5l-4 2v-7Z"/></svg>筛选</button><button type="button" class="btn"><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>导出</button></div></header><div class="panel-body"><div class="table-wrap"><table class="data-table ant-table" data-ant-component="Table"><thead><tr><th>编号</th><th>事项名称</th><th>负责人</th><th>更新时间</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td>REC-018</td><td>月度经营分析</td><td>李明</td><td>今天 10:28</td><td><span class="status success">处理中</span></td><td><button type="button" class="link-command" data-open-drawer>查看</button></td></tr><tr><td>REC-012</td><td>用户反馈归档</td><td>王佳</td><td>今天 09:52</td><td><span class="status warning">待确认</span></td><td><button type="button" class="link-command" data-open-drawer>查看</button></td></tr><tr><td>REC-097</td><td>渠道数据复核</td><td>陈卓</td><td>昨天 17:36</td><td><span class="status danger">有风险</span></td><td><button type="button" class="link-command" data-open-drawer>查看</button></td></tr></tbody></table></div></div></section></main><div class="layer modal-layer" id="modalLayer" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true" data-ant-component="Modal" hidden><section class="modal ant-modal"><header class="layer-head" data-ant-semantic="header"><h2 id="modalTitle">新建分析视图</h2><button type="button" class="icon-btn" data-close-layer aria-label="关闭弹窗" title="关闭"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header><div class="layer-body" data-ant-semantic="body"><div class="field"><label for="viewName">视图名称</label><span data-ant-component="Input"><input id="viewName" value="月度经营分析"></span></div><div class="field"><label for="viewRange">数据范围</label><div class="field-select-root" data-ant-component="Select"><button id="viewRange" class="field-select" type="button" role="combobox" aria-haspopup="listbox" aria-controls="viewRangeOptions" aria-expanded="false"><span data-select-value>全部业务单元</span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="viewRangeOptions" class="field-select-popup" role="listbox" hidden><button class="field-select-option" type="button" role="option" aria-selected="true">全部业务单元</button><button class="field-select-option" type="button" role="option" aria-selected="false">当前团队</button></div></div><small>创建后可在视图设置中继续调整。</small></div></div><footer class="layer-foot" data-ant-semantic="footer"><button type="button" class="btn" data-close-layer>取消</button><button type="button" class="btn primary" data-close-layer>创建</button></footer></section></div>
+  <div class="layer drawer-layer" id="drawerLayer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" data-ant-component="Drawer" hidden><aside class="drawer ant-drawer"><header class="layer-head" data-ant-semantic="header"><h2 id="drawerTitle">记录详情</h2><button type="button" class="icon-btn" data-close-layer aria-label="关闭抽屉" title="关闭"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header><div class="layer-body" data-ant-semantic="body"><div class="field"><label>记录编号</label><div>REC-20260809-018</div></div><div class="field"><label>处理状态</label><div><span class="status success">处理中</span></div></div><div class="field"><label>变更说明</label><div>指标口径已更新，等待负责人复核后发布。</div></div></div><footer class="layer-foot" data-ant-semantic="footer"><button type="button" class="btn" data-close-layer>关闭</button><button type="button" class="btn primary" data-close-layer>进入详情</button></footer></aside></div></div><script>
+const app=document.querySelector('[data-web-app]');
+const workspace=document.querySelector('.workspace');
+workspace.id='workspace';
+workspace.tabIndex=-1;
+const skipLink=document.createElement('a');
+skipLink.className='skip-link';
+skipLink.href='#workspace';
+skipLink.textContent='跳到主内容';
+document.body.prepend(skipLink);
+
+const collapseButton=document.getElementById('collapseBtn');
+collapseButton?.addEventListener('click',()=>{
+  const collapsed=app.classList.toggle('is-collapsed');
+  collapseButton.setAttribute('aria-expanded',String(!collapsed));
+  collapseButton.querySelector('.nav-text').textContent=collapsed?'展开导航':'收起导航';
+});
+
+const tabItems=()=>[...document.querySelectorAll('[data-tab-item]')];
+const activeTabItem=()=>document.querySelector('[data-tab-item]:has([data-system-tab][aria-selected="true"])');
+const tabListTrigger=document.querySelector('[data-tab-list-trigger]');
+const tabListMenu=document.querySelector('[data-tab-list-menu]');
+const tabMore=document.querySelector('[data-tab-more]');
+const tabActionMenu=document.querySelector('[data-tab-action-menu]');
+tabListTrigger.setAttribute('aria-haspopup','menu');
+tabListTrigger.setAttribute('aria-expanded','false');
+tabMore.setAttribute('aria-haspopup','menu');
+tabMore.setAttribute('aria-expanded','false');
+
+function showTabToast(message){
+  const toast=document.querySelector('[data-tab-toast]');
+  toast.textContent=message;
+  toast.hidden=false;
+  window.clearTimeout(showTabToast.timer);
+      showTabToast.timer=window.setTimeout(()=>toast.hidden=true,2400);
+}
+
+function syncTabState(){
+  const active=activeTabItem();
+  tabItems().forEach(item=>{
+    const tab=item.querySelector('[data-system-tab]');
+    const selected=item===active;
+    tab.setAttribute('aria-selected',String(selected));
+    tab.tabIndex=selected?0:-1;
+  });
+  document.querySelectorAll('[data-tab-jump]').forEach(button=>{
+    const item=document.querySelector('[data-tab-key="'+button.dataset.tabJump+'"]');
+    button.hidden=!item;
+    button.toggleAttribute('data-active',item===active);
+  });
+  updateTabActionState();
+}
+
+function activateTab(item,{focus=false}={}){
+  if(!item)return;
+  tabItems().forEach(node=>node.querySelector('[data-system-tab]').setAttribute('aria-selected',String(node===item)));
+  const tab=item.querySelector('[data-system-tab]');
+  document.getElementById('pageTitle').textContent=tab.dataset.title;
+  syncTabState();
+  if(focus)tab.focus();
+}
+
+function refreshTab(item=activeTabItem()){
+  if(!item)return;
+  item.classList.add('is-refreshing');
+  item.setAttribute('aria-busy','true');
+  showTabToast('正在刷新 '+item.querySelector('[data-system-tab]').dataset.title);
+  window.setTimeout(()=>{
+    item.classList.remove('is-refreshing');
+    item.removeAttribute('aria-busy');
+    showTabToast('页面已刷新');
+  },520);
+}
+
+function closeTab(item){
+  if(!item||item.classList.contains('is-pinned'))return;
+  const items=tabItems();
+  const index=items.indexOf(item);
+  const wasActive=item===activeTabItem();
+  item.remove();
+  if(wasActive){
+    const remaining=tabItems();
+    activateTab(remaining[index]||remaining[index-1]||remaining[0],{focus:true});
+  }else syncTabState();
+}
+
+function createTab(title){
+  const existing=tabItems().find(item=>item.querySelector('[data-system-tab]').dataset.title===title);
+  if(existing)return existing;
+  const key='page-'+Date.now();
+  const item=document.createElement('div');
+  item.className='tab-item';
+  item.dataset.tabItem='';
+  item.dataset.tabKey=key;
+  item.innerHTML='<button type="button" class="system-tab" role="tab" data-system-tab aria-selected="false"><span></span></button><span class="tab-inline-actions"><button type="button" class="tab-icon-btn tab-refresh" data-tab-refresh title="刷新" aria-label="刷新"><svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M18.5 9A7 7 0 0 0 6.2 6.2L4 9M5.5 15A7 7 0 0 0 17.8 17.8L20 15"/></svg></button><button type="button" class="tab-icon-btn" data-close-tab title="关闭" aria-label="关闭"><svg class="icon" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m18 6-12 12M6 6l12 12"/></svg></button></span>';
+  const tab=item.querySelector('[data-system-tab]');
+  tab.dataset.title=title;
+  tab.title=title;
+  tab.querySelector('span').textContent=title;
+  document.querySelector('.tabs-list').append(item);
+  const jump=document.createElement('button');
+  jump.dataset.tabJump=key;
+  jump.setAttribute('role','menuitem');
+  jump.textContent=title;
+  tabListMenu.append(jump);
+  return item;
+}
+
+function updateTabActionState(){
+  const items=tabItems();
+  const current=activeTabItem();
+  const index=items.indexOf(current);
+  const closable=item=>item&&!item.classList.contains('is-pinned');
+  const rules={
+    'close-current':closable(current),
+    'close-left':items.slice(0,index).some(closable),
+    'close-right':items.slice(index+1).some(closable),
+    'close-others':items.some(item=>item!==current&&closable(item)),
+    'close-all':items.some(closable)
+  };
+  Object.entries(rules).forEach(([action,enabled])=>{
+    const button=document.querySelector('[data-tab-action="'+action+'"]');
+    if(button)button.disabled=!enabled;
+  });
+}
+
+function closeTabPopups({restoreFocus=false}={}){
+  const openTrigger=document.querySelector('[data-tab-list-trigger][aria-expanded="true"],[data-tab-more][aria-expanded="true"]');
+  document.querySelectorAll('.tab-popup').forEach(menu=>menu.hidden=true);
+  [tabListTrigger,tabMore].forEach(button=>button.setAttribute('aria-expanded','false'));
+  if(restoreFocus)openTrigger?.focus();
+}
+
+function toggleTabPopup(button,menu){
+  const opening=menu.hidden;
+  closeTabPopups();
+  if(opening){
+    updateTabActionState();
+    menu.hidden=false;
+    button.setAttribute('aria-expanded','true');
+    menu.querySelector('button:not([hidden]):not(:disabled)')?.focus();
+  }
+}
+
+function runTabAction(action){
+  const current=activeTabItem();
+  const items=tabItems();
+  const index=items.indexOf(current);
+  if(action==='refresh')refreshTab(current);
+  if(action==='close-current')closeTab(current);
+  if(action==='close-left')items.slice(0,index).forEach(closeTab);
+  if(action==='close-right')items.slice(index+1).forEach(closeTab);
+  if(action==='close-others')items.filter(item=>item!==current).forEach(closeTab);
+  if(action==='close-all')items.forEach(closeTab);
+  closeTabPopups();
+}
+
+document.querySelector('.system-tabs').addEventListener('click',event=>{
+  const tab=event.target.closest('[data-system-tab]');
+  const refresh=event.target.closest('[data-tab-refresh]');
+  const close=event.target.closest('[data-close-tab]');
+  const jump=event.target.closest('[data-tab-jump]');
+  const action=event.target.closest('[data-tab-action]');
+  if(refresh){event.stopPropagation();refreshTab(refresh.closest('[data-tab-item]'));return;}
+  if(close){event.stopPropagation();closeTab(close.closest('[data-tab-item]'));return;}
+  if(tab){activateTab(tab.closest('[data-tab-item]'));return;}
+  if(jump){activateTab(document.querySelector('[data-tab-key="'+jump.dataset.tabJump+'"]'),{focus:true});closeTabPopups();return;}
+  if(action&&!action.disabled){runTabAction(action.dataset.tabAction);}
+});
+
+document.querySelector('.tabs-list').addEventListener('keydown',event=>{
+  if(!event.target.matches('[data-system-tab]'))return;
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();
+  const items=tabItems();
+  const current=event.target.closest('[data-tab-item]');
+  const index=items.indexOf(current);
+  let next=index;
+  if(event.key==='ArrowLeft')next=(index-1+items.length)%items.length;
+  if(event.key==='ArrowRight')next=(index+1)%items.length;
+  if(event.key==='Home')next=0;
+  if(event.key==='End')next=items.length-1;
+  activateTab(items[next],{focus:true});
+});
+
+[tabListMenu,tabActionMenu].forEach(menu=>menu.addEventListener('keydown',event=>{
+  const buttons=[...menu.querySelectorAll('button:not([hidden]):not(:disabled)')];
+  const index=buttons.indexOf(document.activeElement);
+  if(event.key==='ArrowDown'){event.preventDefault();buttons[(index+1)%buttons.length]?.focus();}
+  if(event.key==='ArrowUp'){event.preventDefault();buttons[(index-1+buttons.length)%buttons.length]?.focus();}
+  if(event.key==='Escape'){event.preventDefault();closeTabPopups({restoreFocus:true});}
+}));
+
+tabListTrigger.addEventListener('click',event=>{event.stopPropagation();toggleTabPopup(tabListTrigger,tabListMenu)});
+tabMore.addEventListener('click',event=>{event.stopPropagation();toggleTabPopup(tabMore,tabActionMenu)});
+document.querySelector('[data-tab-fullscreen]')?.addEventListener('click',async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await app.requestFullscreen();
+  }catch(error){showTabToast('当前环境不支持全屏');}
+});
+
+document.querySelectorAll('[data-menu-toggle]').forEach(button=>button.addEventListener('click',()=>{
+  const branch=button.closest('[data-menu-branch]');
+  const opening=!branch.classList.contains('is-open');
+  if(opening){
+    [...branch.parentElement.children].filter(node=>node!==branch&&node.matches('[data-menu-branch]')).forEach(node=>{
+      node.classList.remove('is-open');
+      node.querySelector(':scope > [data-menu-toggle]')?.setAttribute('aria-expanded','false');
+    });
+  }
+  branch.classList.toggle('is-open',opening);
+  button.setAttribute('aria-expanded',String(opening));
+}));
+
+document.querySelectorAll('[data-menu-leaf]').forEach(leaf=>leaf.addEventListener('click',()=>{
+  document.querySelectorAll('[data-menu-leaf]').forEach(item=>item.removeAttribute('aria-current'));
+  leaf.setAttribute('aria-current','page');
+  document.querySelectorAll('[data-menu-branch]').forEach(branch=>branch.classList.remove('has-active'));
+  let parent=leaf.parentElement;
+  while(parent&&parent!==app){
+    if(parent.matches('[data-menu-branch]')){
+      parent.classList.add('has-active','is-open');
+      parent.querySelector(':scope > [data-menu-toggle]')?.setAttribute('aria-expanded','true');
+    }
+    parent=parent.parentElement;
+  }
+  document.getElementById('routeBreadcrumb').textContent=leaf.dataset.path;
+  activateTab(createTab(leaf.dataset.title),{focus:true});
+}));
+
+const viewRange=document.getElementById('viewRange');
+const viewRangeOptions=document.getElementById('viewRangeOptions');
+const closeViewRange=({restoreFocus=false}={})=>{
+  viewRangeOptions.hidden=true;
+  viewRange.setAttribute('aria-expanded','false');
+  if(restoreFocus)viewRange.focus();
+};
+viewRange.addEventListener('click',event=>{
+  event.stopPropagation();
+  const opening=viewRangeOptions.hidden;
+  viewRangeOptions.hidden=!opening;
+  viewRange.setAttribute('aria-expanded',String(opening));
+  if(opening)viewRangeOptions.querySelector('[role="option"]')?.focus();
+});
+viewRangeOptions.addEventListener('click',event=>{
+  const option=event.target.closest('[role="option"]');
+  if(!option)return;
+  viewRangeOptions.querySelectorAll('[role="option"]').forEach(item=>item.setAttribute('aria-selected',String(item===option)));
+  viewRange.querySelector('[data-select-value]').textContent=option.textContent.trim();
+  closeViewRange({restoreFocus:true});
+});
+
+let layerTrigger=null;
+function openLayer(id,trigger){
+  const layer=document.getElementById(id);
+  layerTrigger=trigger;
+  layer.hidden=false;
+  layer.setAttribute('aria-hidden','false');
+  layer.querySelector('button,input,select')?.focus();
+}
+function closeLayer(layer,{restoreFocus=true}={}){
+  if(!layer||layer.hidden)return;
+  layer.hidden=true;
+  layer.setAttribute('aria-hidden','true');
+  if(restoreFocus&&layerTrigger?.isConnected)layerTrigger.focus();
+  layerTrigger=null;
+}
+function trapLayerFocus(event,layer){
+  const focusable=[...layer.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]')];
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable.at(-1);
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+}
+
+document.querySelectorAll('[data-open-modal]').forEach(button=>button.addEventListener('click',()=>openLayer('modalLayer',button)));
+document.querySelectorAll('[data-open-drawer]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();openLayer('drawerLayer',button);}));
+document.querySelectorAll('[data-close-layer]').forEach(button=>button.addEventListener('click',()=>closeLayer(button.closest('.layer'))));
+document.querySelectorAll('.layer').forEach(layer=>layer.addEventListener('click',event=>{if(event.target===layer)closeLayer(layer);}));
+document.addEventListener('click',event=>{if(!event.target.closest('.system-tabs'))closeTabPopups();});
+document.addEventListener('keydown',event=>{
+  const layer=document.querySelector('.layer:not([hidden])');
+  if(layer&&event.key==='Tab')trapLayerFocus(event,layer);
+  if(event.key==='Escape'){
+    if(!viewRangeOptions.hidden){event.preventDefault();closeViewRange({restoreFocus:true});return;}
+    if(layer){event.preventDefault();closeLayer(layer);return;}
+    closeTabPopups({restoreFocus:true});
+  }
+});
+document.addEventListener('click',event=>{if(!event.target.closest('.field-select-root'))closeViewRange();});
+
+activateTab(activeTabItem());
+</script></body>
+</html>

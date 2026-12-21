@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>指标卡 - Ant Design Web D</title>
+    <style>
+      :root {
+        --primary-action: #376fe6;
+        --primary-text: #2f64d8;
+        --primary-hover: #2f64d8;
+        --primary-pressed: #2859c5;
+        --primary-foreground: #ffffff;
+        --primary-bg: #f3f7ff;
+        --text: #2b3447;
+        --secondary: #5f697c;
+        --tertiary: #667085;
+        --border: #e3e8ef;
+        --split: #e9edf3;
+        --canvas: #f6f8fb;
+        --surface: #ffffff;
+        --success-text: #087f5b;
+        --success-bg: #f0fbf6;
+        --warning-text: #a15c00;
+        --warning-bg: #fff8e8;
+        --danger-text: #b42318;
+        --danger-bg: #fff2f3;
+        --sunken: #f2f5f9;
+        --disabled: #f2f4f7;
+        --control-hover: #aab5c4;
+        --focus-ring: rgba(55, 111, 230, 0.14);
+        --shadow-selected: 0 1px 2px rgba(16, 24, 40, 0.10);
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+        color: var(--text);
+        letter-spacing: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--canvas);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      button {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      :focus-visible {
+        outline: 2px solid var(--primary-action);
+        outline-offset: 2px;
+      }
+      .page {
+        width: min(1220px, calc(100% - 40px));
+        margin: 20px auto 40px;
+      }
+      .page-head {
+        margin-bottom: 16px;
+      }
+      .page-head h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+        line-height: 26px;
+      }
+      .page-head p {
+        margin: 0;
+        color: var(--secondary);
+      }
+      .section {
+        margin-top: 16px;
+      }
+      .section-title {
+        min-height: 30px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .section-title h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .section-title p {
+        margin: 0;
+        color: var(--secondary);
+        font-size: 12px;
+        text-align: right;
+      }
+      .module {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+      }
+      .module-head {
+        min-height: 44px;
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        border-bottom: 1px solid var(--split);
+      }
+      .module-title strong,
+      .module-title span {
+        display: block;
+      }
+      .module-title strong {
+        line-height: 22px;
+      }
+      .module-title span {
+        margin-top: 1px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .module-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .segmented {
+        height: 34px;
+        padding: 2px;
+        display: flex;
+        border-radius: 6px;
+        background: var(--sunken);
+      }
+      .segment {
+        min-width: 52px;
+        height: 30px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--secondary);
+        cursor: pointer;
+      }
+      .segment.active {
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow-selected);
+      }
+      .icon-button {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--secondary);
+        cursor: pointer;
+      }
+      .icon-button:hover {
+        border-color: var(--control-hover);
+        color: var(--primary-text);
+      }
+      .icon-button:disabled {
+        cursor: not-allowed;
+        color: var(--tertiary);
+        background: var(--disabled);
+      }
+      .ui-icon {
+        width: 16px;
+        height: 16px;
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .module-body {
+        padding: 16px;
+      }
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .metric {
+        position: relative;
+        min-width: 0;
+        min-height: 142px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+        text-align: left;
+        cursor: pointer;
+      }
+      .metric[role="button"]:hover {
+        border-color: #aab5c4;
+      }
+      .metric.selected {
+        border-color: var(--primary-action);
+        box-shadow: 0 0 0 1px var(--primary-action);
+        background: var(--primary-bg);
+      }
+      .metric-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--secondary);
+      }
+      .metric-head > span:first-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hint {
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        flex: 0 0 18px;
+        border: 0;
+        background: transparent;
+        color: var(--tertiary);
+        cursor: help;
+      }
+      .hint .ui-icon {
+        width: 14px;
+        height: 14px;
+      }
+      .metric-value {
+        min-height: 38px;
+        margin-top: 6px;
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .metric-value strong {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .metric-value .unit {
+        color: var(--secondary);
+        font-size: 14px;
+      }
+      .trend {
+        min-height: 22px;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .trend.good {
+        color: var(--success-text);
+      }
+      .trend.bad {
+        color: var(--danger-text);
+      }
+      .trend.warning {
+        color: var(--warning-text);
+      }
+      .trend .ui-icon {
+        width: 13px;
+        height: 13px;
+      }
+      .progress {
+        height: 8px;
+        margin-top: 8px;
+        overflow: hidden;
+        border-radius: 4px;
+        background: #e9edf3;
+      }
+      .progress > span {
+        height: 100%;
+        display: block;
+        border-radius: 4px;
+        background: var(--primary-action);
+      }
+      .detail {
+        min-height: 64px;
+        margin-top: 10px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        border: 1px solid var(--split);
+        border-radius: 6px;
+        background: #fcfdfe;
+      }
+      .detail strong,
+      .detail span {
+        display: block;
+      }
+      .detail span {
+        margin-top: 1px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .detail-meta {
+        color: var(--secondary);
+        font-size: 12px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .variants {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .states {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .sample {
+        min-width: 0;
+        min-height: 138px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+      }
+      .sample h3 {
+        margin: 0 0 9px;
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .sample .metric-value {
+        margin-top: 0;
+      }
+      .sample-note {
+        margin-top: 7px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .goal-row {
+        margin-top: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .status-box {
+        min-height: 88px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .skeleton {
+        padding-top: 2px;
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+      .skeleton-line {
+        height: 12px;
+        margin: 9px 0;
+        border-radius: 4px;
+        background: #e9edf3;
+      }
+      .skeleton-line.short {
+        width: 42%;
+      }
+      .empty-value {
+        font-size: 24px;
+        line-height: 32px;
+        color: var(--tertiary);
+      }
+      .empty-reason {
+        margin-top: 3px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .retry {
+        height: 32px;
+        margin-top: 9px;
+        padding: 0 12px;
+        align-self: flex-start;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--text);
+        cursor: pointer;
+      }
+      .retry:hover {
+        border-color: #aab5c4;
+        color: var(--primary-text);
+      }
+      .warning-line {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--danger-text);
+      }
+      .warning-line.caution {
+        color: var(--warning-text);
+      }
+      .warning-line .ui-icon {
+        flex: 0 0 16px;
+      }
+      .masked-value {
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 600;
+        letter-spacing: 2px;
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+      }
+      .rule {
+        padding: 12px 14px;
+        border-right: 1px solid var(--split);
+      }
+      .rule:last-child {
+        border-right: 0;
+      }
+      .rule strong {
+        display: block;
+      }
+      .rule span {
+        display: block;
+        margin-top: 3px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .live {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.52;
+        }
+      }
+      @media (max-width: 900px) {
+        .metric-grid,
+        .variants,
+        .states,
+        .rules {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .rule:nth-child(2) {
+          border-right: 0;
+        }
+        .rule:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--split);
+        }
+      }
+      @media (max-width: 720px) {
+        .page {
+          width: calc(100% - 24px);
+          margin-top: 16px;
+        }
+        .module-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .module-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .metric-grid,
+        .variants,
+        .states,
+        .rules {
+          grid-template-columns: 1fr;
+        }
+        .section-title {
+          display: block;
+        }
+        .section-title p {
+          margin-top: 2px;
+          text-align: left;
+        }
+        .rule {
+          border-right: 0;
+          border-bottom: 1px solid var(--split);
+        }
+        .rule:last-child {
+          border-bottom: 0;
+        }
+        .detail {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .detail-meta {
+          text-align: left;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .skeleton {
+          animation: none;
+        }
+      }
+      .module-head {
+        height: 44px;
+        min-height: 44px;
+        padding: 0 14px;
+      }
+      .module-title > span > span {
+        display: inline;
+        margin-top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-paradigm-root
+      data-ant-component="metric-card"
+      data-component="metric-card"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header class="page-head">
+        <h1>指标卡</h1>
+        <p>
+          用统一 Card 与 Statistic
+          展示关键数值；颜色只表达趋势、风险和进度，不给每张卡随机配色。
+        </p>
+      </header>
+
+    <section class="module" data-ant-component="Card" data-metric-panel aria-live="polite">
+        <header class="module-head">
+          <div class="module-title">
+            <strong>经营概览</strong
+            ><span
+              >模拟数据 · <span data-period-label>今日</span> · 更新于
+              <span data-updated>11:20</span></span
+            >
+          </div>
+          <div class="module-actions">
+            <div class="segmented" data-ant-component="Segmented" role="group" aria-label="统计周期">
+              <button
+                class="segment active"
+                data-ant-component="Button"
+                type="button"
+                data-period="today"
+                aria-pressed="true"
+              >
+                今日</button
+              ><button
+                class="segment"
+                data-ant-component="Button"
+                type="button"
+                data-period="week"
+                aria-pressed="false"
+              >
+                本周</button
+              ><button
+                class="segment"
+                data-ant-component="Button"
+                type="button"
+                data-period="month"
+                aria-pressed="false"
+              >
+                本月
+              </button>
+            </div>
+            <button
+              class="icon-button"
+              data-ant-component="Button"
+              type="button"
+              data-mask
+              aria-label="隐藏敏感数值"
+              aria-pressed="false"
+              title="隐藏敏感数值"
+            >
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="2.5" />
+              </svg>
+            </button>
+            <button
+              class="icon-button"
+              data-ant-component="Button"
+              type="button"
+              data-refresh
+              aria-label="刷新指标"
+              title="刷新指标"
+            >
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 6v5h-5M19 11a8 8 0 1 0 1 5" />
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div class="module-body">
+          <div class="metric-grid" data-grid aria-busy="false">
+            <button
+              class="metric selected"
+              data-ant-component="Card+Statistic+Button"
+              type="button"
+              data-metric="revenue"
+              aria-pressed="true"
+            >
+              <span class="metric-head"
+                ><span>成交额</span
+                ><span class="hint" data-ant-component="Tooltip" title="支付成功且未全额退款的订单金额"
+                  ><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5M12 8h.01" /></svg></span></span
+              ><span class="metric-value"
+                ><span class="unit">¥</span><strong data-value></strong></span
+              ><span class="trend" data-trend></span>
+            </button>
+            <button
+              class="metric"
+              data-ant-component="Card+Statistic+Button"
+              type="button"
+              data-metric="orders"
+              aria-pressed="false"
+            >
+              <span class="metric-head"><span>支付订单</span></span
+              ><span class="metric-value"
+                ><strong data-value></strong><span class="unit">单</span></span
+              ><span class="trend" data-trend></span>
+            </button>
+            <button
+              class="metric"
+              data-ant-component="Card+Statistic+Button"
+              type="button"
+              data-metric="conversion"
+              aria-pressed="false"
+            >
+              <span class="metric-head"
+                ><span>支付转化率</span
+                ><span class="hint" data-ant-component="Tooltip" title="支付用户数除以访问用户数"
+                  ><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5M12 8h.01" /></svg></span></span
+              ><span class="metric-value"
+                ><strong data-value></strong><span class="unit">%</span></span
+              ><span class="trend" data-trend></span>
+            </button>
+            <button
+              class="metric"
+              data-ant-component="Card+Statistic+Button"
+              type="button"
+              data-metric="refund"
+              aria-pressed="false"
+            >
+              <span class="metric-head"><span>退款率</span></span
+              ><span class="metric-value"
+                ><strong data-value></strong><span class="unit">%</span></span
+              ><span class="trend" data-trend></span>
+            </button>
+          </div>
+          <div class="detail" data-detail>
+            <div>
+              <strong data-detail-title>成交额</strong
+              ><span data-detail-description
+                >已完成支付并扣除全额退款的订单金额。</span
+              >
+            </div>
+            <div class="detail-meta" data-detail-meta>较昨日 +8.6% · 正向</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>数值与目标</h2>
+          <p>格式由业务口径决定，同组卡片保持精度、单位和比较基准一致。</p>
+        </div>
+        <div class="variants">
+          <article class="sample">
+            <h3>金额</h3>
+            <div class="metric-value" data-ant-component="Statistic">
+              <span class="unit">¥</span><strong>286,540.00</strong>
+            </div>
+            <div class="sample-note">保留币种、千分位与两位小数</div>
+          </article>
+          <article class="sample">
+            <h3>平均响应时长</h3>
+            <div class="metric-value" data-ant-component="Statistic">
+              <strong>2.4</strong><span class="unit">分钟</span>
+            </div>
+            <div class="trend good">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" /></svg
+              >较上周下降 12.0%，正向
+            </div>
+          </article>
+          <article class="sample">
+            <h3>目标完成度</h3>
+            <div class="metric-value" data-ant-component="Statistic">
+              <strong>76.4</strong><span class="unit">%</span>
+            </div>
+            <div class="goal-row">
+              <span>764 / 1,000</span><span>还差 236</span>
+            </div>
+            <div
+              class="progress"
+              data-ant-component="Progress"
+              role="progressbar"
+              aria-label="目标完成度"
+              aria-valuenow="76.4"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <span style="width: 76.4%"></span>
+            </div>
+          </article>
+          <article class="sample">
+            <h3>本月累计</h3>
+            <div class="metric-value" data-ant-component="Statistic">
+              <strong>18,420</strong><span class="unit">单</span>
+            </div>
+            <div class="sample-note">累计范围必须可见，不重复当前周期值</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>加载、缺失与异常</h2>
+          <p>状态保持原卡尺寸，明确数据是否为 0、缺失、加载中或不可见。</p>
+        </div>
+        <div class="states">
+          <article class="sample">
+            <h3>加载中</h3>
+            <div class="status-box skeleton" data-ant-component="Skeleton" aria-label="数据加载中">
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line short"></div>
+            </div>
+          </article>
+          <article class="sample">
+            <h3>暂无数据</h3>
+            <div class="status-box">
+              <div class="empty-value">--</div>
+              <div class="empty-reason">该周期尚未产生有效订单</div>
+            </div>
+          </article>
+          <article class="sample">
+            <h3>真实 0</h3>
+            <div class="status-box">
+              <div class="metric-value" data-ant-component="Statistic"><strong>0</strong><span class="unit">项</span></div>
+              <div class="empty-reason">数据已确认，当前确实没有待处理异常</div>
+            </div>
+          </article>
+          <article class="sample">
+            <h3>加载失败</h3>
+            <div class="status-box">
+              <div class="warning-line">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3 2.5 20h19L12 3Z" />
+                  <path d="M12 9v4M12 17h.01" /></svg
+                ><strong>数据暂不可用</strong>
+              </div>
+              <div class="empty-reason">网络异常，请稍后重试</div>
+              <button class="retry" data-ant-component="Button" type="button" data-retry>重新加载</button>
+            </div>
+          </article>
+          <article class="sample">
+            <h3>敏感数据</h3>
+            <div class="status-box">
+              <div class="masked-value">••••••</div>
+              <div class="empty-reason">无查看权限，布局与单位保持稳定</div>
+            </div>
+          </article>
+          <article class="sample">
+            <h3>接近阈值</h3>
+            <div class="status-box">
+              <div class="warning-line caution">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 9v4M12 17h.01" /></svg><strong>库存覆盖不足 3 天</strong>
+              </div>
+              <div class="empty-reason">请核对补货计划，当前数值仍可继续查看</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <h2>生成规则</h2>
+          <p>四条规则用于稳定生成，不把装饰当作业务含义。</p>
+        </div>
+        <div class="rules">
+          <div class="rule">
+            <strong>一个主指标</strong><span>每张卡只保留一个核心数值。</span>
+          </div>
+          <div class="rule">
+            <strong>写清比较基准</strong
+            ><span>必须说明较昨日、上周同期或目标。</span>
+          </div>
+          <div class="rule">
+            <strong>区分 0 与 --</strong
+            ><span>真实 0 显示 0，缺失数据使用 --。</span>
+          </div>
+          <div class="rule">
+            <strong>按语义着色</strong
+            ><span>涨跌好坏取决于业务含义，不机械套色。</span>
+          </div>
+        </div>
+      </section>
+      <div class="live" data-live aria-live="polite"></div>
+    </main>
+    <script>
+      (() => {
+        const data = {
+          today: {
+            label: "今日",
+            revenue: {
+              value: "286,540",
+              trend: "+8.6%",
+              basis: "较昨日",
+              tone: "good",
+              direction: "上升",
+              desc: "已完成支付并扣除全额退款的订单金额。",
+            },
+            orders: {
+              value: "4,286",
+              trend: "+6.2%",
+              basis: "较昨日",
+              tone: "good",
+              direction: "上升",
+              desc: "支付成功的订单数量。",
+            },
+            conversion: {
+              value: "12.8",
+              trend: "+0.9 pp",
+              basis: "较昨日",
+              tone: "good",
+              direction: "上升",
+              desc: "支付用户数除以访问用户数。",
+            },
+            refund: {
+              value: "1.6",
+              trend: "-0.3 pp",
+              basis: "较昨日",
+              tone: "good",
+              direction: "下降",
+              desc: "已退款订单数除以支付订单数。",
+            },
+          },
+          week: {
+            label: "本周",
+            revenue: {
+              value: "1,846,320",
+              trend: "+5.4%",
+              basis: "较上周同期",
+              tone: "good",
+              direction: "上升",
+              desc: "本周累计成交额。",
+            },
+            orders: {
+              value: "27,640",
+              trend: "+3.1%",
+              basis: "较上周同期",
+              tone: "good",
+              direction: "上升",
+              desc: "本周累计支付订单。",
+            },
+            conversion: {
+              value: "12.1",
+              trend: "-0.4 pp",
+              basis: "较上周同期",
+              tone: "bad",
+              direction: "下降",
+              desc: "本周支付转化率。",
+            },
+            refund: {
+              value: "2.1",
+              trend: "+0.5 pp",
+              basis: "较上周同期",
+              tone: "bad",
+              direction: "上升",
+              desc: "本周退款率，上升为负向。",
+            },
+          },
+          month: {
+            label: "本月",
+            revenue: {
+              value: "7,624,800",
+              trend: "+11.2%",
+              basis: "较上月同期",
+              tone: "good",
+              direction: "上升",
+              desc: "本月累计成交额。",
+            },
+            orders: {
+              value: "112,860",
+              trend: "+9.8%",
+              basis: "较上月同期",
+              tone: "good",
+              direction: "上升",
+              desc: "本月累计支付订单。",
+            },
+            conversion: {
+              value: "12.4",
+              trend: "+0.6 pp",
+              basis: "较上月同期",
+              tone: "good",
+              direction: "上升",
+              desc: "本月支付转化率。",
+            },
+            refund: {
+              value: "1.9",
+              trend: "0.0 pp",
+              basis: "较上月同期",
+              tone: "",
+              direction: "持平",
+              desc: "本月退款率与上月同期持平。",
+            },
+          },
+        };
+        const labels = {
+          revenue: "成交额",
+          orders: "支付订单",
+          conversion: "支付转化率",
+          refund: "退款率",
+        };
+        const state = {
+          period: "today",
+          selected: "revenue",
+          masked: false,
+          loading: false,
+        };
+        const grid = document.querySelector("[data-grid]");
+        const live = document.querySelector("[data-live]");
+        const up =
+          '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+        const down =
+          '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        function announce(t) {
+          live.textContent = t;
+        }
+        function render() {
+          const set = data[state.period];
+          document.querySelector("[data-period-label]").textContent = set.label;
+          document.querySelectorAll("[data-period]").forEach((b) => {
+            const active = b.dataset.period === state.period;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-pressed", String(active));
+          });
+          document.querySelectorAll("[data-metric]").forEach((card) => {
+            const key = card.dataset.metric;
+            const item = set[key];
+            const selected = key === state.selected;
+            card.classList.toggle("selected", selected);
+            card.setAttribute("aria-pressed", String(selected));
+            card.querySelector("[data-value]").textContent = state.masked
+              ? "••••••"
+              : item.value;
+            const trend = card.querySelector("[data-trend]");
+            trend.className = `trend ${item.tone}`;
+            trend.innerHTML = `${item.direction === "上升" ? up : item.direction === "下降" ? down : ""}<span>${item.basis} ${item.direction} ${item.trend}，${item.tone === "good" ? "正向" : item.tone === "bad" ? "负向" : "持平"}</span>`;
+          });
+          const item = set[state.selected];
+          document.querySelector("[data-detail-title]").textContent =
+            labels[state.selected];
+          document.querySelector("[data-detail-description]").textContent =
+            item.desc;
+          document.querySelector("[data-detail-meta]").textContent =
+            `${item.basis} ${item.direction} ${item.trend} · ${item.tone === "good" ? "正向" : item.tone === "bad" ? "负向" : "持平"}`;
+        }
+        document.querySelectorAll("[data-period]").forEach((b) =>
+          b.addEventListener("click", () => {
+            if (state.loading) return;
+            state.period = b.dataset.period;
+            render();
+            announce(`已切换到${data[state.period].label}指标`);
+          }),
+        );
+        document.querySelectorAll("[data-metric]").forEach((card) =>
+          card.addEventListener("click", () => {
+            state.selected = card.dataset.metric;
+            render();
+            announce(`已选择${labels[state.selected]}`);
+          }),
+        );
+        document.querySelector("[data-mask]").addEventListener("click", (e) => {
+          state.masked = !state.masked;
+          e.currentTarget.setAttribute("aria-pressed", String(state.masked));
+          e.currentTarget.setAttribute(
+            "aria-label",
+            state.masked ? "显示敏感数值" : "隐藏敏感数值",
+          );
+          render();
+          announce(state.masked ? "敏感数值已隐藏" : "敏感数值已显示");
+        });
+        document
+          .querySelector("[data-refresh]")
+          .addEventListener("click", (e) => {
+            if (state.loading) return;
+            const button = e.currentTarget;
+            state.loading = true;
+            grid.setAttribute("aria-busy", "true");
+            button.disabled = true;
+            document
+              .querySelectorAll(
+                "[data-metric] [data-value], [data-metric] [data-trend]",
+              )
+              .forEach((n) => (n.style.visibility = "hidden"));
+            announce("正在刷新指标");
+            setTimeout(() => {
+              state.loading = false;
+              grid.setAttribute("aria-busy", "false");
+              button.disabled = false;
+              document
+                .querySelectorAll(
+                  "[data-metric] [data-value], [data-metric] [data-trend]",
+                )
+                .forEach((n) => (n.style.visibility = ""));
+              document.querySelector("[data-updated]").textContent = "刚刚";
+              render();
+              announce("指标刷新完成");
+            }, 520);
+          });
+        document
+          .querySelector("[data-retry]")
+          .addEventListener("click", (e) => {
+            const button = e.currentTarget;
+            button.disabled = true;
+            button.textContent = "加载中";
+            setTimeout(() => {
+              button.disabled = false;
+              button.textContent = "重新加载";
+              announce("异常数据已重新加载");
+            }, 420);
+          });
+        render();
+      })();
+    </script>
+  </body>
+</html>

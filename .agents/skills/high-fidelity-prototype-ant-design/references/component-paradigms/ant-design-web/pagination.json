@@ -1,0 +1,289 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.pagination",
+  "name": "Pagination 分页",
+  "platform": "web",
+  "category": "导航组合",
+  "library": "Ant Design Web 6.6.1",
+  "family": "navigation",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "presentation_archetype": "navigation-hierarchy",
+  "applicable_states": [
+    "default",
+    "hover",
+    "focus-visible",
+    "current",
+    "disabled",
+    "loading-disabled",
+    "size-changer",
+    "quick-jumper",
+    "simple-editable",
+    "simple-readonly",
+    "responsive",
+    "zero-total",
+    "single-page",
+    "rtl"
+  ],
+  "master_tokens": [
+    "shared.surfaces.canvas",
+    "shared.surfaces.module",
+    "shared.surfaces.text",
+    "shared.surfaces.secondary_text",
+    "shared.surfaces.border",
+    "shared.surfaces.divider",
+    "shared.surfaces.control_border",
+    "shared.interaction_roles.action_default",
+    "shared.interaction_roles.action_hover",
+    "shared.interaction_roles.action_pressed",
+    "shared.interaction_roles.link",
+    "shared.interaction_roles.link_hover",
+    "shared.interaction_roles.selection_surface",
+    "shared.interaction_roles.selection_border",
+    "shared.interaction_roles.focus_ring"
+  ],
+  "component_specific_tokens": {
+    "item_height": {
+      "small": 24,
+      "medium": 32,
+      "large": 40
+    },
+    "item_gap": 4,
+    "radius": 4,
+    "jump_step": {
+      "standard": 5,
+      "showLessItems": 3
+    }
+  },
+  "state_coverage": [
+    "default",
+    "hover",
+    "focus-visible",
+    "current",
+    "disabled",
+    "loading-disabled",
+    "size-changer",
+    "quick-jumper",
+    "simple-editable",
+    "simple-readonly",
+    "responsive",
+    "zero-total",
+    "single-page",
+    "rtl"
+  ],
+  "responsive_behavior": {
+    "wide": "保留完整页码窗口、可选总量、pageSize 和 quick jumper。",
+    "medium": "responsive=true 且未指定 size 时切换 small，并隐藏辅助 options。",
+    "narrow": "组件自身宽度不足 430px 时切换 simple；不创建页面横向滚动。"
+  },
+  "official_api_surface": {
+    "layout": [
+      "align",
+      "size",
+      "responsive"
+    ],
+    "paging": [
+      "total",
+      "current",
+      "defaultCurrent",
+      "pageSize",
+      "defaultPageSize",
+      "pageSizeOptions",
+      "showLessItems",
+      "hideOnSinglePage"
+    ],
+    "options": [
+      "showTotal",
+      "showSizeChanger",
+      "showQuickJumper",
+      "totalBoundaryShowSizeChanger"
+    ],
+    "modes": [
+      "simple",
+      "simple.readOnly",
+      "disabled",
+      "rtl"
+    ],
+    "callbacks": [
+      "onChange(page, pageSize)",
+      "onShowSizeChange(current, size)"
+    ],
+    "customization": [
+      "itemRender",
+      "components.sizeChanger",
+      "classNames",
+      "styles"
+    ]
+  },
+  "compatibility_boundary": {
+    "showQuickJumper": "boolean 或 { goButton }；本范式展示 boolean 与 goButton 两种公开路径。",
+    "showSizeChanger": "boolean 或 SelectProps；本范式组合标准Ant Select的Trigger、Popup与Option，不复制整份Select API。",
+    "deprecated": [
+      "selectComponentClass 非官方且将移除",
+      "pageSizeOptions 的 string 类型将移除"
+    ],
+    "rule": "兼容与废弃项仅保留在合同，不进入主视觉页面。"
+  },
+  "purpose": "在长列表或大数据集中切换页面，并保持当前位置、数据范围和每页条数清晰可见。",
+  "selection": {
+    "use_when": [
+      "列表或表格的数据量超过单页容量",
+      "用户需要回到明确页码或在较大结果集中跳转",
+      "服务端按页请求数据并需要显示总量和当前范围"
+    ],
+    "avoid_when": [
+      "数据能在单屏完整展示",
+      "流程步骤或内容 Tabs 被误当成数据分页"
+    ],
+    "placement": "紧邻所控制的列表或表格底部；总量在左，条数选择、页码和跳页在右。"
+  },
+  "anatomy": {
+    "root": "承载总量、页码和可选 options 的列表型容器",
+    "total": "总条数或当前数据范围",
+    "prev_next": "上一页和下一页按钮，首尾页自动禁用",
+    "page": "可直接到达的页码；当前页具有明确 current 状态",
+    "jump": "页数较多时显示的向前或向后跨页入口",
+    "size_changer": "选择每页条数的 Select",
+    "quick_jumper": "输入目标页并提交的紧凑输入",
+    "simple_pager": "窄容器中的当前页、总页数和前后翻页"
+  },
+  "visual_contract": {
+    "font": "13px/20px 400",
+    "medium_height_px": 32,
+    "small_height_px": 24,
+    "large_height_px": 40,
+    "item_min_width": "与当前尺寸高度一致",
+    "item_gap_px": 4,
+    "radius_px": 4,
+    "background": "#FFFFFF",
+    "border": "#E3E8EF",
+    "text": "#2B3447",
+    "secondary_text": "#5F697C",
+    "current": "#F3F7FF 背景、#2F64D8 文字、#A8C0FF 边框",
+    "hover": "#F7F9FC 背景、#2F64D8 文字",
+    "focus": "#376FE6 边界与 2px rgba(55,111,230,0.14) 柔和外环，offset 0",
+    "disabled": "降低文字和边框对比度，并使用 not-allowed 光标",
+    "alignment": "页码、Select、输入框和按钮保持同一垂直基线"
+  },
+  "page_model": {
+    "page_count": "total > 0 ? floor((total - 1) / pageSize) + 1 : 0",
+    "visible_current": "总量变化后始终夹取到 1..max(pageCount,1)",
+    "normal_window": "当前页左右各 2 页，并保留首尾页",
+    "compact_window": "showLessItems 时当前页左右各 1 页，并保留首尾页",
+    "jump_step": "常规跨 5 页，showLessItems 跨 3 页",
+    "single_page": "按页面上下文决定保留或 hideOnSinglePage 隐藏",
+    "zero_total": "显示共 0 条和不可翻页状态，不转成错误页"
+  },
+  "sizes": [
+    {
+      "name": "small",
+      "height_px": 24,
+      "use": "紧凑工具栏或窄辅助区"
+    },
+    {
+      "name": "medium",
+      "height_px": 32,
+      "use": "Web D 列表和表格默认尺寸"
+    },
+    {
+      "name": "large",
+      "height_px": 40,
+      "use": "低密度页面或大触控目标场景"
+    }
+  ],
+  "modes": {
+    "standard": "显示页码窗口；用于宽度充足的表格和列表",
+    "show_less_items": "缩短页码窗口，但仍保留首尾页和跨页入口",
+    "simple_editable": "显示可编辑 current / pageCount；适合窄容器",
+    "simple_readonly": "显示只读 current / pageCount，前后翻页仍可用",
+    "responsive": "未显式指定 size 时，窄容器先切 small；空间仍不足时使用 simple"
+  },
+  "interaction": {
+    "page_change": "点击页码、上一页、下一页或跨页后更新 current，再请求或渲染该页数据",
+    "page_size_change": "先更新 pageSize，再把 current 夹取到新的末页；随后更新数据范围",
+    "callback_order": "onShowSizeChange(current,size) 在前，onChange(nextCurrent,size) 在后",
+    "quick_jump_without_button": "Enter 或有效失焦提交；焦点转移到分页按钮时不能重复提交",
+    "quick_jump_with_button": "Enter 或点击按钮提交；普通失焦不提交",
+    "quick_jump_validation": "空值不提交，非正整数显示近场错误；有效越界数字夹取到首尾页",
+    "official_props": "showQuickJumper 支持 boolean 或 { goButton }；showSizeChanger 支持 boolean 或 SelectProps；simple 支持 boolean 或 { readOnly }；responsive 按窗口宽度自适应；totalBoundaryShowSizeChanger 控制自动出现 pageSize Select",
+    "controlled": "current 来自外部状态；用户操作只发出意图，外部值更新后才改变当前页",
+    "disabled": "阻止页码、翻页、跨页、条数切换和快速跳页"
+  },
+  "responsive": {
+    "wide": "完整页码窗口、总量、pageSize 和可选 quick jumper",
+    "medium": "隐藏次要辅助文案并使用 showLessItems",
+    "narrow": "使用 small 或 simple；隐藏 pageSize 和 quick jumper",
+    "prohibition": "不得为了容纳分页器让整个页面产生横向滚动"
+  },
+  "states": [
+    "default",
+    "hover",
+    "active",
+    "focus-visible",
+    "current",
+    "disabled",
+    "loading-disabled",
+    "simple-editable",
+    "simple-readonly",
+    "rtl",
+    "zero-total",
+    "single-page"
+  ],
+  "accessibility": {
+    "landmark": "分页根节点使用 navigation，并提供指向当前数据集的 aria-label",
+    "current": "当前页使用 aria-current=page",
+    "disabled": "不可到达的上一页和下一页同时设置 disabled 与 aria-disabled",
+    "labels": "图标按钮、跨页和快速跳页具有可独立理解的中文 aria-label",
+    "keyboard": "所有可用页码与翻页按钮支持 Tab 和 Enter；focus-visible 清晰可见",
+    "rtl": "RTL 镜像方向图标和排列，不改变页码数值含义"
+  },
+  "composition_patterns": [
+    {
+      "name": "数据表格底部",
+      "layout": "表格内容上方，底栏左侧总量，右侧每页条数和分页",
+      "defaults": "medium、showTotal、showSizeChanger、current 受数据请求状态控制"
+    },
+    {
+      "name": "筛选结果列表",
+      "layout": "列表末尾右对齐；筛选变化后回到第 1 页",
+      "defaults": "medium、showTotal，可按数据量启用 quick jumper"
+    },
+    {
+      "name": "窄侧栏或分栏内容",
+      "layout": "容器内右对齐，不影响页面宽度",
+      "defaults": "small 或 simple，不显示 pageSize 和 quick jumper"
+    }
+  ],
+  "dynamic_boundaries": [
+    "筛选导致 total 下降时，把 current 修正到新的末页",
+    "当前 pageSize 不在配置选项中时补入并按数值排序",
+    "total 等于自动阈值时不显示 size changer，严格大于才显示",
+    "hideOnSinglePage 隐藏后不能留下多余底栏高度",
+    "请求加载期间保留当前分页布局，禁用重复操作，不让底栏跳动"
+  ],
+  "generation_rules": [
+    "分页必须与其控制的数据区域相邻，不能悬浮在无关模块中",
+    "Web D 默认使用 32px medium 和 4px 圆角；small/large 分别使用 Ant Design 6.6.1 的 24px/40px 公开尺寸，不创建第二套 Token",
+    "页数较多时必须使用窗口和省略入口，禁止把全部页码平铺",
+    "筛选条件变化后默认回到第 1 页，除非需求明确保留位置",
+    "分页触发服务端请求时保留 current 和 pageSize 的受控状态",
+    "窄容器使用 small/simple，不为分页器增加页面横向滚动",
+    "只展示当前任务需要的 options，避免同时堆叠所有控制项"
+  ],
+  "anti_patterns": [
+    "把 Show All 误解为官方 showAll API",
+    "在 total=0 时显示错误提示或伪造不存在的页码",
+    "切换 pageSize 后保留越界 current",
+    "为不同业务页面随机改变当前页颜色、圆角和尺寸",
+    "用 wireframe、局部 variant 或 Token 调试建立第二套分页样式",
+    "搬运完整官方 API 或源码属性作为生成合同"
+  ],
+  "preview": "./pagination.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "Pagination 分页 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 navigation 组件族规则派生。",
+    "style_id": "web-d"
+  }
+}

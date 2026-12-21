@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Transfer 穿梭框 · Ant Design Web</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --action-default: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-soft: #F3F7FF;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --surface-hover: #F9FAFC;
+      --surface-disabled: #F2F4F7;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-hover: #AAB5C4;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --disabled-text: #9AA7B8;
+      --success: #12A06A;
+      --success-text: #087F5B;
+      --success-surface: #F0FBF6;
+      --success-border: #B8ECD6;
+      --warning: #F2A51A;
+      --warning-text: #A15C00;
+      --warning-surface: #FFF8E8;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-surface: #FFF2F3;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 0; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button, input { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    button:disabled, input:disabled { cursor: not-allowed; }
+    button:focus-visible,
+    input[type="checkbox"]:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .page {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 20px 0 40px;
+    }
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+    .page-head h1 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 18px;
+      line-height: 26px;
+      font-weight: 600;
+    }
+    .page-head p { max-width: 720px; margin: 2px 0 0; color: var(--secondary); }
+    .profile { color: var(--supporting); font-size: 12px; white-space: nowrap; }
+    .module {
+      margin-bottom: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .module-head {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .module-head h2 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+    .module-head p { margin: 0; color: var(--secondary); font-size: 12px; text-align: right; }
+    .module-body { padding: 16px; }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .demo-case { min-width: 0; }
+    .demo-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .demo-label strong { color: var(--text-strong); font-weight: 600; }
+    .demo-label span { color: var(--secondary); font-size: 12px; text-align: right; }
+    .demo-note { min-height: 20px; margin-top: 8px; color: var(--secondary); font-size: 12px; }
+    .demo-note.success { color: var(--success-text); }
+    .section-divider { margin: 20px 0; border: 0; border-top: 1px solid var(--divider); }
+
+    .transfer {
+      display: flex;
+      min-width: 0;
+      align-items: stretch;
+    }
+    .transfer[dir="rtl"] { direction: rtl; }
+    .transfer-panel {
+      display: flex;
+      min-width: 220px;
+      height: 272px;
+      flex: 1 1 260px;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      background: var(--surface);
+    }
+    .transfer.is-disabled { opacity: 0.68; }
+    .transfer.is-disabled .transfer-panel { background: var(--surface-disabled); }
+    .transfer-head {
+      position: relative;
+      display: flex;
+      min-height: 40px;
+      flex: none;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .head-select {
+      display: inline-flex;
+      min-width: 0;
+      min-height: 24px;
+      align-items: center;
+      gap: 8px;
+    }
+    .check {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      flex: none;
+      margin: 0;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      background-color: var(--surface);
+      background-position: center;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+    .check:hover:not(:disabled) { border-color: var(--control-hover); }
+    .check:checked {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 6 2.1 2.1L9.5 3.5' fill='none' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+    .check:indeterminate {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      background-image: linear-gradient(#FFFFFF, #FFFFFF);
+      background-position: center;
+      background-size: 8px 2px;
+    }
+    .check:disabled { border-color: var(--border); background-color: var(--surface-disabled); cursor: not-allowed; }
+    .check:checked:disabled { background-color: var(--control-border); opacity: 0.72; }
+    .checkbox-slot { display: inline-flex; width: 16px; height: 16px; flex: none; align-items: center; justify-content: center; }
+    .transfer-title { min-width: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+    .head-count { margin-left: auto; color: var(--secondary); font-size: 12px; white-space: nowrap; }
+    .selection-menu {
+      display: inline-grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--supporting);
+    }
+    .selection-menu:hover { background: var(--surface-hover); }
+    .selection-dropdown {
+      position: absolute;
+      top: 34px;
+      left: 8px;
+      z-index: 60;
+      min-width: 132px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      box-shadow: 0 6px 20px rgba(16, 24, 40, 0.10);
+    }
+    .selection-dropdown[hidden] { display: none; }
+    .selection-dropdown button { display: flex; width: 100%; min-height: 32px; align-items: center; padding: 0 10px; border: 0; border-radius: 4px; background: transparent; color: var(--text); text-align: left; }
+    .selection-dropdown button:hover { background: var(--surface-hover); }
+    .transfer-body { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+    .search-wrap { flex: none; margin: 8px 12px 4px; }
+    .search-label { display: block; margin-bottom: 4px; color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .search-field { position: relative; }
+    .search-icon {
+      position: absolute;
+      top: 9px;
+      left: 8px;
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: var(--supporting);
+      stroke-width: 1.8;
+      pointer-events: none;
+    }
+    .search {
+      width: 100%;
+      height: 32px;
+      padding: 4px 32px 4px 28px;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      outline: 0;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .search:hover:not(:disabled) { border-color: var(--control-hover); }
+    .search:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14);
+    }
+    .search-clear {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: inline-grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--supporting);
+    }
+    .search-clear:hover { background: var(--surface-hover); }
+    .transfer-list {
+      min-height: 0;
+      flex: 1;
+      overflow-y: auto;
+      margin: 0;
+      padding: 4px 0;
+      list-style: none;
+    }
+    .transfer-item {
+      display: flex;
+      min-width: 0;
+      min-height: 36px;
+      align-items: center;
+      padding: 6px 12px;
+    }
+    .transfer-item[hidden] { display: none; }
+    .transfer-item:hover:not(.is-item-disabled) { background: var(--surface-hover); }
+    .transfer-item.is-selected { background: var(--primary-soft); }
+    .transfer-item.is-item-disabled { color: var(--disabled-text); cursor: not-allowed; }
+    .item-copy { min-width: 0; flex: 1; margin-left: 8px; }
+    .item-title,
+    .item-desc {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item-desc { color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .remove-item {
+      display: inline-grid;
+      width: 28px;
+      height: 28px;
+      flex: none;
+      margin-left: 8px;
+      place-items: center;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--supporting);
+    }
+    .remove-item:hover { background: var(--danger-surface); color: var(--danger-text); }
+    .transfer-actions {
+      display: flex;
+      flex: none;
+      align-self: center;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 12px;
+    }
+    .move-button {
+      display: inline-grid;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      place-items: center;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .move-button.primary { border-color: var(--action-default); background: var(--action-default); color: #FFFFFF; }
+    .move-button.primary:hover:not(:disabled) { border-color: var(--primary-hover); background: var(--primary-hover); }
+    .move-button:hover:not(:disabled):not(.primary) { border-color: var(--control-hover); }
+    .move-button:active:not(:disabled) { border-color: var(--primary-active); }
+    .move-button:disabled {
+      border-color: var(--border);
+      background: var(--surface-disabled);
+      color: var(--disabled-text);
+    }
+    .transfer-footer,
+    .transfer-pager {
+      display: flex;
+      min-height: 36px;
+      flex: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      padding: 4px 8px;
+      border-top: 1px solid var(--divider);
+      color: var(--secondary);
+      font-size: 12px;
+    }
+    .page-button {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--secondary);
+    }
+    .page-button[aria-current="page"] { border-color: var(--primary); color: var(--primary-hover); }
+    .empty {
+      display: grid;
+      min-height: 100%;
+      place-items: center;
+      padding: 20px;
+      color: var(--supporting);
+      text-align: center;
+    }
+    .empty strong { display: block; color: var(--secondary); font-weight: 500; }
+    .empty span { display: block; margin-top: 3px; font-size: 12px; }
+    .empty[hidden] { display: none; }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .state-card {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .state-card h3 { margin: 0 0 8px; font-size: 14px; line-height: 22px; }
+    .mini-transfer { display: flex; align-items: center; gap: 8px; }
+    .mini-panel {
+      display: grid;
+      min-width: 0;
+      height: 72px;
+      flex: 1;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--secondary);
+      font-size: 12px;
+      text-align: center;
+    }
+    .state-card.error .mini-panel { border-color: var(--danger); background: var(--danger-surface); }
+    .state-card.warning .mini-panel { border-color: var(--warning); background: var(--warning-surface); }
+    .state-card.disabled { background: var(--surface-disabled); }
+    .state-help { margin: 8px 0 0; color: var(--secondary); font-size: 12px; }
+    .state-card.error .state-help { color: var(--danger-text); }
+    .state-card.warning .state-help { color: var(--warning-text); }
+    .loading-row { display: flex; min-height: 72px; align-items: center; gap: 8px; color: var(--secondary); }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 800ms linear infinite;
+    }
+
+    .table-wrap { min-height: 0; flex: 1; overflow: auto; }
+    .transfer-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .transfer-table th,
+    .transfer-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--divider);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .transfer-table th {
+      height: 40px;
+      position: sticky;
+      top: 0;
+      background: var(--surface-subtle);
+      color: var(--secondary);
+      font-weight: 500;
+    }
+    .transfer-table td { height: 48px; }
+    .transfer-table tr:hover td { background: var(--surface-hover); }
+    .transfer-table tr.is-selected td { background: var(--primary-soft); }
+    .tag {
+      display: inline-flex;
+      height: 20px;
+      align-items: center;
+      padding: 0 6px;
+      border: 1px solid var(--success-border);
+      border-radius: 4px;
+      background: var(--success-surface);
+      color: var(--success-text);
+    }
+    .tree-list { padding: 4px 0; }
+    .tree-row {
+      display: flex;
+      min-height: 36px;
+      align-items: center;
+      padding: 6px 12px;
+    }
+    .tree-row:hover:not(.is-disabled) { background: var(--surface-hover); }
+    .tree-row.is-disabled { color: var(--disabled-text); }
+    .tree-indent { width: var(--indent, 0); flex: none; }
+    .tree-toggle { display: inline-grid; width: 20px; place-items: center; color: var(--supporting); }
+    svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .search-icon { width: 14px; height: 14px; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 1000px) {
+      .demo-grid { grid-template-columns: 1fr; }
+      .state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .page { width: calc(100% - 24px); padding-top: 12px; }
+      .page-head,
+      .module-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .profile { white-space: normal; }
+      .module-head p,
+      .demo-label span { text-align: left; }
+      .demo-label { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .module-body { padding: 12px; }
+      .transfer { flex-direction: column; gap: 10px; }
+      .transfer-panel { width: 100%; height: 240px; flex-basis: auto; }
+      .transfer-panel[data-side="source"] { order: 1; }
+      .transfer-actions { order: 2; flex-direction: row; justify-content: center; margin: 0; }
+      .transfer-panel[data-side="target"] { order: 3; }
+      .transfer-actions svg { transform: rotate(90deg); }
+      .move-button { min-width: 44px; height: 44px; }
+      .state-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="transfer" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-head">
+      <div>
+        <h1>Transfer 穿梭框</h1>
+        <p>在候选集合与目标集合之间选择并移动项目；两侧共享稳定 key，移动结果由外部回写 targetKeys。</p>
+      </div>
+      <span class="profile">Ant Design Web 6.6.1 · Web D</span>
+    </header>
+
+    <section class="module" aria-labelledby="transfer-basic-title">
+      <div class="module-head">
+        <h2 id="transfer-basic-title">双向选择与受控移动</h2>
+        <p>禁用项不参与选择；新移入项目按源侧顺序置于目标集合前部</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-label"><strong>基础 Transfer</strong><span>targetKeys / selectedKeys / actions / disabled item</span></div>
+        <div class="transfer" data-ant-component="Transfer" data-ant-semantic="root" data-transfer-root="basic">
+          <section class="transfer-panel" data-ant-semantic="section" data-side="source" aria-label="候选成员">
+            <div class="transfer-head" data-ant-semantic="header">
+              <label class="head-select"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" data-select-all aria-label="全选当前候选成员"></span><span class="transfer-title" data-ant-semantic="title">候选成员</span></label>
+              <span class="head-count" data-count>0 / 4</span>
+              <button type="button" class="selection-menu" data-ant-component="Dropdown" aria-haspopup="menu" aria-expanded="false" aria-label="打开候选成员选择菜单"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button>
+            </div>
+            <div class="transfer-body" data-ant-semantic="body">
+              <ul class="transfer-list" data-ant-semantic="list" aria-label="候选成员列表">
+                <li class="transfer-item" data-ant-semantic="item" data-key="u01"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 林然"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">林然</span><span class="item-desc">产品运营 · 华东区</span></span></li>
+                <li class="transfer-item" data-ant-semantic="item" data-key="u02"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 周青"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">周青</span><span class="item-desc">客户成功 · 华南区</span></span></li>
+                <li class="transfer-item" data-ant-semantic="item" data-key="u03"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 陈卓"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">陈卓</span><span class="item-desc">数据分析 · 总部</span></span></li>
+                <li class="transfer-item is-item-disabled" data-ant-semantic="item" data-key="u04" aria-disabled="true"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 赵敏" disabled></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">赵敏</span><span class="item-desc">内容运营 · 暂不可用</span></span></li>
+              </ul>
+            </div>
+          </section>
+          <div class="transfer-actions" data-ant-semantic="actions" data-semantic="actions">
+            <button type="button" class="move-button primary" data-move="right" aria-label="移动到已分配成员" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button>
+            <button type="button" class="move-button" data-move="left" aria-label="移回候选成员" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H3m4-4L3 8l4 4"></path></svg></button>
+          </div>
+          <section class="transfer-panel" data-ant-semantic="section" data-side="target" aria-label="已分配成员">
+            <div class="transfer-head" data-ant-semantic="header">
+              <label class="head-select"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" data-select-all aria-label="全选当前已分配成员"></span><span class="transfer-title" data-ant-semantic="title">已分配成员</span></label>
+              <span class="head-count" data-count>0 / 3</span>
+            </div>
+            <div class="transfer-body" data-ant-semantic="body">
+              <ul class="transfer-list" data-ant-semantic="list" aria-label="已分配成员列表">
+                <li class="transfer-item" data-ant-semantic="item" data-key="u06"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 李明"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">李明</span><span class="item-desc">服务运营 · 总部</span></span></li>
+                <li class="transfer-item" data-ant-semantic="item" data-key="u07"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 许言"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">许言</span><span class="item-desc">增长策略 · 华中区</span></span></li>
+                <li class="transfer-item" data-ant-semantic="item" data-key="u08"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 孙宁"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">孙宁</span><span class="item-desc">渠道运营 · 华东区</span></span></li>
+              </ul>
+            </div>
+          </section>
+        </div>
+        <div class="demo-note" data-feedback="basic">请选择要移动的成员</div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="transfer-search-title">
+      <div class="module-head">
+        <h2 id="transfer-search-title">搜索与单向模式</h2>
+        <p>左右搜索相互独立；oneWay 目标项必须提供移除入口</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-grid">
+          <div class="demo-case">
+            <div class="demo-label"><strong>双侧搜索</strong><span>showSearch / filterOption / filtered select all</span></div>
+            <div class="transfer" data-ant-component="Transfer" data-ant-semantic="root" data-transfer-root="search">
+              <section class="transfer-panel" data-ant-semantic="section" data-side="source" aria-label="可用资源">
+                <div class="transfer-head" data-ant-semantic="header"><label class="head-select"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" data-select-all aria-label="全选当前可用资源"></span><span class="transfer-title" data-ant-semantic="title">可用资源</span></label><span class="head-count" data-count>0 / 3</span></div>
+                <div class="transfer-body" data-ant-semantic="body">
+                  <div class="search-wrap">
+                    <label class="search-label" for="transfer-search-source">搜索可用资源</label>
+                    <div class="search-field"><svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg><input class="search" data-ant-component="Input" data-ant-semantic="root" id="transfer-search-source" data-search="source" placeholder="输入名称或区域"><button type="button" class="search-clear" data-clear="source" aria-label="清除可用资源搜索" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"></path></svg></button></div>
+                  </div>
+                  <ul class="transfer-list" data-ant-semantic="list" aria-label="可用资源列表">
+                    <li class="transfer-item" data-ant-semantic="item" data-key="s01"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 活动分析"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">活动分析</span><span class="item-desc">增长 · 华东区</span></span></li>
+                    <li class="transfer-item" data-ant-semantic="item" data-key="s02"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 服务复盘"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">服务复盘</span><span class="item-desc">客服 · 总部</span></span></li>
+                    <li class="transfer-item" data-ant-semantic="item" data-key="s03"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 渠道监测"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">渠道监测</span><span class="item-desc">运营 · 华南区</span></span></li>
+                    <li class="empty" data-empty="source" hidden><div><strong>未找到匹配项</strong><span>请调整关键词或清除搜索</span></div></li>
+                  </ul>
+                  <div class="transfer-footer" data-ant-semantic="footer">当前侧可用 3 项</div>
+                </div>
+              </section>
+              <div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button primary" data-move="right" aria-label="移动到已选资源" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button><button type="button" class="move-button" data-move="left" aria-label="移回可用资源" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H3m4-4L3 8l4 4"></path></svg></button></div>
+              <section class="transfer-panel" data-ant-semantic="section" data-side="target" aria-label="已选资源">
+                <div class="transfer-head" data-ant-semantic="header"><label class="head-select"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" data-select-all aria-label="全选当前已选资源"></span><span class="transfer-title" data-ant-semantic="title">已选资源</span></label><span class="head-count" data-count>0 / 2</span></div>
+                <div class="transfer-body" data-ant-semantic="body">
+                  <div class="search-wrap">
+                    <label class="search-label" for="target-search">搜索已选资源</label>
+                    <div class="search-field"><svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg><input class="search" data-ant-component="Input" data-ant-semantic="root" id="target-search" data-search="target" placeholder="输入名称或区域"><button type="button" class="search-clear" data-clear="target" aria-label="清除已选资源搜索" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"></path></svg></button></div>
+                  </div>
+                  <ul class="transfer-list" data-ant-semantic="list" aria-label="已选资源列表">
+                    <li class="transfer-item" data-ant-semantic="item" data-key="s05"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 经营概览"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">经营概览</span><span class="item-desc">管理 · 总部</span></span></li>
+                    <li class="transfer-item" data-ant-semantic="item" data-key="s06"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 质量趋势"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">质量趋势</span><span class="item-desc">服务 · 华北区</span></span></li>
+                    <li class="empty" data-empty="target" hidden><div><strong>未找到匹配项</strong><span>请调整关键词或清除搜索</span></div></li>
+                  </ul>
+                  <div class="transfer-footer" data-ant-semantic="footer">当前侧已选 2 项</div>
+                </div>
+              </section>
+            </div>
+            <div class="demo-note" data-feedback="search">可分别搜索两侧内容</div>
+          </div>
+
+          <div class="demo-case">
+            <div class="demo-label"><strong>单向加入</strong><span>oneWay / target remove / controlled targetKeys</span></div>
+            <div class="transfer" data-ant-component="Transfer" data-ant-semantic="root" data-transfer-root="oneway" data-one-way="true">
+              <section class="transfer-panel" data-ant-semantic="section" data-side="source" aria-label="可加入字段">
+                <div class="transfer-head" data-ant-semantic="header"><label class="head-select"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" data-select-all aria-label="全选当前可加入字段"></span><span class="transfer-title" data-ant-semantic="title">可加入字段</span></label><span class="head-count" data-count>0 / 3</span></div>
+                <div class="transfer-body" data-ant-semantic="body"><ul class="transfer-list" data-ant-semantic="list" aria-label="可加入字段列表">
+                  <li class="transfer-item" data-ant-semantic="item" data-key="f01"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 客户等级"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">客户等级</span></span></li>
+                  <li class="transfer-item" data-ant-semantic="item" data-key="f02"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 服务区域"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">服务区域</span></span></li>
+                  <li class="transfer-item" data-ant-semantic="item" data-key="f03"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 最近跟进时间"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">最近跟进时间</span></span></li>
+                </ul></div>
+              </section>
+              <div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button primary" data-move="right" aria-label="加入已启用字段" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button></div>
+              <section class="transfer-panel" data-ant-semantic="section" data-side="target" aria-label="已启用字段">
+                <div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">已启用字段</span><span class="head-count" data-count>2 项</span><button type="button" class="selection-menu" data-ant-component="Dropdown" data-oneway-menu aria-haspopup="menu" aria-expanded="false" aria-label="打开已启用字段移除菜单"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button></div>
+                <div class="transfer-body" data-ant-semantic="body"><ul class="transfer-list" data-ant-semantic="list" aria-label="已启用字段列表">
+                  <li class="transfer-item" data-ant-semantic="item" data-key="f06"><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">负责人</span></span><button type="button" class="remove-item" data-remove aria-label="移除 负责人"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"></path></svg></button></li>
+                  <li class="transfer-item" data-ant-semantic="item" data-key="f07"><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">所属团队</span></span><button type="button" class="remove-item" data-remove aria-label="移除 所属团队"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"></path></svg></button></li>
+                </ul></div>
+              </section>
+            </div>
+            <div class="demo-note" data-feedback="oneway">只允许从候选集合加入；目标项可逐项移除</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="transfer-data-title">
+      <div class="module-head">
+        <h2 id="transfer-data-title">分页与适用状态</h2>
+        <p>分页只用于普通列表；状态必须提供明确含义和恢复方向</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-label"><strong>内建分页</strong><span>pagination / source-target independent page</span></div>
+        <div class="transfer" data-ant-component="Transfer" data-ant-semantic="root" data-transfer-root="pagination">
+          <section class="transfer-panel" data-ant-semantic="section" data-side="source" aria-label="待选资源分页列表">
+            <div class="transfer-head" data-ant-semantic="header"><label class="head-select"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" data-select-all aria-label="全选当前页待选资源"></span><span class="transfer-title" data-ant-semantic="title">待选资源</span></label><span class="head-count" data-count>0 / 6</span></div>
+            <div class="transfer-body" data-ant-semantic="body"><ul class="transfer-list" data-ant-semantic="list" aria-label="待选资源列表">
+              <li class="transfer-item" data-ant-semantic="item" data-key="r01" data-page="1"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 01"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 01</span><span class="item-desc">华东区域</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r02" data-page="1"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 02"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 02</span><span class="item-desc">华南区域</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r03" data-page="1"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 03"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 03</span><span class="item-desc">总部共享</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r04" data-page="2" hidden><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 04"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 04</span><span class="item-desc">华东区域</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r05" data-page="2" hidden><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 05"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 05</span><span class="item-desc">华南区域</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r06" data-page="2" hidden><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 06"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 06</span><span class="item-desc">总部共享</span></span></li>
+            </ul></div>
+            <nav class="transfer-pager" data-ant-component="Pagination" data-ant-semantic="root" data-pager aria-label="待选资源分页"><button type="button" class="page-button" data-page-action="prev" aria-label="上一页" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"></path></svg></button><button type="button" class="page-button" data-page-target="1" aria-current="page">1</button><button type="button" class="page-button" data-page-target="2">2</button><button type="button" class="page-button" data-page-action="next" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg></button></nav>
+          </section>
+          <div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button primary" data-move="right" aria-label="移动到已选资源" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button><button type="button" class="move-button" data-move="left" aria-label="移回待选资源" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H3m4-4L3 8l4 4"></path></svg></button></div>
+          <section class="transfer-panel" data-ant-semantic="section" data-side="target" aria-label="已选资源分页列表">
+            <div class="transfer-head" data-ant-semantic="header"><label class="head-select"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" data-select-all aria-label="全选当前页已选资源"></span><span class="transfer-title" data-ant-semantic="title">已选资源</span></label><span class="head-count" data-count>0 / 6</span></div>
+            <div class="transfer-body" data-ant-semantic="body"><ul class="transfer-list" data-ant-semantic="list" aria-label="已选资源列表">
+              <li class="transfer-item" data-ant-semantic="item" data-key="r13" data-page="1"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 13"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 13</span><span class="item-desc">华东区域</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r14" data-page="1"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 14"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 14</span><span class="item-desc">华南区域</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r15" data-page="1"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 15"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 15</span><span class="item-desc">总部共享</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r16" data-page="2" hidden><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 16"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 16</span><span class="item-desc">华东区域</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r17" data-page="2" hidden><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 17"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 17</span><span class="item-desc">华南区域</span></span></li>
+              <li class="transfer-item" data-ant-semantic="item" data-key="r18" data-page="2" hidden><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 运营资源 18"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">运营资源 18</span><span class="item-desc">总部共享</span></span></li>
+            </ul></div>
+            <nav class="transfer-pager" data-ant-component="Pagination" data-ant-semantic="root" data-pager aria-label="已选资源分页"><button type="button" class="page-button" data-page-action="prev" aria-label="上一页" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"></path></svg></button><button type="button" class="page-button" data-page-target="1" aria-current="page">1</button><button type="button" class="page-button" data-page-target="2">2</button><button type="button" class="page-button" data-page-action="next" aria-label="下一页"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"></path></svg></button></nav>
+          </section>
+        </div>
+        <hr class="section-divider">
+        <div class="state-grid">
+          <div class="state-card error"><h3>错误</h3><div class="mini-transfer" data-ant-component="Transfer" data-ant-semantic="root" data-status="error" aria-invalid="true" aria-describedby="transfer-error-help"><section class="mini-panel" data-ant-semantic="section">待选 6 项</section><div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button" aria-label="向右移动" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button></div><section class="mini-panel" data-ant-semantic="section">已选 8 项</section></div><p class="state-help" id="transfer-error-help" role="alert">已选数量超过上限，请移除 2 项后重试。</p></div>
+          <div class="state-card warning"><h3>警告</h3><div class="mini-transfer" data-ant-component="Transfer" data-ant-semantic="root" data-status="warning" aria-describedby="transfer-warning-help"><section class="mini-panel" data-ant-semantic="section">待选 4 项</section><div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button" aria-label="向右移动" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button></div><section class="mini-panel" data-ant-semantic="section">已选 3 项</section></div><p class="state-help" id="transfer-warning-help" role="status">包含 1 项即将停用的资源，请核对后再保存。</p></div>
+          <div class="state-card disabled"><h3>整体禁用</h3><div class="mini-transfer" data-ant-component="Transfer" data-ant-semantic="root" data-disabled="true" aria-disabled="true"><section class="mini-panel" data-ant-semantic="section"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择待选项目" disabled></span><span>待选项目</span></section><div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button" aria-label="向右移动" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button></div><section class="mini-panel" data-ant-semantic="section">已选项目</section></div><p class="state-help">当前流程只读，所有选择与移动入口均不可操作。</p></div>
+          <div class="state-card" aria-busy="true"><h3>加载中</h3><div class="loading-row" data-ant-component="Spin" data-ant-semantic="root"><span class="spinner" aria-hidden="true"></span><span>正在读取候选项目</span></div><p class="state-help">Loading 是外层数据加载组合；完成后保留搜索和选择状态。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="transfer-composition-title">
+      <div class="module-head">
+        <h2 id="transfer-composition-title">Table 与 Tree 组合</h2>
+        <p>通过 children render props 复用同一份选择状态；不与内建 pagination 同时使用</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-grid">
+          <div class="demo-case">
+            <div class="demo-label"><strong>Table Transfer</strong><span>比较多个短字段</span></div>
+            <div class="transfer" data-ant-component="Transfer" data-ant-semantic="root" data-composition="table" data-table-transfer>
+              <section class="transfer-panel" data-ant-semantic="section" data-table-side="source" aria-label="候选成员表格">
+                <div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">候选成员</span><span class="head-count" data-table-count>2 项</span></div>
+                <div class="transfer-body table-wrap" data-ant-semantic="body"><table class="transfer-table" data-ant-component="Table" data-ant-semantic="root"><thead><tr><th>选择</th><th>成员</th><th>标签</th></tr></thead><tbody data-table-body><tr data-key="t01"><td><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 林然"></span></td><td>林然</td><td><span class="tag">产品</span></td></tr><tr data-key="t02"><td><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 周青"></span></td><td>周青</td><td><span class="tag">运营</span></td></tr></tbody></table></div>
+              </section>
+              <div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button primary" data-table-move="right" aria-label="移动到项目成员" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button><button type="button" class="move-button" data-table-move="left" aria-label="移回候选成员" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H3m4-4L3 8l4 4"></path></svg></button></div>
+              <section class="transfer-panel" data-ant-semantic="section" data-table-side="target" aria-label="项目成员表格">
+                <div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">项目成员</span><span class="head-count" data-table-count>1 项</span></div>
+                <div class="transfer-body table-wrap" data-ant-semantic="body"><table class="transfer-table" data-ant-component="Table" data-ant-semantic="root"><thead><tr><th>选择</th><th>成员</th><th>标签</th></tr></thead><tbody data-table-body><tr data-key="t03"><td><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 李明"></span></td><td>李明</td><td><span class="tag">服务</span></td></tr></tbody></table></div>
+              </section>
+            </div>
+          </div>
+          <div class="demo-case">
+            <div class="demo-label"><strong>Tree Transfer</strong><span>源侧分层，目标侧平铺 / oneWay</span></div>
+            <div class="transfer" data-ant-component="Transfer" data-ant-semantic="root" data-composition="tree" data-one-way="true" data-tree-transfer>
+              <section class="transfer-panel" data-ant-semantic="section" aria-label="可授权菜单树">
+                <div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">可授权菜单</span><span class="head-count">4 项</span></div>
+                <div class="transfer-body" data-ant-semantic="body"><div class="transfer-list tree-list" data-ant-component="Tree" data-ant-semantic="root">
+                  <div class="tree-row" data-ant-semantic="item" data-key="n01"><span class="tree-indent"></span><span class="tree-toggle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></span><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 内容中心"></span><span class="item-copy" data-ant-semantic="itemContent">内容中心</span></div>
+                  <div class="tree-row" data-ant-semantic="item" data-key="n02"><span class="tree-indent" style="--indent:18px"></span><span class="tree-toggle"></span><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 文章管理"></span><span class="item-copy" data-ant-semantic="itemContent">文章管理</span></div>
+                  <div class="tree-row is-disabled" data-ant-semantic="item" data-key="n03"><span class="tree-indent" style="--indent:18px"></span><span class="tree-toggle"></span><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 专题管理" disabled checked></span><span class="item-copy" data-ant-semantic="itemContent">专题管理 · 已授权</span></div>
+                  <div class="tree-row" data-ant-semantic="item" data-key="n04"><span class="tree-indent"></span><span class="tree-toggle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></span><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 客户中心"></span><span class="item-copy" data-ant-semantic="itemContent">客户中心</span></div>
+                </div></div>
+              </section>
+              <div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button primary" data-tree-move aria-label="移动选中的树节点" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button></div>
+              <section class="transfer-panel" data-ant-semantic="section" aria-label="已授权菜单">
+                <div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">已授权菜单</span><span class="head-count" data-tree-count>2 项</span></div>
+                <div class="transfer-body" data-ant-semantic="body"><ul class="transfer-list" data-ant-semantic="list" data-tree-target><li class="transfer-item" data-ant-semantic="item" data-key="n03"><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">专题管理</span></span></li><li class="transfer-item" data-ant-semantic="item" data-key="n05"><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">客户分群</span></span></li></ul></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="transfer-boundary-title">
+      <div class="module-head">
+        <h2 id="transfer-boundary-title">空集合、长内容与 RTL</h2>
+        <p>空态提供下一步；长文本不撑宽面板；逻辑方向不改变 DOM 数据顺序</p>
+      </div>
+      <div class="module-body">
+        <div class="demo-grid">
+          <div class="demo-case">
+            <div class="demo-label"><strong>目标集合为空</strong><span>明确引导用户从源侧选择</span></div>
+            <div class="transfer" data-ant-component="Transfer" data-ant-semantic="root">
+              <section class="transfer-panel" data-ant-semantic="section" aria-label="候选项目"><div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">候选项目</span><span class="head-count">2 项</span></div><div class="transfer-body" data-ant-semantic="body"><ul class="transfer-list" data-ant-semantic="list"><li class="transfer-item" data-ant-semantic="item"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 月度复盘"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">月度复盘</span></span></li><li class="transfer-item" data-ant-semantic="item"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 渠道盘点"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">渠道盘点</span></span></li></ul></div></section>
+              <div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button primary" aria-label="移动到已选项目" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button></div>
+              <section class="transfer-panel" data-ant-semantic="section" aria-label="已选项目"><div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">已选项目</span><span class="head-count">0 项</span></div><div class="transfer-body" data-ant-semantic="body"><div class="empty"><div><strong>暂无已选项目</strong><span>从左侧选择后移入</span></div></div></div></section>
+            </div>
+          </div>
+          <div class="demo-case">
+            <div class="demo-label"><strong>长文本与 RTL</strong><span>render label/value / rowKey / direction</span></div>
+            <button type="button" class="move-button" data-rtl-toggle aria-pressed="false">RTL</button>
+            <div class="transfer" data-ant-component="Transfer" data-ant-semantic="root" data-rtl-transfer>
+              <section class="transfer-panel" data-ant-semantic="section" aria-label="可用视图"><div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">可用视图</span><span class="head-count">2 项</span></div><div class="transfer-body" data-ant-semantic="body"><ul class="transfer-list" data-ant-semantic="list"><li class="transfer-item" data-ant-semantic="item"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 跨区域客户服务质量与问题闭环分析工作台"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title" title="跨区域客户服务质量与问题闭环分析工作台">跨区域客户服务质量与问题闭环分析工作台</span><span class="item-desc" title="包含服务记录、回访结果与整改进度">包含服务记录、回访结果与整改进度</span></span></li><li class="transfer-item" data-ant-semantic="item"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 渠道资源盘点"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">渠道资源盘点</span><span class="item-desc">区域资源与负责人</span></span></li></ul></div></section>
+              <div class="transfer-actions" data-ant-semantic="actions"><button type="button" class="move-button primary" aria-label="移动到常用视图" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"></path></svg></button></div>
+              <section class="transfer-panel" data-ant-semantic="section" aria-label="常用视图"><div class="transfer-head" data-ant-semantic="header"><span class="transfer-title" data-ant-semantic="title">常用视图</span><span class="head-count">1 项</span></div><div class="transfer-body" data-ant-semantic="body"><ul class="transfer-list" data-ant-semantic="list"><li class="transfer-item" data-ant-semantic="item"><span class="checkbox-slot" data-ant-semantic="itemIcon"><input class="check" data-ant-component="Checkbox" data-ant-semantic="root" data-transfer-semantic="itemIcon" data-checkbox-visual type="checkbox" aria-label="选择 月度经营复盘"></span><span class="item-copy" data-ant-semantic="itemContent"><span class="item-title">月度经营复盘</span><span class="item-desc">核心指标与趋势分析</span></span></li></ul></div></section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" data-announcer></div>
+  </main>
+
+  <script>
+    (function () {
+      var announcer = document.querySelector("[data-announcer]");
+      var closeIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"></path></svg>';
+      document.querySelectorAll("button").forEach(function (button) { if (!button.dataset.antComponent) button.dataset.antComponent = "Button"; });
+
+      function panels(root) {
+        return {
+          source: root.querySelector('[data-side="source"]'),
+          target: root.querySelector('[data-side="target"]')
+        };
+      }
+      function list(panel) { return panel.querySelector(".transfer-list"); }
+      function rows(panel) { return Array.from(panel.querySelectorAll(".transfer-item[data-key]")); }
+      function visibleRows(panel) { return rows(panel).filter(function (row) { return !row.hidden; }); }
+      function checkbox(row) { return row.querySelector('input[type="checkbox"]'); }
+      function selectedRows(panel) {
+        return rows(panel).filter(function (row) {
+          var control = checkbox(row);
+          return control && control.checked && !control.disabled;
+        });
+      }
+      function update(root) {
+        var sides = panels(root);
+        ["source", "target"].forEach(function (side) {
+          var panel = sides[side];
+          if (!panel) return;
+          var all = rows(panel);
+          var visible = visibleRows(panel);
+          var enabled = visible.filter(function (row) { var control = checkbox(row); return control && !control.disabled; });
+          var selected = enabled.filter(function (row) { return checkbox(row).checked; });
+          all.forEach(function (row) { var isSelected = Boolean(checkbox(row) && checkbox(row).checked); row.classList.toggle("is-selected", isSelected); });
+          var selectAll = panel.querySelector("[data-select-all]");
+          var count = panel.querySelector("[data-count]");
+          var denominator = all.some(function (row) { return row.dataset.page; }) ? all.length : visible.length;
+          if (count) count.textContent = selectAll ? selected.length + " / " + denominator : all.length + " 项";
+          if (selectAll) {
+            selectAll.checked = enabled.length > 0 && selected.length === enabled.length;
+            selectAll.indeterminate = selected.length > 0 && selected.length < enabled.length;
+            selectAll.disabled = enabled.length === 0;
+          }
+        });
+        var right = root.querySelector('[data-move="right"]');
+        var left = root.querySelector('[data-move="left"]');
+        if (right) right.disabled = selectedRows(sides.source).length === 0;
+        if (left) left.disabled = selectedRows(sides.target).length === 0;
+      }
+      function makeRemove(row, root) {
+        var old = checkbox(row);
+        if (old) (old.closest(".checkbox-slot") || old).remove();
+        var existing = row.querySelector("[data-remove]");
+        if (existing) return;
+        var title = row.querySelector(".item-title")?.textContent.trim() || "项目";
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "remove-item";
+        button.dataset.remove = "";
+        button.dataset.antComponent = "Button";
+        button.setAttribute("aria-label", "移除 " + title);
+        button.innerHTML = closeIcon;
+        row.append(button);
+        bindRemove(button, root);
+      }
+      function makeCheckbox(row, root) {
+        row.querySelector("[data-remove]")?.remove();
+        if (checkbox(row)) return;
+        var title = row.querySelector(".item-title")?.textContent.trim() || "项目";
+        var control = document.createElement("input");
+        control.type = "checkbox";
+        control.className = "check";
+        control.dataset.antComponent = "Checkbox";
+        control.dataset.antSemantic = "root";
+        control.dataset.transferSemantic = "itemIcon";
+        control.dataset.checkboxVisual = "";
+        control.setAttribute("aria-label", "选择 " + title);
+        var slot = document.createElement("span");
+        slot.className = "checkbox-slot";
+        slot.dataset.antSemantic = "itemIcon";
+        slot.append(control);
+        row.prepend(slot);
+        control.addEventListener("change", function () { update(root); });
+      }
+      function insertBySourceOrder(root, listNode, row) {
+        var order = root._sourceOrder || new Map();
+        var rowOrder = order.get(row.dataset.key) ?? Number.MAX_SAFE_INTEGER;
+        var before = Array.from(listNode.children).find(function (item) { return item.dataset.key && (order.get(item.dataset.key) ?? Number.MAX_SAFE_INTEGER) > rowOrder; });
+        listNode.insertBefore(row, before || null);
+      }
+      function bindMenuKeyboard(popup, trigger) {
+        popup.addEventListener("keydown", function (event) {
+          var items = Array.from(popup.querySelectorAll('[role="menuitem"]'));
+          if (!items.length) return;
+          var current = Math.max(0, items.indexOf(document.activeElement)), next = current;
+          if (event.key === "ArrowDown") next = (current + 1) % items.length;
+          else if (event.key === "ArrowUp") next = (current - 1 + items.length) % items.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = items.length - 1;
+          else if (event.key === "Escape") { event.preventDefault(); popup.hidden = true; trigger.setAttribute("aria-expanded", "false"); trigger.focus(); return; }
+          else return;
+          event.preventDefault();items[next].focus();
+        });
+        popup.addEventListener("focusout", function () { setTimeout(function () { if (!popup.contains(document.activeElement) && document.activeElement !== trigger) { popup.hidden = true; trigger.setAttribute("aria-expanded", "false"); } }, 0); });
+        document.addEventListener("click", function (event) { if (!popup.hidden && !popup.contains(event.target) && event.target !== trigger) { popup.hidden = true; trigger.setAttribute("aria-expanded", "false"); } });
+      }
+      function bindSelectionMenu(button) {
+        var root = button.closest("[data-transfer-root]");
+        var panel = button.closest(".transfer-panel");
+        var popup = document.createElement("div");
+        popup.className = "selection-dropdown";
+        popup.hidden = true;
+        popup.setAttribute("role", "menu");
+        popup.setAttribute("aria-label", "候选成员选择方式");
+        popup.dataset.antComponent = "Dropdown";
+        popup.dataset.antSemantic = "root";
+        [["all", "全选当前结果"], ["invert", "反选当前结果"], ["clear", "清空当前选择"]].forEach(function (entry) {
+          var item = document.createElement("button");
+          item.type = "button";
+          item.dataset.antComponent = "Button";
+          item.dataset.selectionAction = entry[0];
+          item.setAttribute("role", "menuitem");
+          item.textContent = entry[1];
+          item.addEventListener("click", function () {
+            visibleRows(panel).forEach(function (row) {
+              var control = checkbox(row);
+              if (!control || control.disabled) return;
+              if (entry[0] === "all") control.checked = true;
+              else if (entry[0] === "invert") control.checked = !control.checked;
+              else control.checked = false;
+            });
+            popup.hidden = true;
+            button.setAttribute("aria-expanded", "false");
+            update(root);
+            button.focus();
+            announcer.textContent = entry[1] + "已完成";
+          });
+          popup.append(item);
+        });
+        button.parentElement.append(popup);
+        button.addEventListener("click", function (event) {
+          event.stopPropagation();
+          popup.hidden = !popup.hidden;
+          button.setAttribute("aria-expanded", String(!popup.hidden));
+          if (!popup.hidden) popup.querySelector("button").focus();
+        });
+        bindMenuKeyboard(popup, button);
+      }
+      function bindRemove(button, root) {
+        button.addEventListener("click", function () {
+          var row = button.closest(".transfer-item");
+          var sides = panels(root);
+          makeCheckbox(row, root);
+          insertBySourceOrder(root, list(sides.source), row);
+          update(root);
+          document.querySelector('[data-feedback="' + root.dataset.transferRoot + '"]').textContent = "已从目标集合移除 1 项";
+          announcer.textContent = "已从目标集合移除 " + row.querySelector(".item-title").textContent.trim();
+          checkbox(row).focus();
+        });
+      }
+      function move(root, direction) {
+        var sides = panels(root);
+        var from = direction === "right" ? sides.source : sides.target;
+        var to = direction === "right" ? sides.target : sides.source;
+        var moving = selectedRows(from);
+        if (!moving.length) return;
+        var fragment = document.createDocumentFragment();
+        moving.forEach(function (row) {
+          var control = checkbox(row);
+          if (control) control.checked = false;
+          if (root.dataset.oneWay === "true" && direction === "right") makeRemove(row, root);
+          if (direction === "right") fragment.append(row);
+          else insertBySourceOrder(root, list(to), row);
+        });
+        if (direction === "right") list(to).prepend(fragment);
+        root.querySelectorAll("[data-search]").forEach(function (input) {
+          input.dispatchEvent(new Event("input"));
+        });
+        update(root);
+        var feedback = document.querySelector('[data-feedback="' + root.dataset.transferRoot + '"]');
+        var phrase = direction === "right" ? "移入目标集合" : "移回源集合";
+        if (feedback) {
+          feedback.classList.add("success");
+          feedback.textContent = "已" + phrase + " " + moving.length + " 项";
+        }
+        announcer.textContent = "已" + phrase + moving.length + "项";
+      }
+
+      document.querySelectorAll("[data-transfer-root]").forEach(function (root) {
+        root._sourceOrder = new Map([...rows(panels(root).source), ...rows(panels(root).target)].map(function (row, index) { return [row.dataset.key, index]; }));
+        root._lastSelected = { source: null, target: null };
+        root.querySelectorAll('.transfer-item input[type="checkbox"]').forEach(function (control) {
+          control.addEventListener("change", function () { update(root); });
+          control.addEventListener("click", function (event) {
+            var panel = control.closest(".transfer-panel");
+            var side = panel.dataset.side;
+            var enabled = rows(panel).filter(function (row) { var item = checkbox(row); return item && !item.disabled; });
+            var index = enabled.indexOf(control.closest(".transfer-item"));
+            var previous = root._lastSelected[side];
+            if (event.shiftKey && previous !== null && index >= 0) {
+              var start = Math.min(previous, index), end = Math.max(previous, index);
+              enabled.slice(start, end + 1).forEach(function (row) { checkbox(row).checked = control.checked; });
+            }
+            root._lastSelected[side] = index;
+          });
+        });
+        root.querySelectorAll('.transfer-item[data-key]').forEach(function (row) {
+          row.addEventListener('click', function (event) {
+            if (event.target.closest('input,button,a')) return;
+            var control = checkbox(row);
+            if (!control || control.disabled) return;
+            control.checked = !control.checked;
+            var panel = row.closest('.transfer-panel'), side = panel.dataset.side, enabled = rows(panel).filter(function (item) { var itemControl = checkbox(item); return itemControl && !itemControl.disabled; });
+            root._lastSelected[side] = enabled.indexOf(row);
+            control.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        });
+        root.querySelectorAll("[data-select-all]").forEach(function (control) {
+          control.addEventListener("change", function () {
+            var panel = control.closest(".transfer-panel");
+            visibleRows(panel).forEach(function (row) {
+              var itemControl = checkbox(row);
+              if (itemControl && !itemControl.disabled) itemControl.checked = control.checked;
+            });
+            update(root);
+          });
+        });
+        root.querySelectorAll("[data-move]").forEach(function (button) {
+          button.addEventListener("click", function () { move(root, button.dataset.move); });
+        });
+        root.querySelectorAll("[data-remove]").forEach(function (button) { bindRemove(button, root); });
+        update(root);
+      });
+      document.querySelectorAll(".selection-menu:not([data-oneway-menu])").forEach(bindSelectionMenu);
+      document.querySelectorAll("[data-oneway-menu]").forEach(function (button) {
+        var root = button.closest('[data-transfer-root]'), popup = document.createElement('div'), item = document.createElement('button');
+        popup.className = 'selection-dropdown';popup.hidden = true;popup.setAttribute('role','menu');popup.setAttribute('aria-label','目标集合移除方式');popup.dataset.antComponent='Dropdown';popup.dataset.antSemantic='root';
+        item.type='button';item.dataset.antComponent='Button';item.setAttribute('role','menuitem');item.textContent='移除全部';popup.append(item);button.parentElement.append(popup);
+        button.addEventListener('click',function(event){event.stopPropagation();popup.hidden=!popup.hidden;button.setAttribute('aria-expanded',String(!popup.hidden));if(!popup.hidden)item.focus()});
+        item.addEventListener('click',function(){var target=panels(root).target;rows(target).slice().forEach(function(row){makeCheckbox(row,root);insertBySourceOrder(root,list(panels(root).source),row)});popup.hidden=true;button.setAttribute('aria-expanded','false');update(root);button.focus();announcer.textContent='已移除目标集合全部项目'});
+        bindMenuKeyboard(popup,button);
+      });
+
+      document.querySelectorAll("[data-search]").forEach(function (input) {
+        var root = input.closest("[data-transfer-root]");
+        var side = input.dataset.search;
+        var panel = panels(root)[side];
+        var clear = root.querySelector('[data-clear="' + side + '"]');
+        function applyFilter() {
+          var query = input.value.toLowerCase();
+          var matched = 0;
+          rows(panel).forEach(function (row) {
+            var show = !query || row.textContent.toLowerCase().includes(query);
+            row.hidden = !show;
+            if (show) matched += 1;
+          });
+          panel.querySelector('[data-empty="' + side + '"]').hidden = matched > 0;
+          clear.hidden = !query;
+          update(root);
+          document.querySelector('[data-feedback="search"]').textContent = query ? "当前侧找到 " + matched + " 项" : "可分别搜索两侧内容";
+        }
+        input.addEventListener("input", applyFilter);
+        clear.addEventListener("click", function () {
+          input.value = "";
+          applyFilter();
+          input.focus();
+          announcer.textContent = "已清除当前侧搜索";
+        });
+      });
+
+      document.querySelectorAll("[data-pager]").forEach(function (pager) {
+        var panel = pager.closest(".transfer-panel");
+        var root = pager.closest("[data-transfer-root]");
+        function currentPage() { return Number(pager.querySelector('[aria-current="page"]').dataset.pageTarget); }
+        function goPage(page) {
+            page = Math.max(1, Math.min(2, Number(page)));
+            rows(panel).forEach(function (row) { row.hidden = row.dataset.page !== String(page); });
+            pager.querySelectorAll("[data-page-target]").forEach(function (item) {
+              if (Number(item.dataset.pageTarget) === page) item.setAttribute("aria-current", "page");
+              else item.removeAttribute("aria-current");
+            });
+            pager.querySelector('[data-page-action="prev"]').disabled = page === 1;
+            pager.querySelector('[data-page-action="next"]').disabled = page === 2;
+            update(root);
+            announcer.textContent = "已切换到第 " + page + " 页";
+        }
+        pager.querySelectorAll("[data-page-target]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            goPage(button.dataset.pageTarget);
+          });
+        });
+        pager.querySelector('[data-page-action="prev"]').addEventListener('click', function () { goPage(currentPage() - 1); });
+        pager.querySelector('[data-page-action="next"]').addEventListener('click', function () { goPage(currentPage() + 1); });
+      });
+
+      document.querySelectorAll("[data-table-transfer]").forEach(function (root) {
+        var sourceBody = root.querySelector('[data-table-side="source"] [data-table-body]');
+        var targetBody = root.querySelector('[data-table-side="target"] [data-table-body]');
+        var order = new Map([...sourceBody.rows, ...targetBody.rows].map(function (row, index) { return [row.dataset.key, index]; }));
+        function selected(body) { return Array.from(body.rows).filter(function (row) { return row.querySelector('.check').checked; }); }
+        function syncTable() {
+          [sourceBody, targetBody].forEach(function (body) { Array.from(body.rows).forEach(function (row) { row.classList.toggle('is-selected', row.querySelector('.check').checked); }); });
+          root.querySelector('[data-table-move="right"]').disabled = selected(sourceBody).length === 0;
+          root.querySelector('[data-table-move="left"]').disabled = selected(targetBody).length === 0;
+          root.querySelector('[data-table-side="source"] [data-table-count]').textContent = sourceBody.rows.length + ' 项';
+          root.querySelector('[data-table-side="target"] [data-table-count]').textContent = targetBody.rows.length + ' 项';
+        }
+        root.querySelectorAll('.transfer-table .check').forEach(function (control) { control.addEventListener('change', syncTable); });
+        root.querySelectorAll('[data-table-move]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            var direction = button.dataset.tableMove, from = direction === 'right' ? sourceBody : targetBody, to = direction === 'right' ? targetBody : sourceBody, moving = selected(from);
+            if (direction === 'right') {
+              var fragment = document.createDocumentFragment();
+              moving.forEach(function (row) { row.querySelector('.check').checked = false; fragment.append(row); });
+              to.prepend(fragment);
+            } else {
+              moving.forEach(function (row) {
+                row.querySelector('.check').checked = false;
+                var rowOrder = order.get(row.dataset.key), before = Array.from(to.rows).find(function (item) { return order.get(item.dataset.key) > rowOrder; });
+                to.insertBefore(row, before || null);
+              });
+            }
+            syncTable();
+            announcer.textContent = '已移动表格记录 ' + moving.length + ' 项';
+          });
+        });
+        syncTable();
+      });
+
+      document.querySelectorAll("[data-tree-transfer]").forEach(function (root) {
+        var sourceRows = Array.from(root.querySelectorAll('.tree-row[data-key]'));
+        var target = root.querySelector('[data-tree-target]');
+        var moveButton = root.querySelector('[data-tree-move]');
+        function syncTree() { moveButton.disabled = !sourceRows.some(function (row) { var control = row.querySelector('.check'); return control.checked && !control.disabled; }); root.querySelector('[data-tree-count]').textContent = target.querySelectorAll('[data-key]').length + ' 项'; }
+        sourceRows.forEach(function (row) { row.querySelector('.check').addEventListener('change', syncTree); });
+        moveButton.addEventListener('click', function () {
+          var moved = 0;
+          sourceRows.forEach(function (row) {
+            var control = row.querySelector('.check');
+            if (!control.checked || control.disabled) return;
+            var key = row.dataset.key;
+            if (!target.querySelector('[data-key="' + key + '"]')) {
+              var item = document.createElement('li');
+              item.className = 'transfer-item';
+              item.dataset.antSemantic = 'item';
+              item.dataset.key = key;
+              var copy = document.createElement('span');
+              copy.className = 'item-copy';
+              copy.dataset.antSemantic = 'itemContent';
+              var title = document.createElement('span');
+              title.className = 'item-title';
+              title.textContent = row.querySelector('.item-copy').textContent.trim();
+              copy.append(title);item.append(copy);target.prepend(item);moved += 1;
+            }
+            control.checked = true;control.disabled = true;row.classList.add('is-disabled');
+          });
+          syncTree();
+          announcer.textContent = '已授权树节点 ' + moved + ' 项';
+        });
+        syncTree();
+      });
+
+      var rtlButton = document.querySelector("[data-rtl-toggle]");
+      var rtlTransfer = document.querySelector("[data-rtl-transfer]");
+      rtlButton.addEventListener("click", function () {
+        var active = rtlButton.getAttribute("aria-pressed") !== "true";
+        rtlButton.setAttribute("aria-pressed", String(active));
+        rtlTransfer.dir = active ? "rtl" : "ltr";
+        rtlButton.textContent = active ? "LTR" : "RTL";
+        announcer.textContent = active ? "已切换为从右到左布局" : "已切换为从左到右布局";
+      });
+    })();
+  </script>
+</body>
+</html>

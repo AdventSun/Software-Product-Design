@@ -1,0 +1,349 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.input-number",
+  "name": "InputNumber 数字输入框",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "data-entry",
+  "category": "数据录入",
+  "official_library": "Ant Design Web 6.6.1",
+  "preview": "./input-number.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "large",
+    "medium",
+    "small",
+    "input-mode",
+    "spinner-mode",
+    "outlined",
+    "filled",
+    "borderless",
+    "underlined",
+    "default",
+    "hover",
+    "focus-visible",
+    "readonly",
+    "disabled",
+    "error",
+    "warning",
+    "out-of-range",
+    "empty",
+    "string-mode",
+    "formatter-parser",
+    "prefix-suffix",
+    "space-compact",
+    "keyboard",
+    "wheel-opt-in",
+    "min-max",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "paired_composition": "./number-input.json",
+    "use_when": "默认处理 InputNumber 的数值输入、精度、范围、步进与格式化。",
+    "append_composition_when": "需求明确包含金额、百分比、单位切换、业务提交值或多个数值控件组合时，再追加 number-input.json。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "InputNumber 数字输入框 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。"
+  },
+  "purpose": "采集数量、金额、比例和精确数值，并稳定处理输入中间态、格式化、范围、步进与提交时机。",
+  "tokens": {
+    "source": "../../design-system-contract.json",
+    "font_size_px": 14,
+    "line_height_px": 22,
+    "height_large_px": 40,
+    "height_default": "#/platforms/web/control_height_px/standard",
+    "height_compact": "#/platforms/web/control_height_px/compact",
+    "radius": "#/shared/radius/small",
+    "default_state": "#/shared/control_states/default",
+    "hover_state": "#/shared/control_states/hover",
+    "focus_state": "#/shared/control_states/focus",
+    "disabled_state": "#/shared/control_states/disabled",
+    "error_state": "#/shared/control_states/error",
+    "warning_color": "#/shared/semantic_colors/warning",
+    "warning_text": "#/shared/semantic_text_colors/warning",
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module"
+  },
+  "selectionLogic": [
+    {
+      "need": "用户直接输入精确数值，并需要增减按钮或键盘步进",
+      "use": "InputNumber",
+      "default": "mode=input + outlined + medium"
+    },
+    {
+      "need": "用户频繁用减号和加号调整数值",
+      "use": "InputNumber mode=spinner",
+      "default": "数值居中，左右分别为减少和增加"
+    },
+    {
+      "need": "在连续范围内拖动探索数值",
+      "use": "Slider",
+      "rule": "需要精确输入时可与 InputNumber 双向联动"
+    },
+    {
+      "need": "从少量离散数值中选择",
+      "use": "Radio / Select / Segmented",
+      "rule": "不要让用户逐步点击到目标值"
+    },
+    {
+      "need": "展示不可编辑数值",
+      "use": "Typography / Statistic / Descriptions",
+      "rule": "只有确需复制且沿用表单结构时才使用 readOnly InputNumber"
+    }
+  ],
+  "anatomy": {
+    "root": "承载 mode、size、variant、status、disabled、readOnly、focused 和 out-of-range",
+    "input": "真实可编辑节点，role=spinbutton，保存展示文本并声明 aria-valuemin/max/now",
+    "prefix": "可选的内部前缀，只表达货币或语义，不进入真值",
+    "suffix": "可选的内部后缀，只表达单位或语义，不进入真值",
+    "actions": "Input 模式的上下操作区",
+    "action": "单个增加或减少按钮；在边界、Disabled 或 ReadOnly 时禁用或不渲染"
+  },
+  "valueModel": {
+    "displayText": "用户看见并正在编辑的字符串；允许负号、小数点和尾零等中间态",
+    "decimalValue": "用于比较、步进、精度和范围处理的十进制真值",
+    "externalValue": "onChange 的 number、string 或 null",
+    "empty": "清空后 externalValue 为 null",
+    "stringMode": "value、min、max、step 和 onChange 均使用字符串；禁止先转换为 Number",
+    "controlledOutOfRange": "保留传入值并显示越界状态，不伪造 onChange",
+    "dynamicBounds": "min/max 改变造成越界时只更新状态，不触发 onChange"
+  },
+  "defaults": {
+    "mode": "input",
+    "variant": "outlined",
+    "size": "medium",
+    "visibleLabel": true,
+    "controls": true,
+    "keyboard": true,
+    "changeOnWheel": false,
+    "changeOnBlur": true,
+    "inputType": "text",
+    "inputMode": "decimal",
+    "alignment": {
+      "input": "left",
+      "spinner": "center"
+    },
+    "statusFeedback": "边框 + 就近文字 + aria-invalid；不能只依赖颜色"
+  },
+  "sizes": {
+    "large": {
+      "height": 40,
+      "useWhen": "低密度重点录入或独立任务"
+    },
+    "medium": {
+      "height": 32,
+      "useWhen": "Web D 默认表单、筛选、弹窗和抽屉"
+    },
+    "small": {
+      "height": 28,
+      "useWhen": "高密度表格工具栏或紧凑辅助区"
+    },
+    "consistency": "同一表单区域只使用一种主尺寸；Controls 宽度固定，不随字段拉伸"
+  },
+  "variants": {
+    "outlined": {
+      "priority": "default",
+      "useWhen": "普通表单、筛选、Modal 和 Drawer"
+    },
+    "filled": {
+      "priority": "secondary",
+      "useWhen": "已有清晰分区边界的轻量录入区"
+    },
+    "borderless": {
+      "priority": "restricted",
+      "useWhen": "表格单元格或已有明确边界的嵌入编辑",
+      "rule": "仍保留 focus-visible 轮廓"
+    },
+    "underlined": {
+      "priority": "restricted",
+      "useWhen": "低密度行内编辑",
+      "rule": "普通后台表单不默认使用"
+    }
+  },
+  "states": {
+    "empty": "显示 placeholder，aria-valuenow 移除，onChange 返回 null",
+    "editing": "保留用户输入文本，不因尾随小数点或格式化立即跳动",
+    "focused": "主色边框、浅色 focus ring 和可见 focus-visible 轮廓",
+    "readOnly": "可聚焦复制，不显示 Controls，不伪装成 Disabled",
+    "disabled": "原生 disabled，不显示 Controls，禁止所有步进路径",
+    "error": "Error 边框、就近错误文字、aria-invalid=true、错误文字 role=alert",
+    "warning": "Warning 边框与就近警告文字；它不是无效输入，不写 aria-invalid",
+    "outOfRange": "保留受控值，使用 Error 视觉并明确范围和当前值",
+    "atMin": "只禁用减少 Action",
+    "atMax": "只禁用增加 Action"
+  },
+  "interactionContracts": {
+    "typing": {
+      "duringInput": "允许 +、-、.、尾随小数点和尾零等合法中间态",
+      "formatter": "只改变 displayText；接收 userTyping 和原始 input 信息",
+      "parser": "把 displayText 还原为 decimalValue，不把货币、单位或千分位写入真值",
+      "cursor": "格式化更新后尽量按前缀、后缀和原位置恢复光标"
+    },
+    "submission": {
+      "blur": "changeOnBlur=true 时解析、精度处理并限制非受控值到 min/max",
+      "enter": "提交当前文本并触发 onPressEnter",
+      "changeOnBlurFalse": "失焦不自动提交；用户通过 Enter 或步进确认"
+    },
+    "step": {
+      "handler": "单击 Action 按 step 调整；按住 600ms 后每 200ms 重复",
+      "keyboard": "ArrowUp/ArrowDown 按 step 调整；keyboard=false 时不拦截方向键",
+      "wheel": "仅 changeOnWheel=true 且输入框聚焦时生效并阻止页面滚动",
+      "shift": "Shift + Action/Arrow/Wheel 使用 10 倍 step",
+      "boundary": "到达 min/max 后对应方向不再触发",
+      "event": "onStep 返回 value、offset、type=up|down、emitter=handler|keyboard|wheel"
+    },
+    "focus": {
+      "api": "focus({ cursor: start|end|all, preventScroll })、blur()、nativeElement",
+      "affix": "按下 Prefix/Suffix 后输入框获得焦点",
+      "action": "操作后焦点返回输入框，页面不跳动"
+    },
+    "icons": {
+      "inputMode": "增加与减少使用 16×16 viewBox 内的折线 SVG，路径围绕 y=8 对称；不得使用 ▲、▼、⌃、⌄ 等字符代替图标。",
+      "spinnerMode": "增加与减少使用同一 16×16 viewBox 的加号与减号 SVG，描边中心落在 y=8。",
+      "alignment": "图标按钮使用 flex 双轴居中；SVG display:block；所有视口下图形包围盒中心与按钮中心的垂直偏差不超过 1px。"
+    }
+  },
+  "precisionAndFormatting": {
+    "ordinaryDecimal": "按 value 与 step 的最大精度做十进制运算，避免 0.1 + 0.2 误差",
+    "precision": "提交与步进后按指定小数位舍入；需要保留尾零时 displayText 保留固定小数位",
+    "stringMode": "超出 JavaScript 安全精度或业务要求精确十进制时必须使用",
+    "currency": "Prefix 或 Space.Compact 表达币种；formatter 加千分位，parser 移除分隔符",
+    "percentage": "Suffix 表达 %；真值是否使用 0-1 或 0-100 必须由业务合同明确",
+    "doNotReadTruthFromBlurDom": "onBlur 的 event.target.value 可能是格式化文本，真实值从状态或 onChange 获取"
+  },
+  "compositionPatterns": {
+    "internalPrefixSuffix": {
+      "useWhen": "货币符号、百分号、固定短单位",
+      "rule": "辅助内容不替代可见字段标签"
+    },
+    "spaceCompact": {
+      "useWhen": "数字 + 单位 Select、运算符 + 数字、数字 + 明确连续动作",
+      "rule": "相关控件共享边界；无整体关系的控件保留正常间距"
+    },
+    "sliderLink": {
+      "useWhen": "用户既要拖动探索又要精确录入",
+      "rule": "双方共享同一真值、范围、精度与禁用状态"
+    }
+  },
+  "accessibility": [
+    "每个字段都有可见 label，并通过 for/id 或包裹关系关联",
+    "真实 input 使用 role=spinbutton 与 aria-valuemin、aria-valuemax、aria-valuenow",
+    "增加和减少使用原生 button，提供准确 aria-label、aria-disabled 和 focus-visible",
+    "InputNumber 内部上下步进器可保持 Ant Design 官方紧凑几何；同一 spinbutton 必须支持 ArrowUp/ArrowDown 等价操作，不能把小步进器作为唯一入口",
+    "错误、警告与越界同时提供文字，不只依赖边框颜色",
+    "Disabled 写入原生 disabled；ReadOnly 写入 readOnly",
+    "结果和事件反馈使用 role=status 或 aria-live=polite",
+    "尊重 prefers-reduced-motion"
+  ],
+  "generationRules": [
+    "先确定业务单位、范围、步长、精度、空值和提交时机，再生成控件",
+    "Web D 默认使用 32px Outlined、4px 圆角、可见 label 和左对齐数值",
+    "只有频繁调整的场景才使用 Spinner；普通表单使用 Input 模式",
+    "默认关闭 changeOnWheel，避免页面滚动时误改数值",
+    "高精度与金额计算不经过 JavaScript 浮点数中转",
+    "受控越界保留原值并反馈，不静默改写业务状态",
+    "Disabled、ReadOnly 和 controls=false 不显示 Controls",
+    "单位与币种不混入业务真值，相关组合使用 Space.Compact",
+    "运行 HTML 只保留业务需要的组件实物和关键短说明，不塞入 API、源码、Token 或调试面板",
+    "所有交互内联实现，单 HTML 离线运行，不依赖 CDN、网络资源或 React runtime"
+  ],
+  "deprecated": {
+    "doNotGenerate": [
+      "addonBefore",
+      "addonAfter",
+      "bordered",
+      "type=number + changeOnWheel"
+    ],
+    "replacements": {
+      "addonBefore/addonAfter": "Space.Compact + Space.Addon / Select / Button",
+      "bordered": "variant",
+      "type=number": "type=text + inputmode=decimal + spinbutton semantics"
+    }
+  },
+  "examples": [
+    {
+      "id": "number-basic",
+      "shows": [
+        "基础数量",
+        "小数与单位",
+        "空值",
+        "40/32/28px"
+      ]
+    },
+    {
+      "id": "number-states",
+      "shows": [
+        "Default",
+        "Hover",
+        "Focus",
+        "ReadOnly",
+        "Disabled",
+        "Error",
+        "Warning",
+        "Out-of-range",
+        "四种 Variant"
+      ]
+    },
+    {
+      "id": "number-format",
+      "shows": [
+        "stringMode",
+        "货币与千分位",
+        "百分比",
+        "展示值与真值"
+      ]
+    },
+    {
+      "id": "number-step",
+      "shows": [
+        "按钮",
+        "键盘",
+        "Shift",
+        "长按",
+        "可选滚轮",
+        "changeOnBlur"
+      ]
+    },
+    {
+      "id": "number-mode",
+      "shows": [
+        "Input",
+        "Spinner",
+        "Space.Compact",
+        "min/max 单侧禁用"
+      ]
+    },
+    {
+      "id": "number-focus",
+      "shows": [
+        "start/end/all",
+        "blur",
+        "spinbutton ARIA",
+        "焦点回归"
+      ]
+    }
+  ],
+  "antiPatterns": [
+    "把原生 input type=number 当作 InputNumber",
+    "用 Number 处理中间态、高精度或金额值",
+    "只写 formatter 不写 parser",
+    "从 onBlur DOM 文本读取格式化后的值作为业务真值",
+    "动态 min/max 或受控越界时伪造 onChange",
+    "Disabled 或 ReadOnly 仍显示可点击 Controls",
+    "默认开启滚轮导致页面浏览时误改数值",
+    "Placeholder 替代字段 label",
+    "状态只靠红色或黄色边框",
+    "把整份官方 API、源码、快照或开发统计塞入运行范式"
+  ]
+}

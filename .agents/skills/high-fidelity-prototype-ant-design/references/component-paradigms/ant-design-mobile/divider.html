@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Divider 分割线实物范式</title>
+  <style>
+    :root { --canvas:#F6F8FB; --surface:#FFFFFF; --surface-subtle:#FCFDFE; --text-strong:#172033; --text:#2B3447; --secondary:#5F697C; --border:#E3E8EF; --divider:#E9EDF3; --primary:#376FE6; }
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;overflow-x:hidden}
+    body{background:var(--canvas);color:var(--text);font:14px/22px Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+    .board{width:min(100%,900px);margin:0 auto;padding:16px 16px 28px}
+    .board-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+    .board-head h1{margin:0;color:var(--text-strong);font-size:18px;line-height:26px}.board-head span{color:var(--secondary);font-size:12px}
+    .specimen-group{padding:14px 0;border-bottom:1px solid var(--border)}.specimen-group:last-child{border-bottom:0}.specimen-group h2{margin:0 0 10px;color:var(--text-strong);font-size:14px;line-height:22px}
+    .specimen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.specimen{min-width:0;padding:10px 12px;border:1px solid var(--border);background:var(--surface)}
+    .specimen-label{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--secondary);font-size:12px;line-height:18px}
+    .adm-divider-horizontal{display:flex;align-items:center;margin:10px 0;border-width:0;border-color:var(--divider);border-style:solid;color:var(--secondary);font-size:14px;line-height:22px}
+    .adm-divider-horizontal::before,.adm-divider-horizontal::after{display:block;flex:auto;border-color:inherit;border-style:inherit;border-width:1px 0 0;content:""}
+    .adm-divider-horizontal .adm-divider-content{min-width:0;flex:none;max-width:78%;padding:0 12px;text-align:center;overflow-wrap:anywhere}
+    .adm-divider-left::before{max-width:10%}.adm-divider-right::after{max-width:10%}
+    .adm-divider-vertical{position:relative;top:-.06em;display:inline-block;height:.9em;margin:0 12px;vertical-align:middle;border-left:1px solid var(--divider)}
+    .inline-line{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+    .dashed{border-style:dashed}.long-copy{max-width:100%;white-space:normal}
+    .result{min-height:36px;margin-top:10px;padding:7px 10px;border-left:3px solid var(--primary);background:var(--surface-subtle);color:var(--secondary);font-size:12px;line-height:18px}
+    @media(max-width:430px){.board{padding:12px}.specimen-grid{grid-template-columns:1fr}}
+    @media(orientation:landscape) and (max-height:500px){.board{padding-top:10px}.board-head{padding-bottom:8px}.specimen-group{padding:8px 0}.specimen-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.specimen{padding:8px}.specimen-label{margin-bottom:4px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="divider">
+    <header class="board-head"><h1>Divider 分割线</h1><span>方向 · 内容位置 · 长内容</span></header>
+    <section class="specimen-group" data-specimen-group="horizontal">
+      <h2>横向与内容位置</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="horizontal" data-first-view-specimen><div class="specimen-label"><span>无内容</span><span>horizontal</span></div><div class="adm-divider-horizontal" data-ant-mobile-component="divider" data-component-anatomy="divider-root" data-direction="horizontal" data-state="plain" aria-hidden="true"></div></div>
+        <div class="specimen" data-specimen-id="center" data-first-view-specimen><div class="specimen-label"><span>居中内容</span><span>center</span></div><div class="adm-divider-horizontal" data-ant-mobile-component="divider" data-component-anatomy="divider-root" data-position="center" data-state="with-content"><div class="adm-divider-content" data-component-anatomy="divider-content">本周任务</div></div></div>
+        <div class="specimen" data-specimen-id="left" data-first-view-specimen><div class="specimen-label"><span>左侧内容</span><span>left</span></div><div class="adm-divider-horizontal adm-divider-left" data-ant-mobile-component="divider" data-component-anatomy="divider-root" data-position="left"><div class="adm-divider-content" data-component-anatomy="divider-content">待处理</div></div></div>
+        <div class="specimen" data-specimen-id="right" data-first-view-specimen><div class="specimen-label"><span>右侧内容</span><span>right</span></div><div class="adm-divider-horizontal adm-divider-right" data-ant-mobile-component="divider" data-component-anatomy="divider-root" data-position="right"><div class="adm-divider-content" data-component-anatomy="divider-content">共12项</div></div></div>
+      </div>
+    </section>
+    <section class="specimen-group" data-specimen-group="direction">
+      <h2>方向与NativeProps线型</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="vertical" data-first-view-specimen><div class="specimen-label"><span>行内竖线</span><span>vertical</span></div><div class="inline-line">概览<div class="adm-divider-vertical" data-ant-mobile-component="divider" data-component-anatomy="divider-root" data-direction="vertical" data-state="vertical-inline" aria-hidden="true"></div>记录<div class="adm-divider-vertical" data-ant-mobile-component="divider" data-component-anatomy="divider-root" data-direction="vertical" aria-hidden="true"></div>附件</div></div>
+        <div class="specimen" data-specimen-id="dashed" data-first-view-specimen><div class="specimen-label"><span>虚线</span><span>NativeProps style</span></div><div class="adm-divider-horizontal dashed" data-ant-mobile-component="divider" data-component-anatomy="divider-root" data-variant="dashed"><div class="adm-divider-content" data-component-anatomy="divider-content">阶段边界</div></div></div>
+      </div>
+    </section>
+    <section class="specimen-group" data-specimen-group="boundary">
+      <h2>窄屏长内容</h2>
+      <div class="specimen" data-specimen-id="long-content"><div class="specimen-label"><span>长内容</span><span>自然换行</span></div><div class="adm-divider-horizontal" data-ant-mobile-component="divider" data-component-anatomy="divider-root" data-state="long-content"><div class="adm-divider-content long-copy" data-component-anatomy="divider-content">跨区域协同事项与后续处理记录</div></div></div>
+      <div class="result" id="divider-result" role="status" aria-live="polite">正在核对线段比例</div>
+    </section>
+  </main>
+  <script>
+    (()=>{
+      const center=document.querySelector('[data-specimen-id="center"] .adm-divider-horizontal');
+      const parts=[getComputedStyle(center,'::before').width,getComputedStyle(center,'::after').width];
+      const vertical=document.querySelector('[data-state="vertical-inline"]').getBoundingClientRect();
+      document.getElementById('divider-result').textContent=`居中线段 ${parts[0]} / ${parts[1]} · 竖线高度 ${vertical.height.toFixed(1)}px`;
+    })();
+  </script>
+</body>
+</html>

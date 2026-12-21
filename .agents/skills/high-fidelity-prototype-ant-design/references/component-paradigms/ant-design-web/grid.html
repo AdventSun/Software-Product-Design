@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiI+PHJlY3Qgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iIzM3NkZFN0UiLz48L3N2Zz4=">
+<title>Grid 栅格</title>
+<style>
+:root{
+  --canvas:#F6F8FB;--surface:#FFFFFF;--surface-soft:#FCFDFE;--sunken:#F2F5F9;--border:#E3E8EF;--divider:#E9EDF3;
+  --text:#2B3447;--text-strong:#172033;--secondary:#5F697C;--weak:#667085;
+  --primary-default:#376FE6;--primary-text:#2F64D8;--primary-hover:#2F64D8;--primary-active:#2859C5;
+  --primary-soft:#F3F7FF;--primary-soft-strong:#E7EFFF;--primary-border:#A8C0FF;
+  --success:#12A06A;--success-text:#087F5B;--danger:#F04455;--danger-text:#B42318;--radius:6px;--focus-ring:rgba(55, 111, 230, 0.14);
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--canvas)}
+body{margin:0;color:var(--text);background:var(--canvas);font:14px/22px var(--font);letter-spacing:0}
+button{font:inherit;letter-spacing:0}
+button:focus-visible{outline:0;border-color:var(--primary-default);box-shadow:0 0 0 2px var(--focus-ring)}
+.page{width:min(1180px,calc(100% - 32px));margin:24px auto 48px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}
+.page-head h1{margin:0;font-size:18px;line-height:26px;font-weight:600;color:var(--text-strong)}
+.page-head p{margin:2px 0 0;color:var(--secondary)}
+.page-meta{color:var(--weak);font-size:12px;line-height:18px;text-align:right;white-space:nowrap}
+.spec-section{margin-bottom:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.section-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 16px;border-bottom:1px solid var(--divider)}
+.section-head h2{margin:0;font-size:14px;line-height:22px;font-weight:600}
+.section-head p{margin:0;color:var(--secondary);font-size:12px;line-height:18px;text-align:right}
+.section-body{padding:16px}
+.demo-stack{display:grid;gap:12px}
+.demo-line{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px}
+.demo-label{color:var(--secondary);font-size:12px;line-height:18px}
+.ant-row{display:flex;flex-flow:row wrap;min-width:0}
+.ant-row.gutter-8{margin-inline:-4px;row-gap:8px}.ant-row.gutter-8>.ant-col{padding-inline:4px}
+.ant-row.gutter-16{margin-inline:-8px;row-gap:16px}.ant-row.gutter-16>.ant-col{padding-inline:8px}
+.ant-row.gutter-24{margin-inline:-12px;row-gap:24px}.ant-row.gutter-24>.ant-col{padding-inline:12px}
+.gutter-recipe{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--divider)}
+.gutter-recipe-row{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px}
+.gutter-recipe-row .ant-row{min-width:0}
+.ant-col{position:relative;min-width:0;min-height:1px;flex:0 0 calc(var(--span,24) / 24 * 100%);max-width:calc(var(--span,24) / 24 * 100%)}
+.grid-cell{height:44px;display:flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid var(--primary-border);border-radius:var(--radius);background:var(--primary-soft);color:var(--primary-text);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ant-col:nth-child(even) .grid-cell{background:var(--primary-soft-strong)}
+.grid-cell.soft,.ant-col:nth-child(even) .grid-cell.soft{border-color:var(--border);background:var(--surface-soft);color:var(--secondary)}
+.grid-cell.neutral{border-color:var(--border);background:var(--surface-soft);color:var(--text)}
+.two-col{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:16px}
+.demo-card{min-width:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.demo-title{min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--divider);font-weight:600}
+.demo-title span{color:var(--secondary);font-size:12px;line-height:18px;font-weight:400;text-align:right}
+.demo-body{padding:14px}
+.segment{display:inline-flex;max-width:100%;padding:2px;border:1px solid var(--border);border-radius:var(--radius);background:var(--sunken);overflow:auto}
+.segment button{height:28px;min-width:46px;padding:0 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--secondary);cursor:pointer;white-space:nowrap}
+.segment button:hover{color:var(--primary-text)}
+.segment button:focus-visible{border-color:var(--primary-default)}
+.segment button.active{background:var(--surface);color:var(--primary-text);box-shadow:none;border:1px solid var(--primary-border)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar-note{color:var(--secondary);font-size:12px}
+.metric-card{height:100%;min-height:88px;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.metric-card span{display:block;color:var(--secondary);font-size:12px}
+.metric-card strong{display:block;margin-top:5px;font-size:22px;line-height:30px;font-weight:600}
+.metric-card small{display:block;margin-top:4px;color:var(--success)}
+.detail-main,.detail-side{min-height:142px;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.detail-main h3,.detail-side h3{margin:0 0 10px;font-size:14px}
+.detail-main p,.detail-side p{margin:0;color:var(--secondary)}
+.detail-lines{display:grid;gap:8px;margin-top:14px}.detail-lines span{height:8px;border-radius:4px;background:var(--sunken)}.detail-lines span:nth-child(2){width:76%}.detail-lines span:nth-child(3){width:58%}
+.side-stat{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--divider)}.side-stat:last-child{border-bottom:0}.side-stat span{color:var(--secondary)}
+.offset-stage{padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-soft)}
+.offset-row+.offset-row{margin-top:8px}
+.offset-6{margin-inline-start:25%}.offset-8{margin-inline-start:33.333333%}
+.wrap-example .ant-col:last-child{margin-top:8px}
+.rule-note{margin-top:10px;padding:8px 10px;border-left:3px solid var(--primary-default);background:var(--primary-soft);color:var(--secondary);font-size:12px}
+.justify-list{display:grid;gap:8px}
+.justify-item{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px}
+.justify-stage{height:46px;display:flex;align-items:center;gap:6px;padding:6px;border:1px dashed var(--primary-border);border-radius:var(--radius);background:var(--primary-soft)}
+.justify-stage span{width:44px;height:32px;display:grid;place-items:center;border:1px solid var(--primary-border);border-radius:4px;background:var(--surface);color:var(--primary-text);font-size:12px}
+.j-start{justify-content:flex-start}.j-center{justify-content:center}.j-end{justify-content:flex-end}.j-between{justify-content:space-between}.j-around{justify-content:space-around}.j-evenly{justify-content:space-evenly}
+.align-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.align-card{min-width:0}.align-card b{display:block;margin-bottom:6px;color:var(--secondary);font-size:12px;font-weight:400}
+.align-stage{height:112px;display:flex;justify-content:center;gap:6px;padding:8px;border:1px dashed var(--primary-border);border-radius:var(--radius);background:var(--primary-soft)}
+.align-stage span{width:36px;display:grid;place-items:center;border:1px solid var(--primary-border);border-radius:4px;background:var(--surface);color:var(--primary-text);font-size:12px}.align-stage span:first-child{height:76px}.align-stage span:last-child{height:44px}
+.a-top{align-items:flex-start}.a-middle{align-items:center}.a-bottom{align-items:flex-end}.a-stretch{align-items:stretch}.a-stretch span{height:auto}
+.flex-list{display:grid;gap:10px}.flex-row{display:flex;min-width:0}.flex-row .grid-cell{border-radius:0}.flex-row .ant-col:first-child .grid-cell{border-radius:var(--radius) 0 0 var(--radius)}.flex-row .ant-col:last-child .grid-cell{border-radius:0 var(--radius) var(--radius) 0}
+.flex-ratio>.ant-col:first-child{flex:2 2 auto;max-width:none}.flex-ratio>.ant-col:last-child{flex:3 3 auto;max-width:none}
+.flex-fill>.ant-col:first-child{flex:0 0 120px;max-width:120px}.flex-fill>.ant-col:last-child{flex:1 1 auto;max-width:none}
+.flex-nowrap{flex-wrap:nowrap}.flex-nowrap>.ant-col:first-child{flex:0 0 132px;max-width:132px}.flex-nowrap>.ant-col:last-child{flex:1 1 auto;max-width:none;min-width:0}.flex-nowrap .grid-cell{display:block;line-height:42px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.responsive-stage{padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-soft)}
+.responsive-stage .metric-card{background:var(--surface)}
+.current-rule{color:var(--secondary);font-size:12px}.current-rule strong{color:var(--text)}
+.decision-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.decision-item{padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.decision-item b{display:block;margin-bottom:4px;font-size:14px;line-height:22px}.decision-item span{color:var(--secondary);font-size:12px;line-height:18px}
+.order-stage{display:flex}.order-stage .grid-cell{height:48px}
+.order-caption{display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:var(--secondary);font-size:12px}
+.status-dot{display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--success);vertical-align:1px}
+.spec-section{border:0;border-top:1px solid var(--divider);border-radius:0;background:transparent;overflow:visible}
+.spec-section:first-of-type{border-top:0}
+.token-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.token-pair{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid var(--border);background:var(--surface-soft)}
+.token-pair b{display:block;color:var(--text-strong);font-size:12px;line-height:18px}
+.token-pair span{display:block;color:var(--weak);font:12px/18px ui-monospace,"SFMono-Regular",Consolas,monospace}
+.swatch{width:22px;height:22px;flex:0 0 22px;border:1px solid var(--border);border-radius:4px}
+.direction-stage{min-width:0;padding:12px;border:1px solid var(--border);background:var(--surface-soft);overflow:hidden}
+.direction-stage[dir="rtl"]{text-align:right}
+.direction-stage .ant-row{margin-inline:0}
+.push-col{position:relative;inset-inline-start:16.6667%}
+.pull-col{position:relative;inset-inline-end:75%}
+.state-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.state-sample{min-width:0;padding:10px;border:1px solid var(--border);background:var(--surface-soft)}
+.state-sample b{display:block;margin-bottom:4px;color:var(--text-strong);font-size:12px;line-height:18px}.state-sample p{margin:0;color:var(--secondary);font-size:12px;line-height:18px}.state-sample.is-selected{border-color:var(--primary-border);background:var(--primary-soft)}.state-sample.is-focus{outline:0;border-color:var(--primary-default);box-shadow:0 0 0 2px var(--focus-ring)}.state-sample.is-hidden{opacity:.55}
+.responsive-shell{width:min(var(--reference-width,1280px),100%);container-type:inline-size;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-soft);overflow:hidden}
+.responsive-inner{padding:14px}.responsive-shell .ant-row{--gutter-x:16px;--gutter-y:16px;margin-inline:-8px;row-gap:16px}.responsive-shell .ant-row>.ant-col{padding-inline:8px}
+.reference-caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;color:var(--secondary);font-size:12px}.reference-caption strong{color:var(--text-strong)}
+.responsive-shell .metric-card,.responsive-shell .detail-main,.responsive-shell .detail-side{background:var(--surface)}
+.container-query-note{margin-top:10px;padding:8px 10px;border-inline-start:3px solid var(--primary-default);background:var(--primary-soft);color:var(--secondary);font-size:12px;line-height:18px}
+@container (max-width:767px){.container-query-note{border-inline-start-color:var(--primary-active)}}
+.breakpoint-badges{display:flex;flex-wrap:wrap;gap:8px}.breakpoint-badge{display:inline-flex;align-items:center;min-height:24px;padding:2px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface-soft);color:var(--weak);font-size:12px;line-height:18px}.breakpoint-badge.is-active{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary-text)}
+.sample{overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.sample-title{min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--divider);font-weight:600}
+.sample-title span{color:var(--secondary);font-size:12px;line-height:18px;font-weight:400;text-align:right}
+.sample>.status{display:grid;gap:8px;padding:12px}.sample>.note{padding:0 12px 12px;color:var(--secondary);font-size:12px;line-height:18px}
+.gutter-row{margin-inline:calc(var(--gutter-x,0px) / -2);row-gap:var(--gutter-y,0px)}.gutter-row>.ant-col{padding-inline:calc(var(--gutter-x,0px) / 2)}
+.wrap-row .ant-col:last-child{margin-top:8px}.wrap-row.is-nowrap{flex-wrap:nowrap}.wrap-row.is-nowrap .ant-col:last-child{margin-top:0;min-width:0}
+@media(max-width:900px){.token-strip,.state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:440px){.token-strip,.state-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}.decision-list{grid-template-columns:1fr}.page-meta{display:none}}
+@media(max-width:700px){.page{width:calc(100% - 20px);margin-top:14px}.page-head{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}.section-head p{text-align:left}.section-body{padding:12px}.demo-line{grid-template-columns:1fr}.align-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.justify-item{grid-template-columns:1fr}.justify-stage span{width:36px}.offset-8{margin-inline-start:25%}.offset-stage{background:none}.toolbar{align-items:flex-start}}
+@media(max-width:700px){.gutter-recipe-row{grid-template-columns:1fr;gap:6px}}
+@media(max-width:440px){.align-grid{grid-template-columns:1fr}.segment{width:100%}.segment button{flex:1}.flex-fill>.ant-col:first-child{flex-basis:96px;max-width:96px}}
+small{font-size:12px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<main class="page" data-component="grid" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="foundation-board" data-artifact-role="component-specimen">
+  <header class="page-head">
+    <div><h1>Grid 栅格</h1><p>用 24 列、间距、对齐和响应式规则组织页面区块，不改变内容本身的语义顺序。</p></div>
+    <div class="page-meta">24 列 · 7 档断点 · Row / Col</div>
+  </header>
+
+  <section class="spec-section foundation-tokens" data-section="tokens">
+    <div class="section-head"><h2>基础实物与 Token 角色</h2><p>先固定唯一 Web D 视觉角色，再观察 Grid 的布局能力</p></div>
+    <div class="section-body">
+      <div class="token-strip" aria-label="Grid 视觉角色">
+        <div class="token-pair"><i class="swatch" style="background:var(--canvas)"></i><div><b>画布</b><span>#F6F8FB</span></div></div>
+        <div class="token-pair"><i class="swatch" style="background:var(--surface)"></i><div><b>模块</b><span>#FFFFFF</span></div></div>
+        <div class="token-pair"><i class="swatch" style="background:var(--primary-soft)"></i><div><b>选中表面</b><span>#F3F7FF</span></div></div>
+        <div class="token-pair"><i class="swatch" style="background:var(--primary-border)"></i><div><b>选中边界</b><span>#A8C0FF</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="foundation">
+    <div class="section-head"><h2>24 列比例</h2><p>Row 直接包含 Col；一行总 span 超过 24 时，完整列换到下一行</p></div>
+    <div class="section-body demo-stack">
+      <div class="demo-line"><span class="demo-label">单列 · 24</span><div class="ant-row" data-ant-component="Row"><div class="ant-col" data-ant-component="Col" style="--span:24"><div class="grid-cell">24</div></div></div></div>
+      <div class="demo-line"><span class="demo-label">双列 · 12 + 12</span><div class="ant-row" data-ant-component="Row"><div class="ant-col" data-ant-component="Col" style="--span:12"><div class="grid-cell">12</div></div><div class="ant-col" data-ant-component="Col" style="--span:12"><div class="grid-cell">12</div></div></div></div>
+      <div class="demo-line"><span class="demo-label">三列 · 8 × 3</span><div class="ant-row" data-ant-component="Row"><div class="ant-col" data-ant-component="Col" style="--span:8"><div class="grid-cell">8</div></div><div class="ant-col" data-ant-component="Col" style="--span:8"><div class="grid-cell">8</div></div><div class="ant-col" data-ant-component="Col" style="--span:8"><div class="grid-cell">8</div></div></div></div>
+      <div class="demo-line"><span class="demo-label">四列 · 6 × 4</span><div class="ant-row" data-ant-component="Row"><div class="ant-col" data-ant-component="Col" style="--span:6"><div class="grid-cell">6</div></div><div class="ant-col" data-ant-component="Col" style="--span:6"><div class="grid-cell">6</div></div><div class="ant-col" data-ant-component="Col" style="--span:6"><div class="grid-cell">6</div></div><div class="ant-col" data-ant-component="Col" style="--span:6"><div class="grid-cell">6</div></div></div></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="gutter-composition">
+    <div class="section-head"><h2>间距与页面组合</h2><p>gutter 同时控制列间与行间节奏；内容模块保持纯白</p></div>
+    <div class="section-body">
+      <div class="toolbar"><div class="segment" data-ant-component="Segmented" role="radiogroup" aria-label="栅格间距"><button type="button" role="radio" data-gutter="8" aria-checked="false">8px</button><button class="active" type="button" role="radio" data-gutter="16" aria-checked="true">16px</button><button type="button" role="radio" data-gutter="24" aria-checked="false">24px</button></div><span class="toolbar-note" data-gutter-note>Row -8px · Col 8px · rowGap 16px</span></div>
+      <div class="ant-row gutter-16" data-ant-component="Row" data-gutter-row>
+        <div class="ant-col" data-ant-component="Col" style="--span:6"><article class="metric-card"><span>今日访问</span><strong>18,420</strong><small>较昨日 +8.6%</small></article></div>
+        <div class="ant-col" data-ant-component="Col" style="--span:6"><article class="metric-card"><span>有效线索</span><strong>1,286</strong><small>较昨日 +5.2%</small></article></div>
+        <div class="ant-col" data-ant-component="Col" style="--span:6"><article class="metric-card"><span>处理中</span><strong>74</strong><small>按计划推进</small></article></div>
+        <div class="ant-col" data-ant-component="Col" style="--span:6"><article class="metric-card"><span>完成率</span><strong>96.4%</strong><small>目标已达成</small></article></div>
+      </div>
+      <div class="gutter-recipe" aria-label="gutter 数组与响应式对象">
+        <div class="gutter-recipe-row"><span class="demo-label">数组 [16, 24]</span><div class="ant-row gutter-row" data-ant-component="Row" data-gutter-array style="--gutter-x:16px;--gutter-y:24px"><div class="ant-col" data-ant-component="Col" style="--span:12"><div class="grid-cell soft">水平 16px</div></div><div class="ant-col" data-ant-component="Col" style="--span:12"><div class="grid-cell soft">垂直 24px</div></div></div></div>
+        <div class="gutter-recipe-row"><span class="demo-label">响应式对象</span><div class="ant-row gutter-row" data-ant-component="Row" data-gutter-responsive style="--gutter-x:8px;--gutter-y:8px"><div class="ant-col" data-ant-component="Col" style="--span:6"><div class="grid-cell soft">xs 8 · sm 16 · md 24</div></div><div class="ant-col" data-ant-component="Col" style="--span:6"><div class="grid-cell soft">按断点取值</div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="offset-wrap">
+    <div class="section-head"><h2>偏移、换行与隐藏</h2><p>offset 只表示栅格留白；span=0 不占位，不能承载唯一关键操作</p></div>
+    <div class="section-body two-col">
+      <div class="demo-card"><div class="demo-title">列偏移、Push / Pull <span>逻辑起始侧留白，不改业务顺序</span></div><div class="demo-body offset-stage"><div class="ant-row offset-row" data-ant-component="Row"><div class="ant-col offset-8" data-ant-component="Col" style="--span:8"><div class="grid-cell">8 · offset 8</div></div></div><div class="ant-row offset-row" data-ant-component="Row"><div class="ant-col offset-6" data-ant-component="Col" style="--span:6"><div class="grid-cell">6 · offset 6</div></div><div class="ant-col offset-6" data-ant-component="Col" style="--span:6"><div class="grid-cell">6 · offset 6</div></div></div><div class="ant-row offset-row" data-ant-component="Row"><div class="ant-col push-col" data-ant-component="Col" style="--span:18"><div class="grid-cell">18 · push 4</div></div><div class="ant-col pull-col" data-ant-component="Col" style="--span:6"><div class="grid-cell">6 · pull 18</div></div></div></div></div>
+      <div class="demo-card"><div class="demo-title">整列换行、span=0 <span>16 + 12 超过 24</span></div><div class="demo-body wrap-example"><div class="ant-row" data-ant-component="Row"><div class="ant-col" data-ant-component="Col" style="--span:16"><div class="grid-cell">span 16</div></div><div class="ant-col" data-ant-component="Col" style="--span:12"><div class="grid-cell soft">span 12 · 下一行</div></div><div class="ant-col" data-ant-component="Col" style="--span:0" hidden><div class="grid-cell">span 0</div></div></div><div class="rule-note">可见 2 列；隐藏 1 列。span=0 不占位，不能承载唯一关键入口。</div></div></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="alignment">
+    <div class="section-head"><h2>主轴与交叉轴对齐</h2><p>justify 决定水平分布，align 决定不同高度内容的垂直关系</p></div>
+    <div class="section-body two-col">
+      <div class="demo-card"><div class="demo-title">Justify <span>六种分布不互相替代</span></div><div class="demo-body justify-list">
+        <div class="justify-item"><span class="demo-label">start</span><div class="justify-stage j-start"><span>1</span><span>2</span><span>3</span></div></div>
+        <div class="justify-item"><span class="demo-label">center</span><div class="justify-stage j-center"><span>1</span><span>2</span><span>3</span></div></div>
+        <div class="justify-item"><span class="demo-label">end</span><div class="justify-stage j-end"><span>1</span><span>2</span><span>3</span></div></div>
+        <div class="justify-item"><span class="demo-label">space-between</span><div class="justify-stage j-between"><span>1</span><span>2</span><span>3</span></div></div>
+        <div class="justify-item"><span class="demo-label">space-around</span><div class="justify-stage j-around"><span>1</span><span>2</span><span>3</span></div></div>
+        <div class="justify-item"><span class="demo-label">space-evenly</span><div class="justify-stage j-evenly"><span>1</span><span>2</span><span>3</span></div></div>
+      </div></div>
+      <div class="demo-card"><div class="demo-title">Align <span>不同内容高度下仍可直接比较</span></div><div class="demo-body align-grid">
+        <div class="align-card"><b>top</b><div class="align-stage a-top"><span>A</span><span>B</span></div></div>
+        <div class="align-card"><b>middle</b><div class="align-stage a-middle"><span>A</span><span>B</span></div></div>
+        <div class="align-card"><b>bottom</b><div class="align-stage a-bottom"><span>A</span><span>B</span></div></div>
+        <div class="align-card"><b>stretch</b><div class="align-stage a-stretch"><span>A</span><span>B</span></div></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="flex-order">
+    <div class="section-head"><h2>Flex 填充与视觉顺序</h2><p>flex 处理内容驱动宽度；order 仅改变视觉位置，不改变阅读与焦点顺序</p></div>
+    <div class="section-body two-col">
+      <div class="demo-card"><div class="demo-title">Flex 宽度 <span>比例、固定 + 剩余、nowrap</span></div><div class="demo-body flex-list">
+        <div><span class="demo-label">2 : 3</span><div class="ant-row flex-row flex-ratio" data-ant-component="Row"><div class="ant-col" data-ant-component="Col"><div class="grid-cell">2 / 5</div></div><div class="ant-col" data-ant-component="Col"><div class="grid-cell">3 / 5</div></div></div></div>
+        <div><span class="demo-label">固定 120px + 剩余</span><div class="ant-row flex-row flex-fill" data-ant-component="Row"><div class="ant-col" data-ant-component="Col"><div class="grid-cell">120px</div></div><div class="ant-col" data-ant-component="Col"><div class="grid-cell">auto</div></div></div></div>
+        <div><span class="demo-label">nowrap + 长内容</span><div class="ant-row flex-row flex-nowrap" data-ant-component="Row"><div class="ant-col" data-ant-component="Col"><div class="grid-cell">固定区域</div></div><div class="ant-col" data-ant-component="Col"><div class="grid-cell soft">很长的业务标题在当前列内省略，不撑破页面宽度</div></div></div></div>
+        <div><span class="demo-label">wrap 开关</span><div class="toolbar"><div class="segment" data-ant-component="Segmented" role="radiogroup" aria-label="选择换行"><button type="button" role="radio" data-wrap="true" class="active" aria-checked="true">wrap</button><button type="button" role="radio" data-wrap="false" aria-checked="false">nowrap</button></div><span class="status" data-wrap-note>16 + 12 超过 24，整体换行</span></div><div class="ant-row gutter-row wrap-row" data-ant-component="Row" data-wrap-row style="--gutter-x:8px;--gutter-y:8px"><div class="ant-col" data-ant-component="Col" style="--span:16"><div class="grid-cell">span 16</div></div><div class="ant-col" data-ant-component="Col" style="--span:12"><div class="grid-cell soft">span 12 · 下一行</div></div></div></div>
+      </div></div>
+      <div class="demo-card"><div class="demo-title">Order <span>按钮只模拟视觉排列</span></div><div class="demo-body"><div class="toolbar"><div class="segment" data-ant-component="Segmented" role="radiogroup" aria-label="视觉顺序"><button class="active" type="button" role="radio" data-order="normal" aria-checked="true">DOM 顺序</button><button type="button" role="radio" data-order="reverse" aria-checked="false">视觉倒序</button></div></div><div class="ant-row order-stage" data-ant-component="Row" data-order-stage><div class="ant-col" data-ant-component="Col" style="--span:8" data-order-item="1"><div class="grid-cell">DOM 1</div></div><div class="ant-col" data-ant-component="Col" style="--span:8" data-order-item="2"><div class="grid-cell">DOM 2</div></div><div class="ant-col" data-ant-component="Col" style="--span:8" data-order-item="3"><div class="grid-cell">DOM 3</div></div></div><div class="order-caption"><span>屏幕阅读：1 → 2 → 3</span><span data-order-note>视觉：1 → 2 → 3</span></div><div class="rule-note">业务优先保持 DOM 与视觉顺序一致；不要用 order 改写流程语义。</div></div></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="responsive">
+    <div class="section-head"><h2>响应式业务布局</h2><p>官方断点跟随视口；容器宽度是产品组合策略，不是 Grid API</p></div>
+    <div class="section-body">
+      <div class="toolbar"><div class="segment" data-ant-component="Segmented" role="radiogroup" aria-label="参考容器宽度"><button type="button" role="radio" data-width="720" aria-checked="false">720px</button><button type="button" role="radio" data-width="960" aria-checked="false">960px</button><button class="active" type="button" role="radio" data-width="1280" aria-checked="true">1280px</button></div><span class="current-rule" data-container-rule><strong>1280px</strong> · 指标 4 列 · 主次栏 18 / 6</span></div>
+      <div class="toolbar"><div class="segment" data-ant-component="Segmented" role="radiogroup" aria-label="响应式断点"><button type="button" role="radio" data-breakpoint="xs" aria-checked="false">xs</button><button type="button" role="radio" data-breakpoint="sm" aria-checked="false">sm</button><button type="button" role="radio" data-breakpoint="md" aria-checked="false">md</button><button class="active" type="button" role="radio" data-breakpoint="lg" aria-checked="true">lg</button><button type="button" role="radio" data-breakpoint="xl" aria-checked="false">xl</button><button type="button" role="radio" data-breakpoint="xxl" aria-checked="false">xxl</button><button type="button" role="radio" data-breakpoint="xxxl" aria-checked="false">xxxl</button></div><span class="current-rule" data-current-rule><strong>lg</strong> · 指标 4 列 · 主次栏 16 / 8</span></div>
+      <div class="responsive-shell" data-reference-shell style="--reference-width:1280px"><div class="responsive-inner"><div class="reference-caption"><span>容器查询边界：<strong data-reference-width>1280px</strong></span><span>指标区 / 主次详情区</span></div><div class="responsive-stage demo-stack">
+        <div class="ant-row gutter-16" data-ant-component="Row" data-responsive-metrics>
+          <div class="ant-col" data-ant-component="Col" data-metric-col><article class="metric-card"><span>待处理</span><strong>42</strong><small>今日新增 8</small></article></div>
+          <div class="ant-col" data-ant-component="Col" data-metric-col><article class="metric-card"><span>进行中</span><strong>18</strong><small>均在计划内</small></article></div>
+          <div class="ant-col" data-ant-component="Col" data-metric-col><article class="metric-card"><span>已完成</span><strong>126</strong><small>本周 +14</small></article></div>
+          <div class="ant-col" data-ant-component="Col" data-metric-col><article class="metric-card"><span>异常项</span><strong>3</strong><small style="color:var(--danger-text)">需要关注</small></article></div>
+        </div>
+        <div class="ant-row gutter-16" data-ant-component="Row" data-responsive-detail>
+          <div class="ant-col" data-ant-component="Col" data-detail-main><article class="detail-main"><h3>项目进展</h3><p>主栏承载需要连续阅读和操作的核心信息。</p><div class="detail-lines"><span></span><span></span><span></span></div></article></div>
+          <div class="ant-col" data-ant-component="Col" data-detail-side><aside class="detail-side"><h3>概览</h3><div class="side-stat"><span>负责人</span><b>林然</b></div><div class="side-stat"><span>计划周期</span><b>28 天</b></div><div class="side-stat"><span>状态</span><b><i class="status-dot"></i>进行中</b></div></aside></div>
+        </div>
+      </div><div class="container-query-note">此处按产品容器宽度演示组合重排；Ant Grid 的响应式属性与 useBreakpoint 仍以视口断点为准。</div></div></div>
+      <div class="sample" style="margin-top:12px"><div class="sample-title">useBreakpoint <span>官方 Hook：实时返回当前视口匹配的全部断点</span></div><div class="status" role="status" aria-live="polite"><strong>当前屏幕</strong><div class="breakpoint-badges" data-screen-badges></div></div><div class="note">断点：xs &lt; 576、sm &gt;= 576、md &gt;= 768、lg &gt;= 992、xl &gt;= 1200、xxl &gt;= 1600、xxxl &gt;= 1920。</div></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="rtl">
+    <div class="section-head"><h2>逻辑方向 RTL</h2><p>使用 margin-inline、padding-inline 和 inset-inline</p></div>
+    <div class="section-body">
+      <div class="demo-card"><div class="demo-title">方向切换 <span>DOM、阅读和键盘顺序保持一致</span></div><div class="demo-body"><div class="toolbar"><div class="segment" data-ant-component="Segmented" role="radiogroup" aria-label="选择布局方向"><button type="button" role="radio" data-direction="ltr" class="active" aria-checked="true">LTR</button><button type="button" role="radio" data-direction="rtl" aria-checked="false">RTL</button></div><span class="status" data-direction-note>逻辑起始侧：左</span></div><div class="direction-stage" data-direction-stage dir="ltr"><div class="ant-row gutter-row" data-ant-component="Row" style="--gutter-x:8px;--gutter-y:8px"><div class="ant-col offset-8" data-ant-component="Col" style="--span:8"><div class="grid-cell">offset 8 · 逻辑起始侧留白</div></div><div class="ant-col" data-ant-component="Col" style="--span:8"><div class="grid-cell">span 8</div></div></div></div><div class="note">RTL 只改变逻辑起始方向；不要用 left/right 写死布局方向。</div></div></div>
+    </div>
+  </section>
+
+  <section class="spec-section" data-section="decisions">
+    <div class="section-head"><h2>生成决策</h2><p>先确定信息关系，再选择 span 或 flex；Grid 不替代 Table 与内容组件</p></div>
+    <div class="section-body decision-list">
+      <div class="decision-item"><b>固定比例</b><span>明确主次关系时使用 24 列 span，例如详情页 16 / 8。</span></div>
+      <div class="decision-item"><b>内容驱动</b><span>工具栏、标签组等宽度随内容变化时使用 flex，并为自动列设置 min-width:0。</span></div>
+      <div class="decision-item"><b>阅读顺序</b><span>DOM、键盘焦点和视觉顺序保持一致；offset 只制造栅格留白。</span></div>
+    </div>
+    <div class="state-grid" aria-label="Grid 状态样本"><div class="state-sample"><b>默认</b><p>Row 自动换行，Col 使用 span 比例。</p></div><div class="state-sample is-selected"><b>响应中</b><p>当前断点命中后，列宽随容器变化。</p></div><div class="state-sample is-focus"><b>焦点可见</b><p>控制器使用统一 focus-visible 边界。</p></div></div>
+  </section>
+</main>
+<script>
+document.querySelectorAll('.segment[data-ant-component="Segmented"]').forEach(group=>{
+  const options=[...group.querySelectorAll('[role="radio"]')];
+  const syncTabStops=selected=>options.forEach((option,index)=>{option.tabIndex=option===selected?0:-1;if(!selected&&index===0)option.tabIndex=0;});
+  syncTabStops(options.find(option=>option.getAttribute('aria-checked')==='true')||options[0]);
+  options.forEach(option=>option.addEventListener('click',()=>syncTabStops(option)));
+  group.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    const current=Math.max(0,options.indexOf(document.activeElement));
+    const next=event.key==='Home'?0:event.key==='End'?options.length-1:(current+(event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1)+options.length)%options.length;
+    options[next].focus();
+    options[next].click();
+  });
+});
+
+const gutterButtons=[...document.querySelectorAll('[data-gutter]')];
+const gutterRow=document.querySelector('[data-gutter-row]');
+const gutterNote=document.querySelector('[data-gutter-note]');
+gutterButtons.forEach(button=>button.addEventListener('click',()=>{
+  gutterButtons.forEach(item=>item.classList.toggle('active',item===button));
+  const value=Number(button.dataset.gutter);
+  gutterButtons.forEach(item=>item.setAttribute('aria-checked',String(item===button)));
+  gutterRow.className='ant-row gutter-row';
+  gutterRow.style.setProperty('--gutter-x',value+'px');
+  gutterRow.style.setProperty('--gutter-y',value+'px');
+  gutterNote.textContent='Row -'+value/2+'px · Col '+value/2+'px · rowGap '+value+'px';
+}));
+
+const orderButtons=[...document.querySelectorAll('[data-order]')];
+const orderItems=[...document.querySelectorAll('[data-order-item]')];
+const orderNote=document.querySelector('[data-order-note]');
+orderButtons.forEach(button=>button.addEventListener('click',()=>{
+  const reverse=button.dataset.order==='reverse';
+  orderButtons.forEach(item=>item.classList.toggle('active',item===button));
+  orderButtons.forEach(item=>item.setAttribute('aria-checked',String(item===button)));
+  orderItems.forEach((item,index)=>item.style.order=reverse?3-index:index+1);
+  orderNote.textContent=reverse?'屏幕阅读与焦点：1 -> 2 -> 3 · 视觉：3 -> 2 -> 1':'屏幕阅读与焦点：1 -> 2 -> 3';
+}));
+
+const wrapButtons=[...document.querySelectorAll('[data-wrap]')];
+const wrapRow=document.querySelector('[data-wrap-row]');
+const wrapNote=document.querySelector('[data-wrap-note]');
+wrapButtons.forEach(button=>button.addEventListener('click',()=>{
+  const wrapped=button.dataset.wrap==='true';
+  wrapButtons.forEach(item=>item.classList.toggle('active',item===button));
+  wrapButtons.forEach(item=>item.setAttribute('aria-checked',String(item===button)));
+  wrapRow.classList.toggle('is-nowrap',!wrapped);
+  wrapNote.textContent=wrapped?'16 + 12 超过 24，整体换行':'nowrap 保持一行；自动列 min-width:0';
+}));
+
+const directionStage=document.querySelector('[data-direction-stage]');
+const directionNote=document.querySelector('[data-direction-note]');
+const directionButtons=[...document.querySelectorAll('[data-direction]')];
+directionButtons.forEach(button=>button.addEventListener('click',()=>{
+  const rtl=button.dataset.direction==='rtl';
+  directionButtons.forEach(item=>item.classList.toggle('active',item===button));
+  directionButtons.forEach(item=>item.setAttribute('aria-checked',String(item===button)));
+  directionStage.dir=rtl?'rtl':'ltr';
+  directionNote.textContent='逻辑起始侧：'+(rtl?'右':'左');
+}));
+
+const responsive={
+  xs:{metric:24,main:24,side:24,label:'指标单列 · 主次栏上下排列'},
+  sm:{metric:12,main:24,side:24,label:'指标 2 列 · 主次栏上下排列'},
+  md:{metric:8,main:16,side:8,label:'指标 3 列 · 主次栏 16 / 8'},
+  lg:{metric:6,main:16,side:8,label:'指标 4 列 · 主次栏 16 / 8'},
+  xl:{metric:6,main:18,side:6,label:'指标 4 列 · 主次栏 18 / 6'},
+  xxl:{metric:6,main:18,side:6,label:'指标 4 列 · 主次栏 18 / 6'},
+  xxxl:{metric:6,main:18,side:6,label:'指标 4 列 · 主次栏 18 / 6'}
+};
+const referenceShell=document.querySelector('[data-reference-shell]');
+const referenceWidth=document.querySelector('[data-reference-width]');
+const containerRule=document.querySelector('[data-container-rule]');
+const widthButtons=[...document.querySelectorAll('[data-width]')];
+function applyContainerWidth(width){
+  const metric=width<576?24:width<768?12:width<992?8:6;
+  const main=width<768?24:width<1200?16:18;
+  const side=width<768?24:width<1200?8:6;
+  referenceShell.style.setProperty('--reference-width',width+'px');
+  referenceWidth.textContent=width+'px';
+  document.querySelectorAll('[data-metric-col]').forEach(node=>setSpan(node,metric));
+  setSpan(document.querySelector('[data-detail-main]'),main);
+  setSpan(document.querySelector('[data-detail-side]'),side);
+  containerRule.innerHTML='<strong>'+width+'px</strong> · 指标 '+(24/metric)+' 列 · 主次栏 '+main+' / '+side;
+  widthButtons.forEach(button=>{button.classList.toggle('active',Number(button.dataset.width)===width);button.setAttribute('aria-checked',String(Number(button.dataset.width)===width));});
+  breakpointButtons.forEach(button=>{button.classList.remove('active');button.setAttribute('aria-checked','false');});
+  document.querySelector('[data-current-rule]').innerHTML='<strong>视口断点</strong> · 未锁定，当前使用产品容器组合';
+}
+widthButtons.forEach(button=>button.addEventListener('click',()=>applyContainerWidth(Number(button.dataset.width))));
+const breakpointButtons=[...document.querySelectorAll('[data-breakpoint]')];
+function setSpan(node,span){node.style.setProperty('--span',span)}
+breakpointButtons.forEach(button=>button.addEventListener('click',()=>{
+  const id=button.dataset.breakpoint,rule=responsive[id];
+  breakpointButtons.forEach(item=>item.classList.toggle('active',item===button));
+  breakpointButtons.forEach(item=>item.setAttribute('aria-checked',String(item===button)));
+  document.querySelectorAll('[data-metric-col]').forEach(node=>setSpan(node,rule.metric));
+  setSpan(document.querySelector('[data-detail-main]'),rule.main);
+  setSpan(document.querySelector('[data-detail-side]'),rule.side);
+  document.querySelector('[data-current-rule]').innerHTML='<strong>'+id+'</strong> · '+rule.label;
+  widthButtons.forEach(item=>{item.classList.remove('active');item.setAttribute('aria-checked','false');});
+  referenceShell.style.setProperty('--reference-width','100%');
+  referenceWidth.textContent='自适应';
+  containerRule.innerHTML='<strong>产品容器</strong> · 未锁定，当前使用官方断点预设';
+}));
+const breakpointQueries={xs:'(max-width:575px)',sm:'(min-width:576px)',md:'(min-width:768px)',lg:'(min-width:992px)',xl:'(min-width:1200px)',xxl:'(min-width:1600px)',xxxl:'(min-width:1920px)'};
+let breakpointCleanups=[];
+function updateBreakpointBadges(){
+  const host=document.querySelector('[data-screen-badges]');
+  if(!host)return;
+  host.replaceChildren();
+  Object.entries(breakpointQueries).forEach(([name,query])=>{
+    const active=window.matchMedia(query).matches;
+    const badge=document.createElement('span');
+    badge.className='breakpoint-badge'+(active?' is-active':'');
+    badge.textContent=name+(active?' · 匹配':'');
+    host.appendChild(badge);
+  });
+}
+function setupBreakpointObserver(){
+  breakpointCleanups.forEach(cleanup=>cleanup());
+  breakpointCleanups=[];
+  Object.values(breakpointQueries).forEach(query=>{
+    const media=window.matchMedia(query);
+    const listener=()=>updateBreakpointBadges();
+    media.addEventListener('change',listener);
+    breakpointCleanups.push(()=>media.removeEventListener('change',listener));
+  });
+  updateBreakpointBadges();
+}
+setupBreakpointObserver();
+const initialViewport=document.documentElement.clientWidth;
+if(initialViewport<700){
+  const initialBreakpoint=initialViewport<576?'xs':'sm';
+  document.querySelector('[data-breakpoint="'+initialBreakpoint+'"]').click();
+}else{
+  document.querySelector('[data-breakpoint="lg"]').click();
+  applyContainerWidth(1280);
+}
+</script>
+</body>
+</html>

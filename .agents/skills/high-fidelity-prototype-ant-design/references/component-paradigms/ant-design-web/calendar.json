@@ -1,0 +1,338 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.calendar",
+  "name": "Calendar 日历",
+  "platform": "web",
+  "family": "data-display",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "fullscreen",
+    "mini",
+    "month-mode",
+    "year-mode",
+    "show-week",
+    "header-select-open",
+    "mode-radio-group",
+    "default",
+    "hover",
+    "focus-visible",
+    "today",
+    "selected",
+    "outside",
+    "disabled",
+    "valid-range",
+    "disabledDate",
+    "event-summary",
+    "event-range",
+    "loading-boundary",
+    "locale",
+    "keyboard",
+    "rtl",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "category": "数据展示",
+  "description": "按日期或月份展示日程、排班、价格、资源与跨日事项，并支持日期选择和月年面板切换。",
+  "preview": "./calendar.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "family": "data-display",
+    "rule": "组件语义保持 Ant Design Calendar；颜色、字体、控件状态、事件色卡和布局只从唯一 V3 合同派生。"
+  },
+  "design_system": {
+    "name": "V3 独立设计体系",
+    "library": "Ant Design Web",
+    "component": "Calendar",
+    "style": "web-d",
+    "contract": "../../design-system-contract.json"
+  },
+  "official_semantics": {
+    "library_version": "6.6.1",
+    "purpose": "按日期展示日程、排班、价格、农历或其他领域数据，并在 month 与 year 面板间切换。",
+    "current_api": [
+      "cellRender",
+      "fullCellRender",
+      "defaultValue",
+      "disabledDate",
+      "fullscreen",
+      "showWeek",
+      "headerRender",
+      "locale",
+      "mode",
+      "validRange",
+      "value",
+      "onChange",
+      "onPanelChange",
+      "onSelect",
+      "classNames",
+      "styles"
+    ],
+    "selection_source": [
+      "year",
+      "month",
+      "date",
+      "customize"
+    ],
+    "header_composition": "默认 Header 必须使用 Ant Design Select 选择年份和月份，并使用 Radio.Group + Radio.Button 切换 month/year；不得用浏览器原生 select 或 Segmented 冒充。",
+    "deprecated_boundary": "不得新用 dateFullCellRender；完整替换使用 fullCellRender，局部内容扩展优先使用 cellRender。",
+    "semantic_dom": "保留 Calendar 的日期、月份、选中、禁用、表格或网格等语义，不把可操作日期降级为无语义 div。",
+    "official_token_roles": [
+      "fullBg",
+      "fullPanelBg",
+      "itemActiveBg",
+      "miniContentHeight",
+      "monthControlWidth",
+      "yearControlWidth"
+    ],
+    "token_mapping_rule": "官方 Token 只定义组件职责；实际颜色和尺寸映射到唯一 V3 合同，不保留第二套 Ant 官方色值。"
+  },
+  "use_when": [
+    "需要按日期浏览事件、排班、资源、价格或交付计划",
+    "用户既要查看整月信息，也要选择具体日期或月份",
+    "同一事项跨越连续日期，需要在日历中保持范围连续性"
+  ],
+  "do_not_use_when": [
+    "只在表单中输入一个日期，应使用 DatePicker",
+    "只展示线性待办列表且日期不是主组织维度"
+  ],
+  "anatomy": {
+    "root": "Calendar 根容器，承载完整或迷你密度以及 RTL 方向",
+    "header": "Ant Select 年份、Ant Select 月份与 Radio.Group/Radio.Button 月年模式切换；自定义头部必须继续驱动同一 Calendar 状态，并按 validRange 收敛可选项",
+    "body": "日期面板或月份面板的主体",
+    "content": "日期 table 或月份 grid",
+    "item": "日期或月份单元格，承载当前、选中、禁用和越界状态",
+    "item_content": "日期值之外的事件摘要、价格、节日或跨日范围内容"
+  },
+  "visual_contract": {
+    "font": {
+      "body": "14px/22px",
+      "helper": "12px/18px",
+      "date": "14px/22px"
+    },
+    "controls": {
+      "fullscreen_header_height": 32,
+      "mini_header_height": 28,
+      "radius": 4,
+      "year_width": 80,
+      "month_width": 70
+    },
+    "surfaces": {
+      "page": "#/shared/surfaces/canvas",
+      "calendar": "#/shared/surfaces/module",
+      "divider": "#/shared/surfaces/divider",
+      "selected": "#/shared/interaction_roles/selection_surface",
+      "hover": "#/shared/neutral_scale/50"
+    },
+    "control_states": "#/shared/control_states",
+    "event_palette": {
+      "source": "#/shared/data_palette/categorical",
+      "used_roles": [
+        "blue",
+        "teal",
+        "orange",
+        "purple",
+        "green",
+        "coral",
+        "amber"
+      ],
+      "encoding": "类别同时使用固定 stroke、浅 fill、形状和可见文字；连续范围使用同一类别的 stroke/fill 对。"
+    },
+    "rules": [
+      "完整日历置于纯白内容模块，页面画布保持浅灰且不使用渐变",
+      "今天使用主色顶边或等价边界，选中使用浅色背景，两种状态可同时存在",
+      "事件色按固定色卡表达类别或风险，并同时保留文字、状态点或范围形状",
+      "日期单元格不使用装饰性大圆角，跨日范围只在起止端使用 4px 连接圆角",
+      "正文和日期不因页面宽度连续缩放字号"
+    ]
+  },
+  "variants": [
+    {
+      "name": "fullscreen",
+      "purpose": "完整事件日历、排班、价格或资源计划",
+      "structure": "完整 Header 加六周日期网格，日期格允许有限的业务内容",
+      "cell_content_limit": "每格最多展示 2 至 3 条摘要；更多内容进入 Popover、Drawer 或日期详情"
+    },
+    {
+      "name": "mini",
+      "purpose": "表单侧栏或概览区域的日期选择",
+      "structure": "紧凑 Header 加纯日期网格",
+      "boundary": "默认内容高度约 256px，不承载多行事件、价格列表或复杂状态"
+    },
+    {
+      "name": "month-mode",
+      "purpose": "浏览并选择具体日期",
+      "structure": "显示月 Select 和六周日期网格；选择相邻月日期会推进浏览月份"
+    },
+    {
+      "name": "year-mode",
+      "purpose": "浏览并选择一年中的月份",
+      "structure": "隐藏月 Select，显示十二个月份单元格",
+      "boundary": "选择月份后不擅自切回日期面板，由产品流程决定下一步"
+    },
+    {
+      "name": "show-week",
+      "purpose": "周计划、迭代或排班场景",
+      "structure": "在星期标题和每周日期之前增加独立周序号列"
+    },
+    {
+      "name": "event-calendar",
+      "purpose": "在日期格内显示少量事项摘要",
+      "structure": "事件位于 itemContent，状态点与短文字并列；长文字单行省略并可查看完整名称"
+    },
+    {
+      "name": "event-range",
+      "purpose": "发布、维护、营销活动等连续跨日事项",
+      "structure": "起点显示标题，中段和终点延续同一色条；起点与终点分别提供连接圆角"
+    },
+    {
+      "name": "rtl",
+      "purpose": "从右向左语言环境",
+      "structure": "Calendar、Header、内部 Select、星期与日期网格统一使用 RTL 方向",
+      "boundary": "不手工倒排业务数据，间距和范围连接使用逻辑方向属性"
+    }
+  ],
+  "states": {
+    "default": "普通可选日期保持白底和正文色",
+    "hover": "只改变当前日期格背景，不改变尺寸、边框厚度或布局",
+    "focus": "使用主色边界或等价焦点位置与 2px 柔和外环，不能只依赖 hover，不叠加硬 Outline",
+    "today": "主色顶边或等价边界标记当前日期",
+    "selected": "浅主色背景加主色日期文字，并维护 aria-selected",
+    "outside": "相邻月份日期降低对比，但未被范围禁用时仍可选择",
+    "disabled": "validRange 或 disabledDate 命中的日期使用低对比状态且不可操作",
+    "loading": "Calendar 本身不提供加载态；数据加载时保留日历骨架并在内容区显示 Skeleton 或 Spin"
+  },
+  "selection_contract": {
+    "value": "受控值由外部同步；defaultValue 只提供非受控初始日期",
+    "mode": "month 展示日期面板，year 展示月份面板；受控 mode 改变不伪造用户回调",
+    "sources": {
+      "date": "点击日期格",
+      "month": "点击月份格或更改月 Select",
+      "year": "更改年 Select",
+      "customize": "自定义 Header 通过其 onChange 提交新值"
+    },
+    "callback_order": [
+      "每次有效选择触发 onSelect 并标记来源",
+      "仅日期值真正改变时触发 onChange",
+      "跨月、跨年或模式改变时触发 onPanelChange",
+      "重复选择同一天仍可触发 onSelect，但不重复触发 onChange"
+    ]
+  },
+  "range_contract": {
+    "valid_range": "闭区间，同时限制日期格、年份选项和边界年份中的月份选项；本范式示例为 2026-08-01 至 2026-09-30",
+    "disabled_date": "与 validRange 叠加生效；判断函数不得修改接收到的日期对象",
+    "boundary_clamp": "切换到范围首尾年份时，越界月份收敛到最近有效月份",
+    "range_visual": "连续事项的中段不重复标题，跨过单元格内边距后与相邻日期无缝连接"
+  },
+  "content_contract": {
+    "cell_render": "在官方日期或月份结构的 itemContent 中追加内容，优先用于事件、价格和摘要",
+    "full_cell_render": "完整替换单元格；必须自行保留日期值、状态、焦点和可访问名称",
+    "priority": "完整替换与内容追加不是叠加关系；选择一种与当前信息结构相符的方式",
+    "domain_data": "农历、节气、节假日和价格等数据来自可靠领域服务或库，不能由 Calendar 凭空生成",
+    "overflow": "日期格内不创建独立可见滚动条；超量信息进入日期详情或浮层"
+  },
+  "interaction_contract": {
+    "date_select": "点击、Enter 或 Space 选择聚焦日期；禁用日期不响应",
+    "grid_navigation": "完整与迷你日期网格采用 roving tabindex；Tab 只进入当前项一次，方向键按列移动，Home/End 到行边界，完整模式支持 PageUp/PageDown 切月，RTL 中水平方向按视觉顺序处理",
+    "header_change": "年、月 Ant Select 通过 Trigger、Listbox、Option 和键盘交互改变当前浏览值；自定义 Header 必须调用同一变更入口",
+    "mode_change": "月年切换只改变面板，不随机改变已选日期",
+    "outside_date": "选择相邻月份日期后更新当前值并推进面板；若命中 validRange 则保持禁用，不允许越界选择",
+    "event_open": "日期格只负责概览；完整详情使用 Popover、Drawer 或独立详情页，选择方式在同一产品中固定"
+  },
+  "responsive_contract": {
+    "desktop": "1280px 及以上保持完整表头、日期网格和 14px 正文字号",
+    "constrained_width": "优先减少事件文字、收敛辅助信息；不得压缩日期值到不可读",
+    "overflow": "完整 Web Calendar 宽度不足时只允许组件容器横向滚动，禁止 body 横向滚动"
+  },
+  "accessibility": [
+    "日期面板使用 table/grid 等价语义，月份面板使用 grid 语义",
+    "年、月 Select 和月年模式切换提供明确可访问名称",
+    "日期、月份维护 aria-selected，禁用项使用 disabled 或 aria-disabled",
+    "周序号列提供列名，不与星期和日期内容混淆",
+    "事件不能只靠颜色区分，状态点之外保留文字或其他可读标记",
+    "事件类别使用颜色、形状和文字三重编码；分类色不得改用 Info、Success、Warning、Danger 状态色",
+    "每个日期或月份网格只保留一个 tabindex=0，其他项由方向键到达，避免几十个 Tab 停靠点",
+    "fullCellRender 完整替换时保留焦点、键盘操作、状态和日期名称",
+    "RTL 同时作用于 Calendar 和内部控件，不只反转视觉列"
+  ],
+  "composition_rules": [
+    "完整 Calendar 通常占据工作区主内容宽度，不嵌套在装饰性卡片中",
+    "迷你 Calendar 可与筛选或表单组合，但日期选择结果应在邻近位置显示",
+    "Header 操作顺序在同一产品中固定，年月和模式控件不随机换位",
+    "事件色使用 Design System 数据色卡，与系统主色解耦",
+    "日历详情浮层的类型由任务复杂度决定，并在同一产品中保持一致"
+  ],
+  "generation_recipe": [
+    "先判断是日期输入还是按日期展示数据，日期输入改用 DatePicker",
+    "选择完整或迷你密度，并确定 month 或 year 初始面板",
+    "确定当前浏览值、已选值、今天、可选范围和业务禁用规则",
+    "需要事件时定义类别色卡、摘要上限和超量信息去向",
+    "需要跨日事项时生成 start、middle、end、single 四类连续状态",
+    "按 Ant Design 结构生成 Header、Body、Content、Item 与 ItemContent",
+    "补齐默认、hover、focus、today、selected、outside 和 disabled 状态",
+    "验证年/月切换、四类选择来源、跨月推进、键盘与 RTL",
+    "检查 1280px 标准视口无整页横向滚动，并在 390px 补充验证组件局部横滚和 body 不横溢"
+  ],
+  "anti_patterns": [
+    "把 Calendar 当作表单 DatePicker 使用",
+    "在迷你日历中塞入多行事件或复杂价格信息",
+    "每个日期格建立独立滚动条",
+    "为长事件无限撑高日期格或整周行",
+    "选择月份后擅自切回 month 模式",
+    "同时使用 fullCellRender 与 cellRender 并期待两者叠加",
+    "只靠颜色表达事件、今天、选中或禁用状态",
+    "伪造农历、节假日或价格等领域数据",
+    "在 RTL 中硬编码 left/right 或手工倒排数据",
+    "用浏览器原生 select 冒充 Header 的 Ant Select，或用 Segmented 代替官方 Radio.Group/Radio.Button 模式切换",
+    "在 HTML 中加入 API 表、源码索引、Token 调试器、QA 面板或配置 Playground"
+  ],
+  "output_checks": {
+    "structure": [
+      "完整模式包含 Header 和六周日期网格",
+      "Header 使用 Ant Select 与 Radio.Group/Radio.Button，不出现原生 select",
+      "迷你模式只展示紧凑日期",
+      "周序号为独立列",
+      "年份模式显示十二个月份"
+    ],
+    "visual": [
+      "14px 正文与 12px 辅助文字",
+      "完整 Header 控件 32px、迷你 Header 控件 28px",
+      "4px 圆角",
+      "今天与选中可同时辨认",
+      "事件使用固定多色色卡"
+    ],
+    "interaction": [
+      "日期可点击和键盘选择",
+      "每个网格只有一个 Tab 入口且方向键可移动",
+      "月年模式可切换",
+      "年月控件可改变浏览值",
+      "禁用日期不可操作",
+      "年份面板选择月份后保持当前模式"
+    ],
+    "content": [
+      "每格最多 2 至 3 条摘要",
+      "跨日范围连续且标题不重复",
+      "长文字省略后仍可获得完整名称",
+      "领域数据有真实来源"
+    ],
+    "layout": [
+      "1280px 及以上无 body 横向滚动",
+      "日期格无独立可见滚动条",
+      "RTL 逻辑方向正确",
+      "迷你模式保持紧凑高度"
+    ]
+  },
+  "design_guidance": [
+    "所有可操作日期和月份具有清晰的 focus-visible，且焦点不会被容器遮挡",
+    "日期与月份网格使用单一 Tab 入口和方向键移动",
+    "事件类别同时提供文字与不同形状，不以色值作为唯一信息",
+    "日期格限制事件摘要并提供完整可访问名称，窄宽仅在组件内部滚动",
+    "14px 日期值与 12px 辅助信息",
+    "当前、选中、相邻月、禁用状态并存",
+    "日期、月份、年份与键盘选择边界"
+  ]
+}

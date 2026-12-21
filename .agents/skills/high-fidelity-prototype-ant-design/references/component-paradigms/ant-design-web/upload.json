@@ -1,0 +1,309 @@
+{
+  "schema_version": "13.0.0",
+  "id": "ant-design-web.upload",
+  "name": "Upload 上传",
+  "platform": "web",
+  "family": "data-entry",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "status": "canonical",
+  "preview": "./upload.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "select",
+    "dragger",
+    "text-list",
+    "picture-list",
+    "picture-card",
+    "picture-circle",
+    "default-file-list",
+    "controlled-file-list",
+    "uploading",
+    "done",
+    "error",
+    "removed",
+    "progress",
+    "preview",
+    "download",
+    "remove",
+    "before-upload-false",
+    "list-ignore",
+    "custom-request",
+    "max-count",
+    "multiple",
+    "directory",
+    "pastable",
+    "disabled",
+    "show-upload-list",
+    "semantic-dom",
+    "keyboard",
+    "drag-alternative",
+    "rtl",
+    "long-content",
+    "responsive",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Upload 上传 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。",
+    "family": "data-entry",
+    "body": "14px/22px 400",
+    "control": "14px/22px 400",
+    "helper": "12px/18px 400",
+    "control_height": "32px",
+    "control_radius": "4px",
+    "module_radius": "6px",
+    "overlay_radius": "10px",
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "gradient": "普通上传入口、列表和浮层表面不使用渐变；图片内容自身颜色不反向修改应用主题"
+  },
+  "purpose": "为应用中的附件、批量资料与图片资产提供稳定的文件选择、校验、队列、上传进度、预览和错误恢复合同。",
+  "component_family": {
+    "Upload": {
+      "role": "组合原生文件选择入口与可选文件列表",
+      "required_parts": [
+        "trigger",
+        "native_file_input"
+      ],
+      "optional_parts": [
+        "file_list",
+        "helper",
+        "feedback"
+      ]
+    },
+    "Upload.Dragger": {
+      "role": "提供点击与拖放共用的批量文件入口",
+      "required_parts": [
+        "focusable_drop_zone",
+        "title",
+        "constraint_text"
+      ],
+      "states": [
+        "idle",
+        "hover",
+        "dragover",
+        "disabled"
+      ]
+    },
+    "UploadList": {
+      "role": "展示文件名称、类型、状态、进度和当前可用动作",
+      "list_types": [
+        "text",
+        "picture",
+        "picture-card",
+        "picture-circle"
+      ]
+    }
+  },
+  "file_model": {
+    "required": [
+      "uid",
+      "name"
+    ],
+    "optional": [
+      "size",
+      "type",
+      "url",
+      "thumbUrl",
+      "percent",
+      "response",
+      "error",
+      "relativePath"
+    ],
+    "status": {
+      "queued": "应用层待提交状态；对应 beforeUpload=false 时官方 UploadFile 不设置 status，文件仍保留在列表",
+      "uploading": "请求进行中；有 percent 时展示真实百分比，无 percent 时只显示上传中",
+      "done": "上传成功，允许按配置预览、下载或移除",
+      "error": "上传失败，同时显示错误文字和重试入口",
+      "removed": "移除已获允许，终止请求并忽略后续迟到回调"
+    },
+    "status_rule": "状态文字和程序语义必须同时存在，禁止只用颜色区分"
+  },
+  "entry_modes": {
+    "click": {
+      "control": "32px Button 与原生 input[type=file]",
+      "rule": "按钮 accessible name 说明选择对象；accept、multiple、directory 和 disabled 同步到原生 input"
+    },
+    "drag": {
+      "control": "Upload.Dragger",
+      "rule": "dragenter/dragover 显示明确接收态，dragleave/drop 恢复；点击和键盘仍可打开文件选择"
+    },
+    "directory": {
+      "control": "directory 与 webkitdirectory",
+      "rule": "批量读取并保留 relativePath，目录层级不另建一套上传状态"
+    },
+    "paste": {
+      "control": "pastable",
+      "rule": "只在显式可聚焦入口启用；剪贴板无文件时说明原因，不能把普通文本加入队列"
+    }
+  },
+  "validation": {
+    "order": [
+      "数量",
+      "文件类型",
+      "文件大小",
+      "业务安全校验",
+      "可选文件转换"
+    ],
+    "accept": "只影响系统文件选择器过滤，不替代可靠校验",
+    "before_upload": {
+      "true": "校验通过，进入请求与上传状态",
+      "false": "保留在列表中，状态为 queued，等待手动提交",
+      "LIST_IGNORE": "不发起请求且不进入列表，并在入口附近解释原因",
+      "File_or_Blob": "使用转换后的文件继续请求，uid 与业务关联保持稳定"
+    },
+    "max_count": {
+      "one": "新文件替换当前文件",
+      "multiple": "只接收上限内文件；picture-card 和 picture-circle 达到上限后隐藏追加入口"
+    },
+    "feedback": "错误紧邻当前上传入口，并统一写入页面唯一动态播报区；静态错误样本不在加载时注册 alert/live"
+  },
+  "request_lifecycle": {
+    "start": "文件通过校验后进入 uploading；手动队列由明确的开始上传操作触发",
+    "progress": "有真实 percent 时同步 progressbar 与文字，无 percent 时使用不确定进度表达",
+    "success": "状态变为 done、percent 变为 100，并保存 response、url 和 xhr 等需要的结果",
+    "failure": "状态变为 error，保留错误原因、重试与移除入口",
+    "remove": "先执行移除许可；false 或解析为 false 的 Promise 保留文件",
+    "abort": "移除上传中文件时终止对应请求，并忽略迟到的 progress、success 或 error 回调",
+    "controlled": "fileList 由业务回写；不在受控列表中的文件不再接收状态更新",
+    "custom_request": "customRequest 接收 RequestOptions 与 { defaultRequest }；defaultRequest 仅用于显式复用默认请求实现。本 HTML 只模拟 onProgress/onSuccess/onError，不配置 action，不发送网络请求。"
+  },
+  "list_types": {
+    "text": {
+      "use_when": "普通文档、表格、压缩包与附件",
+      "anatomy": [
+        "file_type_icon",
+        "name",
+        "status_or_size",
+        "actions",
+        "optional_progress"
+      ],
+      "height": "至少 44px"
+    },
+    "picture": {
+      "use_when": "需要缩略图但仍以列表管理的图片",
+      "anatomy": [
+        "40px thumbnail",
+        "name",
+        "dimensions_or_status",
+        "actions",
+        "optional_progress"
+      ],
+      "height": "至少 58px"
+    },
+    "picture-card": {
+      "use_when": "少量图片资产墙",
+      "size": "88x88px",
+      "actions": "悬停或键盘聚焦时显示预览和移除",
+      "limit": "达到 maxCount 后隐藏追加入口"
+    },
+    "picture-circle": {
+      "use_when": "头像等单一圆形资产",
+      "size": "88x88px",
+      "rule": "状态机与 picture-card 相同，不用于普通附件或大量图片"
+    }
+  },
+  "file_item": {
+    "layout": "类型图标、可收缩文件信息、固定动作区",
+    "name": "单行省略并保留 title；长名称不能压缩动作区",
+    "type_icon": "按扩展名提供可辨识文字和语义色，不依赖外部图片",
+    "actions_by_status": {
+      "queued": [
+        "移除"
+      ],
+      "uploading": [
+        "取消"
+      ],
+      "done": [
+        "预览",
+        "下载",
+        "移除"
+      ],
+      "error": [
+        "重试",
+        "移除"
+      ],
+      "disabled": [
+        "可选预览",
+        "可选下载"
+      ]
+    },
+    "action_rule": "只显示当前状态可执行的动作；图标按钮必须具备包含文件名的 accessible name"
+  },
+  "preview_overlay": {
+    "selection": "图片或可内嵌内容使用预览；不可预览文件提供下载或明确说明",
+    "local_file": "优先使用已生成的本地 thumbUrl 或离线预览内容，不依赖网络 URL",
+    "overlay": "使用 Web D 标准 520px Modal，10px浮层圆角、z-index 120，标题和页脚固定",
+    "close_paths": [
+      "关闭按钮",
+      "页脚关闭",
+      "Escape",
+      "遮罩"
+    ],
+    "focus": "打开后聚焦关闭按钮，关闭后返回触发预览的文件动作"
+  },
+  "disabled": {
+    "selection": "关闭文件选择、拖拽接收、粘贴和移除",
+    "existing_files": "已上传文件的预览与下载可按业务配置继续使用",
+    "semantics": "使用原生 disabled 或 aria-disabled，不能只降低透明度"
+  },
+  "accessibility": {
+    "native_input": "保留原生 input[type=file] 并通过明确 Button 触发；隐藏 input 设置 tabindex=-1，避免与可见触发按钮形成重复 Tab 停靠点",
+    "list": "文件列表使用 list/listitem 语义",
+    "progress": "确定进度使用 progressbar、aria-valuemin、aria-valuemax 和 aria-valuenow",
+    "error": "错误同时有文字与恢复入口，并由页面唯一动态播报区通知，不只使用红色",
+    "keyboard": "Tab 顺序与视觉顺序一致；文件选择由可见 Button/Dragger 承担键盘入口，隐藏原生 input 仅供程序化触发；文件动作和图片墙动作均可键盘访问",
+    "focus_visible": "所有操作保留明显焦点环",
+    "overlay_focus": "预览关闭后焦点返回原触发入口",
+    "semantic_dom": "使用 root、list、item、trigger 四个 Semantic DOM 节点；classNames/styles 只作用于对应节点。",
+    "drag_alternative": "Dragger 保留真实 button 与 input[type=file]，点击和键盘可达，不以拖拽作为唯一入口。"
+  },
+  "responsive_and_scroll": {
+    "reference": "1280x720",
+    "conditional_boundary": "390x844 用于验证文件动作、图片墙、入口模式和预览层；Upload 不承担 application-shell 三视口责任。",
+    "desktop": "两列模块在空间不足时转为单列，不缩小正文或控件",
+    "file_item": "信息列允许收缩，动作列固定；文件名省略而不是制造页面横向滚动",
+    "picture_wall": "图片卡片自动换行，不改变 88px 固定尺寸",
+    "overlay": "Modal 最大宽度不超过 viewport - 48px",
+    "page_scroll": "范式页只有一个纵向页面滚动；文件列表不为少量内容创建第二条滚动条"
+  },
+  "generation_recipe": [
+    "先明确上传对象、文件类型、大小、数量和是否立即上传",
+    "按任务选择点击、Dragger、目录或粘贴入口，并统一到同一文件模型",
+    "在进入队列前执行数量、类型、大小和业务校验",
+    "按文件用途选择 text、picture、picture-card 或 picture-circle 列表",
+    "补齐 queued、uploading、done、error、removed 和 disabled 状态",
+    "为预览、下载、移除、取消和重试配置明确条件与反馈",
+    "处理 maxCount、受控列表、未知进度、长文件名、移除被拒绝和迟到回调",
+    "按 Web D 校验字号、控制高度、圆角、表面、焦点、弹层和滚动归属",
+    "使用真实浏览器在主参考视口验证鼠标、键盘、文件输入、拖放和粘贴，并在390px验证真实窄容器边界"
+  ],
+  "anti_patterns": [
+    "只画上传按钮，不显示文件队列、进度、完成与失败状态",
+    "把 beforeUpload=false 与 LIST_IGNORE 都实现成静默丢弃",
+    "只使用 accept 作为安全校验",
+    "文件失败只显示红色，没有错误原因和重试入口",
+    "未知 percent 时伪造具体百分比",
+    "maxCount=1 仍继续追加旧文件",
+    "picture-card 达到上限后仍显示追加入口",
+    "禁用状态仍可选择或移除文件",
+    "受控列表移除后被迟到回调重新插入",
+    "文件长名称撑开操作区或制造页面横向滚动",
+    "图片预览依赖 CDN、在线图片或外部运行时",
+    "预览层缺少 Escape、遮罩、关闭按钮或焦点恢复",
+    "把官方 API、源码、版本记录、审计计数或调试日志放进范式 HTML",
+    "把点击、拖拽、目录和粘贴分别实现成互不一致的状态系统"
+  ],
+  "related": [
+    "./button.html",
+    "./modal.html",
+    "./progress.html",
+    "./image.html",
+    "./message.html"
+  ]
+}

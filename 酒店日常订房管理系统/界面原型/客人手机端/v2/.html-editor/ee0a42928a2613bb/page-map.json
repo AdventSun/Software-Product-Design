@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "119e6291b011ff17f357ce52d27f7c70b9a7607ddca43e79a6e015e28b1a2248",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T13:38:00.267Z",
+  "pages": [
+    {
+      "id": "page:verify-phone",
+      "title": "验证手机号",
+      "scope": "page:verify-phone",
+      "selector": "[data-proto-scope^=\"page:verify-phone\"]",
+      "key": "verify-phone",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": []
+}

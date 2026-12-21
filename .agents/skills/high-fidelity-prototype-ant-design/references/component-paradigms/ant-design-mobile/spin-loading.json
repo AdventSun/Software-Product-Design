@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.spin-loading",
+  "canonical_id": "spin-loading",
+  "name": "SpinLoading 转圈加载中",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./spin-loading.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "loading",
+    "default",
+    "primary",
+    "inverse",
+    "reduced_motion"
+  ],
+  "purpose": "用固定尺寸圆形转圈表达独立局部区域的短时等待。",
+  "choose_when": [
+    "局部区块或独立图标位需要明确加载指示。",
+    "需要24/32/48px稳定占位。"
+  ],
+  "avoid_when": [
+    "行内文字等待用DotLoading。",
+    "已知页面结构用Skeleton。",
+    "长等待必须提供进度、说明或重试。"
+  ],
+  "ownership": {
+    "component": "负责圆形轨迹、颜色、尺寸和旋转。",
+    "host": "加载文案、aria状态、超时、错误和结果替换。"
+  },
+  "anatomy": {
+    "root": "固定方形加载容器。",
+    "svg": "旋转轨迹。",
+    "circle": "随percent变化的可见弧。"
+  },
+  "props": {
+    "color": {
+      "type": "default | primary | white | string",
+      "default": "default"
+    },
+    "--color": {
+      "type": "color",
+      "default": "secondary"
+    },
+    "--size": {
+      "type": "length",
+      "default": "32px"
+    }
+  },
+  "value_model": {
+    "size": "width和height同步使用--size。",
+    "color": "预设映射或自定义currentColor。",
+    "percent": "弧长30%-80%往返，SVG整体线性旋转。"
+  },
+  "states": {
+    "loading": "持续旋转。",
+    "default": "中性色。",
+    "primary": "主色。",
+    "inverse": "深色局部用白色。",
+    "reduced_motion": "停止旋转并保留静态弧。"
+  },
+  "interaction": {
+    "none": "非交互。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "尺寸稳定不引发布局跳动。"
+  },
+  "accessibility": {
+    "status": "SVG aria-hidden，宿主提供role=status和文案。",
+    "motion": "reduced-motion停止动画。",
+    "color": "不只靠转圈表达最终结果。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "default": "#5F697C",
+    "primary": "#376FE6",
+    "inverse": "#FFFFFF",
+    "sizes_px": [
+      24,
+      32,
+      48
+    ]
+  },
+  "specimen_groups": [
+    {
+      "id": "colors",
+      "purpose": "default、primary、white和currentColor"
+    },
+    {
+      "id": "sizes",
+      "purpose": "24、32、48px"
+    },
+    {
+      "id": "composition",
+      "purpose": "局部区块、按钮旁和居中"
+    },
+    {
+      "id": "motion",
+      "purpose": "动画和reduced-motion"
+    }
+  ],
+  "required_variants": [
+    "default",
+    "primary",
+    "white",
+    "current-color",
+    "small",
+    "large"
+  ],
+  "required_states": [
+    "loading",
+    "default",
+    "primary",
+    "inverse",
+    "reduced-motion"
+  ],
+  "interaction_entry_points": [],
+  "boundary_cases": [
+    "固定占位",
+    "反色只在深色局部",
+    "宿主提供文案",
+    "reduced-motion静止",
+    "长等待不只转圈"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "colors",
+      "json_path": "$.props.color",
+      "specimen_id": "colors",
+      "dom_selector": "[data-variant=default]",
+      "browser_assertion": "颜色角色"
+    },
+    {
+      "capability_id": "sizes",
+      "json_path": "$.value_model.size",
+      "specimen_id": "large",
+      "dom_selector": "[data-variant=large]",
+      "browser_assertion": "尺寸递增"
+    },
+    {
+      "capability_id": "composition",
+      "json_path": "$.choose_when",
+      "specimen_id": "composition",
+      "dom_selector": "[data-variant=section]",
+      "browser_assertion": "占位稳定"
+    },
+    {
+      "capability_id": "motion",
+      "json_path": "$.states.reduced_motion",
+      "specimen_id": "motion",
+      "dom_selector": "[data-state=reduced-motion]",
+      "browser_assertion": "静态弧"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=spin-loading]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=loading-root]",
+      "[data-component-anatomy=svg]",
+      "[data-component-anatomy=circle]"
+    ],
+    "state_selectors": [
+      "[data-state=loading]",
+      "[data-state=default]",
+      "[data-state=primary]",
+      "[data-state=inverse]",
+      "[data-state=reduced-motion]"
+    ],
+    "interaction_selectors": [],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 6
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.spin-loading"
+  ],
+  "audit_components": [
+    "spin-loading"
+  ],
+  "acceptance": [
+    "颜色、尺寸、组合和减少动态均有实物。",
+    "SVG不进入可访问树，宿主提供状态。",
+    "占位不跳动。",
+    "横竖屏无溢出或外部请求。"
+  ]
+}

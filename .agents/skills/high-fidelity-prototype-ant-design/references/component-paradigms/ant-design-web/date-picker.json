@@ -1,0 +1,455 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.date-picker",
+  "name": "DatePicker 日期选择器",
+  "platform": "web",
+  "family": "data-entry",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "date",
+    "week",
+    "month",
+    "quarter",
+    "year",
+    "single",
+    "range",
+    "multiple",
+    "date-time",
+    "presets",
+    "default",
+    "hover",
+    "focus",
+    "read-only",
+    "disabled",
+    "empty",
+    "warning",
+    "error",
+    "loading",
+    "finite-navigation",
+    "rtl",
+    "keyboard",
+    "responsive",
+    "reduced-motion"
+  ],
+  "category": "data-entry",
+  "description": "在明确日期粒度和值模型后，选择单个日期、连续范围、多个离散日期或日期时间。",
+  "preview": "./date-picker.html",
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "paired_composition": "./datepicker.json",
+    "use_when": "默认处理 DatePicker、RangePicker 与官方日期选择能力。",
+    "append_composition_when": "需求同时涉及多种日期粒度、业务预设、提交时机、Form 校验或跨字段日期规则时，再追加 datepicker.json。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "DatePicker 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。"
+  },
+  "tokens": {
+    "source": "../../design-system-contract.json",
+    "font_size_px": 14,
+    "line_height_px": 22,
+    "height_default": "#/platforms/web/control_height_px/standard",
+    "height_compact": "#/platforms/web/control_height_px/compact",
+    "radius": "#/shared/radius/small",
+    "module_radius": "#/shared/radius/medium",
+    "default_state": "#/shared/control_states/default",
+    "hover_state": "#/shared/control_states/hover",
+    "focus_state": "#/shared/control_states/focus",
+    "read_only_state": "#/shared/control_states/read_only",
+    "disabled_state": "#/shared/control_states/disabled",
+    "error_state": "#/shared/control_states/error",
+    "warning_color": "#/shared/semantic_colors/warning",
+    "warning_text": "#/shared/semantic_text_colors/warning",
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module",
+    "popup_shadow": "#/shared/elevation/overlay"
+  },
+  "selection_decision": {
+    "date": "选择具体自然日，是默认粒度。",
+    "week": "按周排期或统计，提交周值而不是任意一天。",
+    "month": "按月结算、计划或筛选。",
+    "quarter": "按季度经营分析或阶段计划。",
+    "year": "只需要年份，不要求用户继续进入月份或日期面板。",
+    "time": "只选择时刻时使用 TimePicker，不用 DatePicker 隐藏日期。",
+    "datetime": "日期与具体时刻共同决定业务值时启用 showTime。"
+  },
+  "value_models": {
+    "single": {
+      "value": "单个日期对象或空值",
+      "submission": "普通日期选中即提交；日期时间通常确认后提交",
+      "use_for": "生效日、截止日、结算月等单点选择"
+    },
+    "range": {
+      "value": "固定顺序的开始与结束二元组",
+      "anatomy": [
+        "start_input",
+        "separator",
+        "end_input",
+        "active_bar",
+        "suffix",
+        "clear"
+      ],
+      "allow_empty": "仅在业务语义允许开放起点或开放终点时，分别配置两个端点",
+      "endpoint_disabled": "起止端点可独立禁用；不得用只读文本伪造半禁用",
+      "dynamic_rule": "第二端可读取第一端，限制最大跨度或允许的相对日期",
+      "same_day": "是否允许同日开始结束由业务规则决定，通用范式不强制加一天"
+    },
+    "multiple": {
+      "value": "日期对象数组",
+      "supported_grains": [
+        "date",
+        "week",
+        "month",
+        "quarter",
+        "year"
+      ],
+      "unsupported": [
+        "showTime",
+        "picker=time"
+      ],
+      "tag_contract": [
+        "可移除",
+        "禁用时不可移除",
+        "长值省略",
+        "超量折叠",
+        "三档高度独立计算"
+      ],
+      "default_submission": "不需要确认，除非业务明确要求批量复核"
+    }
+  },
+  "anatomy": {
+    "trigger": [
+      "prefix_optional",
+      "input",
+      "range_separator_optional",
+      "suffix",
+      "clear_optional",
+      "multiple_tags_optional"
+    ],
+    "popup": [
+      "container",
+      "presets_optional",
+      "header",
+      "body",
+      "content",
+      "cells",
+      "time_columns_optional",
+      "footer_optional"
+    ],
+    "calendar_header": [
+      "previous_year",
+      "previous_period",
+      "current_period",
+      "next_period",
+      "next_year"
+    ],
+    "date_cell": [
+      "origin_content",
+      "selection_state",
+      "range_state",
+      "disabled_state",
+      "auxiliary_marker_optional"
+    ]
+  },
+  "grain_panels": {
+    "date": {
+      "grid": "7 列日期网格，通常 6 行并包含相邻月份日期",
+      "navigation": "前后月份与前后年份",
+      "selection": "单个日期单元格"
+    },
+    "week": {
+      "grid": "7 列日期网格",
+      "navigation": "前后月份与前后年份",
+      "selection": "整周连续高亮；首日与末日使用主色端点，中间日期使用主色浅背景",
+      "value": "提交周值，不把某个日期伪装成周值"
+    },
+    "month": {
+      "grid": "3 列 × 4 行，共 12 个月",
+      "navigation": "前后年份",
+      "selection": "单个月份单元格"
+    },
+    "quarter": {
+      "grid": "1 行 × 4 列，Q1-Q4",
+      "navigation": "前后年份",
+      "selection": "单个季度单元格"
+    },
+    "year": {
+      "grid": "3 列 × 4 行，含当前年代及相邻边界年份",
+      "navigation": "前后年代",
+      "selection": "单个年份单元格"
+    }
+  },
+  "visual_contract": {
+    "trigger": {
+      "background": "纯白，filled 变体使用中性浅灰",
+      "border": "1px 中性边框；focus 使用主色边框与 2px 低透明焦点环",
+      "text": "14px / 22px；占位文本使用唯一合同中的 placeholder_text",
+      "clear": "仅在有值且 hover 时替换 suffix，不造成布局位移"
+    },
+    "panel": {
+      "surface": "纯白",
+      "radius": 10,
+      "shadow": "使用统一 popup 层级阴影",
+      "single_width": "由七列单元格和左右内边距计算，禁止随文案任意伸缩",
+      "range": "双面板共用一个弹层；窄屏可纵向排列",
+      "scroll": "日期网格不滚动；时间列与过长快捷项各自在内部纵向滚动"
+    },
+    "cell_priority": [
+      "disabled",
+      "range_endpoint",
+      "selected",
+      "in_range",
+      "today",
+      "hover",
+      "default"
+    ],
+    "range_render": "区间内部使用连续浅色底，开始和结束使用主色实心单元格。",
+    "auxiliary_info": "只在确有决策价值时显示小圆点或短值，不扩大所有单元格。"
+  },
+  "sizes": {
+    "small": {
+      "height": 28,
+      "usage": "Web D 紧凑筛选条或密集表格工具栏"
+    },
+    "medium": {
+      "height": 32,
+      "usage": "默认表单和查询条件"
+    },
+    "large": {
+      "height": 36,
+      "usage": "Web D 低密度录入或独立任务入口"
+    }
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "sizes": {
+      "small": 24,
+      "default": 32,
+      "large": 40
+    },
+    "default_size": "medium（API未显式传值时使用32px默认视觉）",
+    "capabilities": [
+      "DatePicker",
+      "RangePicker",
+      "multiple",
+      "showTime",
+      "needConfirm",
+      "presets",
+      "disabledDate",
+      "minDate",
+      "maxDate",
+      "cellRender",
+      "semantic DOM"
+    ]
+  },
+  "application_override": {
+    "basis": "Web D 控件高度覆盖官方视觉默认，保留官方尺寸语义和顺序。",
+    "sizes": {
+      "small": 28,
+      "default": 32,
+      "large": 36
+    },
+    "default_size": 32
+  },
+  "variants": {
+    "outlined": "默认，适合大多数表单和筛选。",
+    "filled": "用浅灰表面强调输入区域，不使用渐变。",
+    "borderless": "仅用于已有明确容器边界的组合区域。",
+    "underlined": "适用于轻量录入，不与密集表单混用。"
+  },
+  "states": {
+    "default": "字段可输入、可打开面板。",
+    "hover": "只把边框增强为 control_border_hover，不使用主色、不改变组件尺寸。",
+    "focus": "control_border_focus 主色边框加单层 2px 低透明焦点环；弹层打开。",
+    "read_only": "使用 module_subtle 表面，内容可选择复制，不可打开面板，与 disabled 明确区分。",
+    "disabled": "中性浅灰背景与弱化文字，不可聚焦操作。",
+    "empty": "保留可见标签并显示清晰占位文案，不用空白框替代语义。",
+    "error": "危险色边框并在字段下方给出可行动错误说明。",
+    "warning": "警告色边框并说明风险，不假装输入无效。",
+    "loading": "异步禁用规则未返回时保留字段尺寸并阻止提交，不显示空面板。"
+  },
+  "panel_behavior": {
+    "picker_vs_mode": "picker 决定最终数据粒度；mode 只表示当前浏览面板，不得用 mode 替代 picker。",
+    "navigation": "上一页、下一页和跨年按钮只移动允许范围内的面板；minDate/maxDate 同时限制翻页。",
+    "open_close": [
+      "点击字段打开",
+      "点击外部关闭",
+      "Escape 关闭并把焦点还给触发器",
+      "选择后按提交策略关闭"
+    ],
+    "placement": [
+      "bottomLeft",
+      "bottomRight",
+      "topLeft",
+      "topRight"
+    ],
+    "placement_choice": "默认从触发器下方展开；空间不足时翻转，RTL 同步翻转水平对齐。",
+    "singleton": "同一页面同一时刻只保留一个活动日期弹层。"
+  },
+  "overlay_contract": {
+    "dropdown": {
+      "z_index": 60,
+      "radius": 10,
+      "shadow": "#/shared/elevation/overlay"
+    },
+    "message": {
+      "top_px": 20,
+      "z_index": 160,
+      "radius": 4,
+      "shadow": "#/shared/elevation/floating",
+      "duration_ms": 2400,
+      "initial_live_text": ""
+    },
+    "focus_restore": "面板关闭、取消或 Escape 后将焦点返回原触发器；动态状态只使用唯一空初始 live region。"
+  },
+  "submission_policy": {
+    "immediate": "普通单日期和默认 multiple 选中即提交。",
+    "need_confirm": "日期时间、复杂多选或明确要求复核时，面板值先进入草稿，点击确定后提交。",
+    "cancel": "关闭未确认面板时恢复上一次已提交值。",
+    "preview": "hover 预览只更新临时显示，不写入正式值。"
+  },
+  "format_and_input": {
+    "display_format": "可以使用字符串或格式化函数；显示格式不改变内部日期值。",
+    "parse_formats": "可接受多个输入格式，但只用第一项统一显示。",
+    "mask": "按年、月、日等片段对齐输入，方向键切换片段，失焦对齐最近合法日期。",
+    "validation_boundary": "mask 只处理日期格式合法性，权限、工作日、结算周期等业务校验仍单独处理。",
+    "clear": "清除后触发明确的空值变化并保留键盘焦点。"
+  },
+  "date_time": {
+    "column_visibility": "小时、分钟、秒列按配置显示；空配置恢复三列。",
+    "twelve_hour": "12 小时制增加 AM/PM 列，不用普通文本模拟。",
+    "default_open_value": "仅决定打开面板时的时间游标，不等于已经提交的时间。",
+    "confirm": "日期时间默认显示确定按钮，避免选择日期时误提交未完成的时间。"
+  },
+  "restrictions": {
+    "disabled_date": "控制日期单元格；范围第二端可依据第一端动态计算。",
+    "disabled_time": "只在 showTime 下生效；范围模式必须区分 start/end 并允许读取 from。",
+    "min_max": "同时限制可选值和面板可导航区间。",
+    "range_span": "动态跨度在用户选择第一端后即时更新不可选单元格。",
+    "preserve_visibility": "不可选项保留在原位置，使用禁用状态而不是从日历中消失。"
+  },
+  "presets": {
+    "limit": 8,
+    "value": "支持静态日期和惰性函数；今天、此刻等动态值必须在点击时计算。",
+    "single_examples": [
+      "今天",
+      "下个工作日"
+    ],
+    "range_examples": [
+      "最近 7 天",
+      "本月",
+      "本季度"
+    ],
+    "layout": "在弹层侧边纵向排列；超出可用高度时只滚动快捷项区域。"
+  },
+  "customization": {
+    "cell_render": "保留 originNode 和非 date 单元格，只附加节假日、排期、销量等轻量信息。",
+    "components": "用于确需替换面板或输入器的高级场景；替换后仍满足日期选择语义。",
+    "panel_render": "只做稳定外层包装，不在交互期间改变节点层级。",
+    "prefix_suffix": "前后缀可使用图标或短文本；false/null 明确隐藏默认后缀。",
+    "range_separator": "范围分隔符独立配置，不与 suffix 共用。"
+  },
+  "icons": {
+    "source": "Ant Design 图标语义，离线原型使用内联 SVG 复现，不使用 Unicode 字符或 CSS 文字符号。",
+    "suffix_calendar": "16×16 CalendarOutlined 几何，位于固定 16×16 suffix 容器内。",
+    "suffix_time": "16×16 ClockCircleOutlined 几何，位于固定 16×16 suffix 容器内。",
+    "range_separator": "16×16 SwapRightOutlined 语义；RTL 时同步翻转方向。",
+    "navigation": {
+      "previous_period": "14×14 单向 SVG，图形中心与 30×30 按钮中心误差不超过 1px。",
+      "next_period": "14×14 单向 SVG，图形中心与 30×30 按钮中心误差不超过 1px。",
+      "previous_year_or_decade": "14×14 双向 SVG，不使用 « 字符。",
+      "next_year_or_decade": "14×14 双向 SVG，不使用 » 字符。"
+    },
+    "alignment": "图标容器使用 inline-flex/flex 居中，SVG display:block；不得依赖字体 baseline、line-height 或字符字形实现垂直居中。"
+  },
+  "locale_and_direction": {
+    "merge": "组件局部 locale 深合并并覆盖全局 locale，未覆盖字段保留全局值。",
+    "scope": [
+      "placeholder",
+      "range_placeholder",
+      "short_weekdays",
+      "short_months",
+      "year_month_order",
+      "today_now_ok_clear",
+      "navigation_labels",
+      "field_formats"
+    ],
+    "date_library": "界面 locale 与日期库 locale 必须一致，避免月份语言和周规则错位。",
+    "rtl": "翻转输入顺序、范围方向、前后导航箭头和 popup 水平对齐，不只设置文字方向。",
+    "value_stability": "切换语言或方向时保留已经提交的业务值。"
+  },
+  "semantic_dom": {
+    "root": "触发器根节点",
+    "prefix": "可选前缀",
+    "input": "输入文本",
+    "suffix": "日历或时间图标",
+    "popup.root": "弹层根节点",
+    "popup.container": "面板容器",
+    "popup.header": "导航头",
+    "popup.body": "内容主体",
+    "popup.content": "日期或时间内容",
+    "popup.item": "日期单元格或时间项",
+    "popup.footer": "今天、此刻和确认操作"
+  },
+  "keyboard": {
+    "trigger": {
+      "Enter_or_Space_or_ArrowDown": "打开面板",
+      "Escape": "关闭并返回焦点"
+    },
+    "calendar": {
+      "ArrowKeys": "按日或按周移动焦点",
+      "PageUp_PageDown": "切换前后月份",
+      "Home_End": "移动到当前行首尾",
+      "Enter_or_Space": "选择当前焦点日期"
+    },
+    "range": "选择开始后，焦点继续留在日期网格以选择结束；屏幕阅读器播报当前阶段。",
+    "focus_restore": "提交、取消或 Escape 后把焦点返回原触发器。"
+  },
+  "accessibility": {
+    "trigger_role": "combobox，公开 expanded、disabled 与错误状态。",
+    "panel_role": "日期网格使用 grid/gridcell，弹层有可理解名称。",
+    "day_label": "单元格使用完整日期作为可访问名称，不只播报数字。",
+    "selected": "当前值、范围起止和禁用状态均以 aria 属性表达。",
+    "clear_and_remove": "清除按钮和每个多选标签移除按钮使用包含具体值的名称。",
+    "contrast": "今天、范围和禁用状态不能只靠相近背景色区分。"
+  },
+  "responsive": {
+    "desktop": "单面板从触发器边缘对齐；范围双面板横向排列。",
+    "narrow": "弹层限制在视口内；范围双面板可纵向排列，正文仍只有页面主滚动。",
+    "touch": "触控环境保持 44px 命中区；空间不足时将日期与时间面板纵向排列。"
+  },
+  "generation_rules": [
+    "先确定 picker 粒度，再确定 single、range 或 multiple 值模型。",
+    "日期时间存在未完成输入时启用 needConfirm，普通日期不额外增加确认步骤。",
+    "范围规则必须分别表达空端点、半禁用、动态跨度和同日选择。",
+    "面板至少显示当前月、相邻月、今天、选中、范围和禁用中的适用状态。",
+    "快捷项不超过 8 个，今天和此刻使用点击时计算的值。",
+    "页面只保留一个活动 popup，点击外部和 Escape 均有明确关闭路径。",
+    "所有相对路径从本 JSON 所在目录解析；最终原型不得依赖外部运行时。"
+  ],
+  "pitfalls": [
+    "用 mode 冒充 picker，导致选完年或月后继续进入错误面板。",
+    "multiple 与 showTime 同时出现。",
+    "只禁用日期单元格却允许面板翻到 minDate/maxDate 之外。",
+    "范围第二端不读取第一端，无法表达最大跨度。",
+    "关闭 needConfirm 面板时错误提交草稿值。",
+    "cellRender 丢弃 originNode，破坏选中、禁用和可访问状态。",
+    "panelRender 动态改变节点层级，导致面板状态重置。",
+    "把全量 API、事件日志或源码证据放进可见原型页面。",
+    "弹层溢出视口或产生页面第二个纵向滚动区。"
+  ],
+  "design_guidance": [
+    "字段错误就近展示并以 aria-describedby 关联；动态错误才使用 alert。",
+    "Hover 仅增强中性边界，Focus 使用主色边界加单层 2px 柔和环。",
+    "Escape、外部点击关闭弹层并回焦；日期网格支持方向键、Home、End、PageUp、PageDown、Enter。",
+    "Range 支持 allowEmpty、半禁用、from 动态跨度与同日边界；Multiple 不与 showTime 组合。",
+    "日期、周、月、季、年分别使用对应粒度面板，picker 决定提交粒度，mode 只决定浏览面板。"
+  ]
+}

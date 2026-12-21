@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Input 输入框实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --disabled-text: #9AA7B8;
+      --border: #E3E8EF;
+      --control-border: #C9D2DE;
+      --control-hover: #AAB5C4;
+      --primary: #376FE6;
+      --primary-soft: #F3F7FF;
+      --disabled-surface: #F2F4F7;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-surface: #FFF2F3;
+      --success: #12A06A;
+      --success-text: #087F5B;
+      --success-surface: #F0FBF6;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius: 4px;
+      --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button, input { font: inherit; }
+    .board { width: min(100%, 920px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 10px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .specimen-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .specimen { min-width: 0; display: grid; align-content: start; gap: 6px; }
+    .specimen-label { display: flex; justify-content: space-between; gap: 8px; color: var(--text-strong); font-size: 12px; line-height: 18px; font-weight: 600; }
+    .specimen-label small { color: var(--secondary); font-size: 12px; font-weight: 400; }
+    .adm-input {
+      min-width: 0;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 12px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      transition: border-color var(--motion), box-shadow var(--motion), background-color var(--motion);
+    }
+    .adm-input:hover { border-color: var(--control-hover); }
+    .adm-input:focus-within, .adm-input[data-state="focus-visible"] { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .adm-input[data-state="read-only"] { background: var(--surface-subtle); }
+    .adm-input[data-state="disabled"] { background: var(--disabled-surface); border-color: var(--border); }
+    .adm-input[data-state="error"] { border-color: var(--danger); background: var(--danger-surface); }
+    .adm-input input {
+      min-width: 0;
+      width: 100%;
+      height: 46px;
+      flex: 1 1 auto;
+      padding: 10px 0;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      background: transparent;
+      font-size: 16px;
+      line-height: 24px;
+    }
+    .adm-input input::placeholder { color: var(--supporting); opacity: 1; }
+    .adm-input input:disabled { color: var(--disabled-text); cursor: not-allowed; }
+    .clear-control {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--secondary);
+      cursor: pointer;
+    }
+    .clear-control:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .clear-glyph { width: 18px; height: 18px; position: relative; border-radius: 50%; background: var(--secondary); }
+    .clear-glyph::before, .clear-glyph::after { content: ""; position: absolute; left: 4px; top: 8px; width: 10px; height: 2px; background: var(--surface); }
+    [data-static-state] { pointer-events: none; }
+    .clear-glyph::before { transform: rotate(45deg); }
+    .clear-glyph::after { transform: rotate(-45deg); }
+    .helper, .state-result { min-height: 18px; margin: 0; color: var(--supporting); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+    .error-host { padding: 8px; border-left: 3px solid var(--danger); background: var(--danger-surface); }
+    .error-host .helper { color: var(--danger-text); }
+    .state-result[data-kind="success"] { color: var(--success-text); }
+    .state-result[data-kind="error"] { color: var(--danger-text); }
+    .long-input input { text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 700px) { .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 430px) {
+      .board { padding-top: 12px; }
+      .specimen-grid { grid-template-columns: 1fr; gap: 10px; }
+      .specimen-group { padding: 14px 0; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) { .specimen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .specimen-group { padding: 10px 0; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="input">
+    <header class="board-head"><h1>Input 输入框</h1><span>值态 · 宿主状态 · 数字 · 键盘边界</span></header>
+
+    <section class="specimen-group" data-specimen-group="values">
+      <h2>值与焦点</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="empty" data-first-view-specimen><label class="specimen-label" for="input-empty">空值 <small>placeholder</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="empty"><input id="input-empty" data-component-anatomy="native-input" type="text" placeholder="请输入姓名"></div><p class="helper">永久标签保留</p></div>
+        <div class="specimen" data-specimen-id="filled" data-first-view-specimen><label class="specimen-label" for="input-filled">已填写 <small>value</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="filled"><input id="input-filled" data-component-anatomy="native-input" type="text" value="华东运营组"></div><p class="helper">字符串值</p></div>
+        <div class="specimen" data-specimen-id="focus" data-first-view-specimen><span class="specimen-label">Focus <small>focus-visible</small></span><div class="adm-input" inert data-static-state data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="focus-visible"><input id="input-focus" inert data-static-state data-component-anatomy="native-input" tabindex="-1" aria-disabled="true" readonly type="text" value="当前焦点"></div><p class="helper">固定实物不接收真实焦点或指针</p></div>
+        <div class="specimen" data-specimen-id="long-value" data-first-view-specimen><label class="specimen-label" for="input-long">长值 <small>边界</small></label><div class="adm-input long-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="long-value"><input id="input-long" data-component-anatomy="native-input" type="text" value="这是一个用于验证输入区域内部滚动且不扩大页面宽度的超长文本值"></div><p class="helper">页面宽度保持稳定</p></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="states">
+      <h2>宿主状态</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="clearable" data-first-view-specimen><label class="specimen-label" for="input-clear">可清除 <small>clearable</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="clearable"><input id="input-clear" data-component-anatomy="native-input" type="text" value="可清除内容"><button class="clear-control" type="button" data-component-anatomy="clear-control" data-interaction="clear" aria-label="清除输入"><span class="clear-glyph" aria-hidden="true"></span></button></div><p class="state-result" data-result="clear" aria-live="polite">有值且聚焦时显示</p></div>
+        <div class="specimen" data-specimen-id="readonly"><label class="specimen-label" for="input-readonly">ReadOnly <small>可复制</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="read-only"><input id="input-readonly" data-component-anatomy="native-input" data-state="read-only" type="text" value="REG-2026-0901" readonly></div><p class="helper">保留原生readOnly</p></div>
+        <div class="specimen" data-specimen-id="disabled"><label class="specimen-label" for="input-disabled">Disabled <small>不可聚焦</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="disabled"><input id="input-disabled" data-component-anatomy="native-input" data-state="disabled" type="text" value="等待授权" disabled></div><p class="helper">原生disabled</p></div>
+        <div class="specimen error-host" data-specimen-id="error" data-component-anatomy="error-host" data-state="error"><label class="specimen-label" for="input-error">Error宿主 <small>aria-invalid</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="error"><input id="input-error" data-component-anatomy="native-input" type="text" value="无效编号" aria-invalid="true" aria-describedby="input-error-text"></div><p class="helper" id="input-error-text">编号格式不正确，请输入8位编号</p></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="numeric">
+      <h2>数字边界</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="number-boundary"><label class="specimen-label" for="input-number">数量 <small>3-100</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="number-boundary"><input id="input-number" data-component-anatomy="native-input" data-interaction="number-boundary" type="number" inputmode="numeric" min="3" max="100" value="120"></div><p class="state-result" data-result="number" aria-live="polite">失焦时夹取</p></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="keyboard">
+      <h2>Enter与IME</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="enter"><label class="specimen-label" for="input-enter">Enter <small>onEnterPress</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="enter"><input id="input-enter" data-component-anatomy="native-input" data-interaction="enter" type="text" value="林然" enterkeyhint="done"></div><p class="state-result" data-result="enter" aria-live="polite">等待Enter</p></div>
+        <div class="specimen" data-specimen-id="ime"><label class="specimen-label" for="input-ime">IME <small>composition</small></label><div class="adm-input" data-ant-mobile-component="input" data-component-anatomy="input-root" data-state="ime-composition"><input id="input-ime" data-component-anatomy="native-input" data-interaction="ime" type="text" placeholder="输入中文"></div><p class="state-result" data-result="ime" aria-live="polite">等待输入</p></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const clear = document.querySelector('[data-interaction="clear"]');
+      const clearInput = document.getElementById('input-clear');
+      clear.addEventListener('pointerdown', event => event.preventDefault());
+      clear.addEventListener('mousedown', event => event.preventDefault());
+      clear.addEventListener('click', () => {
+        clearInput.value = '';
+        clearInput.focus();
+        document.querySelector('[data-result="clear"]').textContent = '已清空，焦点仍在输入框';
+      });
+
+      const numberInput = document.querySelector('[data-interaction="number-boundary"]');
+      numberInput.addEventListener('blur', () => {
+        if (!numberInput.value) return;
+        const value = Number(numberInput.value);
+        const clamped = Math.min(Math.max(value, Number(numberInput.min)), Number(numberInput.max));
+        numberInput.value = String(clamped);
+        document.querySelector('[data-result="number"]').textContent = `已夹取为 ${clamped}`;
+      });
+
+      const enterInput = document.querySelector('[data-interaction="enter"]');
+      enterInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') document.querySelector('[data-result="enter"]').textContent = `已确认：${enterInput.value}`;
+      });
+
+      const imeInput = document.querySelector('[data-interaction="ime"]');
+      let composing = false;
+      imeInput.addEventListener('compositionstart', () => { composing = true; document.querySelector('[data-result="ime"]').textContent = '组合输入中'; });
+      imeInput.addEventListener('input', () => { if (!composing) document.querySelector('[data-result="ime"]').textContent = `最终值：${imeInput.value}`; });
+      imeInput.addEventListener('compositionend', () => { composing = false; document.querySelector('[data-result="ime"]').textContent = `最终值：${imeInput.value}`; });
+    })();
+  </script>
+</body>
+</html>

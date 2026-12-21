@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "fde8eb01e57cadf91e4ec0e1d27b894b613602b325fd97267a6085829b435fe7",
+  "source": "agent",
+  "createdAt": "2026-12-09T06:32:46.691Z",
+  "pages": [
+    {
+      "id": "page:orders",
+      "key": "orders",
+      "title": "全部订单",
+      "scope": "page:orders",
+      "selector": "[data-page-scope=\"page:orders\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "前台业务",
+      "rootSelector": "[data-page-scope=\"page:orders\"]",
+      "activeSelector": "body[data-page=\"orders\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:orders-account",
+      "title": "切换员工账号",
+      "kind": "modal",
+      "pageId": "page:orders",
+      "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+      "openSelector": "[data-proto-route=\"modal:account\"]"
+    },
+    {
+      "id": "surface:orders-alerts",
+      "title": "当班提醒",
+      "kind": "modal",
+      "pageId": "page:orders",
+      "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+      "openSelector": "[data-proto-route=\"modal:alerts\"]"
+    }
+  ]
+}

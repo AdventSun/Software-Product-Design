@@ -1,0 +1,363 @@
+{
+  "schema_version": "6.0.0",
+  "id": "ant-design-web.rating",
+  "name": "Rate 字符与语义扩展",
+  "platform": "web",
+  "version": "6.6.1",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "star",
+    "heart",
+    "fire",
+    "bolt",
+    "thumb",
+    "value-1",
+    "value-2",
+    "value-3",
+    "value-4",
+    "value-5",
+    "static-25",
+    "interactive-5",
+    "hover-preview",
+    "selected",
+    "clear",
+    "disabled",
+    "keyboard",
+    "tooltips",
+    "visible-meaning",
+    "dynamic-face",
+    "readonly-summary",
+    "multi-dimension",
+    "matrix-local-scroll",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "category": "数据录入 / 业务组合",
+  "preview": "./rating.html",
+  "routing_status": {
+    "canonical": false,
+    "component_kind": "business-composition",
+    "runtime_default": true,
+    "default_priority": 40,
+    "extends": "./rate.json",
+    "selection_mode": "conditional-append",
+    "use_only_when": "需求明确要求 Rate character 的领域字符、等级文案或业务展示组合；普通星级评分只读取 rate.json。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "family": "data-entry",
+    "token_source": "../../design-system-contract.json#/shared",
+    "rule": "Rate 字符与语义扩展的视觉、尺寸、状态与交互边界从唯一 Web D 母规范及 data-entry 组件族规则派生；评价色仅作局部字符语义色，不创建第二套主题。"
+  },
+  "local_color_exceptions": [
+    {
+      "value": "#D97706",
+      "role": "rating.star",
+      "scope": "character active fill",
+      "reason": "复用 V3 data_palette.categorical.orange"
+    },
+    {
+      "value": "#D94F7D",
+      "role": "rating.heart",
+      "scope": "character active fill",
+      "reason": "复用 V3 data_palette.categorical.rose"
+    },
+    {
+      "value": "#D94F4A",
+      "role": "rating.fire-low",
+      "scope": "character and face active fill",
+      "reason": "复用 V3 data_palette.categorical.coral"
+    },
+    {
+      "value": "#4F7DF3",
+      "role": "rating.bolt-highest",
+      "scope": "character and face active fill",
+      "reason": "复用 V3 data_palette.categorical.blue"
+    },
+    {
+      "value": "#23875C",
+      "role": "rating.high",
+      "scope": "dynamic face active fill",
+      "reason": "复用 V3 data_palette.categorical.green"
+    },
+    {
+      "value": "#B7791F",
+      "role": "rating.mid",
+      "scope": "dynamic face active fill",
+      "reason": "复用 V3 data_palette.categorical.amber"
+    },
+    {
+      "value": "#8B6CF6",
+      "role": "rating.thumb",
+      "scope": "character active fill",
+      "reason": "点赞字符局部语义色"
+    }
+  ],
+  "purpose": "基于 Ant Design Rate 的 character 能力，为确有领域语义的 1–5 级评价提供稳定字符、文案、状态矩阵与业务展示方式。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "./rate.json",
+      "./tooltip.json"
+    ],
+    "rule": "官方 Rate 是唯一评分组件；本文件只提供 character 与相邻语义的业务组合，不创建第二套组件。"
+  },
+  "selection": {
+    "default": "普通评价优先使用 rate.json 的默认星形；只有字符能增强明确领域语义时才读取本扩展。",
+    "use_when": [
+      "满意度需要表情随分值同步变化",
+      "点赞、热度或偏好等级有明确且稳定的字符语义",
+      "品牌化互动不牺牲等级与键盘语义"
+    ],
+    "avoid_when": [
+      "普通商品或服务星级评价直接使用 Rate",
+      "需要精确连续数值时使用 InputNumber 或 Slider",
+      "字符只是装饰且会降低可理解性"
+    ]
+  },
+  "official_boundary": {
+    "component": "Rate",
+    "official_props": [
+      "character",
+      "tooltips",
+      "allowClear",
+      "disabled",
+      "value",
+      "defaultValue",
+      "keyboard",
+      "onChange",
+      "onHoverChange"
+    ],
+    "character_function": "character(props) 可读取 index 和 value，返回当前字符节点。",
+    "application_mappings": {
+      "characterPreset": "业务映射为 character ReactNode，不传入 Rate。",
+      "meaningLabels": "映射为 tooltips，并在评分旁保留可见文字。",
+      "faceResolver": "映射为 character(props) 函数，不是模式 Prop。",
+      "instanceColor": "由字符样式或主题 Token 控制，不是 activeColor Prop。"
+    },
+    "forbidden_props": [
+      "shape",
+      "emojiMode",
+      "labels",
+      "activeColor"
+    ]
+  },
+  "matrix_contract": {
+    "characters": [
+      "star",
+      "heart",
+      "fire",
+      "bolt",
+      "thumb"
+    ],
+    "values": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "required_cells": 25,
+    "row": "一种 character 占一行，按 1–5 分连续展示，行尾提供一个独立可交互实例。",
+    "column": "同一列代表相同分值，列标题必须包含数值与语义文案。",
+    "readability": "字符本身直接携带视觉样式；说明只补充名称、用途与激活色，不让读者先理解配置表。"
+  },
+  "characters": [
+    {
+      "id": "star",
+      "label": "星形",
+      "mapping": "StarFilled",
+      "active": "#D97706",
+      "use": "通用评价；优先级最高。"
+    },
+    {
+      "id": "heart",
+      "label": "心形",
+      "mapping": "HeartFilled",
+      "active": "#D94F7D",
+      "use": "偏好与喜爱程度。"
+    },
+    {
+      "id": "fire",
+      "label": "火焰",
+      "mapping": "FireFilled",
+      "active": "#D94F4A",
+      "use": "热度或强度等级。"
+    },
+    {
+      "id": "bolt",
+      "label": "闪电",
+      "mapping": "ThunderboltFilled",
+      "active": "#4F7DF3",
+      "use": "效率或速度感知。"
+    },
+    {
+      "id": "thumb",
+      "label": "点赞",
+      "mapping": "LikeFilled",
+      "active": "#8B6CF6",
+      "use": "认可与推荐程度。"
+    }
+  ],
+  "meaning_scale": [
+    {
+      "value": 1,
+      "label": "极差"
+    },
+    {
+      "value": 2,
+      "label": "较差"
+    },
+    {
+      "value": 3,
+      "label": "中等"
+    },
+    {
+      "value": 4,
+      "label": "满意"
+    },
+    {
+      "value": 5,
+      "label": "非常满意"
+    }
+  ],
+  "dynamic_face_contract": {
+    "rule": "Hover 或已选值变化时，五个 character 同步切换为当前等级对应脸型；只有前 N 项使用激活色。",
+    "levels": [
+      {
+        "value": 1,
+        "face": "不满",
+        "active": "#D94F4A"
+      },
+      {
+        "value": 2,
+        "face": "失望",
+        "active": "#D97706"
+      },
+      {
+        "value": 3,
+        "face": "一般",
+        "active": "#B7791F"
+      },
+      {
+        "value": 4,
+        "face": "满意",
+        "active": "#23875C"
+      },
+      {
+        "value": 5,
+        "face": "惊喜",
+        "active": "#4F7DF3"
+      }
+    ],
+    "zero": "未评分时使用统一中性脸和灰色。",
+    "forbidden": "只让指针所在的一项换脸，导致同组出现不同语义脸型。"
+  },
+  "interaction_contract": {
+    "hover": "临时预览 1–5 分及文案；离开整组后恢复已选值。",
+    "select": "点击第 N 项提交 N；Enter 提交当前项目。",
+    "clear": "allowClear=true 时再次点击当前值清零；同项仍悬停时不立即重新点亮。",
+    "keyboard": "Tab 聚焦评分组；ArrowRight 增加 1，ArrowLeft 减少 1；不虚构上下键或 Home/End。",
+    "disabled": "退出 Tab 顺序，不响应 Hover、Click、Enter 或方向键。",
+    "controlled": "受控实例只发出目标值；业务未回写时不得擅自改变真实值。"
+  },
+  "business_patterns": {
+    "input": "评分组 + 当前分值与语义文案；表单标签在左或上方，错误信息位于字段下方。",
+    "readonly": "small 或 middle 字符 + 一位小数分值 + 满分 + 样本量；图形按 allowHalf 的 0.5 级精度呈现，数值保留真实聚合结果。",
+    "table": "small 字符，评分列固定宽度并与其他字段统一左对齐。",
+    "emotion": "动态表情 + 可见语义文字，避免只靠脸型或颜色。",
+    "multiple_dimensions": "每个维度拥有独立字段与值，补充说明 TextArea 放在所有维度之后。"
+  },
+  "visual_contract": {
+    "body_font_px": 14,
+    "section_title_px": 14,
+    "helper_px": 12,
+    "label_px": 13,
+    "character_px": 24,
+    "face_px": 26,
+    "item_hit_area_px": 30,
+    "character_gap_px": 4,
+    "matrix_row_min_height_px": 78,
+    "radius_px": 4,
+    "surface": "#ffffff",
+    "canvas": "#F6F8FB",
+    "border": "#E3E8EF",
+    "inactive": "#B6C0CF",
+    "gradient": "forbidden",
+    "rule": "评价色使用独立语义色卡；系统主色只负责焦点与操作，不把所有字符统一染成主色。"
+  },
+  "accessibility": [
+    "评分组使用 radiogroup，每项使用 radio、aria-checked、aria-posinset 和 aria-setsize。",
+    "当前分值与语义文案相邻可见，并通过 aria-live 播报变化。",
+    "字符名称与 1–5 分可访问名称完整，不只依赖颜色或形状。",
+    "焦点轮廓清晰；禁用实例退出 Tab 顺序。",
+    "动态表情仍提供数值和文字，不要求用户猜测脸型。"
+  ],
+  "responsive_contract": {
+    "formal_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "desktop": "五个分值列保持稳定宽度；交互实例位于行尾。",
+    "narrow_container": "矩阵容器内部横向滚动，不压缩字符点击区，也不让页面横向滚动。"
+  },
+  "generation_rules": [
+    "普通评价先使用官方 Rate；只有需求明确要求字符语义时使用本扩展。",
+    "字符预设映射为 character，不生成 shape、emojiMode、labels 或 activeColor Prop。",
+    "一套业务评价只选择一种字符，不在同一表单中混搭五种字符。",
+    "默认五级并保留可见语义文案；修改 count 时重新定义完整等级含义。",
+    "输入型真实支持 Hover、Click、Clear 和左右键；只读型完全禁用交互。",
+    "动态表情必须整组同步换脸，并保留数值与文字。",
+    "页面使用 Web D 的 14px 正文、4px 圆角、纯白模块、浅灰画布和无渐变。",
+    "最终 HTML 自包含，并在三个正式桌面视口验证无溢出。"
+  ],
+  "pitfalls": [
+    "把本扩展当成第二个官方组件。",
+    "把业务字符映射误写成 Rate 官方 Props。",
+    "只换字符，不同步 Tooltip、文案和可访问名称。",
+    "动态表情同一组出现多种脸型。",
+    "再次点击无法清零，或清零后同项立即错误点亮。",
+    "禁用态仍能聚焦、Hover 或键盘修改。",
+    "用颜色或表情替代文字含义。",
+    "在业务页面同时展示全部字符、尺寸、源码或调试事件。"
+  ],
+  "acceptance_contract": {
+    "coverage": [
+      "5 种字符",
+      "25 个静态状态",
+      "5 个交互实例",
+      "禁用",
+      "聚合",
+      "5 级动态表情"
+    ],
+    "interaction": [
+      "Hover 临时值",
+      "Click",
+      "AllowClear",
+      "ArrowLeft/Right",
+      "Enter",
+      "Disabled"
+    ],
+    "visual": [
+      "24px 字符",
+      "30px 命中区",
+      "14px 正文",
+      "4px 圆角",
+      "纯白无渐变",
+      "独立评价色卡"
+    ],
+    "static": [
+      "相对路径",
+      "无外部依赖",
+      "无组织专属标识、业务或路径",
+      "无虚构 Props"
+    ]
+  }
+}

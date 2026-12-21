@@ -1,0 +1,428 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.image",
+  "name": "Image 图片",
+  "platform": "web",
+  "family": "media",
+  "presentation_archetype": "media-gesture-stage",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "loading",
+    "placeholder",
+    "fallback",
+    "error",
+    "preview-open",
+    "preview-group",
+    "mask",
+    "disabled-preview",
+    "responsive-ratio",
+    "long-alt",
+    "keyboard",
+    "reduced-motion"
+  ],
+  "designSystem": "Web D V3；Ant Design 仅提供 Image 组件语义",
+  "versions": {
+    "ant_design": "6.6.1",
+    "ant_design_icons": "6.3.2",
+    "ant_design_icons_svg": "4.5.0"
+  },
+  "official_sources": [
+    "https://ant.design/components/image/",
+    "Ant Design 6.6.1 components/image official source tree"
+  ],
+  "preview": "./image.html",
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "paired_composition": "./image-viewer.json",
+    "use_when": "默认处理 Image 的展示、加载、失败、单图预览与 PreviewGroup 原子能力。",
+    "append_composition_when": "需求明确要求成组审阅、缩放旋转、下载权限、全屏或完整图片查看工作流时，再追加 image-viewer.json。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/media",
+    "profile": "web-d",
+    "rule": "Image 图片 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 media 组件族规则派生。"
+  },
+  "purpose": "展示单张或多张图片，处理加载与失败状态，并在需要检查细节时提供可访问的预览交互。",
+  "generationOrder": [
+    "先判断图片是内容、装饰、附件、封面还是媒体预览入口",
+    "固定容器尺寸或 aspect-ratio，并确定 object-fit 与裁切焦点",
+    "确定加载、成功、失败三态是否都需要出现在原型中",
+    "只有用户需要检查细节时启用 preview；纯装饰图不启用",
+    "多图时选择多缩略图 PreviewGroup 或单入口完整相册",
+    "最后配置计数、切换、缩放、拖动、翻转、旋转、下载和关闭策略"
+  ],
+  "defaults": {
+    "fontSize": 14,
+    "radius": {
+      "media_frame": 6,
+      "toolbar_control": 4
+    },
+    "previewEnabledWhen": "图片包含可检查细节、附件原图或相册内容",
+    "coverPlacement": "center",
+    "mask": {
+      "enabled": true,
+      "blur": false,
+      "closable": true
+    },
+    "focusTrap": true,
+    "movable": true,
+    "minScale": 1,
+    "maxScale": 3,
+    "officialMaxScale": 50,
+    "maxScaleRule": "通用原型默认限制为 3；只有医学影像、设计审阅等明确精细检查场景才按需求提高，且不得超过官方边界",
+    "scaleStep": 0.5,
+    "groupCount": "current / total",
+    "loadingVisual": "纯色 Skeleton；有可信进度时改用单色进度条",
+    "fallback": "内嵌的本地图像兜底"
+  },
+  "anatomy": {
+    "thumbnail": [
+      "root",
+      "image",
+      "cover"
+    ],
+    "progress": [
+      "placeholder.progress.root",
+      "placeholder.progress.content",
+      "placeholder.progress.rail",
+      "placeholder.progress.indicator"
+    ],
+    "preview": [
+      "popup.root",
+      "popup.mask",
+      "popup.body",
+      "popup.footer",
+      "popup.actions",
+      "popup.close"
+    ]
+  },
+  "variants": {
+    "static": {
+      "useWhen": "图片只用于说明内容，不需要放大",
+      "required": [
+        "src",
+        "alt",
+        "width/height 或 aspect-ratio"
+      ],
+      "preview": false
+    },
+    "singlePreview": {
+      "useWhen": "单张缩略图需要查看大图",
+      "required": [
+        "thumbnailSrc",
+        "previewSrc",
+        "alt",
+        "close action"
+      ],
+      "interaction": "点击、Enter 或 Space 打开；Escape 或关闭按钮退出"
+    },
+    "previewGroup": {
+      "useWhen": "页面显示多张缩略图并连续浏览",
+      "required": [
+        "items",
+        "current",
+        "count",
+        "previous/next disabled boundary"
+      ],
+      "interaction": "切换时更新 current 与 count，并重置 transform"
+    },
+    "singleEntryAlbum": {
+      "useWhen": "页面只保留一张入口，但预览全部附件或相册",
+      "required": [
+        "visibleItems",
+        "previewItems",
+        "total count"
+      ],
+      "rule": "正文只渲染 visibleItems，预览层读取完整 previewItems"
+    },
+    "customContent": {
+      "useWhen": "缩略图打开视频或其他媒体内容",
+      "required": [
+        "imageRender",
+        "内容自身控制",
+        "明确关闭路径"
+      ],
+      "rule": "入口要说明实际预览类型；基础图片范式不默认采用"
+    }
+  },
+  "states": {
+    "loadingIndeterminate": {
+      "visual": "固定尺寸纯色 Skeleton 或 Spinner",
+      "semantics": [
+        "aria-busy=true",
+        "role=status",
+        "aria-live=polite"
+      ],
+      "avoid": "本范式使用纯色 Skeleton；组件局部确有加载语义时可采用受控浅色进度效果，但不得扩展为页面框架或大面积背景渐变"
+    },
+    "loadingPercent": {
+      "visual": "单色轨道、主色进度和百分比",
+      "semantics": [
+        "role=progressbar",
+        "aria-valuemin=0",
+        "aria-valuemax=100",
+        "aria-valuenow"
+      ],
+      "normalization": "percent 四舍五入并限制在 0-100"
+    },
+    "loaded": {
+      "visual": "移除占位并显示真实图片",
+      "rule": "容器宽高不变化"
+    },
+    "error": {
+      "visual": "本地 fallback + 简短失败说明",
+      "rule": "保留 onError 反馈，不显示破图图标或空白"
+    },
+    "previewOpen": {
+      "visual": "遮罩、预览主体、关闭、计数和必要操作",
+      "rule": "body 锁定滚动，焦点进入 dialog，关闭后恢复入口"
+    },
+    "transformed": {
+      "fields": [
+        "x",
+        "y",
+        "rotate",
+        "scale",
+        "flipX",
+        "flipY"
+      ],
+      "resetOn": [
+        "关闭预览",
+        "切换图片"
+      ],
+      "interaction": "按钮和滚轮负责缩放，工具栏负责翻转与旋转；scale > 1 时允许指针拖动，Shift + 方向键提供等价平移操作"
+    }
+  },
+  "sizeRules": {
+    "thumbnail": "同一列表使用统一宽高比；推荐 1:1、4:3 或 16:9",
+    "previewImage": "max-width 100%，max-height 70vh，保持原图比例",
+    "actionButton": "40px 圆形切换/关闭按钮；操作栏图标按钮 36px",
+    "contentGap": "同组缩略图 12px；独立示例 16-24px",
+    "layout": "仅正文页面滚动；预览打开时锁定 body"
+  },
+  "previewContract": {
+    "open": "由图片入口或独立按钮触发；受控场景用 open/onOpenChange 闭环",
+    "close": [
+      "右上关闭按钮",
+      "Escape",
+      "mask.closable=true 时点击遮罩"
+    ],
+    "keyboard": [
+      "Enter/Space 打开",
+      "ArrowLeft/ArrowRight 切换",
+      "放大后 Shift+Arrow 平移",
+      "Tab 在预览层循环"
+    ],
+    "actions": [
+      "previous",
+      "next",
+      "download",
+      "rotateLeft",
+      "rotateRight",
+      "flipX",
+      "flipY",
+      "zoomOut",
+      "zoomIn",
+      "reset"
+    ],
+    "boundaries": [
+      "首张禁用 previous",
+      "末张禁用 next",
+      "minScale 禁用 zoomOut",
+      "maxScale 禁用 zoomIn",
+      "缩放、平移、旋转和翻转均为初始值时禁用 reset"
+    ],
+    "focus": "打开后聚焦关闭按钮；关闭后恢复到原触发元素",
+    "count": "显示序号为 1-based；内部 current 可为 0-based"
+  },
+  "maskSelection": {
+    "default": "压暗遮罩 + 图标与动词文案",
+    "blur": "图片内容在 hover 前不应直接暴露时使用",
+    "disabled": "只有缩略图本身明确可点击时使用；仍保留 focus 提示",
+    "placement": "默认 center；主体遮挡时根据构图统一改为 top 或 bottom",
+    "consistency": "同一图片列表不得混用不同 mask 和 placement"
+  },
+  "applicationCompositions": {
+    "thumbnailDrawer": {
+      "useWhen": "图片数量较多，用户需要快速定位非相邻图片",
+      "composeWith": [
+        "Image.PreviewGroup",
+        "Drawer",
+        "List 或 Space"
+      ],
+      "rule": "默认预览不固定缩略图抽屉；仅在需求明确时提供，并保持主图仍是唯一视觉焦点"
+    },
+    "albumGroups": {
+      "useWhen": "图片天然属于多个业务分组，且跨组切换频繁",
+      "composeWith": [
+        "Tabs",
+        "Image.PreviewGroup"
+      ],
+      "rule": "分组名称来自真实信息架构，不为少量图片增加额外层级"
+    },
+    "attachmentReview": {
+      "useWhen": "图片作为上传附件，需要核对提交人、时间或版本",
+      "composeWith": [
+        "Descriptions",
+        "Image.PreviewGroup"
+      ],
+      "rule": "元数据必须来自需求或数据源；基础 Image 不虚构上传记录"
+    }
+  },
+  "assets": {
+    "delivery": "所有实际图片转换为 data:image/...;base64 并内嵌",
+    "reuse": "同一资源在 JavaScript 常量中只保存一次，再分配给多个 img",
+    "thumbnailAndPreview": "可分别内嵌低清缩略图与高清预览图；只有一份原图时明确复用",
+    "forbidden": [
+      "CDN",
+      "http/https 图片",
+      "本地绝对路径",
+      "空 src",
+      "未替换占位符"
+    ]
+  },
+  "accessibility": [
+    "信息型图片使用描述用途和内容的 alt；装饰图片使用空 alt",
+    "预览入口可聚焦，并支持 Enter/Space",
+    "预览根使用 role=dialog、aria-modal=true 和可访问名称",
+    "所有图标操作使用真实 button、aria-label、focus-visible 和 disabled",
+    "遮罩关闭不是唯一退出路径",
+    "计数放在 aria-live 区域，避免切换后无反馈",
+    "指针拖动不是唯一移动方式，放大后支持 Shift+方向键平移"
+  ],
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json",
+    "surface_roles": "../../design-system-contract.json#/shared/surfaces",
+    "media_preview_roles": "../../design-system-contract.json#/shared/surfaces/media_preview",
+    "typography_roles": "../../design-system-contract.json#/shared/typography",
+    "radius_roles": "../../design-system-contract.json#/shared/radius",
+    "web_overlay_contract": "../../design-system-contract.json#/platforms/web/overlays/image_preview",
+    "rules": [
+      "页面画布、模块、文字、边界、焦点和状态必须直接取自唯一 V3 合同",
+      "深色媒体表面只允许出现在全屏图片或视频检查层及其局部缩略图遮罩",
+      "组件内不得保存 Ant 官方色卡、第二套 Token 或临时 Hex"
+    ]
+  },
+  "currentApiOnly": {
+    "use": [
+      "open",
+      "onOpenChange",
+      "actionsRender",
+      "cover",
+      "classNames",
+      "styles",
+      "mask",
+      "imageRender",
+      "focusTrap",
+      "movable",
+      "minScale",
+      "maxScale",
+      "scaleStep",
+      "wheel"
+    ],
+    "doNotUse": [
+      "visible",
+      "onVisibleChange",
+      "toolbarRender",
+      "maskClassName",
+      "wrapperStyle",
+      "forceRender",
+      "destroyOnClose"
+    ],
+    "deprecation_note": "rootClassName 只在 PreviewGroup 的 preview 配置中被标记废弃；不要把该限制误写成 Image 根节点的全局禁用规则。",
+    "semanticNodes": [
+      "root",
+      "image",
+      "cover",
+      "placeholder.progress",
+      "popup.root",
+      "popup.mask",
+      "popup.body",
+      "popup.footer",
+      "popup.actions",
+      "popup.close"
+    ]
+  },
+  "examples": [
+    {
+      "id": "basic-images",
+      "shows": [
+        "16:9 横图",
+        "方图",
+        "4:3 内容图",
+        "preview=false"
+      ]
+    },
+    {
+      "id": "gallery-images",
+      "shows": [
+        "PreviewGroup",
+        "单入口相册",
+        "计数"
+      ]
+    },
+    {
+      "id": "image-states",
+      "shows": [
+        "非确定加载",
+        "68% 进度",
+        "fallback"
+      ]
+    },
+    {
+      "id": "image-ratios",
+      "shows": [
+        "1:1",
+        "4:3",
+        "16:9",
+        "object-fit cover"
+      ]
+    },
+    {
+      "id": "image-preview",
+      "shows": [
+        "dialog",
+        "切换",
+        "缩放",
+        "滚轮缩放",
+        "拖动与键盘平移",
+        "水平/垂直翻转",
+        "旋转",
+        "恢复原始比例",
+        "下载",
+        "焦点恢复"
+      ]
+    }
+  ],
+  "qualityGate": [
+    "HTML 只展示真实组件、状态和少量关键说明，不出现 API 表、源码、调试日志或测试映射",
+    "页面框架和大面积内容背景不使用渐变；组件局部功能性效果仅在唯一合同明确允许时使用",
+    "所有图片 complete=true 且 naturalWidth>0；同一内嵌图片的 Base64 只保存一次",
+    "无外部请求、无绝对路径、无占位符、无重复 id",
+    "桌面与窄屏均无页面横向滚动和双滚动区",
+    "预览完整走通打开、切换、按钮/滚轮缩放、拖动/键盘平移、翻转、旋转、下载入口、Escape 关闭和焦点恢复"
+  ],
+  "antiPatterns": [
+    "未预留尺寸导致图片加载时页面跳动",
+    "把文件名或‘图片’写成无意义 alt",
+    "默认给所有图片启用预览",
+    "一张图片重复写入多个 Base64 导致文件膨胀",
+    "只画遮罩，没有 dialog、键盘、关闭和焦点管理",
+    "自定义 actions 时使用裸图标点击区域",
+    "不同缩略图随机使用不同圆角、比例、遮罩或 cover 位置",
+    "把官方压力测试、API 表和调试信息放进运行范式"
+  ],
+  "design_guidance": [
+    "预留稳定宽高比，避免图片加载导致布局跳动",
+    "使用 object-fit 并保持窄屏自适应",
+    "错误状态通过 role=alert 提供可感知反馈",
+    "预览具有可见焦点、完整键盘路径和焦点恢复",
+    "拖动提供 Shift+方向键等价操作"
+  ]
+}

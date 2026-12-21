@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23376FE6'/%3E%3Cpath d='M9 8h14v4H13v4h8v4h-8v4H9z' fill='white'/%3E%3C/svg%3E">
+  <title>Layout 布局结构原语</title>
+  <style>
+    :root {
+      --primary-solid: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-action: #376FE6;
+      --primary-text: #2F64D8;
+      --primary-soft: #F3F7FF;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --supporting-text: #667085;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --border: #E3E8EF;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --divider: #E9EDF3;
+      --success-text: #087F5B;
+      --warning-text: #A15C00;
+      --radius: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); line-height: 1.5715; }
+    h1, h2, h3, p { margin: 0; }
+    .page { width: min(1240px, calc(100% - 40px)); margin: 24px auto 48px; }
+    .page-head { margin-bottom: 16px; }
+    .eyebrow { color: var(--supporting-text); font-size: 12px; line-height: 18px; }
+    h1 { margin-top: 4px; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .intro { margin-top: 4px; color: var(--text-secondary); }
+    .boundary { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--border); border-left: 3px solid var(--primary-solid); border-radius: var(--radius); background: var(--surface); color: var(--text-secondary); }
+    .section { margin-top: 16px; }
+    .section-head { display: flex; min-height: 32px; align-items: center; justify-content: space-between; gap: 16px; }
+    .section-head h2 { color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .section-head p { color: var(--supporting-text); font-size: 12px; line-height: 18px; text-align: right; }
+    .panel { margin-top: 8px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .sample { min-width: 0; }
+    .sample-title { display: flex; min-height: 24px; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .sample-title h3 { color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .sample-title span { color: var(--supporting-text); font-size: 12px; line-height: 18px; }
+    .layout-demo { display: grid; height: 220px; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); color: var(--text-secondary); font-size: 14px; }
+    .layout-demo > div { display: flex; min-width: 0; align-items: center; justify-content: center; }
+    .demo-header { grid-area: header; border-bottom: 1px solid var(--divider); background: var(--surface); color: var(--text-strong); font-weight: 600; }
+    .demo-sider { grid-area: sider; border-right: 1px solid var(--divider); background: var(--surface-subtle); }
+    .demo-content { grid-area: content; margin: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .demo-footer { grid-area: footer; border-top: 1px solid var(--divider); background: var(--surface-subtle); }
+    .layout-hcf { grid-template: "header" 40px "content" minmax(0, 1fr) "footer" 34px / 1fr; }
+    .layout-hsc { grid-template: "header header" 40px "sider content" minmax(0, 1fr) "footer footer" 34px / 72px minmax(0, 1fr); }
+    .layout-shc { grid-template: "sider header" 40px "sider content" minmax(0, 1fr) / 88px minmax(0, 1fr); }
+    .layout-right { grid-template: "header header" 40px "content sider" minmax(0, 1fr) / minmax(0, 1fr) 88px; }
+    .layout-right .demo-sider { border-right: 0; border-left: 1px solid var(--divider); }
+    .state-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
+    .state-label { padding: 8px 12px; border-bottom: 1px solid var(--divider); background: var(--surface); color: var(--text-strong); font-size: 14px; font-weight: 600; }
+    .state-frame { position: relative; height: 160px; overflow: clip; }
+    .local-sider { position: absolute; inset: 0 auto 0 0; display: flex; overflow: hidden; flex-direction: column; border-right: 1px solid var(--divider); background: var(--surface); }
+    .local-sider.expanded { width: 156px; }
+    .local-sider.collapsed { width: 48px; }
+    .local-sider.zero { width: 0; border: 0; }
+    .sider-head { display: flex; height: 36px; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; overflow: hidden; border-bottom: 1px solid var(--divider); color: var(--text); font-weight: 600; white-space: nowrap; }
+    .sider-list { padding: 8px; }
+    .sider-row { display: flex; width: 100%; height: 30px; align-items: center; gap: 8px; padding: 4px 8px; overflow: hidden; border: 0; border-radius: var(--radius-small, 4px); background: transparent; color: inherit; font: inherit; text-align: left; white-space: nowrap; }
+    .sider-row svg { width: 16px; height: 16px; flex: 0 0 16px; fill: currentColor; }
+    button.sider-row { cursor: pointer; }
+    button.sider-row:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--focus-ring); }
+    .sider-row.current { background: var(--primary-soft); color: var(--primary-text); }
+    .collapsed .sider-head, .collapsed .sider-row { justify-content: center; padding-inline: 0; text-align: center; }
+    .zero-trigger { position: absolute; top: 12px; left: 0; display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--control-border); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); color: var(--primary-text); cursor: pointer; }
+    .zero-trigger:hover { border-color: var(--control-border-hover); }
+    .zero-trigger:focus-visible { outline: 0; border-color: var(--primary-solid); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .zero-trigger svg { display: block; width: 16px; height: 16px; fill: currentColor; transition: transform 180ms cubic-bezier(.22, 1, .36, 1); }
+    .sider-toggle { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--primary-text); cursor: pointer; }
+    .sider-toggle:hover { border-color: var(--control-border-hover); background: var(--sunken); }
+    .sider-toggle:focus-visible { outline: 0; border-color: var(--primary-solid); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .sider-toggle svg { display: block; width: 16px; height: 16px; fill: currentColor; transition: transform 180ms cubic-bezier(.22, 1, .36, 1); }
+    .state-frame.is-collapsed .local-sider.expanded { width: 48px; }
+    .state-frame.is-collapsed .sider-head, .state-frame.is-collapsed .sider-row { justify-content: center; padding-inline: 0; text-align: center; }
+    .state-frame.is-collapsed .sider-head span, .state-frame.is-collapsed .sider-row .full-label { display: none; }
+    .state-frame.is-collapsed .sider-toggle svg { transform: rotate(180deg); }
+    .state-frame.is-collapsed .state-copy { margin-left: 48px; }
+    .state-frame.is-breakpoint-collapsed .local-sider.expanded { width: 48px; }
+    .state-frame.is-breakpoint-collapsed .sider-head, .state-frame.is-breakpoint-collapsed .sider-row { justify-content: center; padding-inline: 0; text-align: center; }
+    .state-frame.is-breakpoint-collapsed .sider-head span, .state-frame.is-breakpoint-collapsed .sider-row .full-label { display: none; }
+    .state-frame.is-breakpoint-collapsed .state-copy { margin-left: 48px; }
+    .state-frame[dir="rtl"] .local-sider { inset-inline: auto 0; border-right: 0; border-left: 1px solid var(--divider); }
+    .state-frame[dir="rtl"] .state-copy { margin-left: 0; margin-right: 156px; }
+    .state-frame[dir="rtl"].is-collapsed .state-copy, .state-frame[dir="rtl"].is-breakpoint-collapsed .state-copy { margin-right: 48px; }
+    .state-frame[dir="rtl"] .zero-trigger { left: auto; right: 0; inset-inline: auto; border-left: 1px solid var(--control-border); border-right: 0; border-radius: var(--radius) 0 0 var(--radius); }
+    .direction-toggle { min-height: 32px; margin-top: 8px; padding: 4px 12px; border: 1px solid var(--control-border); border-radius: 4px; background: var(--surface); color: var(--primary-text); cursor: pointer; }
+    .direction-toggle:hover { border-color: var(--control-border-hover); background: var(--sunken); }
+    .direction-toggle:focus-visible { outline: 0; border-color: var(--primary-solid); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .breakpoint-note { display: block; margin-top: 8px; color: var(--supporting-text); font-size: 12px; line-height: 18px; }
+    .state-frame.is-restored .local-sider { width: 156px; border-right: 1px solid var(--divider); }
+    .state-frame.is-restored .zero-trigger { left: 156px; border-left: 1px solid var(--control-border); }
+    .state-frame.is-restored .zero-trigger svg { transform: rotate(180deg); }
+    .state-frame.is-restored .state-copy { margin-left: 188px; }
+    .state-frame.is-restored .zero + .state-copy { margin-left: 188px; }
+    .state-frame[dir="rtl"].is-restored .zero-trigger { right: 156px; left: auto; }
+    .state-frame[dir="rtl"].is-restored .state-copy { margin-right: 188px; margin-left: 0; }
+    .state-copy { margin-left: 156px; padding: 16px; color: var(--text-secondary); }
+    .collapsed + .state-copy { margin-left: 48px; }
+    .zero + .state-copy { margin-left: 32px; }
+    .rule-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .rule-table th, .rule-table td { padding: 8px 12px; border-bottom: 1px solid var(--divider); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .rule-table th { background: var(--sunken); color: var(--text-strong); font-weight: 600; }
+    .rule-table tr:last-child td { border-bottom: 0; }
+    .rule-table th:first-child { width: 180px; }
+    .status { color: var(--success-text); font-weight: 600; }
+    .warning { color: var(--warning-text); font-weight: 600; }
+    .scroll-demo { display: grid; grid-template: 38px minmax(0, 1fr) / 96px minmax(0, 1fr); height: 240px; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .scroll-aside { grid-row: 1 / 3; padding: 12px; border-right: 1px solid var(--divider); }
+    .scroll-head { display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--divider); font-weight: 600; }
+    .scroll-content { min-width: 0; min-height: 0; padding: 12px; overflow: auto; background: var(--canvas); }
+    .scroll-block { min-width: 0; margin-bottom: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .wide-region { max-width: 100%; overflow-x: auto; }
+    .wide-row { display: grid; grid-template-columns: repeat(5, 140px); min-width: 700px; }
+    .wide-row span { padding: 8px; border-right: 1px solid var(--divider); }
+    .wide-row span:last-child { border-right: 0; }
+    .wide-row.head { background: var(--sunken); color: var(--text-strong); font-weight: 600; }
+    code { padding: 1px 4px; border-radius: 4px; background: var(--sunken); color: var(--text-strong); font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; }
+    @media (max-width: 880px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .page { width: min(100% - 24px, 720px); }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .section-head p { text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page" data-component="layout" data-platform="web" data-style="web-d" data-design-system="web-d-v3">
+    <header class="page-head">
+      <div class="eyebrow">LAYOUT · STRUCTURE</div>
+      <h1>Layout 布局结构原语</h1>
+      <p class="intro">直接展示 Header、Sider、Content 与 Footer 的组合关系、局部侧栏状态和滚动边界。</p>
+      <p class="boundary">本范式不定义应用级导航与系统页签。官方 Sider 默认 200/80；Web D app-shell 固定 196/56；本页 156/48 仅用于观察局部结构状态。</p>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>基础结构</h2>
+        <p>根据页面职责选择结构；同一应用的全局框架不得逐页变化</p>
+      </div>
+      <div class="panel grid-2">
+        <article class="sample">
+          <div class="sample-title"><h3>Header + Content + Footer</h3><span>内容站 / 前台页</span></div>
+          <div class="layout-demo layout-hcf" data-ant-component="Layout" aria-label="顶部、内容与页脚结构">
+            <div class="demo-header" data-ant-component="Header" data-region="header">Header</div>
+            <div class="demo-content" data-ant-component="Content" data-region="content">Content</div>
+            <div class="demo-footer" data-ant-component="Footer" data-region="footer">Footer</div>
+          </div>
+        </article>
+        <article class="sample">
+          <div class="sample-title"><h3>Header + Sider + Content</h3><span>章节型页面</span></div>
+          <div class="layout-demo layout-hsc" data-ant-component="Layout" aria-label="顶部、侧栏、内容与页脚结构">
+            <div class="demo-header" data-ant-component="Header" data-region="header">Header</div>
+            <div class="demo-sider" data-ant-component="Sider" data-region="sider">Sider</div>
+            <div class="demo-content" data-ant-component="Content" data-region="content">Content</div>
+            <div class="demo-footer" data-ant-component="Footer" data-region="footer">Footer</div>
+          </div>
+        </article>
+        <article class="sample">
+          <div class="sample-title"><h3>Full-height Sider</h3><span>局部工作区</span></div>
+          <div class="layout-demo layout-shc" data-ant-component="Layout" aria-label="通高侧栏与右侧内容结构">
+            <div class="demo-sider" data-ant-component="Sider" data-region="sider">Sider</div>
+            <div class="demo-header" data-ant-component="Header" data-region="header">Header</div>
+            <div class="demo-content" data-ant-component="Content" data-region="content">Content</div>
+          </div>
+        </article>
+        <article class="sample">
+          <div class="sample-title"><h3>Right Sider</h3><span>辅助检查区</span></div>
+          <div class="layout-demo layout-right" data-ant-component="Layout" aria-label="内容与右侧辅助栏结构">
+            <div class="demo-header" data-ant-component="Header" data-region="header">Header</div>
+            <div class="demo-content" data-ant-component="Content" data-region="content">Content</div>
+            <div class="demo-sider" data-ant-component="Sider" data-region="sider">Sider</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Sider 局部状态</h2>
+        <p>展开、收起与零宽状态都直接可见；触发器不能丢失</p>
+      </div>
+      <div class="panel grid-3">
+        <article class="state-card">
+          <div class="state-label">展开态</div>
+          <div class="state-frame" id="collapsible-frame">
+            <aside class="local-sider expanded" id="collapsible-sider" data-ant-component="Sider" aria-label="展开的局部侧栏">
+              <div class="sider-head"><span>筛选范围</span><button class="sider-toggle" data-ant-component="Button" id="sider-toggle" type="button" aria-controls="collapsible-sider" aria-expanded="true" aria-label="收起局部侧栏"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M684 512 340 168a32 32 0 0 0-45 45l299 299-299 299a32 32 0 0 0 45 45l344-344a32 32 0 0 0 0-45z"/></svg></button></div>
+              <div class="sider-list"><div class="sider-row current"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M160 160h288v288H160V160zm416 0h288v288H576V160zM160 576h288v288H160V576zm416 0h288v288H576V576z"/></svg><span class="full-label">全部任务</span></div><div class="sider-row"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M512 96a416 416 0 1 0 0 832 416 416 0 0 0 0-832zm0 752a336 336 0 1 1 0-672 336 336 0 0 1 0 672zm40-528h-80v240l208 120 40-69-168-97V320z"/></svg><span class="full-label">待处理</span></div><div class="sider-row"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M512 96a416 416 0 1 0 0 832 416 416 0 0 0 0-832zm0 752a336 336 0 1 1 0-672 336 336 0 0 1 0 672z"/><path d="m432 642-144-144 57-57 87 87 247-247 57 57-304 304z"/></svg><span class="full-label">已完成</span></div></div>
+            </aside>
+            <div class="state-copy" id="collapsible-copy" role="status">保留完整文字与当前项。点击按钮可切换 collapsed 状态。</div>
+          </div>
+        </article>
+        <article class="state-card">
+          <div class="state-label">收起态</div>
+          <div class="state-frame">
+            <aside class="local-sider collapsed" data-ant-component="Sider" aria-label="收起的局部侧栏">
+               <div class="sider-head"><svg viewBox="0 0 1024 1024" width="16" height="16" aria-hidden="true"><path d="M160 160h288v288H160V160zm416 0h288v288H576V160zM160 576h288v288H160V576zm416 0h288v288H576V576z"/></svg></div>
+               <div class="sider-list"><div class="sider-row current" aria-label="全部任务"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M160 160h288v288H160V160zm416 0h288v288H576V160zM160 576h288v288H160V576zm416 0h288v288H576V576z"/></svg></div><div class="sider-row" aria-label="待处理"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M512 96a416 416 0 1 0 0 832 416 416 0 0 0 0-832zm40 224h-80v240l208 120 40-69-168-97V320z"/></svg></div><div class="sider-row" aria-label="已完成"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="m432 642-144-144 57-57 87 87 247-247 57 57-304 304z"/></svg></div></div>
+            </aside>
+            <div class="state-copy">仅保留图标或短标识，并提供完整名称。</div>
+          </div>
+        </article>
+        <article class="state-card">
+          <div class="state-label">零宽态</div>
+          <div class="state-frame">
+            <aside class="local-sider zero" id="zero-sider" data-ant-component="Sider" aria-label="零宽局部侧栏"><div class="sider-head"><span>章节</span></div><div class="sider-list"><button class="sider-row current zero-first-action" data-ant-component="Button" type="button"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M160 160h288v288H160V160zm416 0h288v288H576V160zM160 576h288v288H160V576zm416 0h288v288H576V576z"/></svg><span class="full-label">概览</span></button><button class="sider-row" data-ant-component="Button" type="button"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M192 224h640v80H192zm0 248h640v80H192zm0 248h448v80H192z"/></svg><span class="full-label">详情</span></button></div></aside>
+            <button class="zero-trigger" data-ant-component="Button" type="button" aria-controls="zero-sider" aria-expanded="false" aria-label="展开局部侧栏">
+              <svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M340.8 143.4 690.2 493a26.8 26.8 0 0 1 0 38L340.8 880.6a26.8 26.8 0 0 1-38-38L633.2 512 302.8 181.4a26.8 26.8 0 1 1 38-38z"/></svg>
+            </button>
+            <div class="state-copy" aria-live="polite">零宽后仍保留清晰的恢复入口。支持 Escape 返回触发器。</div>
+            <button class="direction-toggle" data-ant-component="Button" id="direction-toggle" type="button" aria-pressed="false">切换 RTL</button>
+            <span class="breakpoint-note" id="breakpoint-note" role="status">当前 viewport 命中 lg；缩窄至 768px 时响应式收起。</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>滚动与收缩边界</h2>
+        <p>Content 允许收缩；宽内容只在自己的容器横向滚动</p>
+      </div>
+      <div class="panel grid-2">
+        <div class="scroll-demo" data-ant-component="Layout" aria-label="单一内容滚动示例">
+          <div class="scroll-aside" data-ant-component="Sider">Sider<br><span class="status">固定</span></div>
+          <div class="scroll-head" data-ant-component="Header">Header</div>
+          <div class="scroll-content" data-ant-component="Content">
+            <div class="scroll-block">Content 是当前组合中唯一纵向滚动区。</div>
+            <div class="scroll-block">
+              <div class="wide-region">
+                <div class="wide-row head"><span>编号</span><span>事项</span><span>负责人</span><span>状态</span><span>更新时间</span></div>
+                <div class="wide-row"><span>REC-018</span><span>月度分析</span><span>林然</span><span>处理中</span><span>今天 10:28</span></div>
+              </div>
+            </div>
+            <div class="scroll-block">表格横向滚动不传递到页面根。</div>
+          </div>
+        </div>
+        <table class="rule-table" data-ant-component="Table">
+          <thead><tr><th>规则</th><th>要求</th></tr></thead>
+          <tbody>
+            <tr><td>结构职责</td><td>Layout 只组合区域，不决定应用级导航。</td></tr>
+            <tr><td>收缩能力</td><td>相邻 Content 使用 <code>min-width: 0</code>，避免长内容撑宽页面。</td></tr>
+            <tr><td>滚动归属</td><td><span class="status">一个主要纵向滚动区</span>；局部表格可独立横向滚动。</td></tr>
+            <tr><td>breakpoint</td><td><span class="status">xs / sm / md / lg / xl / xxl / xxxl</span> 按当前 profile 命中回调，结构变化不缩小正文。</td></tr>
+            <tr><td>响应式</td><td>空间不足时先调整结构与列数，<span class="warning">不得缩放正文字号</span>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const trigger = document.querySelector('.zero-trigger');
+      const frame = trigger.closest('.state-frame');
+      const copy = frame.querySelector('.state-copy');
+      const collapseFrame = document.querySelector('#collapsible-frame');
+      const collapseButton = document.querySelector('#sider-toggle');
+      const collapseCopy = document.querySelector('#collapsible-copy');
+      const directionButton = document.querySelector('#direction-toggle');
+      const breakpointNote = document.querySelector('#breakpoint-note');
+
+      function getBreakpoint() {
+        const width = window.innerWidth;
+        if (width >= 1920) return 'xxxl';
+        if (width >= 1600) return 'xxl';
+        if (width >= 1200) return 'xl';
+        if (width >= 992) return 'lg';
+        if (width >= 768) return 'md';
+        if (width >= 576) return 'sm';
+        return 'xs';
+      }
+
+      function updateBreakpoint() {
+        const breakpoint = getBreakpoint();
+        const narrow = window.innerWidth < 768;
+        collapseFrame.classList.toggle('is-breakpoint-collapsed', narrow);
+        collapseButton.setAttribute('aria-expanded', String(!narrow && !collapseFrame.classList.contains('is-collapsed')));
+        breakpointNote.textContent = narrow ? `当前 viewport 命中 ${breakpoint}；Sider 已按 breakpoint 自动收起。` : `当前 viewport 命中 ${breakpoint}；缩窄至 768px 时响应式收起。`;
+      }
+
+      collapseButton.addEventListener('click', () => {
+        const collapsed = collapseFrame.classList.toggle('is-collapsed');
+        collapseButton.setAttribute('aria-expanded', String(!collapsed));
+        collapseButton.setAttribute('aria-label', collapsed ? '展开局部侧栏' : '收起局部侧栏');
+        collapseCopy.textContent = collapsed ? 'collapsedWidth 保留短标识；再次点击可恢复完整文字。' : '保留完整文字与当前项。点击按钮可切换 collapsed 状态。';
+        collapseButton.focus();
+      });
+
+      directionButton.addEventListener('click', () => {
+        const rtl = frame.getAttribute('dir') !== 'rtl';
+        frame.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+        directionButton.setAttribute('aria-pressed', String(rtl));
+        directionButton.textContent = rtl ? '切换 LTR' : '切换 RTL';
+      });
+
+      function setExpanded(expanded) {
+        frame.classList.toggle('is-restored', expanded);
+        trigger.setAttribute('aria-expanded', String(expanded));
+        trigger.setAttribute('aria-label', expanded ? '收起局部侧栏到零宽' : '展开局部侧栏');
+        copy.textContent = expanded ? '恢复后显示完整局部侧栏；再次点击或按 Escape 可回到零宽态。' : '零宽后仍保留清晰的恢复入口。';
+        if (expanded) requestAnimationFrame(() => frame.querySelector('.zero-first-action')?.focus());
+      }
+
+      trigger.addEventListener('click', () => setExpanded(trigger.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
+          setExpanded(false);
+          trigger.focus();
+        }
+      });
+      window.addEventListener('resize', updateBreakpoint, { passive: true });
+      updateBreakpoint();
+    })();
+  </script>
+</body>
+</html>

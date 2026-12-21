@@ -1,0 +1,317 @@
+{
+  "schema_version": "3.1.0",
+  "id": "ant-design-web.tab",
+  "name": "内容页签组合范式",
+  "platform": "web",
+  "version": "6.6.1",
+  "category": "导航 / 内容切换",
+  "preview": "./tab.html",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "horizontal-line",
+    "vertical-line",
+    "card",
+    "overflow",
+    "default",
+    "hover",
+    "selected",
+    "disabled",
+    "focus",
+    "badge",
+    "panel",
+    "loading-content",
+    "empty-content",
+    "error-content",
+    "unsaved",
+    "menu-open",
+    "menu-closed",
+    "focus-return",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "local_color_exceptions": [
+    {
+      "value": "rgba(16,24,40,.42)",
+      "scope": "未保存确认 Modal 遮罩",
+      "reason": "沿用 Web D scrim 语义，仅为 CSS 压缩写法。"
+    }
+  ],
+  "routing_status": {
+    "canonical": false,
+    "component_kind": "business-composition",
+    "runtime_default": true,
+    "default_priority": 40,
+    "extends": "./tabs.json",
+    "selection_mode": "conditional-append",
+    "use_only_when": "需求明确包含页面内业务内容分区、Badge、溢出菜单或未保存状态协同；必须与 tabs.json 一起读取，系统页签读取 tab-bar.json。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "family": "navigation",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "内容页签组合范式 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 navigation 组件族规则派生。"
+  },
+  "purpose": "为详情、配置、任务容器和多维分析提供稳定的平级内容切换，不承担应用主导航或系统工作区页签职责。",
+  "authority": {
+    "design_system": "Web D V3",
+    "official_components": [
+      "Tabs",
+      "Badge",
+      "Dropdown",
+      "Button",
+      "Input",
+      "Switch",
+      "Skeleton",
+      "Empty",
+      "Alert",
+      "Modal"
+    ],
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "./tabs.json",
+      "./badge.json",
+      "./dropdown.json",
+      "./button.json",
+      "./tab-bar.json"
+    ],
+    "rule": "Tabs 提供官方原子能力；本文件固化常用内容页签组合。应用级系统页签必须读取 tab-bar.json。"
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=tab 标识业务组合，不把整张预览页声明成 Tabs。",
+    "tabs_groups": "横向、纵向、卡片和 overflow 四个实际组合分别声明 Tabs；tablist 与 TabPanel 使用真实 role、关系和可见状态。",
+    "supporting_components": [
+      "Badge",
+      "Dropdown",
+      "Button",
+      "Input",
+      "Switch",
+      "Skeleton",
+      "Empty",
+      "Alert",
+      "Modal"
+    ]
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "current_api": [
+      "items",
+      "activeKey",
+      "defaultActiveKey",
+      "tabPlacement",
+      "type",
+      "indicator",
+      "more.popupRender",
+      "tabBarExtraContent",
+      "destroyOnHidden"
+    ],
+    "types": [
+      "line",
+      "card",
+      "editable-card"
+    ],
+    "placements": [
+      "top",
+      "end",
+      "bottom",
+      "start"
+    ],
+    "migration_boundary": [
+      "tabPosition",
+      "destroyInactiveTabPane",
+      "popupClassName"
+    ]
+  },
+  "application_override": {
+    "default": "line + top + 首项 activeKey",
+    "reason": "内容区优先展示稳定的 horizontal line；40px 标签、14px 字号、2px indicator 来自 Web D 与本组合合同。"
+  },
+  "responsibility_boundary": {
+    "content_tab": "切换当前页面或模块内的平级内容，切换后页面上下文不变。",
+    "system_tab": "切换已打开的业务页面，包含刷新、关闭与全屏等生命周期能力，由 tab-bar 负责。",
+    "primary_navigation": "切换业务域或一级页面，固定读取 app-shell 与 main-sidenav；页面内容区局部导航按需使用 Menu。",
+    "secondary_filter": "只改变数据口径、不替换内容结构时，使用 Segmented 或 Radio.Button。",
+    "forbidden": [
+      "把内容 Tabs 当成应用主导航",
+      "在内容页签中加入刷新当前、关闭左右、关闭其他或全屏",
+      "使用多层嵌套 Tabs 表达深层信息架构",
+      "把筛选条件伪装成页签",
+      "每次切换都改变整个页面标题和导航路径"
+    ]
+  },
+  "selection": {
+    "horizontal_line": "二至七个稳定的平级内容区，默认选择。",
+    "vertical_line": "配置项或属性分区较多且标签长度相近，容器宽度足够时使用。",
+    "card": "明确属于同一容器顶部的少量一级内容，不支持纵向。",
+    "overflow": "页签数量动态增长或可视宽度不足时，保留横向滚动和全部页签菜单。",
+    "avoid": [
+      "单次流程步骤",
+      "页面级主导航",
+      "只有两个短选项的数据口径切换",
+      "超过两层的信息结构"
+    ]
+  },
+  "anatomy": {
+    "root": "当前模块或内容区的页签上下文。",
+    "tablist": "承载一组 role=tab 的可聚焦标签。",
+    "tab": "标签文字、可选 16px 图标、数量 Badge 和禁用状态。",
+    "indicator": "line 类型选中项底部或右侧 2px 主色指示条。",
+    "panel": "与当前 tab 一一关联的 role=tabpanel 内容区。",
+    "scroll_controls": "溢出时的前后滚动按钮。",
+    "overflow_menu": "列出全部页签并可直接定位，禁用项不可选择。"
+  },
+  "visual_contract": {
+    "theme": "light-only",
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "section_title_px": 16,
+    "tab_height_px": 40,
+    "tab_horizontal_padding_px": 16,
+    "indicator_thickness_px": 2,
+    "control_height_px": 32,
+    "module_radius_px": 6,
+    "overlay_radius_px": 10,
+    "overflow_z_index": 60,
+    "focus": "主色边界与 2px rgba(55,111,230,.14) 柔和焦点环，不叠加浏览器 outline",
+    "radius_px": 4,
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "primary": "#376FE6",
+    "selected_soft": "#F3F7FF",
+    "divider": "#E9EDF3",
+    "gradient": "forbidden",
+    "rule": "不提供主题、圆角、字号或高度切换器；所有组合读取同一 Web D Token。"
+  },
+  "variant_contract": {
+    "horizontal_line": {
+      "placement": "top",
+      "indicator": "标签文字视觉宽度附近的底部 2px 指示条",
+      "count": "建议 2-7 个；更多时进入 overflow",
+      "extra": "允许数量 Badge，不将状态标签堆进标题"
+    },
+    "vertical_line": {
+      "placement": "start",
+      "recommended_width_px": 148,
+      "indicator": "选中项右侧 2px 指示条，并使用浅主色背景",
+      "responsive": "容器不足时改为横向内容页签，不继续压缩文字"
+    },
+    "card": {
+      "placement": "top-only",
+      "surface": "选中项白色并与内容面板连通",
+      "count": "建议 2-5 个",
+      "editable_boundary": "普通业务内容不默认增加关闭和新增；工作区页面生命周期交给 tab-bar"
+    },
+    "overflow": {
+      "tab_width": "由内容决定，可设置合理最小宽度",
+      "controls": [
+        "previous",
+        "next",
+        "more"
+      ],
+      "menu": "列出全部页签并同步当前项，Escape 返回更多按钮",
+      "selected_visibility": "切换后将当前标签滚动到可视区域"
+    }
+  },
+  "state_contract": {
+    "default": "首个可用项选中并可聚焦。",
+    "hover": "只改变文字为主色 hover，不改变布局。",
+    "selected": "aria-selected=true、tabindex=0，显示唯一指示或卡片连接态。",
+    "disabled": "aria-disabled=true、tabindex=-1，鼠标与键盘均跳过。",
+    "focus": "使用清晰的 2px focus-visible 外框。",
+    "panel": "只有当前 panel 显示；aria-labelledby 指向当前 tab。",
+    "loading_empty_error": "由当前业务面板使用 Skeleton、Empty、Result 或 Alert 表达，不是 Tabs 自身状态。"
+  },
+  "interaction_contract": {
+    "pointer": "点击可用 tab 后同步选中项和内容面板。",
+    "horizontal_keyboard": "ArrowLeft/ArrowRight 循环移动并激活；Home/End 到首尾可用项。",
+    "vertical_keyboard": "ArrowUp/ArrowDown 循环移动并激活；Home/End 到首尾可用项。",
+    "disabled_skip": true,
+    "overflow": "前后按钮同步 disabled；更多菜单列出全部项并同步当前状态，选择后滚入可视区域并关闭菜单。",
+    "overflow_keyboard": "菜单支持 ArrowUp/ArrowDown/Home/End/Enter/Escape，Escape 关闭并回焦 more 按钮。",
+    "escape": "更多菜单或未保存确认打开时 Escape 关闭并把焦点还给触发按钮。",
+    "unsaved": "编辑面板有未保存内容且切换会丢失时打开 Modal；继续编辑停留当前 tab，放弃后恢复已保存值并切换。若业务层本就保留状态则直接切换，不弹无意义确认。",
+    "url_state": "需要刷新或分享后保留当前页签时，用稳定 key 写入路由 query；不要写显示文字。"
+  },
+  "content_contract": {
+    "label": "使用 2-8 个中文字符的名词短语，避免完整句子。",
+    "badge": "仅显示有决策价值的数量；零值按业务需要隐藏或显示 0。",
+    "panel_consistency": "同组面板保持相近的信息密度和内容起点，避免切换时页面剧烈跳动。",
+    "unsaved_change": "内容面板含未保存输入时，切换前由业务层确认或保留表单状态。",
+    "dynamic_tabs": "动态增减必须使用稳定 key，并为当前项被删除定义相邻回退。"
+  },
+  "accessibility": {
+    "roles": [
+      "tablist",
+      "tab",
+      "tabpanel"
+    ],
+    "relations": "tab 的 aria-controls 指向 panel，panel 的 aria-labelledby 指向 tab。",
+    "orientation": "纵向 tablist 声明 aria-orientation=vertical。",
+    "focus_order": "同组只有当前 tab 为 tabindex=0；禁用项不可进入焦点序列。",
+    "color": "选中态同时使用文字、指示条或边框，不只依赖颜色。"
+  },
+  "responsive_contract": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "760x900",
+      "390x844"
+    ],
+    "container": "父容器必须 min-width:0，页签不得撑破页面。",
+    "horizontal": "宽度不足时使用滚动和更多菜单，不压缩文字到不可读。",
+    "vertical": "只在内容区足够宽时使用；窄布局回退为横向。",
+    "page_scroll": "页签自身不制造页面第二个纵向主滚动区。"
+  },
+  "generation_rules": [
+    "先判断是内容切换、系统页面生命周期还是数据口径，再选择对应组件。",
+    "默认生成 horizontal line，不为展示变体而同时生成多套样式。",
+    "每组必须有稳定唯一 key、当前 activeKey 和真实内容面板。",
+    "禁用项同时设置 aria-disabled=true 与 tabindex=-1。",
+    "内容页签固定 40px 高、14px 字号、2px 指示条和 4px 圆角。",
+    "横向超过可视宽度时生成滚动按钮与全部页签菜单。",
+    "纵向只用于页面内配置或属性分区，不替代左侧业务导航。",
+    "card 只位于容器顶部，不生成纵向 card。",
+    "切换面板时保持容器宽度和内容起点稳定。",
+    "面板状态读取 Skeleton、Empty、Result 和 Alert，不给 Tabs 虚构 loading Prop。",
+    "需要路由持久化时写稳定 key，不写中文显示名。",
+    "系统页签功能一律读取 tab-bar.json，不在本范式临时发挥。"
+  ],
+  "pitfalls": [
+    "用 Tabs 代替一级导航",
+    "嵌套三层及以上 Tabs",
+    "混用 line、card 和胶囊样式",
+    "选中 tab 与显示 panel 不一致",
+    "禁用项仍可点击或获得焦点",
+    "页签过多却压缩文字或让页面横向溢出",
+    "为每个页面创造不同高度、圆角或指示条",
+    "在标题中塞入多个状态 Tag",
+    "切换时销毁未保存表单而不提示",
+    "普通内容页签擅自加入系统页签关闭菜单",
+    "把官方 API 表或实现说明放进原型页面",
+    "依赖外部 CDN、字体、图标或运行时"
+  ],
+  "output_contract": {
+    "single_file": true,
+    "self_contained": true,
+    "external_runtime": false,
+    "paths": "Skill 内仅使用相对路径。"
+  },
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "760px 验证纵向内容 Tabs 回退横向",
+      "390px 验证局部 overflow、菜单和 Modal 不撑破容器"
+    ],
+    "browser": [
+      "四组 Tabs 均只有一个 aria-selected=true 和一个可见 TabPanel",
+      "禁用项跳过鼠标与键盘，水平和纵向方向键、Home、End 正确",
+      "Badge/Input/Switch/Skeleton/Empty/Alert/Modal/Dropdown/Button 使用真实组件语义",
+      "未保存切换打开一次 Modal，取消回焦当前 Tab，确认恢复保存值后切换",
+      "overflow 前后按钮、全部页签菜单、Escape 回焦和活动项可见",
+      "正文14px、辅助文字12px、40px Tab、32px控件、无页面横向溢出",
+      "无 Console Error、外部请求、第二套 Token 和大面积渐变"
+    ]
+  }
+}
