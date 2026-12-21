@@ -1,4 +1,4 @@
-# 手动发布界面原型
+# 手动发布和停止发布界面原型
 
 ## 在 GitHub 选项目和端口
 
@@ -15,6 +15,16 @@
 - **端口范围**为 1024–65535。8080 保留给原酒店双端，双端也可以发到新端口，保留 `/admin/` 和 `/guest/`。演示酒店订单联动时请使用双端和同一浏览器，跨端口访问会使用不同的浏览器存储。
 - **重新发布**同一目标到相同端口会更新页面。换端口会增加一个独立站点，原端口继续提供原版本。其他服务或不同目标已使用的端口会被拒绝。
 - **发布范围**仅限远程 `main` 中所选目录的独立 HTML。推送、合并不会触发部署。没有首页的目录不会出现在菜单中。
+
+## 停止发布和恢复
+
+1. 首次使用前，将两个工作流合并到 `main`，在 Ubuntu 服务器执行一次新版[安装多项目发布.sh](安装多项目发布.sh)。已装过旧版多项目发布的服务器也需要[升级](#现有酒店服务器一次性升级)。无需新增 GitHub 密钥。
+2. 打开 [Actions → 停止发布界面原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/stop-prototype.yml)，点 **Run workflow**，选 `main`，选择发布时的项目并填写原网站端口。例如，要撤下实验室在 `8093` 的站点，选「实验室管理系统/界面原型」，填写 `8093`。可在原发布运行的标题中核对这两项。
+3. 运行成功表示服务器确认该端口已无 TCP 监听。其他端口继续服务，服务器保留页面版本。若不再使用该端口，请手动收回安全组和防火墙放行。要恢复时，在「发布界面原型」中重新发布同一项目到原端口，使用的是本次所选 `main` 的页面。
+
+同一端口的发布与停止会排队执行。若发布仍在运行，停止工作流会等它结束后再下线。已停止的站点可重复执行，若端口已由其他项目或服务使用，操作会被拒绝。**改名、移动或删除原型目录前请先停止相关站点**，否则原项目会从两个菜单中移除。
+
+酒店双端的 `8080` 会同时停用管理端和客人端。服务器只接受原初始化说明中的 `hotel-prototype.conf`，包括仅监听 `127.0.0.1:8080` 的版本。自定义配置、符号链接或项目不匹配时会拒绝变更。若另有反向代理，工作流只停用源站端口。
 
 ## 以后新增项目
 
@@ -47,7 +57,7 @@ fi
 
 ```bash
 python3 -B .github/scripts/sync_prototypes.py
-git diff -- .github/workflows/deploy-hotel.yml
+git diff -- .github/workflows/deploy-hotel.yml .github/workflows/stop-prototype.yml
 ```
 
 Mac 上如果使用了其他架构的 Python，可将命令中的 `python3` 换成 `/usr/bin/python3`。加 `--check` 可只检查菜单。
@@ -57,19 +67,22 @@ Mac 上如果使用了其他架构的 Python，可将命令中的 `python3` 换�
 | 文件 | 用途 |
 | --- | --- |
 | [deploy-hotel.yml](../.github/workflows/deploy-hotel.yml) | 定义项目下拉菜单和网站端口，限制发布分支，依次调用打包和上传脚本 |
+| [stop-prototype.yml](../.github/workflows/stop-prototype.yml) | 手动选择已发布的项目和网站端口，从 main 停止发布 |
 | [prototypes.py](../.github/scripts/prototypes.py) | 识别原型目录，生成站点标识，检查端口和所选入口 |
-| [sync_prototypes.py](../.github/scripts/sync_prototypes.py) | 按 Git 暂存的首页列表更新 YML 中的项目下拉框 |
+| [sync_prototypes.py](../.github/scripts/sync_prototypes.py) | 按 Git 暂存的首页列表同步两个工作流的项目下拉框 |
 | [build_prototype.py](../.github/scripts/build_prototype.py) | 检查 HTML，生成 XZ 发布包，酒店 8080 额外生成兼容 ZIP |
 | [upload_prototype.py](../.github/scripts/upload_prototype.py) | 确认服务器支持所选目标，上传一个压缩包，核对回执并写入运行摘要 |
+| [stop_prototype.py](../.github/scripts/stop_prototype.py) | 请求停用指定项目和端口，核对回执并写入运行摘要 |
+| [prototype_ssh.py](../.github/scripts/prototype_ssh.py) | 为发布和停止发布准备临时密钥并启用 SSH 主机公钥校验 |
 
-脚本在 GitHub 的 Ubuntu 运行器上使用 Python 3 标准库和系统 SSH，无需安装第三方 Python 包。只有上传步骤接收 SSH 密钥。增删普通页面后重新发布即可。若要改变酒店 8080 的固定清单，需要同步调整打包脚本的 `LEGACY_PAGES` 和原接收程序。
+脚本在 GitHub 的 Ubuntu 运行器上使用 Python 3 标准库和系统 SSH，无需安装第三方 Python 包。只有上传和停止发布步骤接收 SSH 密钥。增删普通页面后重新发布即可。若要改变酒店 8080 的固定清单，需要同步调整打包脚本的 `LEGACY_PAGES` 和原接收程序。
 
 ## 现有酒店服务器一次性升级
 
-如果只用酒店双端的 8080，可沿用原配置。启用其他端口时，原受限 SSH 接收程序需要增加识别项目、配置 Nginx 和检查新站点的能力。
+如果只向酒店双端的 8080 发布，可沿用原配置。使用其他端口或停止发布任一站点时，都需要安装新版受限 SSH 接收程序。
 
 1. 在服务器管理控制台确认原酒店部署可用，且没有正在运行的发布任务。脚本适用于原有 Ubuntu、系统 Nginx、`hotel-deploy` 账号和 `/usr/local/lib/hotel-prototype.py` 配置。新服务器需先按[原酒店初始化说明](https://github.com/AdventSun/Software-Product-Design/blob/84bc741e6deeef3b6e1157229e555973e8f9e6c2/酒店日常订房管理系统/部署/README.md)完成基础设置。若使用 `useradd --create-home` 新建了专用账号，确认目录只用于部署后，执行 `sudo chown root:root /home/hotel-deploy` 和 `sudo chmod 755 /home/hotel-deploy`，防止部署账号替换受限 SSH 入口。
-2. 在 **Ubuntu 服务器的 root 终端**粘贴并执行[安装多项目发布.sh](安装多项目发布.sh)全文，或者将该文件复制到服务器后执行 `sudo bash 安装多项目发布.sh`。安装仅执行一次。看到「多项目发布已安装」即可。
+2. 在 **Ubuntu 服务器的 root 终端**粘贴并执行[安装多项目发布.sh](安装多项目发布.sh)全文，或者将该文件复制到服务器后执行 `sudo bash 安装多项目发布.sh`。首次安装和旧版升级共用这个脚本。看到「支持停止发布」即可。已安装多项目发布时，脚本会核对已有程序和 sudo 规则，仅替换已知版本的两个程序，保留密钥和现有站点。
 3. 在云安全组和主机防火墙中，仅向需要评审的来源 IP 放行所选 TCP 端口。新站点使用 HTTP 和演示数据，请勿录入真实住客信息。工作流不会更改防火墙。
 4. 手动运行工作流，发布成功后按上表将服务器地址和端口换成实际值。在服务器上可用 `curl -I http://127.0.0.1:8093/` 核查实验室入口。若本机成功而外部无法访问，检查公网地址、安全组和防火墙。
 
@@ -80,4 +93,4 @@ Mac 上如果使用了其他架构的 Python，可将命令中的 `python3` 换�
 - 安装脚本备份 `/home/hotel-deploy/.ssh/authorized_keys` 为同目录的 `authorized_keys.before-prototypes`，将部署公钥的受限命令切换到 `/usr/local/lib/prototype-receive`。原酒店入口继续调用已有接收程序。其他目标必须核对服务器回传的站点和端口后才发送压缩包。
 - `/etc/sudoers.d/prototype-listen` 仅授权部署账号免密调用固定的无参数程序 `/usr/local/sbin/prototype-listen`。它再次检查站点和端口，串行创建 `/etc/nginx/conf.d/prototype-端口.conf`，运行 `nginx -t` 后重载。已有配置须与当前目标完全一致。部署账号无法通过该入口提交自定义 Nginx 配置或执行任意命令。
 - 页面保存在 `/srv/prototype-sites/站点标识/端口/`。每次发布通过 `current` 切换版本，以部署账号从本机 HTTP 逐字节核对首页。检查失败时恢复上一版，并撤销本次新增的监听。每个站点保留最近两个成功版本。
-- 停用某个新增端口时，由管理员确认对应配置第一行的站点和端口，再将该文件移出 `/etc/nginx/conf.d/`，执行 `sudo nginx -t && sudo systemctl reload nginx`，并收回相应的防火墙放行。原酒店站点使用单独的 `hotel-prototype.conf`。
+- 停止发布时，服务器逐字核对目标配置，移出 Nginx 加载范围，执行 `nginx -t`、重载并用 `ss` 确认端口释放。检查失败会尝试恢复原配置。成功后删除普通端口的自动生成配置，保留页面目录。酒店 8080 的配置以 `hotel-prototype.conf.stopped` 保留，下次发布时沿用原程序解包，恢复原监听范围并校验两个入口。

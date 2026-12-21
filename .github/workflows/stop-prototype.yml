@@ -1,0 +1,57 @@
+name: 停止发布界面原型
+run-name: 停止发布 ${{ inputs.target }} · 网站端口 ${{ inputs.port }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 已发布的项目和原型文件夹
+        type: choice
+        required: true
+        # BEGIN PROTOTYPES (由 .github/scripts/sync_prototypes.py 生成)
+        default: "酒店日常订房管理系统（双端）"
+        options:
+          - "酒店日常订房管理系统（双端）"
+          - "酒店日常订房管理系统/界面原型/管理Web端/v1"
+          - "酒店日常订房管理系统/界面原型/客人手机端/v2"
+          - "实验室管理系统/界面原型"
+          - "活动小组管理系统/界面原型"
+        # END PROTOTYPES
+      port:
+        description: 要停用的网站端口（请填写发布时使用的端口，8080 仅供酒店双端）
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prototype-${{ inputs.port }}
+  cancel-in-progress: false
+
+jobs:
+  stop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: hotel-demo
+    env:
+      TARGET: ${{ inputs.target }}
+      WEB_PORT: ${{ inputs.port }}
+    steps:
+      - name: 仅允许从 main 分支停止发布
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::请选择 main 分支重新运行。"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 通过 SSH 核对站点、停止发布并验证端口
+        run: python3 -u .github/scripts/stop_prototype.py
+        env:
+          HOST: ${{ secrets.HOTEL_SSH_HOST }}
+          SSH_PORT: ${{ vars.HOTEL_SSH_PORT || '22' }}
+          SSH_KEY: ${{ secrets.HOTEL_SSH_KEY }}
+          HOST_KEY: ${{ secrets.HOTEL_HOST_KEY }}

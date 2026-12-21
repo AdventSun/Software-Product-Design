@@ -9,7 +9,7 @@ from pathlib import Path
 from prototypes import targets
 
 ROOT = Path(__file__).resolve().parents[2]
-WORKFLOW = ".github/workflows/deploy-hotel.yml"
+WORKFLOWS = (".github/workflows/deploy-hotel.yml", ".github/workflows/stop-prototype.yml")
 ENTRIES = ":(glob)*/界面原型/**/index.html"
 BEGIN = "        # BEGIN PROTOTYPES"
 END = "        # END PROTOTYPES"
@@ -43,40 +43,46 @@ def render(content, choices):
     return "".join(lines).encode("utf-8")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--staged", action="store_true", help="提交钩子使用，同步暂存的工作流")
-    mode.add_argument("--check", action="store_true", help="只检查菜单是否已同步")
-    args = parser.parse_args()
-    workflow = ROOT / WORKFLOW
+def sync(path, choices, args):
+    workflow = ROOT / path
     if workflow.is_symlink():
         sys.exit("工作流不能是符号链接。")
-    choices = discover()
     original = workflow.read_bytes()
     updated = render(original, choices)
     if args.check:
         if updated != original:
-            sys.exit("项目菜单需要刷新，请运行 .github/scripts/sync_prototypes.py。")
+            sys.exit(f"{path} 的项目菜单需要刷新，请运行 .github/scripts/sync_prototypes.py。")
         return
 
     if args.staged:
         # 分别更新索引和工作区，不能用 git add 把用户未暂存的其他 YML 改动带入提交。
-        entry = git("ls-files", "--stage", "--", WORKFLOW).split()
+        entry = git("ls-files", "--stage", "--", path).split()
         if not entry or entry[0] not in (b"100644", b"100755"):
-            sys.exit("请先将发布工作流加入暂存区。")
-        staged = git("show", ":" + WORKFLOW)
+            sys.exit(f"请先将 {path} 加入暂存区。")
+        staged = git("show", ":" + path)
         if BEGIN.encode() not in staged:
             sys.exit("请先将带有项目菜单标记的新版发布工作流加入暂存区。")
         replacement = render(staged, choices)
         if replacement == staged:
             return
         oid = git("hash-object", "-w", "--stdin", data=replacement).decode().strip()
-        git("update-index", "--cacheinfo", entry[0].decode(), oid, WORKFLOW)
+        git("update-index", "--cacheinfo", entry[0].decode(), oid, path)
 
     if original != updated:
         workflow.write_bytes(updated)
-    print(f"已同步 {len(choices)} 个可发布目标。")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--staged", action="store_true", help="提交钩子使用，同步暂存的工作流")
+    mode.add_argument("--check", action="store_true", help="只检查菜单是否已同步")
+    args = parser.parse_args()
+    choices = discover()
+    for path in WORKFLOWS:
+        sync(path, choices, args)
+    if not args.check:
+        print(f"已为发布和停止发布菜单同步 {len(choices)} 个目标。")
 
 
 if __name__ == "__main__":
