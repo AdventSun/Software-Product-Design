@@ -30,6 +30,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "酒店日常订房管�
 
 演示订单保存在当前浏览器中。预览结束后，在终端按 `Ctrl+C` 停止服务。
 
+**发布酒店原型到自己的服务器**时，先完成[一次性配置](酒店日常订房管理系统/部署/README.md)，再在 Mac 上双击 `酒店日常订房管理系统/部署/发布并打开酒店原型.command`。GitHub Actions 只在手动触发时发布远程 `main` 中的酒店双端页面。
+
 ## 在 Codex 中使用技能
 
 用 Codex 打开本工作区，新建对话，按任务选择一条请求即可。左栏链接指向 [`.agents/skills/`](.agents/skills/) 下对应的 `SKILL.md`。
