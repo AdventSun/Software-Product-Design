@@ -1,0 +1,52 @@
+name: 发布酒店原型
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hotel-prototype
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: hotel-demo
+    steps:
+      - name: 仅允许发布 main 分支
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::请选择 main 分支重新运行。"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 检查并打包酒店管理端和客人端
+        run: python3 酒店日常订房管理系统/部署/hotel.py pack > "$RUNNER_TEMP/hotel.zip"
+
+      - name: 通过 SSH 上传，检查两个入口
+        shell: bash
+        env:
+          HOST: ${{ secrets.HOTEL_SSH_HOST }}
+          PORT: ${{ vars.HOTEL_SSH_PORT || '22' }}
+          SSH_KEY: ${{ secrets.HOTEL_SSH_KEY }}
+          HOST_KEY: ${{ secrets.HOTEL_HOST_KEY }}
+        run: |
+          set -euo pipefail
+          : "${HOST:?请配置 HOTEL_SSH_HOST}" "${SSH_KEY:?请配置 HOTEL_SSH_KEY}" "${HOST_KEY:?请配置 HOTEL_HOST_KEY}"
+          umask 077
+          keydir=$(mktemp -d)
+          trap 'rm -f "$keydir/key" "$keydir/known_hosts"; rmdir "$keydir"' EXIT
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > "$keydir/key"
+          printf 'hotel-server %s\n' "$HOST_KEY" > "$keydir/known_hosts"
+          unset SSH_KEY HOST_KEY
+          ssh -T -p "$PORT" -i "$keydir/key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+            -o HostKeyAlias=hotel-server -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$keydir/known_hosts" \
+            "hotel-deploy@$HOST" publish-hotel < "$RUNNER_TEMP/hotel.zip"
