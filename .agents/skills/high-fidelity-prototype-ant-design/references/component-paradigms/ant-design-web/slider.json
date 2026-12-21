@@ -1,0 +1,359 @@
+{
+  "schema_version": "10.0.0",
+  "id": "ant-design-web.slider",
+  "name": "Slider 滑动输入条",
+  "platform": "web",
+  "family": "data-entry",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "hover",
+    "focus",
+    "dragging",
+    "single",
+    "range",
+    "range-editable",
+    "draggable-track",
+    "min-count",
+    "max-count",
+    "marks",
+    "dots",
+    "included",
+    "step-null",
+    "disabled",
+    "disabled-handles",
+    "keyboard",
+    "orientation-vertical",
+    "reverse",
+    "rtl",
+    "tooltip",
+    "formatter-null",
+    "controlled",
+    "pushable",
+    "allow-cross",
+    "start-point"
+  ],
+  "category": "数据录入",
+  "purpose": "在明确的连续或离散数值范围内快速选值；需要精确输入时与 InputNumber 联动。",
+  "selection_boundary": [
+    {
+      "condition": "范围明确，用户需要快速比较或调整数值",
+      "use": "Slider"
+    },
+    {
+      "condition": "数值必须精确录入或直接粘贴",
+      "use": "Slider + InputNumber"
+    },
+    {
+      "condition": "只有少量文字选项",
+      "use": "Radio 或 Segmented"
+    },
+    {
+      "condition": "范围上下限需要同时调整",
+      "use": "Range Slider"
+    },
+    {
+      "condition": "值域未知或无明确上下界",
+      "use": "InputNumber，不使用 Slider"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "required": true,
+      "rule": "承载方向、禁用和交互状态；宽度由业务容器决定。"
+    },
+    {
+      "part": "rail",
+      "required": true,
+      "rule": "表达完整可选范围，默认 4px，不承担当前值语义。"
+    },
+    {
+      "part": "track-tracks",
+      "required": false,
+      "rule": "表达单值起点到当前值，或相邻 Handle 之间的选中区间；included=false 时省略。"
+    },
+    {
+      "part": "handle",
+      "required": true,
+      "rule": "每个值对应一个可聚焦 Handle；局部禁用时既不可操作，也是其他 Handle 的移动边界。"
+    },
+    {
+      "part": "steps-marks",
+      "required": false,
+      "rule": "Dots 表示离散步点，Marks 提供关键值标签；标签可点击但不得溢出。"
+    },
+    {
+      "part": "tooltip",
+      "required": false,
+      "rule": "在 hover、focus、dragging 或显式常显时展示当前值；不能替代永久可见的重要结果。"
+    }
+  ],
+  "component_geometry": {
+    "rail_size_px": 4,
+    "handle_size_px": 10,
+    "handle_hover_size_px": 12,
+    "dot_size_px": 8
+  },
+  "design_rules": {
+    "family": "data-entry",
+    "token_source": "../../design-system-contract.json",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "interaction": "../../design-system-contract.json#/shared/interaction_roles",
+    "component_track": "../../design-system-contract.json#/shared/interaction_scale/300",
+    "component_track_hover": "../../design-system-contract.json#/shared/interaction_scale/400",
+    "rail": "../../design-system-contract.json#/shared/neutral_scale/100",
+    "rail_hover": "../../design-system-contract.json#/shared/neutral_scale/300",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "radius": "../../design-system-contract.json#/shared/radius",
+    "rule": "只保存 Slider 专属几何；颜色、字体、圆角、状态和动效从唯一 Web D 合同派生。"
+  },
+  "value_models": [
+    {
+      "name": "single",
+      "value": "number",
+      "rule": "公开 value/defaultValue 类型为 number；未提供初值时从 min 开始。"
+    },
+    {
+      "name": "range",
+      "value": "number[]",
+      "rule": "通常为上下限两个值；也可扩展为多个有序 Handle。"
+    },
+    {
+      "name": "discrete",
+      "value": "number",
+      "rule": "step=null 时只允许 min、max 与 marks 中的值。"
+    },
+    {
+      "name": "editable",
+      "value": "number[]",
+      "rule": "点击新增、Delete/Backspace 或拖出删除，受 minCount/maxCount 约束。"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "basic",
+      "rule": "单值默认从 min 到当前值显示 Track；当前值就近显示。"
+    },
+    {
+      "name": "range",
+      "rule": "两个 Handle 分别命名为下限和上限，选中区间只在两者之间。"
+    },
+    {
+      "name": "input-number",
+      "rule": "Slider 与 InputNumber 双向同步，共享 min、max、step 和格式。"
+    },
+    {
+      "name": "marks-dots",
+      "rule": "关键值使用 Marks，全部离散步点使用 Dots；避免密集长标签。"
+    },
+    {
+      "name": "draggable-track",
+      "rule": "拖动 Track 整体平移区间，保持宽度；不与 Editable 或 step=null 同时使用。"
+    },
+    {
+      "name": "multiple",
+      "rule": "多个有序 Handle 形成多个相邻区间，不把多段合并成单一装饰条。"
+    },
+    {
+      "name": "editable",
+      "rule": "仅在节点数量本身就是业务输入时使用，并明确最少/最多数量。"
+    },
+    {
+      "name": "vertical-reverse",
+      "rule": "方向由布局决定，reverse 只反转坐标轴，不改变 min/max 语义。"
+    }
+  ],
+  "states": [
+    {
+      "name": "default",
+      "visual": "白色 Handle、浅蓝 Track、浅灰 Rail。"
+    },
+    {
+      "name": "hover",
+      "visual": "Handle 增至 12px，Track 与 Handle 边框增强，不改变轨道位置。"
+    },
+    {
+      "name": "focus",
+      "visual": "主色边框与浅色外圈；键盘焦点始终可见。"
+    },
+    {
+      "name": "dragging",
+      "visual": "保持焦点外圈并显示当前值 Tooltip。"
+    },
+    {
+      "name": "disabled",
+      "visual": "Track、Handle 与文本降为禁用色，移除键盘焦点。"
+    },
+    {
+      "name": "partial-disabled",
+      "visual": "仅指定 Handle 禁用，并限制相邻 Handle 的移动边界。"
+    }
+  ],
+  "interaction": {
+    "pointer": "点击 Rail/Mark 调整最近的可用 Handle；拖动 Handle 连续更新；mouseup 提交最终值。",
+    "keyboard": "方向键移动一个有效步点，PageUp/PageDown 移动两个，Home/End 到边界；keyup 提交最终值。",
+    "events": "onChange 只在值变化时连续触发；onChangeComplete 在一次指针或键盘操作完成时触发一次。",
+    "crossing": "allowCross=false 时不可越过相邻值；pushable 维持最小间距并受禁用 Handle 边界约束。",
+    "editable": "Editable 与 Draggable Track 互斥；存在禁用 Handle 时不得新增或删除节点。",
+    "tooltip": "使用 tooltip 对象的 open、formatter、placement 与 getPopupContainer；默认响应 hover、focus、dragging；formatter=null 或 open=false 时不渲染。",
+    "orientation": "orientation='vertical' 与 vertical=true 等价；horizontal 方向遵循 direction='rtl' 与 reverse 的组合坐标。",
+    "tabIndex": "tabIndex 可为单个数字或按 Handle 顺序提供数字数组；disabled Handle 固定为 -1。"
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "sources": [
+      "Ant Design Slider public types",
+      "Ant Design Slider implementation and style token preparation",
+      "@rc-component/slider 1.1.1 public types and implementation",
+      "Ant Design Slider official demos"
+    ],
+    "defaults": {
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "range": false,
+      "keyboard": true,
+      "allowCross": true,
+      "pushable": false,
+      "included": true,
+      "disabled": false,
+      "orientation": "horizontal"
+    },
+    "value": {
+      "single": "value/defaultValue: number",
+      "range": "value/defaultValue: number[]",
+      "events": "onChange 持续反馈；onChangeComplete 在一次指针或键盘操作完成后反馈。",
+      "public_type_boundary": "Ant Design 6.6.1 公共类型不声明 null；生成原型不得把内部运行时容错行为当成正式 API。"
+    },
+    "root_props": [
+      "min",
+      "max",
+      "step",
+      "marks",
+      "dots",
+      "included",
+      "disabled",
+      "keyboard",
+      "orientation",
+      "vertical",
+      "reverse",
+      "allowCross",
+      "pushable",
+      "startPoint",
+      "autoFocus",
+      "onFocus",
+      "onBlur",
+      "onChange",
+      "onChangeComplete"
+    ],
+    "range": {
+      "activation": "range=true 或 range 对象",
+      "object_fields": [
+        "editable",
+        "draggableTrack",
+        "minCount",
+        "maxCount"
+      ],
+      "incompatibilities": [
+        "draggableTrack 与 step=null 不同时启用",
+        "存在 disabled Handle 时 editable 不生效"
+      ]
+    },
+    "tooltip": {
+      "fields": [
+        "open",
+        "formatter",
+        "placement",
+        "getPopupContainer",
+        "autoAdjustOverflow"
+      ],
+      "default_behavior": "Handle hover、focus 或 dragging 时显示；formatter=null 时不渲染。"
+    },
+    "styling": {
+      "semantic_nodes": [
+        "root",
+        "tracks",
+        "track",
+        "rail",
+        "handle"
+      ],
+      "special_props": [
+        "dotStyle",
+        "activeDotStyle"
+      ]
+    },
+    "accessibility_props": [
+      "tabIndex",
+      "ariaLabelForHandle",
+      "ariaLabelledByForHandle",
+      "ariaRequired",
+      "ariaValueTextFormatterForHandle"
+    ],
+    "ref": [
+      "focus",
+      "blur"
+    ]
+  },
+  "migration": {
+    "onAfterChange": "迁移至 onChangeComplete",
+    "onBeforeChange": "仅保留为兼容回调，不作为推荐事件；实时反馈使用 onChange",
+    "count": "迁移至 range.minCount 与 range.maxCount",
+    "handleStyle": "迁移至 styles.handle",
+    "trackStyle": "迁移至 styles.track",
+    "railStyle": "迁移至 styles.rail",
+    "tooltipVisible": "迁移至 tooltip.open",
+    "tipFormatter": "迁移至 tooltip.formatter",
+    "tooltipPlacement": "迁移至 tooltip.placement",
+    "getTooltipPopupContainer": "迁移至 tooltip.getPopupContainer"
+  },
+  "accessibility": [
+    "每个 Handle 使用 role=slider，并同步 aria-valuemin、aria-valuemax、aria-valuenow 和 aria-orientation。",
+    "单值提供业务名称；Range 分别命名下限和上限；多手柄按稳定顺序命名。",
+    "有单位或业务格式时提供 aria-valuetext，不只朗读裸数字。",
+    "禁用 Handle 同步 aria-disabled=true 并移除 tabindex；活动 Tooltip 的视觉副本不得形成第二个可访问 Slider。",
+    "Marks 可点击时必须可键盘触达或提供等价的数值输入方式。"
+  ],
+  "responsive": {
+    "desktop": "组件样本以 1280×720 为主视口；Slider 随实际容器宽度伸缩，不缩放字体。",
+    "narrow_container": "InputNumber 可换行到下一行；水平 Slider 保持最小可操作宽度。",
+    "marks": "首尾标签向容器内收，长标签截断或改用简短格式；页面不产生横向滚动。",
+    "vertical": "必须显式提供稳定高度，标签与 Tooltip 预留独立横向空间。"
+  },
+  "generation_rules": [
+    "先确认值域、精度和是否需要上下限，再选择单值、Range 或 Slider+InputNumber。",
+    "默认使用 Ant Design 的 4px Rail、10px Handle、12px Hover Handle 和 8px Dot，并映射到 Web D 色彩与圆角。",
+    "业务页面只生成实际需要的 Slider，不展示整套组件说明、API、事件日志、源码或测试信息。",
+    "Marks 只保留有判断价值的关键值，禁止为每个步点同时显示长标签。",
+    "Draggable Track、Editable、局部禁用和多手柄属于高级能力，只有需求明确时才启用。",
+    "普通 Slider 本体不需要渐变；Web D 只限制页面框架与普通表面的大面积渐变，不得把该限制误写成所有功能组件禁止渐变。",
+    "所有 Handle 必须具名并可键盘操作；禁用与空值不能只靠颜色区分。",
+    "最终 HTML 自包含，不依赖 CDN、网络图片、外部字体、npm、后端或其他 UI 组件库。"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "仅因 Slider 涉及窄容器、Marks、Tooltip 与垂直方向，增加 390px 容器边界验证；不承担完整 app-shell 三视口责任。"
+    ],
+    "browser": [
+      "首屏直接看到真实 Slider、Range、Marks 与 InputNumber 联动，不先出现配置表或开发说明。",
+      "基础、离散、高级范围、方向、禁用和选择边界覆盖完整。",
+      "拖动、轨道点击、Mark 点击、键盘、InputNumber、Editable 和局部禁用交互正确。",
+      "正文 14px、控件圆角 4px、模块圆角 6px、浮层圆角 10px、焦点环 2px、浅灰画布与纯白模块保持一致。",
+      "无外部请求、重复 ID、页面横向溢出、非预期双滚动、开发噪声或无名称 Handle。"
+    ]
+  },
+  "preview": "./slider.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Slider 滑动输入条 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。",
+    "version": "6.6.1",
+    "style_id": "web-d"
+  }
+}

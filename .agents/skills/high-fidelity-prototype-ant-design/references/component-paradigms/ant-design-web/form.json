@@ -1,0 +1,478 @@
+{
+  "schema_version": "11.0.0",
+  "id": "ant-design-web.form",
+  "name": "Form 表单",
+  "component": "Form",
+  "platform": "web",
+  "family": "data-entry",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "horizontal",
+    "vertical",
+    "inline",
+    "required-mark",
+    "label-align",
+    "label-wrap",
+    "initial-values",
+    "controlled-fields",
+    "disabled",
+    "variant",
+    "validation-success",
+    "validation-warning",
+    "validation-error",
+    "validating",
+    "warning-only",
+    "dependencies",
+    "should-update",
+    "no-style",
+    "dynamic-list",
+    "error-list",
+    "provider",
+    "preserve",
+    "clear-on-destroy",
+    "scroll-to-first-error",
+    "focus-visible",
+    "responsive-label"
+  ],
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "category": "数据录入",
+  "purpose": "组织字段、布局、校验、动态明细和提交反馈，形成稳定、可完成的填写任务。",
+  "selection": {
+    "use_form_when": [
+      "需要收集并提交一组相关字段",
+      "字段之间存在校验、依赖或动态增删",
+      "需要统一处理初值、禁用、提交成功和失败"
+    ],
+    "do_not_use_when": [
+      "只有一个独立搜索框且没有联合条件",
+      "只展示数据而不允许用户编辑",
+      "操作可以由一个 Button 或 Switch 直接完成"
+    ]
+  },
+  "anatomy": [
+    {
+      "part": "form",
+      "required": true,
+      "rule": "拥有唯一 name、初始值、布局、校验消息和提交策略。"
+    },
+    {
+      "part": "item",
+      "required": true,
+      "rule": "连接一个字段路径、标签、单一受控控件、规则与反馈。"
+    },
+    {
+      "part": "label",
+      "required": true,
+      "rule": "使用业务名称；必填标记在标签前，不用 placeholder 代替标签。"
+    },
+    {
+      "part": "control",
+      "required": true,
+      "rule": "默认 32px 高、outlined、4px 控件圆角；页面模块使用 6px，复杂输入按对应 Ant 组件范式组合。"
+    },
+    {
+      "part": "help",
+      "required": false,
+      "rule": "只显示当前校验状态或修复方法，状态变化时同步更新。"
+    },
+    {
+      "part": "extra",
+      "required": false,
+      "rule": "承载长期可见的格式、范围或影响说明，不与 help 混用。"
+    },
+    {
+      "part": "actions",
+      "required": true,
+      "rule": "主提交按钮在前，次操作在后；提交失败不清空用户输入。"
+    }
+  ],
+  "layout_decision": {
+    "horizontal": {
+      "use_for": "Web 中后台常规编辑页",
+      "label_width_px": 112,
+      "label_align": "right",
+      "item_gap_px": 16,
+      "action_offset_px": 124,
+      "narrow_screen": "小于 700px 自动转为 vertical"
+    },
+    "vertical": {
+      "use_for": "窄容器、弹窗、抽屉和分区表单",
+      "label_align": "left",
+      "label_gap_px": 6,
+      "item_gap_px": 16
+    },
+    "inline": {
+      "use_for": "列表上方的紧凑筛选",
+      "label": "可隐藏但控件必须有可访问名称",
+      "wrap": true,
+      "default_fields": "只展示最高频的 2 至 4 项，低频项通过展开出现",
+      "actions": "查询、清空、展开或收起在同一操作组"
+    }
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "defaults": {
+      "layout": "horizontal",
+      "colon": true,
+      "disabled": false,
+      "labelAlign": "right",
+      "labelWrap": false,
+      "requiredMark": true,
+      "preserve": true,
+      "validateTrigger": "onChange",
+      "variant": "outlined",
+      "clearOnDestroy": false
+    },
+    "form_props": [
+      "component including false",
+      "fields",
+      "form",
+      "feedbackIcons",
+      "initialValues",
+      "labelCol",
+      "wrapperCol",
+      "name",
+      "size",
+      "tooltip",
+      "validateMessages",
+      "scrollToFirstError including focus",
+      "classNames",
+      "styles",
+      "onFieldsChange",
+      "onValuesChange",
+      "onFinish",
+      "onFinishFailed"
+    ],
+    "semantic_dom": [
+      "root",
+      "label",
+      "content",
+      "help",
+      "helpItem",
+      "extra"
+    ],
+    "public_capabilities": [
+      "useForm、useWatch、useFormInstance、Form.Item.useStatus、Form.Provider",
+      "validateFields 的 validateOnly、recursive、dirty 边界",
+      "Form.List 的 add、remove、move 与 Form.ErrorList",
+      "dependencies、shouldUpdate、valuePropName、getValueFromEvent、normalize、getValueProps",
+      "resetFields、preserve、clearOnDestroy 与 scrollToFirstError"
+    ]
+  },
+  "application_override": {
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "overlay_radius_px": 10,
+    "basis": "Web D 唯一 Design System 的普通控件、页面模块和浮层层级规则；只记录应用覆盖，不改变官方公开默认。"
+  },
+  "field_contract": {
+    "name": "使用稳定 NamePath，动态数组内保留层级",
+    "direct_child": "带 name 的 Form.Item 只绑定一个直接可控子元素",
+    "initialization": "初值由 Form.initialValues 统一提供；运行期写值使用实例方法",
+    "checkbox_and_switch": "显式使用 valuePropName=checked",
+    "custom_control": "必须暴露受控 value 和 trigger，且转发 ref 或 id",
+    "event_mapping": "Upload 等事件值通过 getValueFromEvent 归一化后再写入字段",
+    "normalize": "normalize 只执行同步值转换，不承载异步请求或副作用",
+    "value_projection": "getValueProps 将外部字段值投影为子控件 props，避免重复维护本地副本",
+    "compound_field": "使用 noStyle 绑定子字段；错误汇总到最近的有布局父 Item",
+    "hidden_field": "hidden 只隐藏视觉，字段仍被收集和校验",
+    "unmounted_field": "按业务选择 preserve 或清理，不默认丢失用户输入"
+  },
+  "validation": {
+    "trigger_default": "onChange",
+    "preferred_trigger": {
+      "required": "onBlur 或提交",
+      "format": "onBlur",
+      "remote_unique": "debounce 后异步校验",
+      "dependency": "上游字段变化后立即重新校验"
+    },
+    "status_priority": [
+      "explicit validateStatus",
+      "validating",
+      "error",
+      "warning",
+      "success after touched or validated",
+      "default"
+    ],
+    "error_message": "说明错误原因和修复方式，不只显示红色边框",
+    "warning_only": "提示风险但不阻断提交",
+    "submit_failed": "在表单顶部生成可聚焦错误摘要；滚动并先聚焦摘要，摘要项可定位对应字段，同时保留字段旁内联错误",
+    "submit_success": "只提交校验后的最终值，随后给出明确成功反馈",
+    "silent_validation": "validateOnly 仅用于预检查，不应改变可见字段状态；recursive 检查嵌套路径，dirty 只检查已修改字段",
+    "callbacks": "onFinish 只接收校验后的最终值；onFinishFailed 同时保留顶部摘要与字段旁错误",
+    "blur_recovery": "必填和格式字段在 blur 或提交时校验，错误文案说明原因、影响和恢复动作"
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json#/shared",
+    "canvas": "#/shared/surfaces/canvas",
+    "module": "#/shared/surfaces/module",
+    "text": "#/shared/surfaces/text",
+    "secondary_text": "#/shared/surfaces/secondary_text",
+    "control_states": {
+      "default": "#/shared/control_states/default",
+      "hover": "#/shared/control_states/hover",
+      "focus": "#/shared/control_states/focus",
+      "read_only": "#/shared/control_states/read_only",
+      "disabled": "#/shared/control_states/disabled",
+      "error": "#/shared/control_states/error"
+    },
+    "semantic": {
+      "validating": "processing icon + neutral status text",
+      "success": "success icon + semantic success help text",
+      "warning": "warning icon + warning text #A15C00",
+      "error": "danger icon + danger text #B42318 + recovery guidance"
+    },
+    "radius": {
+      "control_px": 4,
+      "module_px": 6,
+      "overlay_px": 10,
+      "rule": "普通控件 4px，页面模块 6px，浮层 10px；不把模块圆角复用为控件圆角。"
+    },
+    "rule": "组件文件只引用唯一合同角色；禁止新增近似边框、焦点环、语义色或临时 Hex。"
+  },
+  "patterns": {
+    "edit_form": {
+      "layout": "horizontal",
+      "fields": "按业务主题分组，单区块优先控制在 5 至 8 个字段",
+      "actions": "保存为 primary，重置或取消为 default",
+      "required": "只对真正阻断提交的字段标记必填"
+    },
+    "status_matrix": {
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "readOnly",
+        "disabled",
+        "validating",
+        "success",
+        "warning",
+        "error"
+      ],
+      "rule": "Hover 仅增强中性边界；Focus 使用唯一 2px 柔和环；ReadOnly 与 Disabled 明确区分；语义状态同时表现边框、图标和文字，不能只靠颜色。"
+    },
+    "dynamic_list": {
+      "component": "Form.List",
+      "operations": [
+        "add",
+        "remove",
+        "move"
+      ],
+      "identity": "使用 field.key 作为稳定身份，不使用数组下标",
+      "initial_value": "放在 Form.List.initialValue 或 Form.initialValues",
+      "list_error": "通过 Form.ErrorList 展示列表级错误",
+      "accessibility": "删除、上移、下移按钮具有明确 aria-label",
+      "empty": "删除至零项时显示空提示和新增入口"
+    },
+    "dependency": {
+      "method": "dependencies 优先用于上游值变化后的更新和重校验",
+      "rule": "不要同时用 dependencies 与 shouldUpdate 控制同一区域",
+      "conditional_fields": "隐藏时按业务清空或保留；重新显示后重新校验",
+      "confirmation": "确认密码等字段在上游变化后立即失效并提示原因"
+    },
+    "long_form": {
+      "sections": "按业务主题分段，不把所有字段放入一个无标题容器",
+      "error_navigation": "先以 if-needed 滚动并聚焦顶部错误摘要；用户选择摘要项后再滚动和 focus 对应真实控件",
+      "sticky_action": "仅在页面足够长且不遮挡内容时使用"
+    },
+    "modal_form": {
+      "layout": "vertical",
+      "use_for": "少量字段的创建或轻编辑",
+      "initialization": "打开后初始化并聚焦第一项",
+      "close_paths": [
+        "关闭按钮",
+        "取消按钮",
+        "Escape",
+        "按产品策略决定是否允许遮罩关闭"
+      ],
+      "state_isolation": "弹窗内字段不继承外部 Form.Item 的错误状态",
+      "focus_trap": "打开后焦点限制在 Modal 内，Tab 与 Shift+Tab 循环；背景不可交互",
+      "focus_return": "关闭后焦点返回触发按钮",
+      "message_duration_ms": 2400
+    },
+    "filter_form": {
+      "layout": "inline",
+      "default_visibility": "高频条件可见，低频条件收起",
+      "actions": "查询、清空、展开或收起",
+      "responsive": "窄屏转单列，不产生横向滚动"
+    },
+    "disabled_form": {
+      "rule": "通过 Form.disabled 向支持上下文的 Ant 控件传递",
+      "override": "子控件显式 disabled 优先于表单上下文",
+      "exception": "不假设所有非 Ant 或不支持上下文的组件都会自动禁用"
+    },
+    "instance_ecosystem": {
+      "useForm": "统一提交、校验、resetFields 和字段值读取",
+      "useWatch": "监听字段值而不复制一份本地状态",
+      "useFormInstance": "在子组件中读取最近的 Form 上下文",
+      "item_status": "Form.Item.useStatus 读取当前字段的校验状态",
+      "provider": "Form.Provider 通过 onFormChange 和 onFormFinish 协调命名表单"
+    },
+    "lifecycle": {
+      "resetFields": "恢复 initialValues 并清除校验状态",
+      "preserve": "字段卸载时默认保留字段值",
+      "clearOnDestroy": "字段卸载时显式清理字段值，适用于条件字段",
+      "modal": "Modal 关闭后重置内部表单并将焦点归还触发按钮"
+    }
+  },
+  "control_combinations": [
+    {
+      "case": "金额与币种",
+      "composition": "InputNumber + Select",
+      "binding": "分别绑定 number 和 currency，父 Item 负责共同标签与错误区域"
+    },
+    {
+      "case": "日期范围",
+      "composition": "DatePicker.RangePicker",
+      "binding": "保存开始与结束值，不用两个无关联文本框模拟"
+    },
+    {
+      "case": "多项选择",
+      "composition": "Checkbox.Group",
+      "binding": "字段值为选中项数组；至少选择一项时使用数组级校验"
+    },
+    {
+      "case": "开关字段",
+      "composition": "Switch",
+      "binding": "valuePropName=checked"
+    },
+    {
+      "case": "上传字段",
+      "composition": "Upload",
+      "binding": "valuePropName=fileList，并通过 getValueFromEvent 归一化"
+    },
+    {
+      "case": "评分字段",
+      "composition": "Rate",
+      "binding": "字段值为数值；清空、半星和字符展示按对应 Rate 范式决定"
+    }
+  ],
+  "content_rules": {
+    "label": "使用用户理解的业务名词，避免字段 key、缩写或实现术语",
+    "placeholder": "说明可输入内容，不重复标签，不承担必填说明",
+    "help": "短句说明当前状态或修复方式",
+    "extra": "说明格式、范围、后果或隐私影响",
+    "button": "使用保存、创建、查询、提交等明确动词",
+    "destructive": "删除或覆盖操作需明确对象，必要时二次确认"
+  },
+  "accessibility": [
+    "每个可见 label 通过 htmlFor 关联唯一控件 id",
+    "无可见标签的控件提供 aria-label",
+    "必填字段同步 aria-required",
+    "错误字段同步 aria-invalid",
+    "help、error 与 extra 使用稳定 id 并由 aria-describedby 关联",
+    "动态行操作具有明确名称且支持键盘触达",
+    "Modal 打开后移动并约束焦点、锁定背景滚动，关闭后归还焦点",
+    "提交失败后先聚焦带 tabindex=-1、role=alert 且包含字段定位入口的错误摘要；摘要项再聚焦真实可编辑控件"
+  ],
+  "responsive": {
+    "desktop": "horizontal 标签列固定，控件列 min-width=0",
+    "tablet": "多列表单按字段最小宽度降为一列或两列",
+    "overflow": "页面不得横向滚动；长文案换行，复合字段按优先级收缩"
+  },
+  "prohibited": [
+    "在带 name 的 Form.Item 中放多个直接受控组件",
+    "给受控字段写 defaultValue 代替 initialValues",
+    "同时使用 dependencies 和 shouldUpdate 控制同一片区域",
+    "在 normalize 中执行异步逻辑",
+    "用数组下标代替 Form.List 的稳定 field.key",
+    "只画红色边框而不显示错误原因",
+    "提交失败后不定位首个错误",
+    "把 API 表、源码、事件日志、JSON 调试输出或 Token 调节器放入用户原型",
+    "在同一页面使用重复 Form name",
+    "使用其他 UI 组件库模拟 Ant Design 交互"
+  ],
+  "generation_quality": {
+    "required_visual_states": [
+      "default",
+      "hover",
+      "focus",
+      "readOnly",
+      "validating",
+      "success",
+      "warning",
+      "error",
+      "disabled"
+    ],
+    "required_interactions": [
+      "基础提交成功与失败",
+      "三种布局切换",
+      "动态行新增、删除、上移和下移",
+      "依赖字段显示、清空和重校验",
+      "筛选条件展开、收起和清空",
+      "整表禁用与恢复",
+      "首个错误滚动并聚焦",
+      "Modal 打开、校验、关闭和焦点归还"
+    ],
+    "primary_viewport": "1280x720",
+    "conditional_container_boundary": "Form涉及多列字段、动态行与Modal，因此增加390px窄容器验证；不承担application-shell三视口责任。",
+    "must_not_have": [
+      "外部运行资源",
+      "横向页面滚动",
+      "不可访问的图标按钮",
+      "组织专属标识、业务或路径",
+      "绝对路径",
+      "研究、迁移和内部流程说明"
+    ]
+  },
+  "official_api_basis": {
+    "source": "Ant Design Form 官方文档与组件源码",
+    "checked_version": "6.6.1",
+    "capabilities_used": [
+      "Form layout: horizontal / vertical / inline",
+      "Form.Item label, help, extra, dependencies and validateStatus",
+      "Form.List add / remove / move with stable identity",
+      "Form.ErrorList style list-level recovery",
+      "scrollToFirstError style focusable summary",
+      "Form.disabled context",
+      "Modal-contained short form",
+      "validateFields validateOnly / recursive / dirty boundaries",
+      "useForm / useWatch / useFormInstance / Form.Item.useStatus / Form.Provider",
+      "valuePropName / getValueFromEvent / normalize / getValueProps",
+      "resetFields / preserve / clearOnDestroy lifecycle"
+    ],
+    "boundaries": [
+      "带 name 的 Item 只绑定一个直接可控子元素",
+      "Form.List 子项不单独设置 initialValue",
+      "动态依赖不同时使用 dependencies 与 shouldUpdate",
+      "normalize 只执行同步转换，异步校验使用 validator",
+      "valuePropName 与 getValueProps 不在同一字段上重复覆盖相同值",
+      "Modal 未挂载前不假设 Form 实例已连接"
+    ]
+  },
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "390px窄容器验证标签重排、动态行、错误摘要和Modal；组件样本不承担完整Web D应用外壳。"
+    ],
+    "browser": [
+      "提交失败先聚焦顶部摘要，摘要项可定位真实字段且内联错误保留",
+      "Form.List新增、删除、移动后保持稳定field key与正确按钮边界",
+      "依赖字段显示、清空和重校验闭环",
+      "整表disabled上下文切换后控件语义和视觉一致",
+      "Modal初始焦点、Tab循环、Escape、背景锁定和回焦完整",
+      "页面只保留一个非摘要live region，静态状态样本不并发播报"
+    ]
+  },
+  "preview": "./form.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "family": "data-entry",
+    "profile": "web-d",
+    "rule": "Form 表单 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。",
+    "contract": "../../design-system-contract.json",
+    "style_id": "web-d",
+    "body_font_px": 14,
+    "control_height_px": 32,
+    "radius_px": 4,
+    "module_radius_px": 6,
+    "variant": "outlined",
+    "canvas": "light-gray",
+    "module": "pure-white",
+    "gradient": "页面画布、模块和普通控件表面禁用大面积渐变；Form 无功能性局部渐变需求"
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.app-shell",
+  "canonical_id": "app-shell",
+  "name": "Mobile C 应用框架",
+  "platform": "mobile",
+  "family": "platform-shell",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./app-shell.html",
+  "artifact_role": "composition-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "root",
+    "secondary",
+    "with_tabs",
+    "without_tabs",
+    "tab_selected",
+    "landscape",
+    "safe_area"
+  ],
+  "purpose": "为移动原型提供唯一稳定应用外壳：顶部导航、可选内容Tabs、唯一正文滚动、四项TabBar和SafeArea。",
+  "choose_when": [
+    "任何Mobile C完整页面都从此框架派生。"
+  ],
+  "avoid_when": [
+    "组件Preview不套完整外壳。",
+    "页面不得再创建第二个NavBar或TabBar。"
+  ],
+  "ownership": {
+    "navbar": "52px页面标题、持久左右44px槽位、返回和单个高频右侧动作。",
+    "tabs": "仅确有同级内容时出现44px。",
+    "content": "唯一纵向正文滚动区。",
+    "tabbar": "72px四个一级目的地。",
+    "safe_area": "上下系统安全区。"
+  },
+  "anatomy": {
+    "root": "应用框架。",
+    "navbar": "固定顶部导航。",
+    "tabs": "可选同级内容Tabs。",
+    "content": "唯一正文滚动。",
+    "tabbar": "固定底部主导航。",
+    "safe_area": "系统安全区。"
+  },
+  "props": {
+    "pageLevel": {
+      "type": "root | secondary | tertiary | quaternary",
+      "default": "root"
+    },
+    "showTabs": {
+      "type": "boolean",
+      "default": "by content"
+    },
+    "activeTab": {
+      "type": "string",
+      "default": null
+    },
+    "activeDestination": {
+      "type": "string",
+      "default": "home"
+    }
+  },
+  "value_model": {
+    "height": "100dvh减去安全区，框架内部不产生第二页面滚动。",
+    "root": "一级页面不显示返回。",
+    "nested": "二至四级显示返回并隐藏仅属于一级目的地的TabBar；返回后恢复上一页状态。",
+    "tabs": "筛选、日期、排序不作为Tabs。",
+    "tabbar": "固定四项且目的地稳定。"
+  },
+  "states": {
+    "root": "一级页。",
+    "secondary": "二级及以下有返回。",
+    "with_tabs": "显示内容Tabs。",
+    "without_tabs": "NavBar下直接正文。",
+    "tab_selected": "当前同级内容。",
+    "landscape": "紧凑但不缩小44px触控。",
+    "safe_area": "系统安全区有效。"
+  },
+  "interaction": {
+    "back": "返回上一层并恢复焦点与滚动。",
+    "tabs": "切换同级内容，不改变页面栈。",
+    "tabbar": "切换一级目的地并恢复各自状态。",
+    "scroll": "只有content纵向滚动。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "竖屏52+按需44+正文+72；横屏缩短装饰留白但保留触控与SafeArea。"
+  },
+  "accessibility": {
+    "landmarks": "header、main、nav明确。",
+    "current": "Tabs使用aria-selected，TabBar使用aria-current。",
+    "focus": "切换后焦点进入新标题或保留操作源。",
+    "safe_area": "系统区域不承载可点击内容。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "navbar_px": 52,
+    "tabs_px": 44,
+    "tabbar_px": 72,
+    "touch_px": 44,
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "primary": "#376FE6",
+    "border": "#E3E8EF",
+    "navbar_gradient": "mobile-c approved light gradient"
+  },
+  "specimen_groups": [
+    {
+      "id": "shell",
+      "purpose": "完整root外壳"
+    },
+    {
+      "id": "level",
+      "purpose": "一级与二至四级"
+    },
+    {
+      "id": "tabs",
+      "purpose": "有无内容Tabs"
+    },
+    {
+      "id": "responsive",
+      "purpose": "四视口、SafeArea和唯一滚动"
+    }
+  ],
+  "required_variants": [
+    "root",
+    "secondary",
+    "with-tabs",
+    "without-tabs",
+    "landscape"
+  ],
+  "required_states": [
+    "root",
+    "secondary",
+    "with_tabs",
+    "without_tabs",
+    "tab_selected",
+    "landscape",
+    "safe_area"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "tab",
+      "selector": "button[data-interaction=shell-tab]",
+      "result": "切换同级内容"
+    },
+    {
+      "id": "destination",
+      "selector": "button[data-interaction=shell-destination]",
+      "result": "切换一级目的地"
+    },
+    {
+      "id": "back",
+      "selector": "button[data-interaction=shell-back]",
+      "result": "返回上一层"
+    }
+  ],
+  "boundary_cases": [
+    "Tabs按需出现",
+    "TabBar固定四项",
+    "只有一个正文滚动区",
+    "筛选不进入Tabs",
+    "二至四级返回栈",
+    "横屏不压缩触控",
+    "安全区无控件"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "shell",
+      "json_path": "$.ownership.content",
+      "specimen_id": "shell",
+      "dom_selector": "[data-component-anatomy=root]",
+      "browser_assertion": "完整结构"
+    },
+    {
+      "capability_id": "level",
+      "json_path": "$.value_model.nested",
+      "specimen_id": "level",
+      "dom_selector": "[data-variant=secondary]",
+      "browser_assertion": "返回"
+    },
+    {
+      "capability_id": "tabs",
+      "json_path": "$.value_model.tabs",
+      "specimen_id": "tabs",
+      "dom_selector": "[data-variant=with-tabs]",
+      "browser_assertion": "按需切换"
+    },
+    {
+      "capability_id": "tabbar",
+      "json_path": "$.value_model.tabbar",
+      "specimen_id": "shell",
+      "dom_selector": "button[data-interaction=shell-destination]",
+      "browser_assertion": "四目的地"
+    },
+    {
+      "capability_id": "responsive",
+      "json_path": "$.responsive.layout",
+      "specimen_id": "responsive",
+      "dom_selector": "[data-variant=landscape]",
+      "browser_assertion": "横竖屏与安全区"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=app-shell]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=root]",
+      "[data-component-anatomy=navbar]",
+      "[data-component-anatomy=tabs]",
+      "[data-component-anatomy=content]",
+      "[data-component-anatomy=tabbar]",
+      "[data-component-anatomy=safe-area]"
+    ],
+    "state_selectors": [
+      "[data-state=root]",
+      "[data-state=secondary]",
+      "[data-state=with_tabs]",
+      "[data-state=without_tabs]",
+      "[data-state=tab_selected]",
+      "[data-state=landscape]",
+      "[data-state=safe_area]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=shell-tab]",
+      "button[data-interaction=shell-destination]",
+      "button[data-interaction=shell-back]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.shell-control"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".preview",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 7,
+    "first_view_min_specimens": 1,
+    "first_view_min_specimens_by_viewport": {
+      "844x390": 1
+    }
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.app-shell",
+    "mobile.nav-bar",
+    "mobile.tabs",
+    "mobile.tab-bar",
+    "mobile.safe-area"
+  ],
+  "audit_components": [
+    "app-shell",
+    "nav-bar",
+    "tabs",
+    "tab-bar",
+    "safe-area"
+  ],
+  "acceptance": [
+    "完整框架、层级、Tabs、TabBar和SafeArea均有实物。",
+    "只有content滚动。",
+    "四视口框架尺寸稳定。",
+    "根页空返回动作不移除左侧44px槽位，标题几何中心误差不超过1px。",
+    "二至四级页面隐藏TabBar，短内容详情和表单的操作区贴住可用区底部。",
+    "无第二外壳或随机目的地。"
+  ]
+}

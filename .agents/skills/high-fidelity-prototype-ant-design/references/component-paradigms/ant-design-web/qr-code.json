@@ -1,0 +1,246 @@
+{
+  "schema_version": "14.0.0",
+  "id": "ant-design-web.qr-code",
+  "name": "QR Code 二维码",
+  "platform": "web",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "family": "data-display",
+  "preview": "./qr-code.html",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "canvas",
+    "svg",
+    "active",
+    "loading",
+    "expired",
+    "scanned",
+    "custom-status-render",
+    "size",
+    "bordered",
+    "borderless",
+    "color",
+    "background-color",
+    "margin-size",
+    "icon",
+    "icon-size",
+    "error-level-l",
+    "error-level-m",
+    "error-level-q",
+    "error-level-h",
+    "boost-level",
+    "string-value",
+    "string-array-value",
+    "download",
+    "semantic-dom",
+    "accessible-alternative",
+    "responsive"
+  ],
+  "purpose": "将短链接、凭证或设备信息编码为可由扫码设备读取的二维码。",
+  "selection": {
+    "use_when": [
+      "需要把短链接、一次性凭证、设备配对信息转交给扫码设备",
+      "需要提供可下载或可印刷的机器可读入口",
+      "桌面页面需要与移动设备建立轻量跨端流程"
+    ],
+    "avoid_when": [
+      "内容可直接复制且不需要扫码设备时使用文本和复制按钮",
+      "需要验证用户身份时使用认证或验证码流程，不把二维码本身当作身份校验",
+      "需要长期展示大量字段时使用详情页，不把复杂信息全部压入二维码"
+    ]
+  },
+  "structure": {
+    "root": "固定正方形容器；有独立容器时使用边框版，置于 Popover 或卡片内时使用 borderless。",
+    "graphic": "Canvas 或 SVG 真实编码图形。",
+    "cover": "仅 loading、expired、scanned 状态出现，并覆盖原有图形且保持原尺寸。",
+    "size_semantics": "size 表示 QRCode 根容器的最终宽高；边框版的内部编码图形扣除 8px 四周内距。"
+  },
+  "defaults": {
+    "size": 160,
+    "render": "canvas",
+    "errorLevel": "M",
+    "boostLevel": true,
+    "bordered": true,
+    "marginSize": 0,
+    "status": "active",
+    "foreground": "#101828",
+    "background": "#FFFFFF"
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "type": [
+      "canvas",
+      "svg"
+    ],
+    "value": [
+      "string",
+      "string[]"
+    ],
+    "statusRender": [
+      "status",
+      "locale",
+      "onRefresh"
+    ],
+    "semanticDom": [
+      "root",
+      "cover"
+    ],
+    "ref": "仅暴露 nativeElement"
+  },
+  "preview_supporting_components": [
+    "Form",
+    "Input.TextArea",
+    "Segmented",
+    "Select",
+    "Button",
+    "Popover"
+  ],
+  "application_override": {
+    "reason": "Web D data-display 组件需要在窄桌面保持可扫描对比和固定模块尺寸。",
+    "values": {
+      "defaultSize": 160,
+      "defaultMarginSize": 0,
+      "defaultForeground": "#101828",
+      "defaultBackground": "#FFFFFF",
+      "iconLevel": "H"
+    }
+  },
+  "content": {
+    "accepted": [
+      "string",
+      "string[]"
+    ],
+    "empty": "不渲染组件；若业务需要占位，由业务层提供明确回退值。",
+    "dense": "优先缩短内容或增大二维码尺寸，不对已生成图形做模糊缩放。"
+  },
+  "rendering": [
+    {
+      "mode": "canvas",
+      "useWhen": "屏幕展示、需要导出 PNG 或频繁更新内容。"
+    },
+    {
+      "mode": "svg",
+      "useWhen": "印刷、缩放、矢量导出或需要保持锐利边缘。"
+    }
+  ],
+  "errorCorrection": [
+    {
+      "level": "L",
+      "capacity": "约 7%",
+      "useWhen": "内容短、无 Logo、环境清晰。"
+    },
+    {
+      "level": "M",
+      "capacity": "约 15%",
+      "useWhen": "默认业务二维码。"
+    },
+    {
+      "level": "Q",
+      "capacity": "约 25%",
+      "useWhen": "存在轻微污损或复杂扫描环境。"
+    },
+    {
+      "level": "H",
+      "capacity": "约 30%",
+      "useWhen": "包含中心 Logo 或需要更高容错。"
+    }
+  ],
+  "logo": {
+    "allowed": true,
+    "requirements": [
+      "使用 H 级纠错",
+      "控制在二维码宽高约四分之一以内",
+      "不得遮挡三个定位图形",
+      "上线前使用真实设备扫码验收"
+    ]
+  },
+  "states": [
+    {
+      "name": "active",
+      "feedback": "显示可扫描图形，不显示 cover。"
+    },
+    {
+      "name": "loading",
+      "feedback": "显示加载反馈，不提供操作。"
+    },
+    {
+      "name": "expired",
+      "feedback": "显示失效文案；仅能重新签发时提供刷新。"
+    },
+    {
+      "name": "scanned",
+      "feedback": "显示已扫描结果，不再提供刷新。"
+    }
+  ],
+  "interactions": {
+    "edit": "内容变化后重新编码，并保持容器尺寸稳定。",
+    "download": {
+      "canvas": "PNG",
+      "svg": "SVG"
+    },
+    "popover": "小入口可用 Popover 按需展示；Escape、点击外部和再次触发均可关闭。",
+    "refresh": "只改变 expired 状态并重新签发内容，不用于 loading 或 scanned。"
+  },
+  "semantic_dom": {
+    "root": "承载固定尺寸、背景、边框、圆角和定位上下文；二维码图形提供 role=img。",
+    "cover": "仅非 active 状态覆盖 root，使用 role=status 并保留刷新恢复路径。",
+    "ref": "仅暴露 nativeElement。"
+  },
+  "visualRules": [
+    "二维码内部禁止渐变、纹理和低对比配色。",
+    "复杂背景或印刷场景保留至少 4 模块安静区。",
+    "同一业务流程内保持二维码占位尺寸不变，避免状态切换导致布局跳动。",
+    "主色只用于交互控件；二维码可使用黑色、深绿等高对比前景色。"
+  ],
+  "accessibility": [
+    "Canvas 或 SVG 提供 role=img 与说明二维码用途的 aria-label。",
+    "状态 cover 使用可感知的状态文本，不只依赖颜色。",
+    "刷新和下载使用原生 button，键盘可达且有可见焦点。"
+  ],
+  "avoid": [
+    "用随机方块、静态占位图或手写简化算法模拟二维码。",
+    "Logo 与 L 级纠错组合。",
+    "透明或深色复杂背景。",
+    "把日期、筛选等当前页面工具塞入二维码组件。"
+  ],
+  "generation_rules": [
+    "必须使用完整、经过验证的 QR Code Model 2 编码器，禁止随机方块或静态占位图。",
+    "默认使用 160px、M 级纠错和深色前景；带 Logo 自动使用 H 级。",
+    "同一流程的 active、loading、expired、scanned 保持完全相同占位尺寸。",
+    "已有浮层或卡片容器时使用 borderless，避免双层边框。",
+    "小入口使用 Popover 并实现再次触发、点击外部与 Escape 关闭。",
+    "页面只展示二维码实物、适用状态和使用边界，不展示开发过程信息。",
+    "最终 HTML 必须自包含，不依赖 CDN、在线图片、外部字体或外部运行时。",
+    "icon 使用内嵌 data URI，默认 iconSize 40px，挖空边界不覆盖三个定位点。",
+    "数组 value 按 QR 编码器的多段 byte segment 语义编码，不拼接为未经验证的伪值。",
+    "下载 Canvas 使用 toDataURL，SVG 使用序列化 SVG 和短生命周期 ObjectURL，并释放 URL。",
+    "可见短标识与 aria-label 同时提供扫码内容替代；空 value 不渲染。"
+  ],
+  "acceptance": {
+    "viewports": [
+      "1280x720"
+    ],
+    "container_boundaries": [
+      "160px 默认正方形",
+      "96px 紧凑正方形",
+      "已有容器中的 borderless 模式"
+    ],
+    "checks": [
+      "第一屏出现真实可编辑二维码",
+      "至少一个二维码可由独立解码器还原原文",
+      "Canvas 与 SVG 均真实生成",
+      "下载、失效刷新和 Popover 关闭路径可操作",
+      "无横向页面溢出、双滚动、渐变、外部资源和控制台错误",
+      "HTML 与本合同的默认值、状态和业务组合一致"
+    ]
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "QR Code 二维码 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-display 组件族规则派生。",
+    "style_id": "web-d"
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.date-picker",
+  "canonical_id": "date-picker",
+  "name": "DatePicker 日期选择器",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./date-picker.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "hidden",
+    "shown",
+    "selecting",
+    "loading",
+    "confirmed",
+    "cancelled",
+    "bounded",
+    "till_now"
+  ],
+  "purpose": "在底部轮盘Popup中临时选择完整Date，确认后提交、取消后回滚，支持常规日期时间、周、季度、过滤和至今。",
+  "choose_when": [
+    "需要轮盘式日期/日期时间选择并明确确认。",
+    "值必须是完整Date且需要min/max、filter、week、quarter或tillNow。"
+  ],
+  "avoid_when": [
+    "只选时分或月日时使用Picker。",
+    "月历浏览和日期范围使用CalendarPicker。",
+    "内嵌即时选择使用DatePickerView。"
+  ],
+  "ownership": {
+    "date_picker": "负责Date值、精度转换、Popup、临时值、确认/取消、actions/ref和prompt。",
+    "picker": "Header、Mask、轮盘交互、loading和安全区由Picker承担。",
+    "host": "字段label、错误和提交由宿主负责。"
+  },
+  "anatomy": {
+    "trigger": "显示已提交日期。",
+    "popup": "底部Mask和面板。",
+    "header": "取消、标题、确定。",
+    "body": "日期轮盘列。",
+    "loading": "日期列加载状态。",
+    "safe_area": "底部安全区。"
+  },
+  "props": {
+    "value": {
+      "type": "PickerDate | null",
+      "default": "undefined"
+    },
+    "defaultValue": {
+      "type": "PickerDate | null",
+      "default": null
+    },
+    "min": {
+      "type": "PickerDate",
+      "default": "当前年前10年"
+    },
+    "max": {
+      "type": "PickerDate",
+      "default": "当前年后10年"
+    },
+    "precision": {
+      "type": "year | month | day | hour | minute | second | week | week-day | quarter",
+      "default": "day"
+    },
+    "filter": {
+      "type": "DatePickerFilter",
+      "default": null
+    },
+    "renderLabel": {
+      "type": "(type,data,{selected})=>ReactNode",
+      "default": null
+    },
+    "tillNow": {
+      "type": "boolean",
+      "default": false
+    },
+    "visible": {
+      "type": "boolean",
+      "default": false
+    },
+    "closeOnMaskClick": {
+      "type": "boolean",
+      "default": true
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false
+    },
+    "destroyOnClose": {
+      "type": "boolean",
+      "default": false
+    },
+    "forceRender": {
+      "type": "boolean",
+      "default": false
+    },
+    "title": {
+      "type": "ReactNode",
+      "default": null
+    },
+    "onSelect": {
+      "type": "date => void",
+      "default": null
+    },
+    "onConfirm": {
+      "type": "date => void",
+      "default": null
+    },
+    "onCancel": {
+      "type": "() => void",
+      "default": null
+    },
+    "onClose": {
+      "type": "() => void",
+      "default": null
+    }
+  },
+  "value_model": {
+    "committed": "value是已提交Date或null。",
+    "picker_value": "打开时把value或当前时间夹取到min/max后转为precision字符串数组。",
+    "inner": "轮盘变化构造临时Date并onSelect。",
+    "confirm": "确认把临时数组转回Date并onConfirm。",
+    "cancel": "取消、Mask或Escape保留value。",
+    "prompt": "确认解析Date，取消解析null。",
+    "till_now": "特殊Date携带tillNow=true。",
+    "actions": [
+      "open()",
+      "close()",
+      "toggle()"
+    ]
+  },
+  "states": {
+    "hidden": "默认不可见。",
+    "shown": "Popup显示并初始化临时Date。",
+    "selecting": "临时Date变化但提交值不变。",
+    "loading": "确认不可用。",
+    "confirmed": "提交Date并回焦。",
+    "cancelled": "回滚并回焦。",
+    "bounded": "Date被min/max夹取。",
+    "till_now": "提交带tillNow标记的当前Date。"
+  },
+  "interaction": {
+    "open": "value为null时以当前Date为轮盘初值，但触发器仍可显示未选择。",
+    "select": "轮盘改变调用onSelect，不关闭。",
+    "confirm": "提交并关闭。",
+    "cancel": "取消/Mask/Escape回滚。",
+    "filter": "过滤候选日期时间。",
+    "focus_return": "关闭后回到触发器。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "底部面板全宽，最多6列等分，Header固定。",
+    "landscape": "面板收窄限高，日期列仍可操作。"
+  },
+  "accessibility": {
+    "dialog": "Popup有名称、Escape和回焦。",
+    "columns": "每列精度名称和值可读。",
+    "transaction": "onSelect、确认和取消结果区分。",
+    "loading": "确认aria-disabled。",
+    "drag_alternative": "继承Picker点选和方向键替代。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {
+      "surface": "#FFFFFF",
+      "text": "#2B3447",
+      "secondary": "#5F697C",
+      "divider": "#E9EDF3",
+      "primary": "#376FE6",
+      "selection": "#F3F7FF",
+      "scrim": "rgba(16, 24, 40, 0.42)"
+    },
+    "overlay_radius_px": 10,
+    "overlay_shadow": "0 12px 32px rgba(16, 24, 40, 0.14)",
+    "touch_target_min_px": 44
+  },
+  "specimen_groups": [
+    {
+      "id": "triggers",
+      "purpose": "null、已选、actions和prompt"
+    },
+    {
+      "id": "precision",
+      "purpose": "日、日期时间、周和季度"
+    },
+    {
+      "id": "constraints",
+      "purpose": "min/max、filter、tillNow和loading"
+    },
+    {
+      "id": "transaction",
+      "purpose": "临时值、确认、取消、Mask和回焦"
+    }
+  ],
+  "required_variants": [
+    "day",
+    "datetime",
+    "week-day",
+    "quarter",
+    "till-now",
+    "prompt"
+  ],
+  "required_states": [
+    "hidden",
+    "shown",
+    "selecting",
+    "loading",
+    "confirmed",
+    "cancelled",
+    "bounded",
+    "till-now"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "open",
+      "selector": "button[data-interaction=date-picker-open]",
+      "result": "打开并初始化临时Date"
+    },
+    {
+      "id": "day",
+      "selector": "button[data-interaction=date-picker-day]",
+      "result": "更新临时Date"
+    },
+    {
+      "id": "confirm",
+      "selector": "button[data-interaction=date-picker-confirm]",
+      "result": "提交并回焦"
+    },
+    {
+      "id": "cancel",
+      "selector": "button[data-interaction=date-picker-cancel]",
+      "result": "回滚并回焦"
+    },
+    {
+      "id": "now",
+      "selector": "button[data-interaction=date-picker-now]",
+      "result": "提交tillNow标记"
+    },
+    {
+      "id": "prompt",
+      "selector": "button[data-interaction=date-picker-prompt]",
+      "result": "Date或null"
+    }
+  ],
+  "boundary_cases": [
+    "value=null打开用当前Date临时值",
+    "min/max夹取",
+    "filter移除候选",
+    "周跨自然年",
+    "季度转首月",
+    "tillNow特殊Date",
+    "只有时分改用Picker"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "null",
+      "json_path": "$.value_model.committed",
+      "specimen_id": "empty-trigger",
+      "dom_selector": "[data-state=hidden]",
+      "browser_assertion": "未选择触发器"
+    },
+    {
+      "capability_id": "prompt",
+      "json_path": "$.value_model.prompt",
+      "specimen_id": "prompt",
+      "dom_selector": "button[data-interaction=date-picker-prompt]",
+      "browser_assertion": "Date或null"
+    },
+    {
+      "capability_id": "day",
+      "json_path": "$.props.precision",
+      "specimen_id": "day",
+      "dom_selector": "[data-variant=day]",
+      "browser_assertion": "年月日"
+    },
+    {
+      "capability_id": "datetime",
+      "json_path": "$.props.precision",
+      "specimen_id": "datetime",
+      "dom_selector": "[data-variant=datetime]",
+      "browser_assertion": "六列日期时间"
+    },
+    {
+      "capability_id": "week",
+      "json_path": "$.props.precision",
+      "specimen_id": "week-day",
+      "dom_selector": "[data-variant=week-day]",
+      "browser_assertion": "ISO周"
+    },
+    {
+      "capability_id": "quarter",
+      "json_path": "$.props.precision",
+      "specimen_id": "quarter",
+      "dom_selector": "[data-variant=quarter]",
+      "browser_assertion": "季度"
+    },
+    {
+      "capability_id": "bounds",
+      "json_path": "$.states.bounded",
+      "specimen_id": "min-max",
+      "dom_selector": "[data-state=bounded]",
+      "browser_assertion": "范围受限"
+    },
+    {
+      "capability_id": "filter",
+      "json_path": "$.interaction.filter",
+      "specimen_id": "filter",
+      "dom_selector": "[data-variant=filter]",
+      "browser_assertion": "候选已过滤"
+    },
+    {
+      "capability_id": "now",
+      "json_path": "$.value_model.till_now",
+      "specimen_id": "till-now",
+      "dom_selector": "button[data-interaction=date-picker-now]",
+      "browser_assertion": "tillNow=true"
+    },
+    {
+      "capability_id": "loading",
+      "json_path": "$.states.loading",
+      "specimen_id": "loading",
+      "dom_selector": "[data-state=loading]",
+      "browser_assertion": "确认禁用"
+    },
+    {
+      "capability_id": "transaction",
+      "json_path": "$.value_model.inner",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=date-picker-open]",
+      "browser_assertion": "选择/确认/取消"
+    },
+    {
+      "capability_id": "shown",
+      "json_path": "$.states.shown",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=date-picker-open]",
+      "browser_assertion": "打开后Portal面板显示",
+      "verified": true
+    },
+    {
+      "capability_id": "confirmed",
+      "json_path": "$.states.confirmed",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=date-picker-open]",
+      "browser_assertion": "确认提交并回焦",
+      "verified": true
+    },
+    {
+      "capability_id": "cancelled",
+      "json_path": "$.states.cancelled",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=date-picker-open]",
+      "browser_assertion": "取消回滚并回焦",
+      "verified": true
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=date-picker]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=date-picker-root]",
+      "[data-component-anatomy=trigger]",
+      "[data-component-anatomy=header]",
+      "[data-component-anatomy=body]",
+      "[data-component-anatomy=safe-area]"
+    ],
+    "state_selectors": [
+      "[data-state=hidden]",
+      "[data-state=selecting]",
+      "[data-state=loading]",
+      "[data-state=confirmed]",
+      "[data-state=cancelled]",
+      "[data-state=bounded]",
+      "[data-state=till-now]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=date-picker-open]",
+      "button[data-interaction=date-picker-now]",
+      "button[data-interaction=date-picker-prompt]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.launcher",
+        "button.header-action",
+        "button.wheel-option"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".date-panel",
+        "foreground": "#2B3447",
+        "background": "#FFFFFF",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 12,
+    "first_view_min_specimens": 4
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.date-picker",
+    "mobile.picker"
+  ],
+  "audit_components": [
+    "date-picker",
+    "picker"
+  ],
+  "acceptance": [
+    "Date精度、范围、过滤、至今、loading、prompt和事务均有实物。",
+    "仅确认提交Date，取消/Mask/Escape回滚并回焦。",
+    "只有时分不使用DatePicker。",
+    "横竖屏无页面溢出、外部请求或Console错误。"
+  ]
+}

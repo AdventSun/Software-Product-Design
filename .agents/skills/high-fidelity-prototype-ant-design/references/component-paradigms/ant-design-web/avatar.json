@@ -1,0 +1,332 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.avatar",
+  "name": "Avatar 头像",
+  "platform": "web",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "image",
+    "icon",
+    "text",
+    "shape",
+    "size",
+    "responsive-size",
+    "fallback",
+    "loading",
+    "error",
+    "group",
+    "max",
+    "popover",
+    "badge",
+    "accessible-alt",
+    "srcSet",
+    "draggable",
+    "crossOrigin",
+    "onError-false"
+  ],
+  "library": {
+    "name": "Ant Design",
+    "version": "6.6.1",
+    "component": "Avatar"
+  },
+  "purpose": "用图片、图标或短字符代表人员、组织、项目或对象，并在有限空间内通过 Avatar.Group 组织成员。",
+  "preview": "./avatar.html",
+  "design_mapping": {
+    "profile": "web-d",
+    "family": "data-display",
+    "component_override": "web.avatar -> foundation-board",
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "rule": "只继承 Ant Design Avatar 的组件结构、状态、响应式尺寸、图片回退与 Group 语义；颜色、字体、圆角、边界、浮层、焦点和身份色均从唯一 V3 Design System 派生。"
+  },
+  "selection_boundary": {
+    "use_when": [
+      "列表、评论、成员、审批人与协作区域需要快速身份识别",
+      "图片缺失时需要稳定的 icon 或短字符回退",
+      "有限空间需要显示成员组和剩余数量"
+    ],
+    "avoid_when": [
+      "用户需要检查大图细节，应改用 Image",
+      "仅显示姓名且头像没有识别收益，可以省略 Avatar",
+      "对象没有真实身份，不制造纯装饰假头像"
+    ],
+    "entity_rule": "人员默认 circle；组织、项目或对象可用 square；同一实体跨页面保持内容和身份色稳定。"
+  },
+  "official_component_contract": {
+    "native_root": "Avatar 始终渲染 span；需要命令或导航时由外层 button 或 link 提供正确语义。",
+    "props": {
+      "shape": [
+        "circle",
+        "square"
+      ],
+      "size": [
+        "small",
+        "medium",
+        "large",
+        "number",
+        "responsive object"
+      ],
+      "src": "字符串图片地址或 ReactNode。",
+      "srcSet": "字符串图片的响应式候选。",
+      "icon": "ReactNode；不得传入图标名称字符串。",
+      "children": "单字符、首字母或短名称。",
+      "gap": "字符与容器两侧的最小间距，默认4。",
+      "alt": "字符串图片的文本替代。",
+      "draggable": "传递给字符串图片。",
+      "crossOrigin": "传递给字符串图片。",
+      "onError": "返回 false 时保留图片节点并由业务接管；否则退出图片态。"
+    },
+    "group_props": {
+      "size": "为未显式设置 size 的子 Avatar 提供默认值。",
+      "shape": "为未显式设置 shape 的子 Avatar 提供默认值。",
+      "max.count": "显示前 count 个成员，剩余成员由 +N Avatar 和 Popover 披露。",
+      "max.style": "只应用于 +N Avatar。",
+      "max.popover": "传递 Popover 的 trigger、placement、open、classNames、styles 等真实属性。"
+    },
+    "deprecated_group_props": [
+      "maxCount",
+      "maxStyle",
+      "maxPopoverPlacement",
+      "maxPopoverTrigger"
+    ],
+    "deprecated_rule": "新原型只使用 max 对象，不生成已弃用的 Group max 系列属性。"
+  },
+  "anatomy": {
+    "root": "固定宽高的 inline-flex span，按 shape 裁切内容。",
+    "image": "字符串图片渲染 img；ReactNode 图片直接作为子节点。",
+    "icon": "没有有效图片时显示的图标 ReactNode。",
+    "string": "字符内容层，过长时只缩放该层。",
+    "group": "使用逻辑负边距重叠成员的 div。",
+    "overflow": "+N Avatar 与承载隐藏成员的 Popover。",
+    "badge_boundary": "Badge 位于 Avatar 外部，不属于 Avatar 内部结构。"
+  },
+  "content_priority": [
+    "有效字符串图片",
+    "有效 ReactNode 图片",
+    "icon",
+    "children"
+  ],
+  "content_contract": {
+    "image": "自包含 HTML 使用内嵌 data URI 或直接内联 ReactNode 等价结构，不依赖 CDN、远程仓库、本机路径或网络字体。",
+    "icon": "使用 Ant Design Icons 语义对应的自包含 SVG，不使用字符、emoji 或图标名称字符串。",
+    "character": "优先1个汉字、1至2个首字母或短名称；完整姓名位于相邻文本或可访问名称。",
+    "identity_palette_source": [
+      "../../design-system-contract.json#/shared/data_palette/categorical/0",
+      "../../design-system-contract.json#/shared/data_palette/categorical/1",
+      "../../design-system-contract.json#/shared/data_palette/categorical/2",
+      "../../design-system-contract.json#/shared/data_palette/categorical/3",
+      "../../design-system-contract.json#/shared/data_palette/categorical/4",
+      "../../design-system-contract.json#/shared/data_palette/categorical/5"
+    ],
+    "identity_palette_rule": "Avatar 使用分类色的浅 fill 作为背景、stroke 作为边界，并统一使用 text_strong 文字；不得生成随机深色块或仅依靠颜色识别实体。"
+  },
+  "shape_contract": {
+    "circle": "人员身份默认形态，border-radius 50%。",
+    "square": "组织、项目和对象标识，使用 Web D standard 6px 圆角。",
+    "group_precedence": "子 Avatar 显式 shape 优先于 Avatar.Group 默认 shape。"
+  },
+  "size_contract": {
+    "official_semantics": {
+      "small": 24,
+      "medium": 32,
+      "large": 40,
+      "numeric": "数值直接成为 width 和 height。"
+    },
+    "responsive_example": {
+      "xs": 24,
+      "sm": 32,
+      "md": 40,
+      "lg": 64,
+      "xl": 80,
+      "xxl": 100,
+      "breakpoint_rule": "按视口匹配xs、sm、md、lg、xl、xxl、xxxl；使用当前命中的最大已配置断点。",
+      "xxxl": 120
+    },
+    "application": {
+      "24": "紧凑列表、表格和密集成员行。",
+      "32": "常规列表、评论和默认身份。",
+      "40": "页头、负责人和重要身份。",
+      "above_40": "展示型身份或需求明确的响应式场景。",
+      "below_24": "仅作为极端边界，不作为默认推荐。"
+    }
+  },
+  "string_scale_contract": {
+    "gap_default": 4,
+    "formula": "scale = min(1, (avatarWidth - 2 * gap) / textWidth)",
+    "recalculate_when": [
+      "children 变化",
+      "gap 变化",
+      "size 或断点变化",
+      "隐藏后重新显示",
+      "ResizeObserver 回调"
+    ],
+    "rule": "只 transform 字符层，不缩放根、边界、Badge 或 Group。"
+  },
+  "image_lifecycle_contract": {
+    "valid_string_src": "显示 img，并传递 alt、srcSet、draggable 与 crossOrigin；本范式以 data URI 候选保持离线。",
+    "react_node_src": "直接渲染，不进入字符串图片的默认错误分支。",
+    "default_error": "onError 未返回 false 时退出图片态，先显示 icon，无 icon 再显示 children。",
+    "managed_error": "onError 返回 false 时保留图片节点，不进入默认 icon/children 回退，由业务更新 src 或显示托管占位。",
+    "source_change": "src 变化后重置图片存在状态和字符 scale。"
+  },
+  "group_contract": {
+    "layout": "后续成员使用 margin-inline-start 负值重叠，成员边界使用纯白模块色分隔。",
+    "context": "Group size 与 shape 仅为未显式配置的子项提供默认值。",
+    "overflow": {
+      "trigger_default": "hover",
+      "placement_default": "top",
+      "required_equivalents": [
+        "hover",
+        "focus-within",
+        "click when requested"
+      ],
+      "hidden_members": "Popover 完整展示全部隐藏成员及可读名称。"
+    },
+    "rtl": "使用逻辑属性保持重叠和浮层方向，不手写 left/right 反转。"
+  },
+  "badge_composition": {
+    "count": "未读或待处理数量，同时提供可读数值状态。",
+    "dot": "在线或提醒状态必须提供文字替代，不能只依赖颜色。",
+    "ownership": "Badge 规则由 Badge 合同负责，Avatar 只提供稳定锚点。"
+  },
+  "interaction_model": {
+    "static": "纯展示 Avatar 不增加 hover 操作、Tooltip 或伪点击。",
+    "command": "外层使用 button，并提供可读名称、24px以上命中区、可见焦点和就近反馈。",
+    "navigation": "外层使用 link，目的地明确。",
+    "group_hover": "hover 与 focus-within 均可披露隐藏成员，离开整体后关闭。",
+    "group_click": "+N 使用 button，维护 aria-expanded 和 aria-controls；Escape 关闭并返回触发点。",
+    "feedback": "点击、回退和恢复使用简短就近反馈，不输出调试事件日志。"
+  },
+  "accessibility_contract": {
+    "image_alt": "表达身份的图片提供 alt；相邻已有同名文本或纯装饰图才可使用空 alt。",
+    "standalone_name": "独立字符或图标头像提供 aria-label 或相邻可读姓名。",
+    "interactive_name": "外层 button/link 必须有与动作相符的名称，不能只写姓名。",
+    "overflow": "+N 名称包含剩余人数，Popover 能通过键盘打开、进入和关闭。",
+    "badge": "数字与状态点提供 role=status 和可读说明。",
+    "color": "身份同时使用文字/图片和稳定颜色，禁止仅用颜色区分。",
+    "motion": "prefers-reduced-motion 下关闭非必要过渡。"
+  },
+  "prototype_coverage": [
+    {
+      "id": "content-and-size",
+      "must_show": [
+        "字符串图片",
+        "ReactNode图片",
+        "icon",
+        "children",
+        "circle",
+        "square",
+        "24",
+        "32",
+        "40",
+        "数值尺寸"
+      ]
+    },
+    {
+      "id": "string-and-image",
+      "must_show": [
+        "长字符缩放",
+        "gap更新",
+        "icon回退",
+        "children回退",
+        "onError=false",
+        "src恢复"
+      ]
+    },
+    {
+      "id": "group-and-badge",
+      "must_show": [
+        "完整Group",
+        "max hover/focus",
+        "max click",
+        "子项shape覆盖",
+        "Badge count",
+        "Badge dot",
+        "RTL"
+      ]
+    },
+    {
+      "id": "responsive-and-action",
+      "must_show": [
+        "七断点尺寸",
+        "button包装",
+        "link包装",
+        "焦点和就近反馈"
+      ]
+    }
+  ],
+  "generation_contract": {
+    "html_style": "以成行和分区的静态 Avatar 实物为主；JavaScript 只处理字符测量、图片回退、Popover和真实动作反馈。",
+    "forbidden": [
+      "空挂载节点动态生成全部组件实物",
+      "配置器或大段API说明",
+      "Token调试器",
+      "事件控制台",
+      "外部图片或字体",
+      "随机深色身份色",
+      "第二套主题",
+      "用可点击span代替button/link",
+      "只画+N而不实现Popover"
+    ],
+    "self_contained": true,
+    "all_paths_relative": true
+  },
+  "acceptance_contract": {
+    "required_content_types": 4,
+    "required_shapes": 2,
+    "required_standard_sizes": [
+      24,
+      32,
+      40
+    ],
+    "required_responsive_sizes": [
+      24,
+      32,
+      40,
+      64,
+      80,
+      100,
+      120
+    ],
+    "required_group_triggers": [
+      "hover",
+      "focus",
+      "click"
+    ],
+    "required_fallbacks": [
+      "icon",
+      "children",
+      "onError=false",
+      "src recovery"
+    ],
+    "required_browser_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "must_have_static_component_markup": true,
+    "must_have_zero_empty_mounts": true,
+    "must_have_zero_external_runtime": true,
+    "must_have_zero_console_error": true,
+    "must_have_zero_horizontal_page_overflow": true,
+    "must_have_body_font_px": 14,
+    "must_have_minimum_visible_text_px": 12
+  },
+  "family": "data-display",
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "use_when": "人员、组织、项目或对象需要稳定身份识别时读取。"
+  },
+  "design_guidance": [
+    "清晰网格、功能优先和克制装饰",
+    "所有交互项使用原生语义、可读名称和可见焦点",
+    "焦点目标不被浮层或固定内容遮挡",
+    "身份图片提供 alt，图标按钮提供动作名称",
+    "图片使用与展示尺寸相符的内嵌资源"
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "schema_version": "12.0.0",
+  "id": "ant-design-web.popover",
+  "name": "Popover 气泡卡片",
+  "platform": "web",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "family": "data-display",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "purpose": "在触发控件附近补充少量上下文信息或承载低风险的轻量操作，不打断当前任务。",
+  "selection": {
+    "use_when": [
+      "需要在当前对象附近解释状态、指标口径或上下文详情",
+      "操作内容较少、风险较低，并且用户完成后仍停留在当前页面",
+      "列表或表格空间有限，需要就近展示二至四项补充信息或操作"
+    ],
+    "avoid_when": [
+      "只有一句不可交互提示时，应使用 Tooltip",
+      "展示一组导航或命令时，应使用 Dropdown",
+      "执行删除、停用等危险操作前确认时，应使用 Popconfirm",
+      "包含复杂表单、长文、分步任务或大量字段时，应使用 Modal 或 Drawer"
+    ],
+    "decision_order": [
+      "先判断内容是否必须依附当前触发对象",
+      "再判断内容是否包含操作；无操作优先 hover+focus，有操作优先 click",
+      "最后根据可用空间选择 placement，并保持 autoAdjustOverflow 开启"
+    ]
+  },
+  "applicable_states": [
+    "hover",
+    "focus",
+    "click",
+    "context-menu",
+    "controlled-open",
+    "default-open",
+    "placement",
+    "arrow",
+    "fresh",
+    "destroy-on-hidden",
+    "get-popup-container",
+    "auto-adjust-overflow",
+    "title",
+    "content",
+    "semantic-dom",
+    "nested",
+    "keyboard",
+    "escape",
+    "outside-click",
+    "focus-return",
+    "long-content"
+  ],
+  "official_contract": {
+    "version": "6.6.1",
+    "defaults": {
+      "placement": "top",
+      "trigger": "hover",
+      "mouseEnterDelay_seconds": 0.1,
+      "mouseLeaveDelay_seconds": 0.1,
+      "defaultOpen": false,
+      "arrow": true,
+      "autoAdjustOverflow": true,
+      "fresh": false,
+      "destroyOnHidden": false,
+      "getPopupContainer": "document.body"
+    },
+    "shared_capabilities": [
+      "open",
+      "defaultOpen",
+      "onOpenChange(open)",
+      "12 placement values",
+      "arrow.pointAtCenter",
+      "getPopupContainer",
+      "autoAdjustOverflow",
+      "fresh",
+      "destroyOnHidden",
+      "zIndex",
+      "trigger array including contextMenu"
+    ],
+    "semantic_dom": [
+      "root",
+      "container",
+      "arrow",
+      "title",
+      "content"
+    ],
+    "ref": [
+      "forceAlign",
+      "nativeElement",
+      "popupElement"
+    ]
+  },
+  "preview_supporting_components": [
+    "Table",
+    "Button"
+  ],
+  "application_override": {
+    "values": {
+      "zIndex": 60,
+      "borderRadius_px": 10,
+      "maxWidth": "min(360px, viewport - 16px)",
+      "viewportMargin_px": 8
+    },
+    "reason": "Web D 浮层层级、圆角和视口安全边距沿用唯一 Design System；不复制官方主题值。"
+  },
+  "anatomy": {
+    "trigger": "原生可聚焦控件，或能完整透传 ref、鼠标、指针、焦点和点击事件的自定义控件",
+    "root": "负责定位、层级、动效和实际 placement",
+    "arrow": "可选的上下文指向；常规场景默认显示",
+    "container": "纯白浮层表面，承载标题和正文",
+    "title": "可选的短标题，说明对象或信息类型",
+    "content": "正文、链接及少量低风险操作"
+  },
+  "visual_contract": {
+    "font": "14px/22px 400",
+    "title": "14px/22px 600",
+    "helper": "12px/18px 400",
+    "minimum_width_px": 177,
+    "preferred_width_px": [
+      220,
+      280,
+      320
+    ],
+    "maximum_width": "min(360px, viewport - 16px)",
+    "padding_px": 12,
+    "title_gap_px": 4,
+    "radius_px": 10,
+    "background": "#FFFFFF",
+    "border": "1px solid #E3E8EF",
+    "shadow": "0 6px 20px rgba(16,24,40,0.10)",
+    "z_index": 60,
+    "motion": "180ms opacity + scale；prefers-reduced-motion 时禁用",
+    "preview_table": "表格对象示例必须复用 Table 的 40px 表头、48px 单行数据行和局部横向滚动，不创建 Popover 专属表格样式。",
+    "gradient": "Popover 普通浮层表面不使用渐变；不扩大为全组件禁用规则"
+  },
+  "content_rules": {
+    "title": "一行短标题；能由正文直接说明时省略",
+    "body": "优先一至三行，句子直接说明对象、状态和影响",
+    "actions": "通常不超过两个；次要操作在左，明确操作在右；危险确认不得放入普通 Popover",
+    "empty": "title 与 content 都不可渲染时不生成浮层；数字 0 是有效内容",
+    "long_content": "超过约 120 个中文字符、需要内部滚动或复杂布局时改用 Drawer/Modal"
+  },
+  "triggers": {
+    "hover_focus": "无操作的补充说明使用 hover 与 focus 双触发；进入和离开默认延迟 100ms",
+    "click": "包含链接或按钮时使用 click；再次点击、点击外部和 Escape 均可关闭",
+    "context_menu": "仅用于对象明确支持右键上下文的专业工具，不作为常规入口",
+    "controlled": "业务状态控制 open 时，onOpenChange 只接收 open；内部操作关闭后焦点返回触发控件"
+  },
+  "placement": {
+    "supported": [
+      "top",
+      "topLeft",
+      "topRight",
+      "bottom",
+      "bottomLeft",
+      "bottomRight",
+      "left",
+      "leftTop",
+      "leftBottom",
+      "right",
+      "rightTop",
+      "rightBottom"
+    ],
+    "default": "top",
+    "gap_px": 10,
+    "viewport_margin_px": 8,
+    "overflow": "默认开启 autoAdjustOverflow；主轴空间不足时 flip，中心方位贴边时沿副轴 shift，边缘对齐方位主要执行 flip",
+    "container": "默认挂载 body；位于可滚动容器或局部浮层中时绑定正确 popup container，并在滚动与缩放时重新定位"
+  },
+  "states": [
+    "closed",
+    "hover-open",
+    "focus-open",
+    "click-open",
+    "context-menu-open",
+    "controlled-open",
+    "default-open",
+    "fresh",
+    "destroy-on-hidden",
+    "nested",
+    "focus-return",
+    "shifted",
+    "rtl"
+  ],
+  "interaction": {
+    "open": "按触发方式打开，并写入 aria-expanded 与 aria-describedby",
+    "close": "hover/focus 离开、再次点击、点击外部、内部明确操作或 Escape 关闭",
+    "exclusive": "同一区域同时只保留一个可操作 Popover；打开新浮层时关闭旧浮层；父子层级保持各自关闭边界",
+    "lifecycle": "fresh=false 缓存隐藏内容；fresh=true 每次打开重新读取；destroyOnHidden=true 关闭后移除 DOM",
+    "container": "getPopupContainer 返回局部容器时仍随滚动和缩放重新定位",
+    "focus_return": "click 或受控浮层通过 Escape/内部操作关闭后，焦点回到触发控件",
+    "position_update": "窗口缩放、页面或所属容器滚动时重新计算 placement"
+  },
+  "accessibility": {
+    "trigger": "使用 button、link 等原生可聚焦元素；图标按钮必须有明确 aria-label",
+    "association": "打开时通过 aria-describedby 关联浮层容器",
+    "keyboard": "触发控件支持 Tab 与 Enter/Space；Escape 关闭最上层浮层",
+    "focus_trigger": "纯 hover 不可作为唯一入口，至少同时支持 focus",
+    "content": "链接和按钮保持自然 Tab 顺序，不把主要业务流程藏在 hover 中",
+    "rtl": "RTL 只镜像方向与对齐，不改变内容语义"
+  },
+  "composition_patterns": [
+    {
+      "name": "表格对象补充信息",
+      "trigger": "文本链接或图标按钮",
+      "content": "对象状态、更新时间和一至两个相关入口",
+      "defaults": "click、top 或 bottom、显示箭头"
+    },
+    {
+      "name": "指标口径说明",
+      "trigger": "指标标题旁的信息图标",
+      "content": "口径、统计周期和更新时间",
+      "defaults": "hover+focus、top、无操作"
+    },
+    {
+      "name": "轻量快捷操作",
+      "trigger": "明确的更多或详情入口",
+      "content": "少量非危险操作",
+      "defaults": "click、受控关闭、焦点返回"
+    }
+  ],
+  "responsive": {
+    "primary_viewport": "1280x720",
+    "conditional_boundary": "390x844 用于验证视口边缘翻转、局部容器和长内容换行；Popover 不承担 application-shell 三视口责任。",
+    "rule": "浮层始终限制在视口 8px 安全边距内；内容换行，不制造页面横向滚动或第二个纵向滚动区",
+    "narrow_container": "优先翻转或位移；若合理宽度仍无法容纳内容，改用 Drawer/Modal"
+  },
+  "generation_rules": [
+    "先选择正确的浮层类型，再生成 Popover；不得把所有浮层随机互换",
+    "无操作说明默认 hover+focus，含操作内容默认 click",
+    "所有 Popover 读取唯一 Web D Token，不允许业务页面自行换色、改圆角或使用渐变",
+    "保持内容短小并贴近触发对象；复杂任务升级为 Modal 或 Drawer",
+    "默认显示箭头并开启 autoAdjustOverflow；只有视觉指向已经足够明确时才隐藏箭头",
+    "必须实现点击外部与 Escape 关闭，受控关闭后恢复触发控件焦点",
+    "同一区域只保持一个可操作 Popover 打开",
+    "不得生成调试画布、API 表格、源码属性、事件日志或测试统计"
+  ],
+  "semantic_dom": {
+    "root": "定位、层级、动画、placement 和旧 overlayClassName/overlayStyle 迁移入口",
+    "container": "背景、边界、内边距和内容表面；旧 overlayInnerStyle 迁移入口",
+    "arrow": "上下文指向，可隐藏或 pointAtCenter",
+    "title": "短标题语义插槽",
+    "content": "正文、链接和低风险操作语义插槽",
+    "style_api": "classNames 与 styles 使用 root、container、arrow、title、content；支持对象或函数"
+  },
+  "migration": {
+    "deprecated": {
+      "destroyTooltipOnHide": "迁移为 destroyOnHidden",
+      "overlayClassName": "迁移为 classNames.root",
+      "overlayStyle": "迁移为 styles.root",
+      "overlayInnerStyle": "迁移为 styles.container"
+    },
+    "rule": "运行示例只执行新语义字段；旧字段仅作为迁移记录，不作为并列可选默认。"
+  },
+  "anti_patterns": [
+    "把 Popover 当作 Tooltip、Dropdown、Popconfirm、Modal 或 Drawer 的通用替代品",
+    "在 hover-only 浮层中放按钮或关键业务信息",
+    "塞入长表单、长列表、分页、复杂图表或需要内部滚动的内容",
+    "关闭浮层后丢失键盘焦点",
+    "固定坐标导致窗口缩放或滚动后浮层脱离触发对象",
+    "用大面积主色、渐变、深色背景或自创阴影形成第二套视觉规范"
+  ],
+  "preview": "./popover.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "family": "data-display",
+    "profile": "web-d",
+    "rule": "Popover 在官方与 inventory 中属于 data-display；锚定浮层的层级、关闭和定位边界由本组件合同补充，不继承 Modal/Drawer 的阻断式浮层规则。",
+    "style_id": "web-d"
+  }
+}

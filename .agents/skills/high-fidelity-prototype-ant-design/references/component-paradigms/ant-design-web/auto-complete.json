@@ -1,0 +1,301 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.auto-complete",
+  "name": "AutoComplete 自动完成",
+  "platform": "web",
+  "authority": "canonical",
+  "library": {
+    "name": "Ant Design",
+    "version": "6.6.1",
+    "component": "AutoComplete"
+  },
+  "purpose": "允许用户自由输入，并在当前文本基础上提供可选建议；候选项用于提高输入效率，不构成强制值集合。",
+  "preview": "./auto-complete.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "hover",
+    "focus",
+    "open",
+    "backfill",
+    "searching",
+    "options",
+    "grouped",
+    "not-found",
+    "allow-clear",
+    "disabled",
+    "readonly",
+    "warning",
+    "error",
+    "keyboard",
+    "ime",
+    "long-option"
+  ],
+  "design_mapping": {
+    "profile": "web-d",
+    "master": "../../design-system-contract.json#/platforms/web",
+    "shared": "../../design-system-contract.json#/shared",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "rule": "组件结构与状态遵循 Ant Design AutoComplete；颜色、字体、尺寸、圆角、边界、焦点、层级和动效只从 Web D 唯一合同派生。",
+    "token_source": "../../design-system-contract.json#/platforms/web/token_sources"
+  },
+  "selection_boundary": {
+    "use_when": [
+      "用户可以保留未命中候选项的自由文本",
+      "邮箱、地址、关键词、命令或跨来源搜索需要输入建议",
+      "候选 label 需要展示来源、说明或统计信息"
+    ],
+    "use_select_instead": "值必须来自固定集合时使用 Select。",
+    "use_input_search_instead": "只执行搜索且不提供补全建议时使用 Input.Search。",
+    "one_sentence_rule": "AutoComplete 辅助输入，Select 限定选择。"
+  },
+  "official_component_contract": {
+    "preferred_data_api": "options",
+    "option_shape": {
+      "required": [
+        "value"
+      ],
+      "optional": [
+        "label",
+        "disabled"
+      ],
+      "value": "回填到输入框的稳定字符串。",
+      "label": "候选项可见内容，可包含名称、说明、来源或统计。"
+    },
+    "group_shape": {
+      "required": [
+        "label",
+        "options"
+      ],
+      "label": "不可选择的分组标题。",
+      "options": "当前分组的候选项。"
+    },
+    "supported_appearance": {
+      "variants": [
+        "outlined",
+        "filled",
+        "borderless",
+        "underlined"
+      ],
+      "sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "statuses": [
+        "warning",
+        "error"
+      ],
+      "clear": "allowClear 支持布尔值或自定义 clearIcon。"
+    },
+    "backfill": "backfill=true 时，方向键活动项只临时预览到输入框；Enter 确认，Escape 恢复最近一次已提交的自由文本。",
+    "popup": {
+      "open": "由 open 表达请求状态；候选为空时不展示空白弹层。",
+      "width": "popupMatchSelectWidth=true 时不小于输入框；number 指定宽度；false 允许内容宽度并关闭虚拟滚动。",
+      "render": "需要附加内容时使用 popupRender。",
+      "container": "滚动工作区内使用 getPopupContainer 绑定最近的相对定位宿主。",
+      "lifecycle": "使用 onOpenChange 监听开合。"
+    },
+    "semantic_slots": [
+      "root",
+      "prefix",
+      "input",
+      "placeholder",
+      "content",
+      "popup.root",
+      "popup.list",
+      "popup.listItem"
+    ],
+    "custom_input": "可提供单个自定义 Input 或 TextArea；自定义输入自行控制 size，并保留 ref、focus、blur 和 className。",
+    "deprecated_for_new_work": [
+      "dataSource",
+      "AutoComplete.Option",
+      "dropdownClassName",
+      "dropdownMatchSelectWidth",
+      "dropdownStyle",
+      "dropdownRender",
+      "popupClassName",
+      "onDropdownVisibleChange",
+      "filterOption 顶层写法",
+      "onSearch 顶层写法"
+    ]
+  },
+  "interaction_model": {
+    "value": "value 由 onChange 更新；不得使用搜索事件代替受控值更新。",
+    "search": "使用 showSearch.onSearch 获取或计算建议；本地过滤可使用 showSearch.filterOption。",
+    "free_input": "失焦或按 Tab 后保留当前字符串，即使没有匹配项。",
+    "select": "选择候选项后触发 onChange 与 onSelect，并回填 option.value。",
+    "backfill": "启用 backfill 时，方向键只预览活动候选；预览不能提前提交 value。",
+    "ime": "compositionstart 到 compositionend 期间暂停搜索，结束后只处理一次最终文本。",
+    "empty_query": "除非业务明确要求默认建议，空查询不展开。",
+    "empty_result": "无候选时不显示空白 popup，并允许按 Enter 保留当前文本。",
+    "clear": [
+      "清空输入值",
+      "关闭候选弹层",
+      "触发 onChange('') 与 onClear",
+      "焦点留在输入框"
+    ],
+    "outside": "选择候选、按 Escape、失焦或点击外部后关闭弹层。"
+  },
+  "keyboard_model": {
+    "ArrowDown": "打开弹层或移动到下一可用 option；backfill=true 时预览活动项。",
+    "ArrowUp": "打开弹层或移动到上一可用 option；backfill=true 时预览活动项。",
+    "Enter": "选择活动 option；无候选时保留自由文本。",
+    "Escape": "关闭弹层并保留当前输入；backfill 预览期间恢复最近一次已提交文本。",
+    "Tab": "遵循原生焦点顺序并提交当前自由文本。",
+    "active_descendant": "输入框 aria-activedescendant 指向当前活动 option，并确保该项滚入弹层可视区。"
+  },
+  "state_matrix": {
+    "idle": "边界清晰，popup 关闭，空值不显示清除入口。",
+    "hover": "控件边界使用 control_border_hover。",
+    "focused": "主色边框与2px柔和焦点环；移除浏览器outline时必须保留等价可见焦点。",
+    "open": "aria-expanded=true，候选非空，popup 使用 overlay 层级。",
+    "active_option": "中性浅表面，不能只靠主色文字表达。",
+    "selected_option": "主色浅表面、主色文本与 600 字重共同表达。",
+    "warning": "独立 Warning 边框、焦点环和可读说明。",
+    "error": "独立 Danger 边框、aria-invalid 与 aria-describedby。",
+    "disabled": "不可聚焦、输入、清除或展开。",
+    "loading": "异步建议使用 Spin 或 Skeleton，并通过原子 live region 说明。",
+    "empty": "显示明确空结果说明，但不制造无内容弹层。"
+  },
+  "visual_contract": {
+    "body_text_px": 14,
+    "supporting_text_min_px": 12,
+    "control_heights_px": {
+      "small": 24,
+      "medium": 32,
+      "large": 40
+    },
+    "control_radius_px": 4,
+    "popup_radius_px": 10,
+    "popup_gap_px": 4,
+    "option_min_height_px": 36,
+    "popup_max_height_px": 208,
+    "token_roles": {
+      "default_border": "../../design-system-contract.json#/shared/control_states/default/border",
+      "hover_border": "../../design-system-contract.json#/shared/control_states/hover/border",
+      "focus_border": "../../design-system-contract.json#/shared/control_states/focus/border",
+      "focus_ring": "../../design-system-contract.json#/shared/control_states/focus/ring_color",
+      "warning_border": "../../design-system-contract.json#/shared/control_states/warning/border",
+      "warning_ring": "../../design-system-contract.json#/shared/control_states/warning/ring_color",
+      "error_border": "../../design-system-contract.json#/shared/control_states/error/border",
+      "error_ring": "../../design-system-contract.json#/shared/control_states/error/ring_color",
+      "popup_shadow": "../../design-system-contract.json#/shared/elevation/floating",
+      "popup_z_index": "../../design-system-contract.json#/platforms/web/z_index/dropdown",
+      "motion_fast": "../../design-system-contract.json#/shared/motion/fast_ms"
+    },
+    "gradient": false,
+    "page_surface": "浅灰画布与纯白模块；普通组件不使用深色背景或大面积装饰。",
+    "control_boundary": "默认使用唯一合同的 control_border；hover、focus、warning、error 各自独立。",
+    "scroll": "页面不产生横向溢出；长候选只在 popup 内滚动。",
+    "responsive_behavior": "规范页在 900px 以下改为单列；实际组件宽度跟随字段容器，popup 不得突破当前工作区可视边界。"
+  },
+  "accessibility_contract": {
+    "label": "每个输入必须有可见 label；紧凑场景至少提供 aria-label。",
+    "input": [
+      "role=combobox",
+      "aria-autocomplete=list",
+      "aria-haspopup=listbox",
+      "aria-controls",
+      "aria-expanded"
+    ],
+    "list": "弹层使用 role=listbox，候选使用 role=option 和 aria-selected。",
+    "group": "分组使用 role=group，并通过 aria-labelledby 关联不可选择的组标题。",
+    "status": "Warning/Error 说明通过 aria-describedby 关联；Error 同时设置 aria-invalid=true。",
+    "clear": "清除入口为真实 button，并具有表达目标字段的可访问名称。",
+    "focus": "键盘焦点清晰、完整可见，不被固定框架或弹层遮挡。",
+    "motion": "prefers-reduced-motion 下关闭位移与长过渡。",
+    "rtl": "输入、弹层和内容方向一致。"
+  },
+  "prototype_coverage": [
+    "自由输入与本地过滤",
+    "backfill 键盘预览与 Escape 恢复",
+    "动态地址后缀",
+    "带来源信息的分组建议",
+    "默认、聚焦、展开、活动、选中、空结果",
+    "Warning、Error、Searching、Disabled、Readonly、allowClear",
+    "四种 variant 与三种 size",
+    "自定义 TextArea",
+    "RTL 与 IME",
+    "键盘、外部关闭、焦点保留、长候选与空结果边界"
+  ],
+  "generation_contract": {
+    "required_decisions": [
+      "是否允许自由输入",
+      "建议来源与过滤方式",
+      "候选项或分组数据结构",
+      "variant 与 size",
+      "status 与 allowClear",
+      "popup 宿主和滚动边界",
+      "是否使用自定义输入"
+    ],
+    "required_html": [
+      "真实 combobox input",
+      "默认无下拉箭头",
+      "候选非空时的 listbox",
+      "直接写入源码的默认和主要状态实物",
+      "可见 label 或 aria-label",
+      "错误与警告说明"
+    ],
+    "required_interactions": [
+      "输入与选择事件",
+      "ArrowUp/ArrowDown/Enter/Escape/Tab",
+      "自由文本保留",
+      "清空后焦点保留",
+      "IME 组合输入",
+      "空候选不显示空白层",
+      "外部关闭"
+    ],
+    "forbidden": [
+      "配置器首屏",
+      "整份官方 API 搬运",
+      "废弃 API 作为推荐示例",
+      "固定下拉箭头",
+      "默认态由 JS 动态拼装",
+      "第二套 Token",
+      "外部运行时或网络资源"
+    ]
+  },
+  "acceptance_contract": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "structure": [
+      "HTML 默认态与主要状态无需执行 JS 即可阅读",
+      "JSON 与 HTML 的版本、尺寸、状态和语义一致",
+      "无重复 id、无页面横向溢出、popup 不裁切",
+      "无企业内容、无绝对路径、无可识别的其他设计体系实现谱系"
+    ],
+    "interaction": [
+      "输入筛选",
+      "键盘选择",
+      "backfill 预览、确认与恢复",
+      "清除后回焦",
+      "Escape 保留自由文本",
+      "分组与空结果",
+      "disabled 阻断",
+      "reduced motion"
+    ],
+    "runtime": [
+      "单个自包含 HTML",
+      "无外部请求",
+      "控制台零错误零警告"
+    ]
+  },
+  "family": "data-entry",
+  "design_guidance": [
+    "高密度工具界面保持浅色背景、清晰网格和克制装饰",
+    "输入控件使用可见 label，不让 placeholder 承担字段名称",
+    "键盘顺序符合视觉顺序，并提供持续可见的 focus 状态",
+    "弹层不得遮挡当前焦点或造成页面横向滚动",
+    "窄宽度时改为单列而不缩小正文",
+    "autocomplete 在输入过程中提供预测，避免要求用户完整输入后才获得帮助",
+    "组合框所有可操作路径都可用键盘完成，焦点环保持清晰且不被弹层遮挡",
+    "空结果通过邻近说明表达，不制造误导性的空白下拉层"
+  ]
+}

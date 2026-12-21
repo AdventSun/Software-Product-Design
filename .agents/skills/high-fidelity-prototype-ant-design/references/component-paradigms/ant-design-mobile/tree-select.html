@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TreeSelect 级联选择器实物范式</title>
+  <style>
+    :root{--canvas:#F6F8FB;--surface:#FFFFFF;--text:#2B3447;--strong:#172033;--secondary:#5F697C;--border:#E3E8EF;--divider:#E9EDF3;--fill:#F2F4F7;--selected:#F3F7FF;--primary:#376FE6;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--text);font-size:14px;line-height:22px;letter-spacing:0}button{font:inherit}.board{width:min(1120px,100%);margin:0 auto;padding:16px}.board-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}h1{margin:0;color:var(--strong);font-size:18px;line-height:26px;font-weight:600}.board-summary{color:var(--secondary);font-size:12px;line-height:18px;text-align:right}.group{padding:16px 0;border-bottom:1px solid var(--border)}.group:last-child{border-bottom:0}.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}h2{margin:0;color:var(--strong);font-size:16px;line-height:24px;font-weight:600}.group-head span,.specimen-caption{color:var(--secondary);font-size:12px;line-height:18px}.specimen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.specimen{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--surface)}.specimen-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:8px 12px;border-bottom:1px solid var(--divider)}.specimen-title{color:var(--strong);font-weight:600}.tree-select{display:flex;width:100%;height:230px;overflow:hidden;background:var(--surface)}.tree-select[data-columns="2"] .tree-column:first-child{flex:0 0 33.33%}.tree-select[data-columns="2"] .tree-column:last-of-type{flex:0 0 66.67%}.tree-select[data-columns="3"] .tree-column{flex:1 1 33.33%}.tree-column{min-width:0;padding:4px;overflow-y:auto;border-right:1px solid var(--divider);background:var(--fill)}.tree-column:last-of-type{border-right:0;background:var(--surface)}.tree-item{display:flex;align-items:center;gap:4px;width:100%;min-height:50px;padding:6px 8px;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left;touch-action:manipulation}.tree-item:hover{background:#FCFDFE}.tree-item[aria-selected="true"]{background:var(--surface);color:var(--primary);font-weight:600}.tree-item:focus-visible,.host-action:focus-visible{position:relative;z-index:1;outline:2px solid var(--primary);outline-offset:2px;box-shadow:none}.tree-item-label{min-width:0;overflow-wrap:anywhere}.tree-arrow{flex:0 0 16px;width:16px;height:16px;margin-left:auto;color:var(--secondary)}.tree-arrow svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tree-result{min-height:38px;padding:8px 12px;border-top:1px solid var(--divider);background:#FCFDFE;color:var(--secondary);font-size:12px;line-height:18px}.empty-state{display:grid;place-items:center;width:100%;min-height:180px;padding:24px;color:var(--secondary);text-align:center}.empty-state strong{display:block;margin-bottom:4px;color:var(--text);font-size:14px}.controlled-tools{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--divider)}.host-action{min-width:88px;min-height:44px;padding:0 12px;border:1px solid #C9D2DE;border-radius:4px;background:var(--surface);color:#2F64D8;touch-action:manipulation}[hidden]{display:none!important}
+    @media(max-width:680px){.board{padding:12px}.board-summary{max-width:150px}.specimen-grid{grid-template-columns:1fr}.tree-select{height:220px}}
+    @media(orientation:landscape) and (max-height:500px){.board{padding:8px 12px}.group{padding:10px 0}.tree-select{height:200px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="tree-select">
+    <header class="board-head"><h1>TreeSelect 级联选择器</h1><div class="board-summary">两列与三列 · 路径回传 · 字段映射 · 受控值</div></header>
+
+    <section class="group" data-specimen-group="basic">
+      <div class="group-head"><h2>列数与选择路径</h2><span>选择任意节点后返回完整路径</span></div>
+      <div class="specimen-grid">
+        <article class="specimen" data-specimen-id="basic" data-first-view-specimen data-variant="two-column">
+          <header class="specimen-head"><strong class="specimen-title">两列</strong><span class="specimen-caption">33.33% / 66.67%</span></header>
+          <div class="tree-select" data-tree-select data-columns="2" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root">
+            <div class="tree-column" role="listbox" aria-label="一级分类" data-level-column="0" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="0" data-value="service" data-state="active" data-interaction="tree-select" data-component-anatomy="item"><span class="tree-item-label" data-component-anatomy="active">服务</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="0" data-value="resource" data-state="branch" data-interaction="tree-select"><span class="tree-item-label">资源</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="0" data-value="other" data-state="default" data-interaction="tree-select"><span class="tree-item-label">其他</span></button>
+            </div>
+            <div class="tree-column" role="listbox" aria-label="二级分类" data-level-column="1" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="1" data-parent="service" data-value="consult" data-state="leaf" data-interaction="tree-select"><span class="tree-item-label">咨询服务</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="service" data-value="handle" data-interaction="tree-select"><span class="tree-item-label">办理服务</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="resource" data-value="document" data-interaction="tree-select" hidden><span class="tree-item-label">资料资源</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="resource" data-value="tool" data-interaction="tree-select" hidden><span class="tree-item-label">工具资源</span></button>
+            </div>
+          </div>
+          <div class="tree-result" role="status" aria-live="polite" data-component-anatomy="result">当前路径：服务 / 咨询服务</div>
+        </article>
+
+        <article class="specimen" data-specimen-id="three-column" data-first-view-specimen data-variant="three-column">
+          <header class="specimen-head"><strong class="specimen-title">三列</strong><span class="specimen-caption">按最大深度等分</span></header>
+          <div class="tree-select" data-tree-select data-columns="3" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root">
+            <div class="tree-column" role="listbox" aria-label="领域" data-level-column="0" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="0" data-value="product" data-state="active" data-interaction="tree-select" data-component-anatomy="item"><span class="tree-item-label" data-component-anatomy="active">产品</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="0" data-value="service" data-interaction="tree-select"><span class="tree-item-label">服务</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            </div>
+            <div class="tree-column" role="listbox" aria-label="模块" data-level-column="1" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="1" data-parent="product" data-value="mobile" data-state="branch" data-interaction="tree-select"><span class="tree-item-label">移动产品</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="product" data-value="web" data-interaction="tree-select"><span class="tree-item-label">网页产品</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="service" data-value="support" data-interaction="tree-select" hidden><span class="tree-item-label">客户支持</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            </div>
+            <div class="tree-column" role="listbox" aria-label="功能" data-level-column="2" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="2" data-parent="mobile" data-value="form" data-state="leaf" data-interaction="tree-select"><span class="tree-item-label">表单</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="2" data-parent="mobile" data-value="list" data-interaction="tree-select"><span class="tree-item-label">列表</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="2" data-parent="web" data-value="table" data-interaction="tree-select" hidden><span class="tree-item-label">表格</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="2" data-parent="support" data-value="ticket" data-interaction="tree-select" hidden><span class="tree-item-label">服务记录</span></button>
+            </div>
+          </div>
+          <div class="tree-result" role="status" aria-live="polite" data-component-anatomy="result">当前路径：产品 / 移动产品 / 表单</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="mapping">
+      <div class="group-head"><h2>字段映射与受控值</h2><span>自定义字段仍返回标准路径</span></div>
+      <div class="specimen-grid">
+        <article class="specimen" data-specimen-id="field-names" data-first-view-specimen data-variant="field-names">
+          <header class="specimen-head"><strong class="specimen-title">fieldNames</strong><span class="specimen-caption">name / code / nodes</span></header>
+          <div class="tree-select" data-tree-select data-columns="2" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root">
+            <div class="tree-column" role="listbox" aria-label="自定义一级字段" data-level-column="0" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="0" data-value="east" data-state="active" data-interaction="tree-select" data-component-anatomy="item"><span class="tree-item-label" data-component-anatomy="active">东区</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="0" data-value="west" data-state="branch" data-interaction="tree-select"><span class="tree-item-label">西区</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            </div>
+            <div class="tree-column" role="listbox" aria-label="自定义二级字段" data-level-column="1" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="1" data-parent="east" data-value="east-a" data-state="leaf" data-interaction="tree-select"><span class="tree-item-label">东区一组</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="east" data-value="east-b" data-interaction="tree-select"><span class="tree-item-label">东区二组</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="west" data-value="west-a" data-interaction="tree-select" hidden><span class="tree-item-label">西区一组</span></button>
+            </div>
+          </div>
+          <div class="tree-result" role="status" aria-live="polite" data-component-anatomy="result">values: east / east-a · options: 东区 / 东区一组</div>
+        </article>
+
+        <article class="specimen" data-specimen-id="controlled" data-first-view-specimen data-variant="controlled">
+          <header class="specimen-head"><strong class="specimen-title">受控 value</strong><span class="specimen-caption">宿主更新后同步路径</span></header>
+          <div class="tree-select" data-tree-select data-columns="2" data-state="controlled" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root">
+            <div class="tree-column" role="listbox" aria-label="受控一级分类" data-level-column="0" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="0" data-value="operation" data-state="active" data-interaction="tree-select" data-component-anatomy="item"><span class="tree-item-label" data-component-anatomy="active">运营</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="0" data-value="archive" data-state="branch" data-interaction="tree-select"><span class="tree-item-label">资料</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            </div>
+            <div class="tree-column" role="listbox" aria-label="受控二级分类" data-level-column="1" data-component-anatomy="column">
+              <button class="tree-item" type="button" role="option" aria-selected="true" data-level="1" data-parent="operation" data-value="daily" data-state="leaf" data-interaction="tree-select"><span class="tree-item-label">日常任务</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="operation" data-value="review" data-interaction="tree-select"><span class="tree-item-label">复核任务</span></button>
+              <button class="tree-item" type="button" role="option" aria-selected="false" data-level="1" data-parent="archive" data-value="policy" data-interaction="tree-select" hidden><span class="tree-item-label">制度资料</span></button>
+            </div>
+          </div>
+          <div class="tree-result" role="status" aria-live="polite" data-component-anatomy="result">受控路径：运营 / 日常任务</div>
+          <div class="controlled-tools"><button class="host-action" type="button" data-controlled-path="operation,daily">选择运营</button><button class="host-action" type="button" data-controlled-path="archive,policy">选择资料</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="states">
+      <div class="group-head"><h2>状态实物</h2><span>默认、分支、叶节点与空数据</span></div>
+      <div class="specimen-grid">
+        <article class="specimen" data-specimen-id="default-state" data-state="default">
+          <header class="specimen-head"><strong class="specimen-title">未选择</strong><span class="specimen-caption">仅显示首列</span></header>
+          <div class="tree-select" data-columns="2" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root"><div class="tree-column" role="listbox" aria-label="未选择分类" data-component-anatomy="column"><button class="tree-item" type="button" role="option" aria-selected="false" data-state="default" data-component-anatomy="item"><span class="tree-item-label">服务</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button><button class="tree-item" type="button" role="option" aria-selected="false"><span class="tree-item-label">资源</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button></div><div class="tree-column" role="listbox" aria-label="未选择子级" data-component-anatomy="column"></div></div>
+          <div class="tree-result" data-component-anatomy="result">尚未选择路径</div>
+        </article>
+        <article class="specimen" data-specimen-id="branch-state" data-state="branch">
+          <header class="specimen-head"><strong class="specimen-title">分支已选</strong><span class="specimen-caption">子列已展开</span></header>
+          <div class="tree-select" data-columns="2" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root"><div class="tree-column" role="listbox" aria-label="分支分类" data-component-anatomy="column"><button class="tree-item" type="button" role="option" aria-selected="true" data-state="branch" data-component-anatomy="item"><span class="tree-item-label" data-component-anatomy="active">服务</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button></div><div class="tree-column" role="listbox" aria-label="分支子级" data-component-anatomy="column"><button class="tree-item" type="button" role="option" aria-selected="false" data-state="default"><span class="tree-item-label">咨询服务</span></button><button class="tree-item" type="button" role="option" aria-selected="false"><span class="tree-item-label">办理服务</span></button></div></div>
+          <div class="tree-result" data-component-anatomy="result">当前路径：服务</div>
+        </article>
+        <article class="specimen" data-specimen-id="leaf-state" data-state="leaf">
+          <header class="specimen-head"><strong class="specimen-title">叶节点已选</strong><span class="specimen-caption">完整路径</span></header>
+          <div class="tree-select" data-columns="2" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root"><div class="tree-column" role="listbox" aria-label="叶节点分类" data-component-anatomy="column"><button class="tree-item" type="button" role="option" aria-selected="true" data-state="active" data-component-anatomy="item"><span class="tree-item-label" data-component-anatomy="active">服务</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button></div><div class="tree-column" role="listbox" aria-label="叶节点子级" data-component-anatomy="column"><button class="tree-item" type="button" role="option" aria-selected="true" data-state="leaf"><span class="tree-item-label">咨询服务</span></button><button class="tree-item" type="button" role="option" aria-selected="false"><span class="tree-item-label">办理服务</span></button></div></div>
+          <div class="tree-result" data-component-anatomy="result">当前路径：服务 / 咨询服务</div>
+        </article>
+        <article class="specimen" data-specimen-id="empty" data-state="empty">
+          <header class="specimen-head"><strong class="specimen-title">空数据</strong><span class="specimen-caption">options = []</span></header>
+          <div class="tree-select" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root"><div class="empty-state" data-component-anatomy="column"><div><strong>暂无可选分类</strong><span>请调整条件后重试</span></div></div></div>
+          <div class="tree-result" data-component-anatomy="result">未返回选择路径</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" data-specimen-group="boundary">
+      <div class="group-head"><h2>内容边界</h2><span>长标题与无效受控值均保持可读</span></div>
+      <div class="specimen-grid">
+        <article class="specimen" data-specimen-id="long-label" data-variant="long-label">
+          <header class="specimen-head"><strong class="specimen-title">长标题</strong><span class="specimen-caption">允许自然换行</span></header>
+          <div class="tree-select" data-columns="2" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root"><div class="tree-column" role="listbox" aria-label="长标题分类" data-component-anatomy="column"><button class="tree-item" type="button" role="option" aria-selected="true" data-state="active" data-component-anatomy="item"><span class="tree-item-label" data-component-anatomy="active">跨区域服务协同与资料管理</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button></div><div class="tree-column" role="listbox" aria-label="长标题子级" data-component-anatomy="column"><button class="tree-item" type="button" role="option" aria-selected="true" data-state="leaf"><span class="tree-item-label">需要持续跟踪的复杂事项</span></button><button class="tree-item" type="button" role="option" aria-selected="false"><span class="tree-item-label">常规事项</span></button></div></div>
+          <div class="tree-result" data-component-anatomy="result">当前路径：跨区域服务协同与资料管理 / 需要持续跟踪的复杂事项</div>
+        </article>
+        <article class="specimen" data-specimen-id="invalid-value" data-variant="safe-fallback">
+          <header class="specimen-head"><strong class="specimen-title">无效 value</strong><span class="specimen-caption">安全回退到未选择</span></header>
+          <div class="tree-select" data-columns="2" data-ant-mobile-component="tree-select" data-component-anatomy="tree-root"><div class="tree-column" role="listbox" aria-label="回退分类" data-component-anatomy="column"><button class="tree-item" type="button" role="option" aria-selected="false" data-state="default" data-component-anatomy="item"><span class="tree-item-label">服务</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button><button class="tree-item" type="button" role="option" aria-selected="false"><span class="tree-item-label">资源</span><span class="tree-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span></button></div><div class="tree-column" role="listbox" aria-label="回退子级" data-component-anatomy="column"></div></div>
+          <div class="tree-result" data-component-anatomy="result">当前值无法匹配，请重新选择</div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>
+    const visibleOptions=(tree,level)=>[...tree.querySelectorAll('[data-level="'+level+'"]')].filter(item=>!item.hidden)
+    const selectedLabel=(tree,level)=>visibleOptions(tree,level).find(item=>item.getAttribute('aria-selected')==='true')?.querySelector('.tree-item-label')?.textContent.trim()
+    function updatePath(tree){const labels=[...tree.querySelectorAll('[data-level-column]')].map((_,level)=>selectedLabel(tree,level)).filter(Boolean);const result=tree.closest('.specimen').querySelector('[data-component-anatomy="result"]');if(result)result.textContent=labels.length?'当前路径：'+labels.join(' / '):'尚未选择路径'}
+    function activate(tree,target){const level=Number(target.dataset.level);visibleOptions(tree,level).forEach(item=>item.setAttribute('aria-selected',String(item===target)));const nextColumn=tree.querySelector('[data-level-column="'+(level+1)+'"]');if(nextColumn){const nextItems=[...nextColumn.querySelectorAll('[data-level="'+(level+1)+'"]')];nextItems.forEach(item=>{item.hidden=item.dataset.parent!==target.dataset.value;item.setAttribute('aria-selected','false')});const first=nextItems.find(item=>!item.hidden);if(first)first.setAttribute('aria-selected','true');for(let deeper=level+2;deeper<4;deeper+=1){const column=tree.querySelector('[data-level-column="'+deeper+'"]');if(!column)break;const parent=visibleOptions(tree,deeper-1).find(item=>item.getAttribute('aria-selected')==='true');const items=[...column.querySelectorAll('[data-level="'+deeper+'"]')];items.forEach(item=>{item.hidden=!parent||item.dataset.parent!==parent.dataset.value;item.setAttribute('aria-selected','false')});const firstVisible=items.find(item=>!item.hidden);if(firstVisible)firstVisible.setAttribute('aria-selected','true')}}updatePath(tree)}
+    document.querySelectorAll('[data-tree-select]').forEach(tree=>tree.querySelectorAll('[data-interaction="tree-select"]').forEach(item=>{item.addEventListener('click',()=>activate(tree,item));item.addEventListener('keydown',event=>{const level=Number(item.dataset.level),options=visibleOptions(tree,level),index=options.indexOf(item);let next=null;if(event.key==='ArrowDown')next=options[Math.min(options.length-1,index+1)];if(event.key==='ArrowUp')next=options[Math.max(0,index-1)];if(event.key==='ArrowRight')next=visibleOptions(tree,level+1)[0];if(event.key==='ArrowLeft')next=visibleOptions(tree,level-1).find(option=>option.getAttribute('aria-selected')==='true');if(next){event.preventDefault();next.focus()}})}))
+    document.querySelectorAll('[data-controlled-path]').forEach(button=>button.addEventListener('click',()=>{const specimen=button.closest('[data-specimen-id="controlled"]'),tree=specimen.querySelector('[data-tree-select]'),values=button.dataset.controlledPath.split(',');values.forEach((value,level)=>{const option=tree.querySelector('[data-level="'+level+'"][data-value="'+value+'"]');if(option)activate(tree,option)});const labels=values.map((value,level)=>tree.querySelector('[data-level="'+level+'"][data-value="'+value+'"] .tree-item-label')?.textContent.trim()).filter(Boolean);specimen.querySelector('[data-component-anatomy="result"]').textContent='受控路径：'+labels.join(' / ')}))
+  </script>
+</body>
+</html>

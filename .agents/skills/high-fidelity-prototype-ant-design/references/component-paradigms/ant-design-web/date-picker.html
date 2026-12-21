@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ant Design DatePicker 日期选择器范式</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --surface-sunken: #F2F5F9;
+      --surface-disabled: #F2F4F7;
+      --border: #E3E8EF;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --divider: #E9EDF3;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --disabled-text: #9AA7B8;
+      --neutral-400: #B6C0CF;
+      --primary-default: #376FE6;
+      --primary: #376FE6;
+      --primary-action: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-soft: #F3F7FF;
+      --focus-ring: rgba(55, 111, 230, .14);
+      --warning-ring: rgba(242, 165, 26, .14);
+      --danger-ring: rgba(240, 68, 85, .12);
+      --z-dropdown: 60;
+      --z-message: 160;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --warning: #F2A51A;
+      --warning-text: #A15C00;
+      --success: #12A06A;
+      --shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+      --shadow-overlay: 0 12px 32px rgba(16, 24, 40, .14);
+    }
+    html, body { margin: 0; min-height: 100%; color: var(--text); background: var(--canvas); font: 14px/1.5715 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .page-header { height: 76px; padding: 14px 28px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .page-header h1 { margin: 0 0 2px; font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { margin: 0; color: var(--secondary); font-size: 14px; }
+    main { width: min(1480px, calc(100% - 40px)); margin: 20px auto 40px; }
+    .section { margin-bottom: 18px; }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 8px; }
+    .section-heading h2 { margin: 0; font-size: 14px; line-height: 22px; font-weight: 600; }
+    .section-heading span { color: var(--secondary); font-size: 12px; }
+    .panel { overflow: visible; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+    .spec-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); min-height: 68px; border-bottom: 1px solid var(--divider); }
+    .spec-row:last-child { border-bottom: 0; }
+    .row-name { padding: 15px 18px; background: var(--surface-subtle); color: var(--text); font-weight: 600; border-right: 1px solid var(--divider); }
+    .row-name small { display: block; margin-top: 2px; color: var(--supporting); font-size: 12px; font-weight: 400; }
+    .row-content { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 13px 16px; min-width: 0; }
+    .field-stack { display: grid; gap: 4px; min-width: 210px; }
+    .field-caption { color: var(--secondary); font-size: 12px; }
+    .ant-picker { position: relative; display: inline-flex; align-items: center; min-width: 220px; height: 32px; padding: 0 34px 0 11px; background: var(--surface); border: 1px solid var(--control-border); border-radius: 4px; color: var(--text); cursor: pointer; transition: border-color .16s, box-shadow .16s, background-color .16s; }
+    .ant-picker:hover:not(.disabled):not(.static-state) { border-color: var(--control-border-hover); }
+    .ant-picker:focus-visible, .ant-picker.focused, .ant-picker.state-focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .ant-picker .value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 22px; }
+    .ant-picker .placeholder { color: var(--supporting); }
+    .ant-picker .suffix, .range-separator { display: inline-flex; align-items: center; justify-content: center; flex: none; color: var(--supporting); line-height: 0; }
+    .ant-picker .suffix { position: absolute; top: 50%; right: 10px; width: 16px; height: 16px; transform: translateY(-50%); }
+    .ui-icon { display: block; width: 16px; height: 16px; flex: none; overflow: visible; }
+    .ant-picker .clear { position: absolute; right: 8px; display: none; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 50%; background: var(--neutral-400); color: white; font-size: 12px; line-height: 16px; text-align: center; cursor: pointer; }
+    .ant-picker:hover .has-value + .suffix { display: none; }
+    .ant-picker:hover .has-value ~ .clear { display: block; }
+    .ant-picker.small { height: 28px; min-width: 170px; padding-left: 8px; }
+    .ant-picker.large { height: 36px; min-width: 250px; padding-left: 12px; }
+    .ant-picker.filled { background: var(--surface-sunken); border-color: transparent; }
+    .ant-picker.filled:hover { background: var(--divider); }
+    .ant-picker.borderless { border-color: transparent; box-shadow: none; }
+    .ant-picker.underlined { border-width: 0 0 1px; border-radius: 0; padding-left: 0; }
+    .ant-picker.error { border-color: var(--danger); }
+    .ant-picker.error.state-focus { box-shadow: 0 0 0 2px var(--danger-ring); }
+    .ant-picker.warning { border-color: var(--warning); }
+    .ant-picker.warning.state-focus { box-shadow: 0 0 0 2px var(--warning-ring); }
+    .ant-picker.readonly { background: var(--surface-subtle); cursor: text; }
+    .ant-picker.readonly:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .ant-picker.disabled { border-color: var(--border); color: var(--disabled-text); background: var(--surface-disabled); cursor: not-allowed; }
+    .ant-picker.state-hover { border-color: var(--control-border-hover); }
+    .ant-picker.loading { color: var(--secondary); }
+    .ant-picker.range { min-width: 300px; padding-right: 31px; }
+    .range-part { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+    .range-separator { width: 16px; height: 16px; margin: 0 8px; }
+    .ant-picker.multiple { min-width: 330px; height: auto; min-height: 32px; padding: 3px 30px 3px 4px; gap: 4px; flex-wrap: wrap; }
+    .date-tag { display: inline-flex; align-items: center; gap: 4px; max-width: 112px; height: 24px; padding: 0 7px; background: var(--surface-sunken); border-radius: 4px; color: var(--text); font-size: 12px; }
+    .date-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tag-remove { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: var(--supporting); line-height: 0; cursor: pointer; }
+    .more-tag { color: var(--secondary); font-size: 12px; }
+    .size-line, .variant-line, .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .state-grid { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 14px 16px; width: 100%; align-items: start; }
+    .status-note { color: var(--secondary); font-size: 12px; }
+    .btn { height: 32px; padding: 0 12px; border: 1px solid var(--control-border); border-radius: 4px; background: var(--surface); color: var(--text); cursor: pointer; }
+    .btn:hover { border-color: var(--control-border-hover); }
+    .btn.primary { border-color: var(--primary-action); background: var(--primary-action); color: #fff; }
+    .btn.primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); }
+    .btn.text { border-color: transparent; background: transparent; color: var(--primary-hover); }
+    .btn:focus-visible { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .calendar-layout { display: grid; grid-template-columns: minmax(0, 760px) 332px; justify-content: center; gap: 28px; padding: 14px; }
+    .showcase-note { display: flex; align-items: center; min-height: 38px; padding: 0 12px; border-left: 3px solid var(--primary); background: var(--primary-soft); color: var(--secondary); font-size: 12px; }
+    .inline-picker { overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+    .preset-shell { display: grid; grid-template-columns: 116px repeat(2, minmax(0, 1fr)); }
+    .presets { border-right: 1px solid var(--divider); padding: 8px; }
+    .preset { display: block; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; text-align: left; color: var(--text); cursor: pointer; }
+    .preset:hover, .preset.active { background: var(--primary-soft); color: var(--primary-hover); }
+    .calendar-panel { width: 100%; min-width: 280px; background: #fff; }
+    .calendar-header { display: grid; grid-template-columns: 30px 30px 1fr 30px 30px; align-items: center; height: 44px; padding: 0 8px; border-bottom: 1px solid var(--divider); }
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--supporting); cursor: pointer; line-height: 0; }
+    .icon-btn .ui-icon { width: 14px; height: 14px; }
+    .icon-btn:hover { background: var(--surface-sunken); color: var(--primary-hover); }
+    .calendar-title { text-align: center; font-weight: 600; }
+    .weekdays, .days { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 12px; }
+    .weekdays { padding-top: 8px; color: var(--secondary); font-size: 12px; text-align: center; }
+    .weekdays span { height: 30px; line-height: 30px; }
+    .days { padding-bottom: 8px; }
+    .day { position: relative; display: grid; place-items: center; min-width: 30px; height: 32px; border: 0; background: transparent; cursor: pointer; }
+    .day::before { content: ""; position: absolute; inset: 3px; z-index: 0; border-radius: 4px; }
+    .day span { position: relative; z-index: 1; }
+    .day:hover::before { background: var(--primary-soft); }
+    .day.muted { color: var(--supporting); }
+    .day.today span::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 4px; height: 4px; border-radius: 50%; background: var(--primary); transform: translateX(-50%); }
+    .day.selected { background: var(--primary-action); color: #fff; }
+    .day.selected::before, .day.range-start::before, .day.range-end::before { background: var(--primary-action); }
+    .day.in-range { background: var(--primary-soft); }
+    .day.range-start, .day.range-end { background: var(--primary-action); color: #fff; }
+    .day.disabled { color: var(--disabled-text); cursor: not-allowed; text-decoration: line-through; }
+    .day.disabled::before { background: var(--surface-subtle); }
+    .day.has-data::after { content: ""; position: absolute; right: 5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--success); }
+    .calendar-footer { display: flex; justify-content: space-between; align-items: center; min-height: 42px; padding: 6px 10px; border-top: 1px solid var(--divider); }
+    .calendar-footer .hint { color: var(--secondary); font-size: 12px; }
+    .calendar-footer .actions { display: flex; gap: 8px; }
+    .time-strip { display: grid; grid-template-columns: repeat(3, 1fr); height: 112px; border-top: 1px solid var(--divider); }
+    .time-column { overflow-y: auto; border-right: 1px solid var(--divider); scrollbar-width: thin; }
+    .time-column:last-child { border-right: 0; }
+    .time-column button { display: block; width: 100%; height: 28px; border: 0; background: transparent; cursor: pointer; }
+    .time-column button.active { background: var(--primary-soft); color: var(--primary-hover); font-weight: 600; }
+    .behavior-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .behavior-item { min-height: 92px; padding: 14px 16px; border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+    .behavior-item:nth-child(3n) { border-right: 0; }
+    .behavior-item:nth-last-child(-n + 3) { border-bottom: 0; }
+    .behavior-item h3 { margin: 0 0 8px; font-size: 14px; line-height: 22px; }
+    .behavior-item p { margin: 7px 0 0; color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .locale-sample { display: flex; align-items: center; gap: 8px; }
+    .locale-label { min-width: 46px; color: var(--secondary); font-size: 12px; }
+    .rtl { direction: rtl; }
+    .period-panels { display: grid; grid-template-columns: 300px 240px 210px 250px; gap: 12px; width: 100%; align-items: start; }
+    .period-panel { overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+    .period-header { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; height: 40px; padding: 0 6px; border-bottom: 1px solid var(--divider); }
+    .period-title { text-align: center; font-size: 14px; font-weight: 600; }
+    .period-body { padding: 8px; }
+    .mini-weekdays, .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .mini-weekdays span { height: 24px; color: var(--secondary); font-size: 12px; line-height: 24px; text-align: center; }
+    .week-cell { position: relative; display: grid; place-items: center; height: 27px; border: 0; background: transparent; font-size: 12px; }
+    .week-cell.other { color: var(--supporting); }
+    .week-cell.in-week { background: var(--primary-soft); }
+    .week-cell.week-start, .week-cell.week-end { background: var(--primary-action); color: #fff; }
+    .week-cell.week-start { border-radius: 4px 0 0 4px; }
+    .week-cell.week-end { border-radius: 0 4px 4px 0; }
+    .period-grid { display: grid; gap: 6px; }
+    .period-grid.months, .period-grid.years { grid-template-columns: repeat(3, 1fr); }
+    .period-grid.quarters { grid-template-columns: repeat(4, 1fr); }
+    .period-cell { display: grid; place-items: center; height: 34px; border: 0; border-radius: 4px; background: transparent; color: var(--text); font-size: 12px; cursor: pointer; }
+    .period-cell:hover { background: var(--primary-soft); color: var(--primary-hover); }
+    .period-cell.selected { background: var(--primary-action); color: #fff; }
+    .popup { position: fixed; z-index: var(--z-dropdown); display: none; width: 308px; max-height: calc(100vh - 16px); overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-overlay); }
+    .popup.open { display: block; }
+    .popup.range-popup { width: 616px; }
+    .popup .popup-body { display: grid; grid-template-columns: 1fr; }
+    .popup.range-popup .popup-body { grid-template-columns: 1fr 1fr; }
+    .popup.range-popup .calendar-panel:first-child { border-right: 1px solid var(--divider); }
+    .popup-message { padding: 10px 12px; border-bottom: 1px solid var(--divider); color: var(--secondary); font-size: 12px; }
+    .toast { position: fixed; top: 20px; left: 50%; z-index: var(--z-message); display: flex; align-items: center; gap: 8px; min-width: 220px; padding: 9px 14px; border-radius: 4px; background: var(--surface); box-shadow: var(--shadow-floating); opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -12px); transition: opacity .18s, transform .18s, visibility .18s; }
+    .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    .toast-mark { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; color: var(--success); }
+    .static-state { pointer-events: none; }
+    .loading .ui-icon { animation: picker-spin .9s linear infinite; }
+    @keyframes picker-spin { to { transform: rotate(360deg); } }
+    @media (max-width: 1180px) {
+      .calendar-layout { grid-template-columns: 1fr; }
+      .period-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      main { width: min(100% - 24px, 760px); margin-top: 12px; }
+      .page-header { height: auto; padding: 12px 16px; }
+      .spec-row { grid-template-columns: 120px minmax(0, 1fr); }
+      .calendar-layout { grid-template-columns: 1fr; }
+      .behavior-grid { grid-template-columns: 1fr 1fr; }
+      .state-grid { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+      .behavior-item:nth-child(3n) { border-right: 1px solid var(--divider); }
+      .behavior-item:nth-child(2n) { border-right: 0; }
+      .behavior-item:nth-last-child(-n + 3) { border-bottom: 1px solid var(--divider); }
+      .behavior-item:nth-last-child(-n + 2) { border-bottom: 0; }
+      .popup.range-popup { width: min(616px, calc(100vw - 24px)); }
+    }
+    @media (max-width: 760px) {
+      .popup.range-popup .popup-body { grid-template-columns: 1fr; max-height: min(680px, calc(100vh - 80px)); overflow-y: auto; }
+      .popup.range-popup .calendar-panel:first-child { border-right: 0; border-bottom: 1px solid var(--divider); }
+    }
+    @media (max-width: 620px) {
+      .spec-row { display: block; }
+      .row-name { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .ant-picker, .ant-picker.range, .ant-picker.multiple { width: 100%; min-width: 0; }
+      .field-stack { width: 100%; min-width: 0; }
+      .behavior-grid { grid-template-columns: 1fr; }
+      .behavior-item, .behavior-item:nth-child(3n), .behavior-item:nth-child(2n) { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .behavior-item:last-child { border-bottom: 0; }
+      .period-panels { grid-template-columns: 1fr; }
+      .state-grid { grid-template-columns: 1fr; }
+      .preset-shell { grid-template-columns: 94px minmax(0, 1fr); }
+      .preset-shell > .calendar-panel:nth-of-type(2) { display: none; }
+      .popup, .popup.range-popup { width: calc(100vw - 24px); }
+      .popup.range-popup .popup-body { max-height: min(680px, calc(100vh - 80px)); }
+    }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-ant-component="DatePicker" data-component="date-picker" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-paradigm-root data-presentation-archetype="form-state-matrix" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+  <header class="page-header">
+    <h1>DatePicker 日期选择器</h1>
+    <p>用于选择日期、时间点或连续时间范围；直接比较数据粒度、值模型与常用边界。</p>
+  </header>
+
+  <main>
+    <section class="section" aria-labelledby="grain-title">
+      <div class="section-heading">
+        <h2 id="grain-title">选择粒度</h2>
+        <span>picker 决定提交粒度，面板阶段不改变字段含义</span>
+      </div>
+      <div class="panel">
+        <div class="spec-row">
+          <div class="row-name">日期类<small>常用单值</small></div>
+          <div class="row-content">
+            <div class="field-stack"><span class="field-caption">日期</span><div class="ant-picker" tabindex="0" role="combobox" aria-label="选择日期" aria-expanded="false" data-picker="date" data-value="2026-08-11"><span class="value has-value">2026-08-11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><button class="clear" type="button" aria-label="清除日期"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></div>
+            <div class="field-stack"><span class="field-caption">周</span><div class="ant-picker" tabindex="0" role="combobox" aria-label="选择周" aria-expanded="false" data-picker="week" data-value="2026-33周"><span class="value has-value">2026-33周</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><button class="clear" type="button" aria-label="清除周"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></div>
+            <div class="field-stack"><span class="field-caption">月</span><div class="ant-picker" tabindex="0" role="combobox" aria-label="选择月" aria-expanded="false" data-picker="month" data-value="2026-08"><span class="value has-value">2026-08</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><button class="clear" type="button" aria-label="清除月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></div>
+          </div>
+        </div>
+        <div class="spec-row">
+          <div class="row-name">周期类<small>计划与统计</small></div>
+          <div class="row-content">
+            <div class="field-stack"><span class="field-caption">季度</span><div class="ant-picker" tabindex="0" role="combobox" aria-label="选择季度" aria-expanded="false" data-picker="quarter" data-value="2026-Q3"><span class="value has-value">2026-Q3</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><button class="clear" type="button" aria-label="清除季度"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></div>
+            <div class="field-stack"><span class="field-caption">年</span><div class="ant-picker" tabindex="0" role="combobox" aria-label="选择年" aria-expanded="false" data-picker="year" data-value="2026"><span class="value has-value">2026</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><button class="clear" type="button" aria-label="清除年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></div>
+            <div class="field-stack"><span class="field-caption">日期时间</span><div class="ant-picker" tabindex="0" role="combobox" aria-label="选择日期时间" aria-expanded="false" data-picker="datetime" data-confirm="true" data-value="2026-08-11 14:30"><span class="value has-value">2026-08-11 14:30</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.8V8l2.3 1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><button class="clear" type="button" aria-label="清除日期时间"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></div>
+          </div>
+        </div>
+        <div class="spec-row">
+          <div class="row-name">展开面板<small>专属网格</small></div>
+          <div class="row-content">
+            <div class="period-panels">
+              <div class="period-panel" aria-label="周选择面板">
+                <div class="period-header"><button class="icon-btn" type="button" aria-label="上个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.75 3.75 5.5 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="period-title">2026年 8月 · 第33周</div><button class="icon-btn" type="button" aria-label="下个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.25 3.75 10.5 8l-4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="period-body">
+                  <div class="mini-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+                  <div class="week-grid" role="grid" aria-label="2026年8月周选择">
+                    <button class="week-cell other" type="button">27</button><button class="week-cell other" type="button">28</button><button class="week-cell other" type="button">29</button><button class="week-cell other" type="button">30</button><button class="week-cell other" type="button">31</button><button class="week-cell" type="button">1</button><button class="week-cell" type="button">2</button>
+                    <button class="week-cell" type="button">3</button><button class="week-cell" type="button">4</button><button class="week-cell" type="button">5</button><button class="week-cell" type="button">6</button><button class="week-cell" type="button">7</button><button class="week-cell" type="button">8</button><button class="week-cell" type="button">9</button>
+                    <button class="week-cell week-start" type="button" aria-selected="true">10</button><button class="week-cell in-week" type="button" aria-selected="true">11</button><button class="week-cell in-week" type="button" aria-selected="true">12</button><button class="week-cell in-week" type="button" aria-selected="true">13</button><button class="week-cell in-week" type="button" aria-selected="true">14</button><button class="week-cell in-week" type="button" aria-selected="true">15</button><button class="week-cell week-end" type="button" aria-selected="true">16</button>
+                    <button class="week-cell" type="button">17</button><button class="week-cell" type="button">18</button><button class="week-cell" type="button">19</button><button class="week-cell" type="button">20</button><button class="week-cell" type="button">21</button><button class="week-cell" type="button">22</button><button class="week-cell" type="button">23</button>
+                  </div>
+                </div>
+              </div>
+              <div class="period-panel" aria-label="月份选择面板">
+                <div class="period-header"><button class="icon-btn" type="button" aria-label="上一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3.75 7.25 8l4.25 4.25M7.5 3.75 3.25 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="period-title">2026年</div><button class="icon-btn" type="button" aria-label="下一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75 8.75 8 4.5 12.25M8.5 3.75 12.75 8 8.5 12.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="period-body period-grid months">
+                  <button class="period-cell" type="button">1月</button><button class="period-cell" type="button">2月</button><button class="period-cell" type="button">3月</button><button class="period-cell" type="button">4月</button><button class="period-cell" type="button">5月</button><button class="period-cell" type="button">6月</button><button class="period-cell" type="button">7月</button><button class="period-cell selected" type="button" aria-selected="true">8月</button><button class="period-cell" type="button">9月</button><button class="period-cell" type="button">10月</button><button class="period-cell" type="button">11月</button><button class="period-cell" type="button">12月</button>
+                </div>
+              </div>
+              <div class="period-panel" aria-label="季度选择面板">
+                <div class="period-header"><button class="icon-btn" type="button" aria-label="上一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3.75 7.25 8l4.25 4.25M7.5 3.75 3.25 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="period-title">2026年</div><button class="icon-btn" type="button" aria-label="下一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75 8.75 8 4.5 12.25M8.5 3.75 12.75 8 8.5 12.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="period-body period-grid quarters">
+                  <button class="period-cell" type="button">Q1</button><button class="period-cell" type="button">Q2</button><button class="period-cell selected" type="button" aria-selected="true">Q3</button><button class="period-cell" type="button">Q4</button>
+                </div>
+              </div>
+              <div class="period-panel" aria-label="年份选择面板">
+                <div class="period-header"><button class="icon-btn" type="button" aria-label="上一个年代"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3.75 7.25 8l4.25 4.25M7.5 3.75 3.25 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="period-title">2020-2029</div><button class="icon-btn" type="button" aria-label="下一个年代"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75 8.75 8 4.5 12.25M8.5 3.75 12.75 8 8.5 12.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="period-body period-grid years">
+                  <button class="period-cell" type="button">2019</button><button class="period-cell" type="button">2020</button><button class="period-cell" type="button">2021</button><button class="period-cell" type="button">2022</button><button class="period-cell" type="button">2023</button><button class="period-cell" type="button">2024</button><button class="period-cell" type="button">2025</button><button class="period-cell selected" type="button" aria-selected="true">2026</button><button class="period-cell" type="button">2027</button><button class="period-cell" type="button">2028</button><button class="period-cell" type="button">2029</button><button class="period-cell" type="button">2030</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="model-title">
+      <div class="section-heading">
+        <h2 id="model-title">范围与多选</h2>
+        <span>单值、范围和 multiple 使用不同值模型，不互相替代</span>
+      </div>
+      <div class="panel">
+        <div class="spec-row">
+          <div class="row-name">连续范围<small>开始与结束</small></div>
+          <div class="row-content">
+            <div class="field-stack"><span class="field-caption">标准日期范围</span><div class="ant-picker range" tabindex="0" role="combobox" aria-label="选择日期范围" aria-expanded="false" data-picker="range"><span class="range-part">2026-08-11</span><span class="range-separator"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 8h10.5M9.5 4.5 13 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="range-part">2026-08-17</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div></div>
+            <div class="field-stack"><span class="field-caption">开放结束日期</span><div class="ant-picker range" tabindex="0" role="combobox" aria-label="选择开放日期范围" aria-expanded="false" data-picker="range" data-open-end="true"><span class="range-part">2026-08-11</span><span class="range-separator"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 8h10.5M9.5 4.5 13 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="range-part placeholder">未设置</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div></div>
+            <div class="field-stack"><span class="field-caption">限定 7 天跨度</span><div class="ant-picker range" tabindex="0" role="combobox" aria-label="选择七天内日期范围" aria-expanded="false" data-picker="range" data-limit="7"><span class="range-part placeholder">开始日期</span><span class="range-separator"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 8h10.5M9.5 4.5 13 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="range-part placeholder">结束日期</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div></div>
+          </div>
+        </div>
+        <div class="spec-row">
+          <div class="row-name">多日期<small>离散时间点</small></div>
+          <div class="row-content">
+            <div class="field-stack" style="min-width:360px"><span class="field-caption">批量排期（最多显示 3 项）</span><div class="ant-picker multiple" tabindex="0" role="combobox" aria-label="选择多个日期" aria-expanded="false" data-picker="multiple"><span class="date-tag"><span>2026-08-11</span><button class="tag-remove" type="button" aria-label="移除 2026-08-11"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></span><span class="date-tag"><span>2026-08-13</span><button class="tag-remove" type="button" aria-label="移除 2026-08-13"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></span><span class="date-tag"><span>2026-08-18</span><button class="tag-remove" type="button" aria-label="移除 2026-08-18"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></span><span class="more-tag">+2</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div></div>
+            <div class="field-stack"><span class="field-caption">禁用</span><div class="ant-picker disabled" aria-disabled="true"><span class="value">2026-08-20</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="panel-title">
+      <div class="section-heading">
+        <h2 id="panel-title">快捷范围与附属信息</h2>
+        <span>快捷项不超过 8 个；圆点只承载轻量业务提示</span>
+      </div>
+      <div class="panel calendar-layout">
+        <div>
+          <div class="showcase-note">选择开始日期后，结束日期自动限制在 7 天内；不可选日期仍保留在网格中。</div>
+          <div class="inline-picker" style="margin-top:10px">
+            <div class="preset-shell">
+              <div class="presets" aria-label="快捷日期范围">
+                <button class="preset active" type="button" data-preset="today">今天</button>
+                <button class="preset" type="button" data-preset="week">最近 7 天</button>
+                <button class="preset" type="button" data-preset="month">本月</button>
+                <button class="preset" type="button" data-preset="quarter">本季度</button>
+              </div>
+              <div class="calendar-panel" data-inline-calendar>
+                <div class="calendar-header">
+                  <button class="icon-btn" type="button" title="上一年" aria-label="上一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3.75 7.25 8l4.25 4.25M7.5 3.75 3.25 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button class="icon-btn" type="button" title="上个月" aria-label="上个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.75 3.75 5.5 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <div class="calendar-title">2026年 8月</div>
+                  <button class="icon-btn" type="button" title="下个月" aria-label="下个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.25 3.75 10.5 8l-4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button class="icon-btn" type="button" title="下一年" aria-label="下一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75 8.75 8 4.5 12.25M8.5 3.75 12.75 8 8.5 12.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+                <div class="days" role="grid" aria-label="2026年8月日期"></div>
+                <div class="calendar-footer"><span class="hint">绿色圆点表示有排期</span><button class="btn text" type="button" data-today>今天</button></div>
+              </div>
+              <div class="calendar-panel" data-inline-calendar data-month="9" style="border-left:1px solid var(--divider)">
+                <div class="calendar-header">
+                  <button class="icon-btn" type="button" title="上一年" aria-label="上一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3.75 7.25 8l4.25 4.25M7.5 3.75 3.25 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button class="icon-btn" type="button" title="上个月" aria-label="上个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.75 3.75 5.5 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <div class="calendar-title">2026年 9月</div>
+                  <button class="icon-btn" type="button" title="下个月" aria-label="下个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.25 3.75 10.5 8l-4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button class="icon-btn" type="button" title="下一年" aria-label="下一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75 8.75 8 4.5 12.25M8.5 3.75 12.75 8 8.5 12.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+                <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+                <div class="days" role="grid" aria-label="2026年9月日期"></div>
+                <div class="calendar-footer"><span class="hint">连续范围跨月保持高亮</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-heading" style="margin-top:0"><h2>日期时间确认</h2><span>草稿与已提交值分离</span></div>
+          <div class="inline-picker">
+            <div class="calendar-panel" data-datetime-calendar>
+              <div class="calendar-header">
+                <button class="icon-btn" type="button" title="上一年" aria-label="上一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3.75 7.25 8l4.25 4.25M7.5 3.75 3.25 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="icon-btn" type="button" title="上个月" aria-label="上个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.75 3.75 5.5 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <div class="calendar-title">2026年 8月</div>
+                <button class="icon-btn" type="button" title="下个月" aria-label="下个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.25 3.75 10.5 8l-4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="icon-btn" type="button" title="下一年" aria-label="下一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75 8.75 8 4.5 12.25M8.5 3.75 12.75 8 8.5 12.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </div>
+              <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+              <div class="days" role="grid" aria-label="2026年8月日期时间"></div>
+              <div class="time-strip" aria-label="选择时间">
+                <div class="time-column" data-time="hour"><button type="button">13</button><button class="active" type="button">14</button><button type="button">15</button><button type="button">16</button></div>
+                <div class="time-column" data-time="minute"><button type="button">00</button><button class="active" type="button">30</button><button type="button">45</button><button type="button">59</button></div>
+                <div class="time-column" data-time="second"><button class="active" type="button">00</button><button type="button">15</button><button type="button">30</button><button type="button">45</button></div>
+              </div>
+              <div class="calendar-footer"><span class="hint">2026-08-11 14:30:00</span><div class="actions"><button class="btn" type="button">此刻</button><button class="btn primary" type="button" data-confirm-inline>确定</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="appearance-title">
+      <div class="section-heading">
+        <h2 id="appearance-title">尺寸、外观与状态</h2>
+        <span>尺寸随表单密度选择；状态必须通过边框和说明共同表达</span>
+      </div>
+      <div class="panel">
+        <div class="spec-row">
+          <div class="row-name">三档尺寸<small>Web D：28 / 32 / 36px</small></div>
+          <div class="row-content size-line">
+            <div class="ant-picker small static-state" data-ant-component="date-picker"><span class="value">紧凑 28px</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div>
+            <div class="ant-picker static-state" data-ant-component="date-picker"><span class="value">默认 32px</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div>
+            <div class="ant-picker large static-state" data-ant-component="date-picker"><span class="value">宽松 36px</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div>
+          </div>
+        </div>
+        <div class="spec-row">
+          <div class="row-name">四种外观<small>保留输入语义</small></div>
+          <div class="row-content variant-line">
+            <div class="ant-picker"><span class="value">Outlined</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div>
+            <div class="ant-picker filled"><span class="value">Filled</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div>
+            <div class="ant-picker borderless"><span class="value">Borderless</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div>
+            <div class="ant-picker underlined"><span class="value">Underlined</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div>
+          </div>
+        </div>
+        <div class="spec-row">
+          <div class="row-name">基础状态<small>边界与可操作性</small></div>
+          <div class="row-content state-grid">
+            <div class="field-stack"><span class="field-caption">Default</span><div class="ant-picker static-state" data-ant-component="date-picker"><span class="value">2026-08-11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note">中性默认边界</span></div>
+            <div class="field-stack"><span class="field-caption">Hover</span><div class="ant-picker state-hover static-state" data-ant-component="date-picker"><span class="value">2026-08-11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note">只增强中性边界</span></div>
+            <div class="field-stack"><span class="field-caption">Focus</span><div class="ant-picker state-focus static-state" data-ant-component="date-picker"><span class="value">2026-08-11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note">主色边界与 2px 柔和外环</span></div>
+            <div class="field-stack"><span class="field-caption">ReadOnly</span><div class="ant-picker readonly" tabindex="0" data-ant-component="date-picker" aria-readonly="true"><span class="value">2026-08-11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note">可聚焦读取复制，不可展开</span></div>
+            <div class="field-stack"><span class="field-caption">Disabled</span><div class="ant-picker disabled static-state" data-ant-component="date-picker" aria-disabled="true"><span class="value">2026-08-11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note">禁用表面与文字</span></div>
+            <div class="field-stack"><span class="field-caption">Loading</span><div class="ant-picker loading static-state" data-ant-component="date-picker" aria-busy="true"><span class="value">正在加载可选日期</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.3" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".25"/><path d="M8 2.7a5.3 5.3 0 0 1 5.3 5.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note">保留控件尺寸</span></div>
+            <div class="field-stack"><span class="field-caption">Empty</span><div class="ant-picker static-state" data-ant-component="date-picker"><span class="value placeholder">请选择日期</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note">占位文案不替代标签</span></div>
+          </div>
+        </div>
+        <div class="spec-row">
+          <div class="row-name">校验状态<small>Error / Warning</small></div>
+          <div class="row-content status-line">
+            <div class="field-stack"><div class="ant-picker error static-state" data-ant-component="date-picker" aria-invalid="true" aria-describedby="date-error"><span class="value">2026-07-01</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note" id="date-error" style="color:var(--danger-text)">结束日期不能早于开始日期</span></div>
+            <div class="field-stack"><div class="ant-picker warning static-state" data-ant-component="date-picker" aria-describedby="date-warning"><span class="value">2026-12-31</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><span class="status-note" id="date-warning" style="color:var(--warning-text)">已超出当前统计周期，请确认后继续</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="behavior-title">
+      <div class="section-heading">
+        <h2 id="behavior-title">输入与本地化边界</h2>
+        <span>键盘、格式和方向变化不应重置当前业务值</span>
+      </div>
+      <div class="panel behavior-grid">
+        <article class="behavior-item"><h3>格式化输入</h3><div class="ant-picker" tabindex="0" data-picker="date"><span class="value">2026/08/11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><p>显示格式可变，内部仍保存日期值。</p></article>
+        <article class="behavior-item"><h3>Mask 分段输入</h3><div class="ant-picker" tabindex="0" data-picker="date"><span class="value">2026-08-11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><p>方向键切换年、月、日，失焦对齐合法日期。</p></article>
+        <article class="behavior-item"><h3>受限区间</h3><div class="ant-picker" tabindex="0" data-picker="date"><span class="value">2026-08-11</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div><p>minDate / maxDate 同时限制日期和面板翻页。</p></article>
+        <article class="behavior-item"><h3>中文</h3><div class="locale-sample"><span class="locale-label">zh-CN</span><div class="ant-picker" tabindex="0"><span class="value">2026年8月11日</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div></div><p>月份、星期、占位符和导航文案统一。</p></article>
+        <article class="behavior-item"><h3>English</h3><div class="locale-sample"><span class="locale-label">en-US</span><div class="ant-picker" tabindex="0"><span class="value">Aug 11, 2026</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div></div><p>区域格式与一周起始日随 locale 改变。</p></article>
+        <article class="behavior-item"><h3>RTL</h3><div class="locale-sample rtl"><span class="locale-label">العربية</span><div class="ant-picker" tabindex="0"><span class="value">١١/٠٨/٢٠٢٦</span><span class="suffix"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 6.5h11M5 2.5v2.2M11 2.5v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span></div></div><p>输入、范围方向、箭头和弹层对齐同步翻转。</p></article>
+      </div>
+    </section>
+  </main>
+
+  <div class="popup" id="picker-popup" role="dialog" aria-label="日期选择面板" aria-modal="false">
+    <div class="popup-message" id="popup-message">请选择日期</div>
+    <div class="popup-body" id="popup-body"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-mark"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.2 2.8 2.8 6.2-6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="toast-text"></span></div>
+
+  <template id="calendar-template">
+    <div class="calendar-panel">
+      <div class="calendar-header">
+        <button class="icon-btn" type="button" title="上一年" aria-label="上一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3.75 7.25 8l4.25 4.25M7.5 3.75 3.25 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="icon-btn" type="button" title="上个月" aria-label="上个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.75 3.75 5.5 8l4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="calendar-title">2026年 8月</div>
+        <button class="icon-btn" type="button" title="下个月" aria-label="下个月"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.25 3.75 10.5 8l-4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="icon-btn" type="button" title="下一年" aria-label="下一年"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75 8.75 8 4.5 12.25M8.5 3.75 12.75 8 8.5 12.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="days" role="grid" aria-label="2026年8月日期"></div>
+      <div class="calendar-footer"><button class="btn text" type="button" data-today>今天</button><div class="actions"><button class="btn text" type="button" data-cancel>取消</button><button class="btn primary" type="button" data-confirm>确定</button></div></div>
+    </div>
+  </template>
+
+  <script>
+    (() => {
+      const popup = document.getElementById('picker-popup');
+      const popupBody = document.getElementById('popup-body');
+      const popupMessage = document.getElementById('popup-message');
+      const template = document.getElementById('calendar-template');
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      let activeTrigger = null;
+      let rangeStart = 11;
+      let rangeEnd = 17;
+      let rangeStartMonth = 8;
+      let rangeEndMonth = 8;
+      let toastTimer;
+      let draftValue = null;
+      const panelState = new WeakMap();
+
+      const showToast = message => {
+        toastText.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+          toastText.textContent = '';
+        }, 2400);
+      };
+
+      const buildDays = (root, options = {}) => {
+        options = { ...(panelState.get(root) || {}), ...options };
+        panelState.set(root, options);
+        const host = root.querySelector('.days');
+        if (!host) return;
+        host.textContent = '';
+        const year = Number(options.year || root.dataset.viewYear || 2026);
+        const month = Number(options.month || root.dataset.month || 8);
+        root.dataset.viewYear = String(year);
+        root.dataset.viewMonth = String(month);
+        const firstOffset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+        const currentDays = new Date(year, month, 0).getDate();
+        const previousDays = new Date(year, month - 1, 0).getDate();
+        const values = Array.from({ length: 42 }, (_, index) => {
+          if (index < firstOffset) return { value: previousDays - firstOffset + index + 1, current: false, displayMonth: month - 1 };
+          if (index < firstOffset + currentDays) return { value: index - firstOffset + 1, current: true, displayMonth: month };
+          return { value: index - firstOffset - currentDays + 1, current: false, displayMonth: month + 1 };
+        });
+        root.querySelector('.calendar-title').textContent = `${year}年 ${month}月`;
+        host.setAttribute('aria-label', `${year}年${month}月日期`);
+        values.forEach(item => {
+          const { value, current, displayMonth } = item;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'day' + (current ? '' : ' muted');
+          button.setAttribute('role', 'gridcell');
+          button.setAttribute('aria-label', current ? `${year}年${month}月${value}日` : `${year}年${displayMonth}月${value}日`);
+          button.innerHTML = `<span>${value}</span>`;
+          if (current && month === 8 && value === 11) button.classList.add('today');
+          if (current && month === 8 && [5, 12, 18, 26].includes(value)) button.classList.add('has-data');
+          const cellStamp = Date.UTC(year, month - 1, value);
+          const startStamp = rangeStart ? Date.UTC(year, rangeStartMonth - 1, rangeStart) : null;
+          const endStamp = rangeEnd ? Date.UTC(year, rangeEndMonth - 1, rangeEnd) : null;
+          if (current && options.limit && startStamp && !endStamp && Math.abs(cellStamp - startStamp) / 86400000 > options.limit - 1) button.classList.add('disabled');
+          if (current && month === 8 && options.single === value) {
+            button.classList.add('selected');
+            button.setAttribute('aria-selected', 'true');
+          }
+          if (current && options.range && startStamp && endStamp) {
+            if (cellStamp === startStamp) { button.classList.add('range-start'); button.setAttribute('aria-selected', 'true'); }
+            if (cellStamp === endStamp) { button.classList.add('range-end'); button.setAttribute('aria-selected', 'true'); }
+            if (cellStamp > startStamp && cellStamp < endStamp) button.classList.add('in-range');
+          }
+          if (button.classList.contains('disabled')) button.setAttribute('aria-disabled', 'true');
+          button.addEventListener('click', () => {
+            if (!current || button.classList.contains('disabled')) return;
+            if (options.inline) {
+              host.querySelectorAll('.selected').forEach(item => item.classList.remove('selected'));
+              button.classList.add('selected');
+              return;
+            }
+              selectDay(value, root, month, year);
+          });
+          host.appendChild(button);
+        });
+      };
+
+      const bindCalendarNavigation = root => {
+        if (root.dataset.navigationBound === 'true') return;
+        root.dataset.navigationBound = 'true';
+        const buttons = [...root.querySelectorAll('.calendar-header .icon-btn')];
+        const shifts = [{ years: -1 }, { months: -1 }, { months: 1 }, { years: 1 }];
+        buttons.forEach((button, index) => button.addEventListener('click', event => {
+          event.stopPropagation();
+          const state = panelState.get(root) || {};
+          const currentYear = Number(root.dataset.viewYear || state.year || 2026);
+          const currentMonth = Number(root.dataset.viewMonth || state.month || 8);
+          const next = new Date(currentYear, currentMonth - 1, 1);
+          next.setFullYear(next.getFullYear() + (shifts[index]?.years || 0));
+          next.setMonth(next.getMonth() + (shifts[index]?.months || 0));
+          buildDays(root, { ...state, year: next.getFullYear(), month: next.getMonth() + 1 });
+        }));
+      };
+
+      document.querySelectorAll('[data-inline-calendar]').forEach(root => {
+        buildDays(root, { inline: true, single: 11, range: true, month: Number(root.dataset.month || 8) });
+        bindCalendarNavigation(root);
+      });
+      document.querySelectorAll('[data-datetime-calendar]').forEach(root => {
+        buildDays(root, { inline: true, single: 11 });
+        bindCalendarNavigation(root);
+      });
+
+      const createCalendar = options => {
+        const node = template.content.firstElementChild.cloneNode(true);
+        if (!options.confirm) node.querySelector('[data-confirm]')?.remove();
+        buildDays(node, options);
+        bindCalendarNavigation(node);
+        node.querySelector('[data-today]')?.addEventListener('click', () => selectDay(11, node));
+        node.querySelector('[data-confirm]')?.addEventListener('click', submitSelection);
+        node.querySelector('[data-cancel]')?.addEventListener('click', () => closePicker(true));
+        return node;
+      };
+
+      const createPeriodPanel = kind => {
+        const labels = { week: '周选择面板', month: '月份选择面板', quarter: '季度选择面板', year: '年份选择面板' };
+        const source = document.querySelector(`.period-panel[aria-label="${labels[kind]}"]`);
+        const node = source.cloneNode(true);
+        node.querySelectorAll('button').forEach(button => button.tabIndex = 0);
+        const title = node.querySelector('.period-title');
+        const navigation = [...node.querySelectorAll('.period-header .icon-btn')];
+        navigation.forEach((button, index) => button.addEventListener('click', event => {
+          event.stopPropagation();
+          if (kind === 'week') {
+            const matched = title.textContent.match(/(\d{4})年\s*(\d+)月/);
+            const date = new Date(Number(matched?.[1] || 2026), Number(matched?.[2] || 8) - 1, 1);
+            date.setMonth(date.getMonth() + (index === 0 ? -1 : 1));
+            title.textContent = `${date.getFullYear()}年 ${date.getMonth() + 1}月`;
+          } else if (kind === 'year') {
+            const start = Number(title.textContent.slice(0, 4)) + (index === 0 ? -10 : 10);
+            title.textContent = `${start}-${start + 9}`;
+          } else {
+            const year = Number(title.textContent.slice(0, 4)) + (index === 0 ? -1 : 1);
+            title.textContent = `${year}年`;
+          }
+        }));
+        if (kind === 'week') {
+          const cells = [...node.querySelectorAll('.week-cell')];
+          cells.forEach((cell, cellIndex) => cell.addEventListener('click', () => {
+            const rowStart = Math.floor(cellIndex / 7) * 7;
+            cells.forEach(item => item.classList.remove('week-start', 'week-end', 'in-week'));
+            cells.slice(rowStart, rowStart + 7).forEach((item, index) => item.classList.add(index === 0 ? 'week-start' : index === 6 ? 'week-end' : 'in-week'));
+            updateSingleValue(Number(cell.textContent), 8, 2026);
+            showToast('周值已更新');
+            closePicker(true);
+          }));
+        } else {
+          const cells = [...node.querySelectorAll('.period-cell')];
+          cells.forEach((cell, index) => cell.addEventListener('click', () => {
+            cells.forEach(item => { item.classList.remove('selected'); item.removeAttribute('aria-selected'); });
+            cell.classList.add('selected');
+            cell.setAttribute('aria-selected', 'true');
+            const month = kind === 'month' ? index + 1 : kind === 'quarter' ? index * 3 + 1 : 8;
+            const year = kind === 'year' ? Number(cell.textContent) : Number(title.textContent.slice(0, 4) || 2026);
+            updateSingleValue(1, month, year);
+            showToast(`${{ month: '月份', quarter: '季度', year: '年份' }[kind]}已更新`);
+            closePicker(true);
+          }));
+        }
+        return node;
+      };
+
+      const positionPopup = trigger => {
+        const rect = trigger.getBoundingClientRect();
+        const margin = 8;
+        const width = popup.offsetWidth;
+        const height = popup.offsetHeight;
+        let left = Math.min(rect.left, window.innerWidth - width - margin);
+        left = Math.max(margin, left);
+        let top = rect.bottom + 6;
+        if (top + height > window.innerHeight - margin && rect.top > height + margin) top = rect.top - height - 6;
+        const maxTop = Math.max(margin, window.innerHeight - height - margin);
+        popup.style.left = `${left}px`;
+        popup.style.top = `${Math.min(maxTop, Math.max(margin, top))}px`;
+      };
+
+      const openPicker = trigger => {
+        if (trigger.classList.contains('disabled')) return;
+        if (activeTrigger === trigger && popup.classList.contains('open')) return closePicker(true);
+        activeTrigger?.classList.remove('focused');
+        activeTrigger?.setAttribute('aria-expanded', 'false');
+        activeTrigger = trigger;
+        trigger.classList.add('focused');
+        trigger.setAttribute('aria-expanded', 'true');
+        const kind = trigger.dataset.picker || 'date';
+        const isRange = kind === 'range';
+        const confirm = trigger.dataset.confirm === 'true' || kind === 'datetime';
+        rangeStart = isRange ? 11 : null;
+        rangeEnd = isRange ? 17 : null;
+        draftValue = null;
+        rangeStartMonth = 8;
+        rangeEndMonth = 8;
+        popup.classList.toggle('range-popup', isRange);
+        popupBody.textContent = '';
+        popupMessage.textContent = isRange ? (trigger.dataset.limit ? '选择开始日期后，仅可选择 7 天内的结束日期' : '请选择开始和结束日期') : (kind === 'datetime' ? '选择日期和时间后点击确定' : kind === 'multiple' ? '请选择要加入排期的日期' : `请选择${{week:'周',month:'月份',quarter:'季度',year:'年份'}[kind] || '日期'}`);
+        const periodKinds = ['week', 'month', 'quarter', 'year'];
+        popupBody.appendChild(periodKinds.includes(kind) ? createPeriodPanel(kind) : createCalendar({ range: isRange, limit: Number(trigger.dataset.limit || 0), confirm, month: 8 }));
+        if (isRange) popupBody.appendChild(createCalendar({ range: true, limit: Number(trigger.dataset.limit || 0), confirm: false, month: 9 }));
+        popup.classList.add('open');
+        requestAnimationFrame(() => positionPopup(trigger));
+        popup.querySelector('.day:not(.muted):not(.disabled)')?.focus({ preventScroll: true });
+      };
+
+      const closePicker = restoreFocus => {
+        if (!activeTrigger) return;
+        const trigger = activeTrigger;
+        popup.classList.remove('open');
+        popup.classList.remove('range-popup');
+        trigger.classList.remove('focused');
+        trigger.setAttribute('aria-expanded', 'false');
+        activeTrigger = null;
+        draftValue = null;
+        if (restoreFocus) trigger.focus({ preventScroll: true });
+      };
+
+      const updateSingleValue = (day, month = 8, year = 2026) => {
+        const value = activeTrigger?.querySelector('.value');
+        if (!value) return;
+        const kind = activeTrigger.dataset.picker;
+        const display = kind === 'week' ? `${year}-33周` : kind === 'month' ? `${year}-${String(month).padStart(2, '0')}` : kind === 'quarter' ? `${year}-Q${Math.ceil(month / 3)}` : kind === 'year' ? `${year}` : kind === 'datetime' ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} 14:30` : `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        if (kind === 'datetime') {
+          draftValue = display;
+          popupMessage.textContent = `${display}，请选择时间后点击确定`;
+          return;
+        }
+        value.textContent = display;
+        value.classList.remove('placeholder');
+        value.classList.add('has-value');
+        activeTrigger.dataset.value = display;
+      };
+
+      const updateRangeValue = () => {
+        if (!activeTrigger) return;
+        const parts = activeTrigger.querySelectorAll('.range-part');
+        if (parts[0]) {
+          parts[0].textContent = `2026-${String(rangeStartMonth).padStart(2, '0')}-${String(rangeStart).padStart(2, '0')}`;
+          parts[0].classList.remove('placeholder');
+        }
+        if (parts[1] && rangeEnd) {
+          parts[1].textContent = `2026-${String(rangeEndMonth).padStart(2, '0')}-${String(rangeEnd).padStart(2, '0')}`;
+          parts[1].classList.remove('placeholder');
+        }
+      };
+
+      const selectDay = (day, panel, month = 8, year = 2026) => {
+        if (!activeTrigger) return;
+        if (activeTrigger.dataset.picker === 'multiple') {
+          const more = activeTrigger.querySelector('.more-tag');
+          const hiddenCount = Number(more?.textContent.replace('+', '') || 0) + 1;
+          if (more) more.textContent = `+${hiddenCount}`;
+          showToast(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} 已加入排期`);
+          closePicker(true);
+          return;
+        }
+        if (activeTrigger.dataset.picker === 'range') {
+          if (!rangeStart || rangeEnd) {
+            rangeStart = day;
+            rangeEnd = null;
+            rangeStartMonth = month;
+            rangeEndMonth = month;
+            popupMessage.textContent = activeTrigger.dataset.limit ? '请选择 7 天内的结束日期' : '请选择结束日期';
+          } else {
+            const startStamp = Date.UTC(2026, rangeStartMonth - 1, rangeStart);
+            const selectedStamp = Date.UTC(2026, month - 1, day);
+            if (selectedStamp >= startStamp) {
+              rangeEnd = day;
+              rangeEndMonth = month;
+            } else {
+              rangeEnd = rangeStart;
+              rangeEndMonth = rangeStartMonth;
+              rangeStart = day;
+              rangeStartMonth = month;
+            }
+            updateRangeValue();
+            showToast('日期范围已更新');
+            closePicker(true);
+            return;
+          }
+            popupBody.querySelectorAll('.calendar-panel').forEach((root, index) => buildDays(root, { range: true, limit: Number(activeTrigger.dataset.limit || 0), confirm: false, month: index === 0 ? 8 : 9 }));
+          return;
+        }
+        updateSingleValue(day, month, year);
+        panel.querySelectorAll('.selected').forEach(item => item.classList.remove('selected'));
+        const chosen = [...panel.querySelectorAll('.day')].find(item => item.getAttribute('aria-label') === `2026年8月${day}日`);
+        chosen?.classList.add('selected');
+        if (activeTrigger.dataset.confirm !== 'true' && activeTrigger.dataset.picker !== 'datetime') {
+          showToast('日期已更新');
+          closePicker(true);
+        }
+      };
+
+      const submitSelection = () => {
+        if (activeTrigger?.dataset.picker === 'datetime' && draftValue) {
+          const value = activeTrigger.querySelector('.value');
+          value.textContent = draftValue;
+          value.classList.remove('placeholder');
+          value.classList.add('has-value');
+          activeTrigger.dataset.value = draftValue;
+        }
+        draftValue = null;
+        showToast('日期时间已确认');
+        closePicker(true);
+      };
+
+      document.querySelectorAll('.ant-picker[data-picker]').forEach(trigger => {
+        trigger.addEventListener('click', event => {
+          if (event.target.closest('.clear') || event.target.closest('.tag-remove')) return;
+          openPicker(trigger);
+        });
+        trigger.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            openPicker(trigger);
+          }
+        });
+      });
+
+      document.querySelectorAll('.clear').forEach(button => button.addEventListener('click', event => {
+        event.stopPropagation();
+        const picker = button.closest('.ant-picker');
+        const value = picker.querySelector('.value');
+        value.textContent = '请选择';
+        value.classList.remove('has-value');
+        value.classList.add('placeholder');
+        picker.dataset.value = '';
+        picker.focus();
+        showToast('已清除');
+      }));
+
+      document.querySelectorAll('.tag-remove').forEach(button => button.addEventListener('click', event => {
+        event.stopPropagation();
+        button.closest('.date-tag')?.remove();
+        showToast('日期已移除');
+      }));
+
+      document.querySelectorAll('.preset').forEach(button => button.addEventListener('click', () => {
+        button.parentElement.querySelectorAll('.preset').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        showToast(`${button.textContent}已应用`);
+      }));
+
+      document.querySelectorAll('.time-column button').forEach(button => button.addEventListener('click', () => {
+        button.parentElement.querySelectorAll('button').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+      }));
+
+      document.querySelector('[data-confirm-inline]')?.addEventListener('click', () => showToast('日期时间已确认'));
+
+      document.addEventListener('mousedown', event => {
+        if (popup.classList.contains('open') && !popup.contains(event.target) && !activeTrigger?.contains(event.target)) closePicker(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && popup.classList.contains('open')) closePicker(true);
+        if (!popup.classList.contains('open') || !event.target.classList.contains('day')) return;
+        const days = [...popup.querySelectorAll('.day:not(.muted):not(.disabled)')];
+        const index = days.indexOf(event.target);
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowDown' ? 7 : event.key === 'ArrowUp' ? -7 : 0;
+        if (step) {
+          event.preventDefault();
+          days[Math.max(0, Math.min(days.length - 1, index + step))]?.focus();
+        }
+        if (event.key === 'Home' || event.key === 'End') {
+          event.preventDefault();
+          const rowStart = Math.floor(index / 7) * 7;
+          days[event.key === 'Home' ? rowStart : Math.min(days.length - 1, rowStart + 6)]?.focus();
+        }
+        if (event.key === 'PageUp' || event.key === 'PageDown') {
+          event.preventDefault();
+          const nav = event.target.closest('.calendar-panel')?.querySelectorAll('.calendar-header .icon-btn');
+          nav?.[event.key === 'PageUp' ? 1 : 2]?.click();
+          requestAnimationFrame(() => popup.querySelector('.day:not(.muted):not(.disabled)')?.focus({ preventScroll: true }));
+        }
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          event.target.click();
+        }
+      });
+      window.addEventListener('resize', () => activeTrigger && positionPopup(activeTrigger));
+      window.addEventListener('scroll', () => activeTrigger && positionPopup(activeTrigger), true);
+    })();
+  </script>
+</body>
+</html>

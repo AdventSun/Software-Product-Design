@@ -1,0 +1,282 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.breadcrumb",
+  "name": "Breadcrumb 面包屑",
+  "platform": "web",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "two-level",
+    "three-level",
+    "four-level",
+    "current-page",
+    "with-icon",
+    "separator",
+    "dropdown-open",
+    "dropdown-closed",
+    "dynamic-params",
+    "long-path",
+    "collapsed-middle",
+    "rtl",
+    "keyboard",
+    "focus-return",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "local_color_exceptions": [
+    {
+      "value": "rgba(16,24,40,.10)",
+      "role": "breadcrumb.dropdown.shadow",
+      "scope": "Dropdown 浮层阴影",
+      "reason": "复用 Web D floating elevation 的透明阴影表达。"
+    }
+  ],
+  "category": "导航",
+  "description": "展示当前页面在层级结构中的位置，并允许用户返回上级或通过中间层菜单切换相关入口。",
+  "preview": "./breadcrumb.html",
+  "library": {
+    "name": "Ant Design Web",
+    "version": "6.6.1",
+    "role": "只提供 Breadcrumb 的组件结构、语义、状态和 API；视觉角色全部由唯一 Design System 派生。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "platform": "web-d",
+    "family": "navigation",
+    "rule": "组件语义保持 Ant Design Breadcrumb；视觉、尺寸、焦点与页面层级只从 Web D 派生。"
+  },
+  "design_system": {
+    "name": "唯一 Ant Design 原型视觉体系",
+    "component": "Breadcrumb",
+    "style": "web-d",
+    "contract": "../../design-system-contract.json"
+  },
+  "use_when": [
+    "页面层级超过两级，需要明确当前位置",
+    "用户需要从详情页返回列表或更高层级",
+    "中间层级存在少量相关同级或子级入口"
+  ],
+  "do_not_use_when": [
+    "切换同级页面视图，应使用 Tabs",
+    "承担产品主导航，应使用 Menu 或侧边导航",
+    "层级只有一级且页面标题已足够说明位置"
+  ],
+  "anatomy": {
+    "root": "nav 根节点，内部为有序列表 ol",
+    "item": "每个可读层级使用 li，内容为链接、菜单触发项或当前页文本",
+    "separator": "层级之间的 li，仅作视觉分隔并设置 aria-hidden=true",
+    "overlay": "附着在中间层级的 Dropdown 菜单，不改变面包屑主行结构"
+  },
+  "visual_contract": {
+    "font_size": 14,
+    "line_height": 22,
+    "icon_size": 14,
+    "icon_text_gap": 4,
+    "separator_margin_inline": 8,
+    "interactive_radius": 4,
+    "link_padding_inline": 4,
+    "colors": {
+      "link": "#/shared/surfaces/secondary_text",
+      "link_interactive": "#/shared/interaction_roles/link",
+      "link_hover": "#/shared/interaction_roles/link_hover",
+      "current": "#/shared/surfaces/text_strong",
+      "separator": "#/shared/surfaces/supporting_text",
+      "interactive_background": "#/shared/interaction_roles/selection_surface",
+      "interactive_pressed_background": "#/shared/interaction_scale/100"
+    },
+    "rules": [
+      "正文使用 Web D 14px，不因层级增加而缩小字号",
+      "链接、分隔符和当前项必须有清楚的灰度层级",
+      "hover、pressed 与 focus 只改变当前链接的表面、文字或柔和外环，不改变行高或间距",
+      "组件页内不得创建第二套主题或局部装饰色"
+    ]
+  },
+  "official_semantics": {
+    "source_version": "Ant Design Web 6.6.1",
+    "preferred_api": "使用 items 描述层级；旧 Breadcrumb.Item 与 Breadcrumb.Separator 仅作迁移兼容，不作为新原型默认写法。",
+    "root_props": [
+      "items",
+      "itemRender",
+      "params",
+      "separator",
+      "dropdownIcon",
+      "classNames",
+      "styles"
+    ],
+    "item_rules": [
+      "RouteItemType 的 href 与 path 互斥；同一项不能同时保存两种路由来源。",
+      "带 menu 的中间项可展开相关层级菜单；当前项不得继续链接自身。",
+      "自定义图标必须在文字之前，并保持 14px 图标尺寸和垂直居中。"
+    ],
+    "semantic_dom": [
+      "root",
+      "item",
+      "separator"
+    ],
+    "official_tokens_mapped": {
+      "fontSize": 14,
+      "iconFontSize": 14,
+      "separatorMargin": 8,
+      "borderRadiusSM": 4,
+      "colorTextLabel": "#/shared/surfaces/secondary_text",
+      "colorText": "#/shared/surfaces/text_strong"
+    }
+  },
+  "variants": [
+    {
+      "name": "basic",
+      "purpose": "二至四级常规页面路径",
+      "structure": "前序项为链接，末项为 aria-current=page 的文本",
+      "required_examples": [
+        "二级路径",
+        "三级路径",
+        "四级路径"
+      ]
+    },
+    {
+      "name": "with-icon",
+      "purpose": "使用图标强化首级入口或层级类型",
+      "structure": "纯图标入口提供可访问名称；图文组合的图标位于文字之前"
+    },
+    {
+      "name": "separator",
+      "purpose": "使用统一分隔符或在个别位置插入独立分隔符",
+      "allowed": [
+        "/",
+        ">",
+        "简短的独立文本分隔"
+      ],
+      "rule": "同一条普通路径保持一种分隔节奏，独立分隔符不能制造虚假层级"
+    },
+    {
+      "name": "dropdown",
+      "purpose": "在中间层级快速切换相关同级或子级入口",
+      "structure": "触发器由层级名称和向下图标组成，展开层使用 menu/menuitem",
+      "boundary": "菜单内容必须与当前层级直接相关，不能承载全局导航"
+    },
+    {
+      "name": "dynamic-path",
+      "purpose": "在标题和路径中显示解析后的对象编号或名称",
+      "rule": "界面只呈现真实值，不显示 :id 等内部占位符"
+    },
+    {
+      "name": "long-path",
+      "purpose": "名称较长或可用宽度不足时保留完整路径",
+      "rule": "允许 ol 自然换行，不为面包屑创建整页横向滚动"
+    },
+    {
+      "name": "collapsed-path",
+      "purpose": "层级超过四级时收敛中间路径",
+      "structure": "保留首级和当前两级，用带 menu 的省略项承载被收起的中间层",
+      "rule": "省略菜单中的层级仍按完整层级顺序排列，不能隐藏当前项"
+    },
+    {
+      "name": "rtl",
+      "purpose": "从右向左语言环境",
+      "rule": "数据顺序保持业务语义，间距和弹层位置使用逻辑方向属性"
+    }
+  ],
+  "content_rules": [
+    "每一级名称应短、具体，并能脱离上下文理解",
+    "末级名称与当前页面标题保持一致，但不在面包屑中重复冗长说明",
+    "路径通常控制在二至四级；超过四级时先审查信息架构，确需保留则收起中间层",
+    "中间层级菜单只放相关入口，条目数量过多时改用正式导航页面",
+    "href 与累积 path 采用一种路由策略，不在同一条目混用"
+  ],
+  "interaction_contract": {
+    "link": "点击前序项返回对应上级，链接状态不得引起布局位移",
+    "current": "当前页不响应跳转，不显示指针式链接反馈",
+    "dropdown_open": "点击、Enter、Space 或 ArrowDown 可打开中间层菜单",
+    "dropdown_navigation": "菜单打开后使用 ArrowUp/ArrowDown 循环移动，Home/End 到首尾，Enter/Space 选择。",
+    "dropdown_close": "选择条目、点击外部、Escape 或失去交互上下文时关闭",
+    "focus_return": "Escape 或选择完成后焦点返回菜单触发项",
+    "layer": 60,
+    "overlay": {
+      "radius": "#/shared/radius/overlay",
+      "shadow": "#/shared/elevation/floating",
+      "item_min_height": 32,
+      "rule": "菜单使用唯一 Web D 浮层层级，不在组件内创造另一套圆角、阴影或 z-index。"
+    },
+    "focus": {
+      "ring_color": "rgba(55, 111, 230, 0.14)",
+      "ring_width": 2,
+      "rule": "真实键盘焦点只显示一组柔和外环；固定焦点样本不可再次接收指针或键盘交互。"
+    }
+  },
+  "responsive_contract": {
+    "desktop": "保持 14px 字号和 8px 分隔间距，优先在一行展示",
+    "narrow": "空间不足时按层级边界自然换行，不压缩成不可读小字",
+    "overflow": "禁止通过 body 横向滚动保存长路径；不得裁掉当前项"
+  },
+  "accessibility": [
+    "根节点使用 nav，并提供能区分用途的 aria-label",
+    "路径顺序使用 ol/li；分隔符使用 aria-hidden=true",
+    "当前页设置 aria-current=page",
+    "纯图标入口提供 aria-label，图文组合中的图标对读屏隐藏",
+    "菜单触发项维护 aria-haspopup=menu 与 aria-expanded",
+    "Dropdown 使用 menu/menuitem 语义并支持键盘关闭与焦点恢复",
+    "焦点样式清晰可见，且不依赖颜色变化之外的布局变化"
+  ],
+  "composition_rules": [
+    "Breadcrumb 位于工作区页面标题之前或同一页面头部的固定位置",
+    "左侧导航切页时同步更新当前路径、系统页签和页面标题",
+    "父级菜单展开收起不改变当前 Breadcrumb",
+    "同一页面只保留一条完整业务路径，避免顶栏与内容区重复展示",
+    "Breadcrumb 不能替代左侧导航、系统页签或返回按钮的专属职责"
+  ],
+  "generation_recipe": [
+    "先确定是否存在真实的二级以上层级",
+    "按业务顺序列出前序层级和唯一当前页",
+    "为前序层级分配链接，为末项设置 aria-current=page",
+    "需要快捷切换时只在对应中间层增加 Dropdown",
+    "层级超过四级时保留首级和当前两级，并把中间层收敛到一个菜单",
+    "根据内容选择纯文字、图标或分隔符变体",
+    "检查长名称换行、RTL、键盘菜单与焦点返回",
+    "确认页面没有第二条重复路径和整页横向滚动"
+  ],
+  "anti_patterns": [
+    "把 Breadcrumb 当作产品主导航或同级页签",
+    "让当前页继续链接自身",
+    "为了塞入一行而缩小字号、挤压分隔间距或裁掉当前项",
+    "把全局功能菜单放入某个中间层级的 Dropdown",
+    "显示 :id、未解析变量或内部路由结构",
+    "混用多种分隔符制造无意义的视觉变化",
+    "在 RTL 中硬编码 left/right",
+    "在 HTML 中加入 API 表、源码索引、调试面板或配置控制台"
+  ],
+  "output_checks": {
+    "structure": [
+      "nav > ol",
+      "item 与 separator 均为 li",
+      "最后一项没有尾随 separator"
+    ],
+    "visual": [
+      "14px 正文字号",
+      "8px 分隔间距",
+      "当前项与链接层级清楚",
+      "hover/focus 不位移"
+    ],
+    "interaction": [
+      "前序链接可用",
+      "多个菜单互斥展开",
+      "菜单可打开和选择",
+      "ArrowUp/ArrowDown/Home/End 可导航",
+      "Enter/Space 可选择",
+      "Escape 关闭并恢复焦点"
+    ],
+    "layout": [
+      "长路径可换行",
+      "1280px 及以上无整页横向滚动",
+      "窄屏不裁掉当前项",
+      "RTL 逻辑方向正确"
+    ]
+  },
+  "design_guidance": [
+    "层级达到三层及以上时使用 Breadcrumb，并清楚标记不可点击的当前位置。",
+    "菜单支持键盘移动、Escape 关闭和焦点恢复，焦点样式不得被遮挡。",
+    "长名称按层级边界换行，不用缩小字号或整页横向滚动容纳。"
+  ]
+}

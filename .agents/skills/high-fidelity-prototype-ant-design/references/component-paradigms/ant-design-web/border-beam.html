@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>BorderBeam 边框流光</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-soft: #FCFDFE;
+      --text-strong: #172033;
+      --text: #2B3447;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --primary-action: #376FE6;
+      --primary-text: #2F64D8;
+      --primary-hover: #2F64D8;
+      --primary-pressed: #2859C5;
+      --primary-soft: #F3F7FF;
+      --beam-blue: #4F7DF3;
+      --beam-blue-soft: #DCE6FF;
+      --beam-teal: #168E84;
+      --beam-teal-soft: #D5F4EF;
+      --beam-orange: #D97706;
+      --beam-orange-soft: #FDE8C6;
+      --beam-purple: #8B6CF6;
+      --beam-purple-soft: #E8E0FF;
+      --beam-rose: #D94F7D;
+      --beam-rose-soft: #F9DCE7;
+      --beam-sky: #208BB9;
+      --beam-sky-soft: #D9EFF8;
+      --radius-module: 6px;
+      --radius-control: 4px;
+      --focus: 0 0 0 2px rgba(55,111,230,.14);
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { background: var(--canvas); color: var(--text); font: 14px/1.5714 var(--font); letter-spacing: 0; }
+    body { margin: 0; }
+    button, a { font: inherit; }
+    button { cursor: pointer; }
+    :where(button, a):focus-visible { outline: 0; box-shadow: var(--focus); }
+    .page { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 44px; }
+    .page-header { margin-bottom: 24px; }
+    .eyebrow { margin: 0 0 4px; color: var(--primary-text); font-size: 12px; line-height: 18px; font-weight: 600; }
+    h1 { margin: 0 0 4px; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { margin: 0; color: var(--text-secondary); }
+    .section { margin-top: 24px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+    h2 { margin: 0; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .section-note { margin: 0; color: var(--text-supporting); font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .module { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--surface); }
+    .module-body { min-height: 126px; padding: 16px; }
+    .module-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    h3 { min-width: 0; margin: 0; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .module p { margin: 6px 0 0; color: var(--text-secondary); }
+    .helper { display: block; margin-top: 8px; color: var(--text-supporting); font-size: 12px; }
+    .tag { display: inline-flex; align-items: center; flex: none; min-height: 22px; padding: 0 8px; border-radius: 4px; background: var(--primary-soft); color: var(--primary-text); font-size: 12px; line-height: 18px; }
+    .tag.neutral { background: var(--surface-soft); color: var(--text-secondary); }
+    .metric { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--divider); }
+    .metric strong { color: var(--text-strong); font-size: 20px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .metric span { color: var(--text-supporting); font-size: 12px; }
+    .beam-host { --beam-gradient: linear-gradient(90deg, var(--beam-blue), var(--beam-blue-soft), transparent); --beam-duration: 6s; --beam-size: 100px; --beam-line: 1px; --beam-inset: -1px; position: relative; }
+    .beam-host[data-beam="off"] .beam-layer { display: none; }
+    .beam-layer { position: absolute; inset: var(--beam-inset); z-index: 1; display: none; overflow: hidden; padding: var(--beam-line); border-radius: inherit; pointer-events: none; }
+    @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+      .beam-layer { display: block; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude; }
+      .beam-layer::before { content: ""; position: absolute; inset: 0 auto auto 0; width: var(--beam-size); aspect-ratio: 1; background: var(--beam-gradient); opacity: .92; offset-anchor: 90% 50%; offset-distance: 0%; offset-path: rect(0 auto auto 0 round var(--beam-size)); offset-rotate: auto; animation: beam-move var(--beam-duration) linear infinite; animation-delay: var(--beam-delay, 0s); }
+    }
+    .beam-host[data-count="1"] .beam-layer[data-beam-index="2"],
+    .beam-host[data-count="1"] .beam-layer[data-beam-index="3"],
+    .beam-host[data-count="2"] .beam-layer[data-beam-index="3"] { display: none; }
+    [data-hover-beam] .beam-layer { opacity: 0; transition: opacity 180ms ease; }
+    [data-hover-beam] .beam-layer::before { animation-play-state: paused; }
+    [data-hover-beam]:hover .beam-layer, [data-hover-beam]:focus-within .beam-layer { opacity: 1; }
+    [data-hover-beam]:hover .beam-layer::before, [data-hover-beam]:focus-within .beam-layer::before { animation-play-state: running; }
+    @keyframes beam-move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+    @media (prefers-reduced-motion: reduce) { .beam-layer { transition: none !important; } .beam-layer::before { display: none !important; animation: none !important; } }
+    .beam-info { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin-top: 14px; padding: 12px; border: 1px solid var(--divider); border-radius: 4px; background: var(--surface-soft); }
+    .beam-info dt { color: var(--text-supporting); font-size: 12px; }
+    .beam-info dd { margin: 0; color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .palette { padding: 14px; }
+    .palette-name { margin: 0; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .palette p { margin-top: 4px; }
+    .swatches { display: flex; gap: 6px; margin-top: 12px; }
+    .swatches i { width: 28px; height: 8px; border-radius: 2px; }
+    .beam-blue { --beam-gradient: linear-gradient(90deg, var(--beam-blue) 0%, var(--beam-blue-soft) 58%, transparent 100%); }
+    .beam-teal { --beam-gradient: linear-gradient(90deg, var(--beam-teal) 0%, var(--beam-teal-soft) 58%, transparent 100%); }
+    .beam-orange { --beam-gradient: linear-gradient(90deg, var(--beam-orange) 0%, var(--beam-orange-soft) 58%, transparent 100%); }
+    .beam-purple { --beam-gradient: linear-gradient(90deg, var(--beam-purple) 0%, var(--beam-purple-soft) 58%, transparent 100%); }
+    .beam-rose { --beam-gradient: linear-gradient(90deg, var(--beam-rose) 0%, var(--beam-rose-soft) 58%, transparent 100%); }
+    .beam-sky { --beam-gradient: linear-gradient(90deg, var(--beam-sky) 0%, var(--beam-sky-soft) 58%, transparent 100%); }
+    .swatches .blue { background: linear-gradient(90deg, var(--beam-blue) 0%, var(--beam-blue-soft) 58%, transparent 100%); }
+    .swatches .teal { background: linear-gradient(90deg, var(--beam-teal) 0%, var(--beam-teal-soft) 58%, transparent 100%); }
+    .swatches .orange { background: linear-gradient(90deg, var(--beam-orange) 0%, var(--beam-orange-soft) 58%, transparent 100%); }
+    .swatches .purple { background: linear-gradient(90deg, var(--beam-purple) 0%, var(--beam-purple-soft) 58%, transparent 100%); }
+    .swatches .rose { background: linear-gradient(90deg, var(--beam-rose) 0%, var(--beam-rose-soft) 58%, transparent 100%); }
+    .swatches .sky { background: linear-gradient(90deg, var(--beam-sky) 0%, var(--beam-sky-soft) 58%, transparent 100%); }
+    .control-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+    .btn { min-height: 32px; padding: 4px 14px; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); }
+    .btn:hover { border-color: var(--control-border-hover); background: var(--surface-soft); color: var(--text); }
+    .btn:active { border-color: var(--primary-pressed); background: var(--primary-soft); color: var(--primary-text); }
+    .btn.primary { border-color: var(--primary-action); background: var(--primary-action); color: #fff; }
+    .btn.primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); }
+    .btn.primary:active { border-color: var(--primary-pressed); background: var(--primary-pressed); color: #fff; }
+    .btn[aria-pressed="true"] { border-color: var(--primary-action); background: var(--primary-soft); color: var(--primary-text); }
+    .live { min-height: 22px; margin-top: 8px; color: var(--text-secondary); font-size: 12px; }
+    .boundary-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .boundary-list li { display: flex; gap: 8px; color: var(--text-secondary); }
+    .boundary-list i { flex: none; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--primary-action); }
+    .boundary-list .avoid i { background: var(--text-supporting); }
+    .fallback { padding: 12px; border: 1px solid var(--divider); border-radius: 4px; background: var(--surface-soft); color: var(--text-secondary); }
+    .clip-host { overflow: hidden; --beam-inset: 0px; }
+    @media (max-width: 960px) { .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .page { width: 100%; padding: 20px 16px 32px; } .section-head { display: block; } .section-note { margin-top: 2px; } .grid, .grid.four { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="page" data-component="border-beam" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-presentation-archetype="atomic-control-matrix">
+    <header class="page-header">
+      <p class="eyebrow">UTILITY · BORDER ACCENT</p>
+      <h1>BorderBeam 边框流光</h1>
+      <p>只为少量重点容器提供窄边框强调；不承担焦点、校验、告警或业务状态。</p>
+    </header>
+
+    <section class="section" data-example="host">
+      <div class="section-head"><h2>宿主与降级</h2><p class="section-note">装饰层不参与布局、不接收指针事件</p></div>
+      <div class="grid">
+        <article class="module beam-host beam-blue" data-ant-component="BorderBeam" data-beam data-count="1"><div class="module-body"><div class="module-head"><h3>智能摘要</h3><span class="tag">重点入口</span></div><p>汇总本周关键变化与待处理事项。</p><div class="metric"><strong>18 项</strong><span>本周新增 6 项</span></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-teal" data-ant-component="BorderBeam" data-beam data-count="1" data-hover-beam><div class="module-body"><div class="module-head"><h3>自动化助手</h3><span class="tag">试用中</span></div><p>根据当前记录生成下一步处理建议。</p><div class="control-row"><button class="btn primary" data-ant-component="Button" type="button" data-action="start">开始分析</button></div><div class="live" aria-live="polite" data-live="start">尚未开始</div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-purple" data-ant-component="BorderBeam" data-beam data-count="1" data-hover-beam><div class="module-body"><div class="module-head"><h3>成长任务</h3><span class="tag neutral">推荐</span></div><p>完成资料补充，提升工作区完整度。</p><div class="metric"><strong>72%</strong><span>还需完成 2 项</span></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+      </div>
+      <dl class="beam-info"><dt>默认</dt><dd>count 1 · duration 6s · size 100px · lineWidth 1px</dd><dt>宿主</dt><dd>HTMLElement 或 SVG；无有效宿主时保留原内容并静默降级</dd><dt>边界</dt><dd>同一视口通常只强调 1～2 个重点容器</dd></dl>
+    </section>
+
+    <section class="section" data-example="palette">
+      <div class="section-head"><h2>装饰性窄边框色卡</h2><p class="section-note">来自唯一分类色卡，与 Info、Success、Warning、Danger 无关</p></div>
+      <div class="grid four">
+        <article class="module palette"><h3 class="palette-name">清透蓝</h3><p>智能能力与精选入口</p><div class="swatches"><i class="blue"></i></div></article>
+        <article class="module palette"><h3 class="palette-name">湖水青</h3><p>探索工具与辅助入口</p><div class="swatches"><i class="teal"></i></div></article>
+        <article class="module palette"><h3 class="palette-name">轻盈紫</h3><p>实验能力与内容扩展</p><div class="swatches"><i class="purple"></i></div></article>
+        <article class="module palette"><h3 class="palette-name">琥珀橙</h3><p>活动主题与临时重点</p><div class="swatches"><i class="orange"></i></div></article>
+        <article class="module palette"><h3 class="palette-name">珊瑚粉</h3><p>推荐内容与个性入口</p><div class="swatches"><i class="rose"></i></div></article>
+        <article class="module palette"><h3 class="palette-name">天空蓝</h3><p>数据工具与开放能力</p><div class="swatches"><i class="sky"></i></div></article>
+      </div>
+    </section>
+
+    <section class="section" data-example="props">
+      <div class="section-head"><h2>速度、长度与线宽</h2><p class="section-note">属性改变轨迹，不改变宿主内容和页面节奏</p></div>
+      <div class="grid">
+        <article class="module beam-host beam-blue" data-ant-component="BorderBeam" data-beam data-count="3"><div class="module-body"><h3>光束数量</h3><p>count 3，沿同一宿主均匀分布</p><div class="control-row"><button class="btn" data-ant-component="Button" type="button" data-count-value="1">1 条</button><button class="btn" data-ant-component="Button" type="button" data-count-value="2">2 条</button><button class="btn" data-ant-component="Button" type="button" data-count-value="3" aria-pressed="true">3 条</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div><div class="beam-layer" data-beam-index="2" aria-hidden="true"></div><div class="beam-layer" data-beam-index="3" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-teal" data-ant-component="BorderBeam" data-beam data-count="1" data-duration-current="3" data-hover-beam><div class="module-body"><h3>循环速度</h3><p>duration 3s，悬停或聚焦后显示</p><div class="control-row"><button class="btn" data-ant-component="Button" type="button" data-duration="3" aria-pressed="true">3s</button><button class="btn" data-ant-component="Button" type="button" data-duration="6">6s</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-sky" data-ant-component="BorderBeam" data-beam data-count="1" data-size-current="56" data-hover-beam><div class="module-body"><h3>可见长度</h3><p>size 56px，适合紧凑容器</p><div class="control-row"><button class="btn" data-ant-component="Button" type="button" data-size="56" aria-pressed="true">56px</button><button class="btn" data-ant-component="Button" type="button" data-size="120">120px</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-purple" data-ant-component="BorderBeam" data-beam data-count="1" data-line-current="2" data-hover-beam><div class="module-body"><h3>边框宽度</h3><p>lineWidth 2px，保持窄边框范围</p><div class="control-row"><button class="btn" data-ant-component="Button" type="button" data-line="1">1px</button><button class="btn" data-ant-component="Button" type="button" data-line="2" aria-pressed="true">2px</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-orange clip-host" data-ant-component="BorderBeam" data-beam data-count="1" data-hover-beam><div class="module-body"><h3>裁剪宿主</h3><p>overflow hidden 时使用 outset 0</p><div class="control-row"><button class="btn" data-ant-component="Button" type="button" data-outset="0" aria-pressed="true">outset 0</button><button class="btn" data-ant-component="Button" type="button" data-outset="1">outset 1</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-blue" data-ant-component="BorderBeam" data-beam data-count="1" data-color-current="blue"><div class="module-body"><h3>颜色输入</h3><p>支持单色或 0、58、100% stops</p><div class="control-row"><button class="btn" data-ant-component="Button" type="button" data-color="blue" aria-pressed="true">单色蓝</button><button class="btn" data-ant-component="Button" type="button" data-color="teal">渐变青</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-rose" data-ant-component="BorderBeam" data-beam="off" data-count="1"><div class="module-body"><h3>关闭装饰</h3><p>内容和操作保持完整。</p><div class="control-row"><button class="btn" data-ant-component="Button" type="button" data-toggle-beam aria-pressed="false">启用流光</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+      </div>
+    </section>
+
+    <section class="section" data-example="interaction">
+      <div class="section-head"><h2>悬停、键盘与无动效</h2><p class="section-note">装饰反馈不能替代真实交互反馈</p></div>
+      <div class="grid">
+        <article class="module beam-host beam-rose" data-ant-component="BorderBeam" data-beam data-count="1" data-hover-beam><div class="module-body"><div class="module-head"><h3>升级团队版</h3><span class="tag">推荐</span></div><p>悬停容器或聚焦按钮后显示窄边框流光。</p><div class="control-row"><button class="btn primary" data-ant-component="Button" type="button">查看权益</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <article class="module beam-host beam-purple" data-ant-component="BorderBeam" data-beam data-count="1" data-hover-beam><div class="module-body"><div class="module-head"><h3>试用内容助手</h3><span class="tag neutral">Beta</span></div><p>键盘用户获得与指针相同的装饰反馈。</p><div class="control-row"><button class="btn" data-ant-component="Button" type="button" data-scroll-to="boundaries">了解详情</button></div></div><div class="beam-layer" data-beam-index="1" aria-hidden="true"></div></article>
+        <div class="fallback"><strong>触屏与 reduced-motion</strong><br>触屏不依赖 hover；减少动态效果时隐藏流光，宿主、文字、按钮和状态仍完整可用。</div>
+      </div>
+    </section>
+
+    <section class="section" id="boundaries" data-example="boundaries">
+      <div class="section-head"><h2>选型边界</h2><p class="section-note">用业务语义组件表达状态，用 BorderBeam 表达少量装饰性重点</p></div>
+      <div class="grid">
+        <article class="module"><div class="module-body"><h3>适合</h3><ul class="boundary-list"><li><i></i><span>新功能、智能助手、精选推荐</span></li><li><i></i><span>页面中少量重点 CTA 容器</span></li><li><i></i><span>关闭装饰后内容仍完整</span></li></ul></div></article>
+        <article class="module"><div class="module-body"><h3>不适合</h3><ul class="boundary-list"><li class="avoid"><i></i><span>替代 focus-visible 焦点环</span></li><li class="avoid"><i></i><span>替代表单校验、Alert 或状态词</span></li><li class="avoid"><i></i><span>给列表中每个卡片持续加光</span></li></ul></div></article>
+        <article class="module"><div class="module-body"><h3>生成原则</h3><ul class="boundary-list"><li><i></i><span>装饰层 aria-hidden、不可点击</span></li><li><i></i><span>不改变宿主尺寸和滚动归属</span></li><li><i></i><span>浏览器不支持时安静降级</span></li></ul></div></article>
+      </div>
+    </section>
+  </main>
+  <script>
+    const setText = (node, value) => { if (node) node.textContent = value; };
+    const syncBeam = host => {
+      const count = Math.max(1, Number(host.dataset.count || 1));
+      const duration = Math.max(0.1, Number(host.dataset.durationCurrent || 6));
+      const size = Math.max(1, Number(host.dataset.sizeCurrent || 100));
+      const line = Math.max(1, Number(host.dataset.lineCurrent || 1));
+      host.style.setProperty('--beam-duration', `${duration}s`);
+      host.style.setProperty('--beam-size', `${size}px`);
+      host.style.setProperty('--beam-line', `${line}px`);
+      if (!host.classList.contains('clip-host')) host.style.setProperty('--beam-inset', `-${line}px`);
+      host.querySelectorAll('.beam-layer').forEach((layer, index) => {
+        layer.style.setProperty('--beam-delay', `${-(duration / count) * index}s`);
+      });
+    };
+    document.querySelectorAll('.beam-host').forEach(syncBeam);
+    document.querySelectorAll('button[data-count-value]').forEach(button => button.addEventListener('click', () => {
+      const host = button.closest('[data-beam]');
+      host.dataset.count = button.dataset.countValue;
+      host.querySelectorAll('[data-count-value]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      syncBeam(host);
+    }));
+    document.querySelectorAll('button[data-duration]').forEach(button => button.addEventListener('click', () => {
+      const host = button.closest('[data-beam]');
+      host.dataset.durationCurrent = button.dataset.duration;
+      host.querySelectorAll('[data-duration]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      syncBeam(host);
+    }));
+    document.querySelectorAll('button[data-size]').forEach(button => button.addEventListener('click', () => {
+      const host = button.closest('[data-beam]');
+      host.dataset.sizeCurrent = button.dataset.size;
+      host.querySelectorAll('[data-size]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      syncBeam(host);
+    }));
+    document.querySelectorAll('button[data-line]').forEach(button => button.addEventListener('click', () => {
+      const host = button.closest('[data-beam]');
+      host.dataset.lineCurrent = button.dataset.line;
+      host.querySelectorAll('[data-line]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      syncBeam(host);
+    }));
+    document.querySelectorAll('button[data-outset]').forEach(button => button.addEventListener('click', () => {
+      const host = button.closest('[data-beam]');
+      host.style.setProperty('--beam-inset', button.dataset.outset === '0' ? '0px' : '-1px');
+      host.querySelectorAll('[data-outset]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
+    const beamGradients = {
+      blue: 'linear-gradient(90deg, var(--beam-blue) 0%, var(--beam-blue-soft) 58%, transparent 100%)',
+      teal: 'linear-gradient(90deg, var(--beam-teal) 0%, var(--beam-teal-soft) 58%, transparent 100%)'
+    };
+    document.querySelectorAll('button[data-color]').forEach(button => button.addEventListener('click', () => {
+      const host = button.closest('[data-beam]');
+      const color = button.dataset.color;
+      host.style.setProperty('--beam-gradient', beamGradients[color] || beamGradients.blue);
+      host.dataset.colorCurrent = color;
+      host.querySelectorAll('[data-color]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
+    document.querySelectorAll('[data-toggle-beam]').forEach(button => button.addEventListener('click', () => {
+      const host = button.closest('[data-beam]');
+      const enabled = host.dataset.beam === 'off';
+      host.dataset.beam = enabled ? 'on' : 'off';
+      button.setAttribute('aria-pressed', String(enabled));
+      setText(button, enabled ? '关闭流光' : '启用流光');
+    }));
+    document.querySelectorAll('[data-action="start"]').forEach(button => button.addEventListener('click', () => {
+      setText(button.closest('.module').querySelector('[data-live="start"]'), '分析已开始');
+    }));
+    document.querySelectorAll('[data-scroll-to]').forEach(button => button.addEventListener('click', () => {
+      document.getElementById(button.dataset.scrollTo)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
+  </script>
+</body>
+</html>

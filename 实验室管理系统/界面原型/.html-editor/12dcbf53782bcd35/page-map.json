@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "25d5f81beb672108362d02dd25c93d697d921727d75e7967233b5ce2154008b1",
+  "platform": "web",
+  "source": "agent",
+  "createdAt": "2026-12-09T14:43:29.595Z",
+  "pages": [
+    {
+      "id": "page:usage-detail",
+      "key": "usage-detail",
+      "title": "使用记录详情",
+      "scope": "page:usage-detail",
+      "selector": "[data-page-scope=\"usage-detail\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "资源办理",
+      "rootSelector": "[data-page-scope=\"usage-detail\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:usage-detail-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:usage-detail",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:usage-detail-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:usage-detail",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    },
+    {
+      "id": "surface:usage-detail-giveback",
+      "title": "发起服务器归还",
+      "kind": "modal",
+      "pageId": "page:usage-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:giveback\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:giveback\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:giveback\"]"
+    },
+    {
+      "id": "surface:usage-detail-receive-server",
+      "title": "服务器回收登记",
+      "kind": "modal",
+      "pageId": "page:usage-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:receive-server\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:receive-server\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:receive-server\"]"
+    },
+    {
+      "id": "surface:usage-detail-receive-device",
+      "title": "设备归还验收",
+      "kind": "modal",
+      "pageId": "page:usage-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:receive-device\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:receive-device\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:receive-device\"]"
+    }
+  ]
+}

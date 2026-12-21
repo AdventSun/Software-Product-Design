@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.list",
+  "canonical_id": "list",
+  "name": "List 列表",
+  "family": "data-display",
+  "platform": "mobile",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "preview": "./list.html",
+  "purpose": "以连续的整宽行承载同类事项、设置或导航入口，并为每行提供稳定的主内容、说明、前缀、辅助值和按需进入箭头。",
+  "choose_when": ["需要连续扫描同类信息、设置或下级入口", "需要prefix、description、extra和arrow稳定对齐"],
+  "avoid_when": ["二维字段比较使用Table", "大量虚拟数据、拖拽、分页或侧滑由对应能力承担"],
+  "ownership": {"component": ["列表容器、连续行、区域和点击状态"], "consumer": ["请求、分页、虚拟化、拖拽和页面导航"]},
+  "boundaries": [
+    "List 只负责列表容器与 List.Item 行语义，不负责请求、分页、筛选、下拉刷新或继续加载。",
+    "List 不替代 Table、SwipeAction、InfiniteScroll、PullToRefresh、Card、Badge、Avatar 或 Switch。",
+    "普通模式使用连续白色列表；card 模式只包住一个有独立分组边界的列表组，不把每一行做成独立卡片。",
+    "页面级导航、TabBar 和应用主滚动由 Mobile C 页面壳提供，组件范式保持 content-only。"
+  ],
+  "props": {
+    "list_props": {
+      "header": {
+        "type": "ReactNode",
+        "default": null,
+        "description": "列表组头部内容。"
+      },
+      "mode": {
+        "type": "default | card",
+        "default": "default",
+        "description": "列表视觉模式。"
+      },
+      "ref": {
+        "type": "Ref",
+        "exposes": "nativeElement"
+      }
+    },
+    "item_props": {
+      "title": "ReactNode，主标题内容",
+      "children": "ReactNode，行主内容；与 title 一起组成 main 内容区",
+      "description": "ReactNode，可选辅助说明",
+      "prefix": "ReactNode，可选前缀内容",
+      "extra": "ReactNode，可选右侧短值或状态",
+      "clickable": "boolean，可选；默认等于是否提供 onClick",
+      "arrowIcon": "ReactNode，可选；未提供时跟随 clickable",
+      "disabled": "boolean，可选；禁用时不响应点击",
+      "onClick": "(event) => void，可选行点击处理器",
+      "arrow": "兼容旧属性，仅记录，不主动采用"
+    }
+  },
+  "anatomy": {
+    "list": [
+      "list",
+      "header?",
+      "body",
+      "body-inner"
+    ],
+    "item": [
+      "item",
+      "content",
+      "prefix?",
+      "main",
+      "title?",
+      "children",
+      "description?",
+      "extra?",
+      "arrow?"
+    ],
+    "semantic_mapping": {
+      "list": "section with list role when the surrounding context requires it",
+      "clickable_item": "official pattern uses an anchor without href; this reference adds role=button, tabindex and keyboard equivalence as an accessibility enhancement",
+      "static_item": "non-interactive content row",
+      "disabled_item": "non-interactive row with aria-disabled=true and reduced emphasis"
+    }
+  },
+  "value_model": {
+    "list": {
+      "mode": {
+        "type": "enum",
+        "values": ["default", "card"],
+        "default": "default"
+      },
+      "header": {
+        "type": "ReactNode",
+        "optional": true,
+        "default": null
+      },
+      "items": {
+        "type": "List.Item[]",
+        "default": []
+      }
+    },
+    "item": {
+      "title": {
+        "type": "ReactNode",
+        "optional": true,
+        "default": null
+      },
+      "children": {
+        "type": "ReactNode",
+        "optional": true,
+        "default": null
+      },
+      "description": {
+        "type": "ReactNode",
+        "optional": true,
+        "default": null
+      },
+      "prefix": {
+        "type": "ReactNode",
+        "optional": true,
+        "default": null
+      },
+      "extra": {
+        "type": "ReactNode",
+        "optional": true,
+        "default": null,
+        "rule": "只放短状态、数量或值，不放长段落和第二个操作。"
+      },
+      "clickable": {
+        "type": "boolean",
+        "default": "Boolean(onClick)"
+      },
+      "disabled": {
+        "type": "boolean",
+        "default": false
+      },
+      "arrowIcon": {
+        "type": "ReactNode | null",
+        "default": "clickable ? default arrow : null"
+      }
+    }
+  },
+  "states": {
+    "static": {
+      "meaning": "行仅展示内容，不提供进入动作",
+      "visual": "白色表面、分隔线、无箭头、正文保持可读"
+    },
+    "default": {
+      "meaning": "可见的普通行",
+      "visual": "模块白色表面，使用轻量 divider 区分相邻行"
+    },
+    "clickable": {
+      "meaning": "行可进入下级内容或触发就近结果",
+      "visual": "显示箭头；hover 仅在指针设备增强中性表面；保持至少 56px 行高"
+    },
+    "pressed": {
+      "meaning": "指针按下或键盘激活期间的即时反馈",
+      "visual": "使用 selection_surface，允许 opacity/transform 的短时反馈"
+    },
+    "focus-visible": {
+      "meaning": "键盘或辅助输入设备当前聚焦行",
+      "visual": "使用 2px focus ring 与 2px offset，不能被相邻内容遮挡"
+    },
+    "disabled": {
+      "meaning": "行存在但当前不可操作",
+      "visual": "使用 disabled surface/text，保留标题和原因说明；移除箭头与点击响应"
+    },
+    "prefix": {
+      "meaning": "稳定的左侧分类或上下文锚点",
+      "rule": "可使用纯 CSS 或文字；装饰前缀从辅助技术树隐藏，不能单独承担状态含义"
+    },
+    "extra": {
+      "meaning": "稳定的右侧辅助值或短状态",
+      "rule": "短文本优先不换行，主内容区允许收缩；不可遮挡标题、说明或箭头"
+    },
+    "card": {
+      "meaning": "有独立分组边界的列表组",
+      "visual": "整组白色表面、6px 圆角、轻边界；组内仍为连续行"
+    }
+  },
+  "interaction": {
+    "clickable_default": "clickable 默认等于 Boolean(onClick)",
+    "arrow_decision": [
+      "disabled 行不显示进入箭头并移除 onClick 响应",
+      "clickable 行未显式提供 arrowIcon 时显示默认箭头",
+      "static 行不显示箭头",
+      "进入下级内容时使用箭头；仅更新当前行内容时可不使用箭头"
+    ],
+    "pointer": [
+      "点击可点击行后执行 onClick 并产生就近可见结果",
+      "按下期间显示 pressed 反馈",
+      "使用 touch-action: manipulation，连续行之间不机械添加按钮间距"
+    ],
+    "keyboard": [
+      "role=button 的可点击行必须可 tab 聚焦",
+      "Enter 和 Space 与点击等价；Space 的 keydown 不触发页面滚动",
+      "disabled 行不可聚焦或不可响应，并提供 aria-disabled=true"
+    ],
+    "focus": "focus-visible 仅展示一组可见主色环；激活结果不移动焦点。"
+  },
+  "content_rules": {
+    "columns": "prefix/main/description/extra 保持稳定扫描列",
+    "row_height": {
+      "minimum_touch_target_px": 44,
+      "recommended_row_height_px": 56,
+      "variable_height": "多行 description 可自然增高，但不压缩触控区"
+    },
+    "long_content": [
+      "main 使用 min-width: 0 并允许正常换行",
+      "标识符或不可断词使用 overflow-wrap:anywhere；普通段落不使用 break-all",
+      "extra 仅承载短值，不能挤压 main 或覆盖 arrow"
+    ],
+    "grouping": "default 用连续整宽白色列表，card 只用于真实独立分组；不把每个 item 包成卡片",
+    "not_provided": [
+      "virtual scrolling",
+      "drag and drop",
+      "pagination",
+      "request loading",
+      "InfiniteScroll",
+      "PullToRefresh",
+      "SwipeAction"
+    ]
+  },
+  "responsive": {
+    "platform": "Mobile C",
+    "required_viewports": [
+      {"width": 375, "height": 812},
+      {"width": 390, "height": 844},
+      {"width": 414, "height": 896},
+      {"width": 844, "height": 390, "orientation": "landscape"}
+    ],
+    "rules": [
+      "页面不得产生横向滚动",
+      "使用安全区内距；横屏时列表保持可读并可滚动",
+      "单一纵向滚动所有者为 screen-content",
+      "文本尺寸遵循 Mobile C，正常正文14px、辅助文字12px，不随视口缩放"
+    ]
+  },
+  "accessibility": {
+    "minimum_text_px": 12,
+    "normal_text_contrast_min": 4.5,
+    "meaningful_graphics_contrast_min": 3,
+    "focus_indicator_contrast_min": 3,
+    "requirements": [
+      "可点击行提供可访问名称，并同步 role、tabindex、aria-disabled 状态",
+      "不以颜色单独表达状态；状态文字与形状或位置同时存在",
+      "禁用行同步使用禁用属性、可见文字与视觉状态，并保持内容可读",
+      "提供 prefers-reduced-motion: reduce，降低按压反馈动效",
+      "就近结果使用 aria-live=polite，更新不抢焦点"
+    ]
+  },
+  "design_system_mapping": {
+    "platform_style": "mobile-c",
+    "colors": "../../design-system-contract.json#/shared",
+    "typography": "../../design-system-contract.json#/shared/typography/mobile_c",
+    "spacing": "../../design-system-contract.json#/shared/spacing",
+    "radius": "../../design-system-contract.json#/shared/radius",
+    "motion": "../../design-system-contract.json#/shared/motion",
+    "icons": "../../design-system-contract.json#/shared/icons",
+    "component_states": "../../design-system-contract.json#/shared/component_states",
+    "surfaces": {
+      "canvas": "#F6F8FB",
+      "module": "#FFFFFF",
+      "divider": "#E9EDF3",
+      "text": "#2B3447",
+      "secondary_text": "#5F697C",
+      "disabled_surface": "#F2F4F7",
+      "disabled_text": "#9AA7B8",
+      "selection_surface": "#F3F7FF",
+      "focus": "#376FE6"
+    },
+    "component_specific_tokens": {
+      "row_min_height_px": 56,
+      "prefix_column_px": 36,
+      "arrow_column_px": 20,
+      "card_radius_px": 6
+    }
+  },
+  "specimen_groups": [
+    {"id": "default", "purpose": "默认连续列表和Item区域"},
+    {"id": "states", "purpose": "可点击、禁用和无操作只读行"},
+    {"id": "boundaries", "purpose": "长标题、长extra和card官方变体"}
+  ],
+  "required_variants": ["default", "card", "prefix", "description", "extra", "arrow"],
+  "required_states": ["static", "clickable", "pressed", "focus-visible", "disabled", "read-only", "long-title", "long-extra"],
+  "interaction_entry_points": [
+    {"id": "open-item", "selector": "[data-interaction=open-item]", "result": "点击、Enter、Space得到同一就近结果"},
+    {"id": "disabled-item", "selector": "[data-interaction=disabled-item]", "result": "不触发结果"}
+  ],
+  "boundary_cases": ["长标题自然换行不遮挡extra", "长extra有明确最大宽度和完整值", "连续default不逐行卡片化", "card只作为整组变体"],
+  "json_to_html_coverage": [
+    {"capability_id": "default-list", "json_path": "$.props.list_props.mode", "specimen_id": "default-list", "dom_selector": "[data-specimen-id=default-list]", "browser_assertion": "连续白色行和分隔线可见"},
+    {"capability_id": "clickable", "json_path": "$.states.clickable", "specimen_id": "clickable", "dom_selector": "[data-interaction=open-item]", "browser_assertion": "点击、Enter、Space触发结果"},
+    {"capability_id": "disabled", "json_path": "$.states.disabled", "specimen_id": "disabled", "dom_selector": "[data-state=disabled]", "browser_assertion": "aria-disabled且事件不触发"},
+    {"capability_id": "readonly", "json_path": "$.states.static", "specimen_id": "readonly", "dom_selector": "[data-state=read-only]", "browser_assertion": "无tabindex、无箭头、无点击"},
+    {"capability_id": "prefix", "json_path": "$.props.item_props.prefix", "specimen_id": "prefix", "dom_selector": "[data-component-anatomy=prefix]", "browser_assertion": "prefix列宽稳定"},
+    {"capability_id": "description", "json_path": "$.props.item_props.description", "specimen_id": "description", "dom_selector": "[data-component-anatomy=description]", "browser_assertion": "辅助文案不覆盖主内容"},
+    {"capability_id": "extra", "json_path": "$.props.item_props.extra", "specimen_id": "extra", "dom_selector": "[data-component-anatomy=extra]", "browser_assertion": "短extra与主文案同时可见"},
+    {"capability_id": "arrow", "json_path": "$.interaction.arrow_decision", "specimen_id": "arrow", "dom_selector": "[data-component-anatomy=arrow]", "browser_assertion": "仅进入下级行显示箭头"},
+    {"capability_id": "long-title", "json_path": "$.content_rules.long_content", "specimen_id": "long-title", "dom_selector": "[data-state=long-title]", "browser_assertion": "375px下长标题换行且extra不重叠"},
+    {"capability_id": "long-extra", "json_path": "$.content_rules.long_content", "specimen_id": "long-extra", "dom_selector": "[data-state=long-extra]", "browser_assertion": "extra约束宽度且完整值可访问"},
+    {"capability_id": "card", "json_path": "$.value_model.list.mode", "specimen_id": "card-list", "dom_selector": "[data-mode=card]", "browser_assertion": "仅整组使用card边界"}
+    ,{"capability_id": "pressed", "json_path": "$.states.pressed", "specimen_id": "pressed", "dom_selector": "[data-state=pressed]", "browser_assertion": "固定按压与pointerdown样式一致且不位移"}
+    ,{"capability_id": "focus", "json_path": "$.states.focus-visible", "specimen_id": "focus", "dom_selector": "[data-state=focus-visible]", "browser_assertion": "固定焦点环与真实键盘焦点一致"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=list]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=list-root]", "[data-component-anatomy=item-root]", "[data-component-anatomy=main]", "[data-component-anatomy=prefix]", "[data-component-anatomy=description]", "[data-component-anatomy=extra]", "[data-component-anatomy=arrow]"],
+    "state_selectors": ["[data-state=clickable]", "[data-state=pressed]", "[data-state=focus-visible]", "[data-state=disabled]", "[data-state=read-only]", "[data-state=long-title]", "[data-state=long-extra]", "[data-mode=card]"],
+    "interaction_selectors": ["[data-interaction=open-item]", "[data-interaction=disabled-item]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["[data-interaction=open-item]"], "static_state_selectors": ["[data-static-state]"]},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": "[data-component-anatomy=list-root]", "foreground": "#2B3447", "background": "#FFFFFF", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 3,
+    "minimum_specimens": 12,
+    "first_view_min_specimens": 6
+  },
+  "local_functional_colors": [],
+  "acceptance": [
+    "JSON 可解析且 preview 相对路径为 ./list.html",
+    "HTML 根包含 data-ant-mobile-component=list，且不声明其他组件值",
+    "静态 DOM 可见 default、card、prefix、main、description、extra、clickable、pressed、static 和 disabled 行",
+    "可点击行的点击、Enter、Space 均产生就近结果；禁用行不响应",
+    "行触控区不小于44px，建议高度不低于56px；长文案不遮挡 extra",
+    "375、390、414 和 844 横屏视口无横向溢出、遮挡和小目标",
+    "单 HTML 自包含、无外部资源或网络请求、支持 focus-visible 与 reduced-motion",
+    "明确记录 List 不提供虚拟滚动、拖拽、分页、请求、InfiniteScroll、PullToRefresh 和 SwipeAction"
+  ],
+  "required_component_ids": ["mobile.list"],
+  "audit_components": ["list"],
+  "applicable_states": ["static", "default", "clickable", "pressed", "focus-visible", "disabled", "prefix", "extra", "card"]
+}

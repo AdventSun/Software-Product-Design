@@ -1,0 +1,477 @@
+{
+  "schema_version": "11.0.0",
+  "id": "ant-design-web.input",
+  "name": "Input 输入框",
+  "platform": "web",
+  "family": "data-entry",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "preview": "./input.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "hover",
+    "focus",
+    "disabled",
+    "read-only",
+    "warning",
+    "error",
+    "allow-clear",
+    "prefix",
+    "suffix",
+    "compact-addon-migration",
+    "show-count",
+    "max-length",
+    "filled",
+    "borderless",
+    "underlined",
+    "textarea-auto-size",
+    "search-loading",
+    "password-visibility",
+    "otp",
+    "semantic-dom",
+    "rtl",
+    "long-content"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "shared": "../../design-system-contract.json#/shared",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Input 输入框 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。"
+  },
+  "purpose": "采集文本、搜索词、密码、多行内容和一次性验证码，并为清除、计数、校验、加载和键盘操作提供一致反馈。",
+  "token_sources": {
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "dimensions": "../../design-system-contract.json#/platforms/web/control_height_px/standard",
+    "radius": "../../design-system-contract.json#/platforms/web/radius_px/small",
+    "default_border": "../../design-system-contract.json#/shared/control_states/default",
+    "hover_border": "../../design-system-contract.json#/shared/control_states/hover",
+    "focus_ring": "../../design-system-contract.json#/shared/control_states/focus",
+    "read_only": "../../design-system-contract.json#/shared/control_states/read_only",
+    "disabled": "../../design-system-contract.json#/shared/control_states/disabled",
+    "error": "../../design-system-contract.json#/shared/control_states/error"
+  },
+  "selectionLogic": [
+    {
+      "need": "单行文本、邮箱、电话、网址或原生输入类型",
+      "use": "Input",
+      "default": "outlined + medium + 可见 label"
+    },
+    {
+      "need": "用户明确提交搜索词并刷新结果",
+      "use": "Input.Search",
+      "default": "列表工具栏用图标按钮，独立检索任务用文字按钮"
+    },
+    {
+      "need": "密码或密钥输入",
+      "use": "Input.Password",
+      "default": "visibilityToggle=true，切换后保持焦点和选区"
+    },
+    {
+      "need": "多行文本",
+      "use": "Input.TextArea",
+      "default": "内容可预期用固定 rows；不确定时用 autoSize 且设置 maxRows"
+    },
+    {
+      "need": "短信、邮箱或身份校验的一次性验证码",
+      "use": "Input.OTP",
+      "default": "length=6，支持粘贴与 one-time-code"
+    },
+    {
+      "need": "多个控件表达一个完整值或同一动作",
+      "use": "Space.Compact",
+      "default": "共享边界并为每个子控件提供名称"
+    }
+  ],
+  "anatomy": {
+    "input": [
+      "root",
+      "input",
+      "prefix?",
+      "suffix?",
+      "clear?",
+      "count?"
+    ],
+    "search": [
+      "root",
+      "input",
+      "button",
+      "loading?"
+    ],
+    "password": [
+      "root",
+      "input",
+      "visibilityToggle",
+      "suffix?"
+    ],
+    "textarea": [
+      "root",
+      "textarea",
+      "clear?",
+      "count?"
+    ],
+    "otp": [
+      "root role=group",
+      "input cells",
+      "separator?"
+    ]
+  },
+  "defaults": {
+    "variant": "outlined",
+    "size": "medium",
+    "visibleLabel": true,
+    "placeholderAsLabel": false,
+    "allowClear": "用于检索、可选字段或频繁重填字段；必填且极短字段按需求决定",
+    "validationTiming": "一般字段在 blur 后校验；格式明确且错误可即时修正时允许 input 校验",
+    "statusFeedback": "边框 + 就近文字 + aria-invalid；只有真实动态校验结果才进入唯一 live region，静态状态样本不在加载时并发播报",
+    "focus": "使用唯一主色边界与 2px 柔和外环，不叠加第二层 outline；点击清除、搜索或密码切换不无故丢失输入焦点"
+  },
+  "application_override": {
+    "control_radius_px": {
+      "official_contract": 6,
+      "application_value": 4,
+      "reason": "Web D 平台 profile 将普通控件圆角固定为 4px；6px 仅保留给页面模块。"
+    }
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "subcomponents": [
+      "Input",
+      "Input.TextArea",
+      "Input.Search",
+      "Input.Password",
+      "Input.OTP"
+    ],
+    "defaults": {
+      "input_variant": "outlined",
+      "input_size": "由ConfigProvider或Form上下文决定，Form内为medium",
+      "search_enterButton": false,
+      "search_loading": false,
+      "password_visibilityToggle": true,
+      "textarea_autoSize": false,
+      "otp_length": 6,
+      "otp_size": "medium",
+      "otp_mask": false
+    },
+    "input": [
+      "allowClear",
+      "prefix",
+      "suffix",
+      "variant",
+      "status",
+      "showCount",
+      "count",
+      "maxLength",
+      "exceedFormatter",
+      "focus cursor start/end/all",
+      "native ref",
+      "Semantic DOM"
+    ],
+    "search": [
+      "enterButton",
+      "loading",
+      "onSearch(value, event, { source: input | clear })",
+      "allowClear",
+      "searchIcon",
+      "variant"
+    ],
+    "password": [
+      "visibilityToggle",
+      "visibilityToggle.visible",
+      "visibilityToggle.onVisibleChange",
+      "visibilityToggle.tabIndex",
+      "iconRender"
+    ],
+    "textArea": [
+      "rows",
+      "autoSize minRows/maxRows",
+      "allowClear",
+      "showCount",
+      "count"
+    ],
+    "otp": [
+      "length",
+      "mask",
+      "separator",
+      "formatter",
+      "onInput",
+      "onChange",
+      "autocomplete one-time-code"
+    ],
+    "deprecated": [
+      "Input.Group",
+      "addonBefore",
+      "addonAfter",
+      "bordered"
+    ]
+  },
+  "variants": {
+    "outlined": {
+      "priority": "default",
+      "useWhen": "标准表单、筛选区、弹窗和抽屉中的字段",
+      "visual": "纯白表面、1px 中性边界、4px 控件圆角"
+    },
+    "filled": {
+      "priority": "secondary",
+      "useWhen": "已有清晰分组边界的轻量输入区",
+      "visual": "浅灰填充、透明边框；聚焦时恢复主色边界"
+    },
+    "borderless": {
+      "priority": "restricted",
+      "useWhen": "表格单元格或已有明确容器的嵌入式编辑",
+      "rule": "仍保留键盘焦点轮廓；普通表单禁用"
+    },
+    "underlined": {
+      "priority": "restricted",
+      "useWhen": "低密度行内编辑或紧凑信息区",
+      "visual": "仅底边框，不使用圆角"
+    }
+  },
+  "sizes": {
+    "large": {
+      "height": 40,
+      "useWhen": "独立检索或低密度重点表单"
+    },
+    "medium": {
+      "height": 32,
+      "useWhen": "Web D 默认业务输入"
+    },
+    "small": {
+      "height": 24,
+      "useWhen": "表格工具栏或高密度辅助区"
+    },
+    "consistency": "同一表单区只使用一种主尺寸"
+  },
+  "states": {
+    "empty": "显示 placeholder，但 label 始终可见；clear 隐藏",
+    "hover": "边框使用 control_border_hover；不得使用主色焦点边界，不改变组件尺寸",
+    "focused": "control_border_focus 主色边界 + 唯一 2px 柔和 focus ring，不叠加浏览器 outline",
+    "filled": "保留值、可选 clear 和 count",
+    "readOnly": "可聚焦和复制，不显示 clear，不伪装成 disabled",
+    "disabled": "禁止输入、清除、搜索和密码显隐；使用禁用背景与文字",
+    "error": "错误边框、错误文字和aria-invalid=true；动态校验结果通过唯一状态区播报，静态样本不注册role=alert",
+    "warning": "警告边框与就近警告文字；只有业务值确实无效时才使用aria-invalid=true，静态样本不注册role=status",
+    "loading": "只用于 Search 等异步动作；保留查询词并禁用重复提交"
+  },
+  "interactionContracts": {
+    "clear": {
+      "visibleWhen": "有值且非 disabled/readOnly",
+      "onActivate": [
+        "清空真实值",
+        "触发 input/change 与 onClear",
+        "焦点返回当前字段"
+      ],
+      "keyboard": "真实 button，可通过 Tab 与 Enter/Space 操作"
+    },
+    "search": {
+      "submit": [
+        "点击搜索按钮",
+        "输入框内按 Enter"
+      ],
+      "source": {
+        "buttonOrEnter": "input",
+        "clear": "clear"
+      },
+      "ime": "compositionstart 至 compositionend 期间忽略 Enter",
+      "loading": "按钮不可重复触发；保留已输入查询词",
+      "buttonChoice": "工具栏紧凑搜索用图标按钮；独立任务使用文字主按钮"
+    },
+    "password": {
+      "toggle": [
+        "click",
+        "Enter",
+        "Space"
+      ],
+      "aria": [
+        "role=button 或原生 button",
+        "aria-pressed",
+        "随状态更新 aria-label"
+      ],
+      "focus": "mousedown 不夺走输入焦点；切换后恢复原选区",
+      "disabled": "toggle 不可聚焦且不可切换"
+    },
+    "textArea": {
+      "autoSize": "仅改变高度；必须设置 minRows 与 maxRows",
+      "resize": "桌面端默认 vertical；允许 both 时容器宽度不得溢出",
+      "count": "计数放在字段附近；超限时文字和颜色同时变化"
+    },
+    "otp": {
+      "defaultLength": 6,
+      "input": "每格输入后移动到下一格；全部填满才触发完成",
+      "paste": "从当前格开始按 Unicode 字符填入剩余格",
+      "backspace": "当前格有值则清空；为空时回到前一格",
+      "arrowKeys": "ArrowLeft/ArrowRight 在有效边界内移动",
+      "focus": "聚焦时选中当前格；不能越过前方第一处空格",
+      "mask": "只改变显示，不改变真实值；字符串只允许单字符或单 emoji",
+      "autocomplete": "one-time-code",
+      "formatter": "示例按 uppercase-alphanumeric 规则过滤并转为大写；遮罩只改变显示，不改变真实值",
+      "events": "输入或整段粘贴更新每格；全部填满后状态区反馈完成"
+    }
+  },
+  "counting": {
+    "nativeMaxLength": "适合直接阻止超长输入",
+    "countMax": "允许展示超限但不自动裁剪；必须提供超限反馈",
+    "strategy": "面向用户的字数按 Unicode grapheme 统计，emoji 计为一个可见字符",
+    "exceedFormatter": "只有业务明确要求截断时使用；截断不能破坏 emoji 或组合字符"
+  },
+  "compositionPatterns": {
+    "url": [
+      "Space.Addon 或静态前缀",
+      "Input"
+    ],
+    "telephone": [
+      "区号 Input",
+      "号码 Input"
+    ],
+    "search": [
+      "Input.Search"
+    ],
+    "selectAndInput": [
+      "Select",
+      "Input"
+    ],
+    "inputAndAction": [
+      "Input",
+      "Button"
+    ],
+    "rule": "组合控件必须表达一个整体值或连续动作；无整体关系时保留正常间距"
+  },
+  "stableDomRules": [
+    "输入过程中不要动态新增或移除 prefix、suffix、showCount 容器；需要变化时预留空节点",
+    "状态变化只更新类名、属性和内容，不更换 input 节点",
+    "清除、密码显隐和 Search 按钮不得因点击造成焦点跳到页面顶部",
+    "同一区域不得随机切换 variant、尺寸、圆角或控件高度"
+  ],
+  "semanticDom": {
+    "root": "data-ant-component=input + data-platform=web + data-style=web-d",
+    "labels": "可见 label 通过 for/id 或 aria-labelledby 关联",
+    "status": "错误使用aria-invalid与aria-describedby，警告使用aria-describedby；动态结果统一写入一个aria-live状态区",
+    "otp": "role=group、每格 1-based aria-label、autocomplete=one-time-code"
+  },
+  "responsive": {
+    "reference": "1280x720",
+    "narrow": "720px 以下单列重排；OTP 保持局部横向滚动，页面本身不横溢",
+    "long_content": "TextArea autoSize 仅在 minRows=3 到 maxRows=6 内增高，超出后字段内部滚动；长单行内容不撑破网格",
+    "rtl": "使用 dir=rtl 检查文本方向与 inline 起止边界"
+  },
+  "accessibility": [
+    "每个输入都有可见 label，并通过 for/id 或包裹关系关联",
+    "图标按钮使用原生 button 和准确 aria-label",
+    "错误与警告不能只靠颜色；错误文字就近展示，真实动态结果由唯一状态区宣布",
+    "键盘用户能看到 focus-visible 轮廓",
+    "OTP 根使用 role=group，每格有 1-based aria-label",
+    "loading 使用 aria-busy 或 role=status，并说明当前动作",
+    "尊重 prefers-reduced-motion"
+  ],
+  "generationRules": [
+    "先判断输入类型，再选择 Input 子组件；不要把所有输入都画成普通文本框",
+    "默认只生成业务必需的变体和状态，不把官方调试 Demo 混入业务原型",
+    "普通 Web D 表单使用 32px Outlined 和 4px 控件圆角；6px只用于页面模块",
+    "placeholder 只给示例或格式提示，不能替代字段名称",
+    "表单验证反馈放在字段下方，不集中到页面顶部",
+    "只有相关控件才使用 Space.Compact，禁止通过负间距伪造无关组合",
+    "所有离线交互由当前 HTML 内联实现，不依赖 React、CDN 或远程资源"
+  ],
+  "deprecated": {
+    "doNotGenerate": [
+      "Input.Group",
+      "addonBefore",
+      "addonAfter",
+      "bordered"
+    ],
+    "replacements": {
+      "Input.Group": "Space.Compact",
+      "addonBefore/addonAfter": "Space.Compact + Space.Addon / Select / Button",
+      "bordered": "variant"
+    }
+  },
+  "examples": [
+    {
+      "id": "input-basics",
+      "shows": [
+        "基础",
+        "prefix/suffix",
+        "Default/Hover/Focus/ReadOnly/Disabled/Error 状态总览",
+        "40/32/24px",
+        "outlined/filled/underlined"
+      ]
+    },
+    {
+      "id": "input-validation",
+      "shows": [
+        "error",
+        "warning",
+        "showCount",
+        "allowClear"
+      ]
+    },
+    {
+      "id": "input-search",
+      "shows": [
+        "icon button",
+        "text button",
+        "Enter",
+        "clear",
+        "IME",
+        "loading"
+      ]
+    },
+    {
+      "id": "input-password-textarea",
+      "shows": [
+        "password toggle",
+        "focus retention",
+        "TextArea",
+        "autoSize",
+        "count"
+      ]
+    },
+    {
+      "id": "input-otp",
+      "shows": [
+        "paste",
+        "auto advance",
+        "arrows",
+        "backspace",
+        "mask",
+        "separator"
+      ]
+    },
+    {
+      "id": "input-compact",
+      "shows": [
+        "URL",
+        "telephone",
+        "Select + Input + Button"
+      ]
+    }
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "Input涉及OTP和Space.Compact真实窄容器边界，因此增加720px验证；不承担application-shell三视口责任。"
+    ],
+    "browser": [
+      "Default、Hover、Focus、ReadOnly、Disabled、Warning和Error计算样式来自唯一control_states",
+      "清除、Search、Password和focus cursor操作保持正确焦点",
+      "TextArea autoSize受minRows/maxRows约束并在上限后内部滚动",
+      "OTP支持连续输入、整段粘贴、退格、方向键、formatter、mask与完成反馈",
+      "页面只保留一个live region，静态状态样本不并发播报"
+    ]
+  },
+  "antiPatterns": [
+    "使用 placeholder 代替 label",
+    "只用红色或黄色边框表示错误或警告",
+    "Search loading 时仍可重复提交",
+    "密码显隐按钮不可通过键盘使用",
+    "TextArea autoSize 没有 maxRows",
+    "OTP 不支持粘贴或退格回退",
+    "普通表单默认使用 borderless",
+    "继续生成已弃用的 Input.Group 或 addonBefore/addonAfter",
+    "把整份官方 API、源码或测试列表塞进运行范式"
+  ]
+}

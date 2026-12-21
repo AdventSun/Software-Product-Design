@@ -1,0 +1,342 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.mentions",
+  "name": "Mentions 提及输入",
+  "platform": "web",
+  "family": "data-entry",
+  "design_system": "Ant Design Web 6.6.1 + Web D V3",
+  "preview": "./mentions.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Mentions 提及输入的视觉、尺寸、状态与交互边界必须从唯一 Web D V3 母规范及 data-entry 组件族规则派生。",
+    "token_source": "../../design-system-contract.json#/platforms/web",
+    "platform_contract": "../../design-systems/profiles/ant-design.md",
+    "component_family": "data-entry",
+    "visual_rule": "沿用 Web D V3 的输入控件、浮层、表单和状态规则，不建立局部主题、第二套色卡或临时 Hex。"
+  },
+  "purpose": "在自由文本中通过触发字符搜索并插入成员、主题或其他结构化对象，同时保留普通文本编辑能力。",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "default",
+    "hover",
+    "focus",
+    "outlined",
+    "filled",
+    "borderless",
+    "underlined",
+    "small",
+    "medium",
+    "large",
+    "multiple-prefix",
+    "popup-top",
+    "popup-bottom",
+    "loading",
+    "empty",
+    "error",
+    "warning",
+    "success",
+    "validating",
+    "read-only",
+    "disabled",
+    "clear",
+    "async-retry",
+    "form-error",
+    "rtl",
+    "responsive"
+  ],
+  "visual_contract": {
+    "body_font_px": 14,
+    "control_font_px": 14,
+    "minimum_visible_text_px": 12,
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "popup_radius_px": 10,
+    "control_heights_px": {
+      "small": 28,
+      "medium": 32,
+      "large": 36
+    },
+    "official_reference_heights_px": {
+      "small": 24,
+      "medium": 32,
+      "large": 40
+    },
+    "application_override": "Web D 控件密度使用 28/32/36px；官方 Mentions 尺寸仍记录为 24/32/40px，便于区分组件 API 尺寸与应用呈现密度。",
+    "textarea_line_height_px": 22,
+    "popup_max_height_px": 250,
+    "popup_min_width_px": 200,
+    "option_min_height_px": 36,
+    "content_padding_inline_px": 10,
+    "state_colors": {
+      "primary": "#376FE6",
+      "success": "#12A06A",
+      "warning": "#F2A51A",
+      "error": "#F04455"
+    },
+    "state_text_colors": {
+      "primary": "#2F64D8",
+      "success": "#087F5B",
+      "warning": "#A15C00",
+      "error": "#B42318"
+    },
+    "rules": [
+      "textarea 使用透明背景，外层负责边框、圆角、焦点和状态。",
+      "suffix 为清除或表单反馈预留空间，不覆盖正文。",
+      "Default 使用 control_border，Hover 只增强为 control_border_hover；Focus 使用主色边界和唯一 2px 柔和焦点环。",
+      "popup 使用纯白背景、10px 浮层圆角和 overlay 阴影。",
+      "Web D 页面框架和普通控件表面不使用大面积渐变；Mentions 本身没有需要渐变的功能区域。",
+      "组件示例只使用 Web D V3 Token，不允许页面局部换肤。"
+    ]
+  },
+  "official_contract": {
+    "version_checked": "6.6.1",
+    "documentation": "https://ant.design/components/mentions/",
+    "props": [
+      "allowClear",
+      "autoSize",
+      "defaultValue",
+      "filterOption",
+      "getPopupContainer",
+      "notFoundContent",
+      "options",
+      "placement",
+      "popupRender",
+      "prefix",
+      "split",
+      "size",
+      "status",
+      "validateSearch",
+      "value",
+      "variant"
+    ],
+    "events": [
+      "onBlur",
+      "onChange",
+      "onClear",
+      "onFocus",
+      "onPopupScroll",
+      "onResize",
+      "onSearch",
+      "onSelect"
+    ],
+    "methods": [
+      "blur",
+      "focus"
+    ],
+    "semantic_dom": [
+      "root",
+      "textarea",
+      "suffix",
+      "popup"
+    ],
+    "boundary": "Mentions 6.6.1官方status完整支持error、warning、success、validating；Form可追加反馈图标与字段说明，但不得否认四种官方状态。"
+  },
+  "semantic_anatomy": {
+    "root": "承载尺寸、变体、状态、焦点和禁用语义。",
+    "textarea": "保存完整自由文本，并以光标前文本判断当前查询。",
+    "suffix": "按需承载清除按钮、成功、警告、错误或校验中反馈。",
+    "popup": "合法命中触发字符时展示候选、加载、空结果或失败恢复。",
+    "option": "展示可选择对象；禁用项保留可见但不响应鼠标或键盘选择。"
+  },
+  "composer_contract": {
+    "value_model": "完整文本保持为普通字符串；结构化对象只在选择候选时写入 prefix + value + split。",
+    "controlled": "业务需要同步草稿、表单或跨组件状态时使用受控值；重置必须同时关闭 popup 并清除活动项。",
+    "clear": "有值且 allowClear 可用时显示；使用 28px 图标按钮和 16px 内联 SVG；disabled、readOnly 或 allowClear.disabled 时隐藏且不执行回调。",
+    "focus": "focus 与 blur 作用于 textarea；popup 打开后焦点仍留在 textarea。",
+    "autosize": "根据内容增长，必须设置合理 maxRows，超过后只让 textarea 纵向滚动。",
+    "long_token": "长账号、URL 或无空格 token 在候选和已选摘要中使用 min-inline-size:0 与 overflow-wrap:anywhere；textarea 保持原生水平光标浏览，不用 break-all 改写输入内容。"
+  },
+  "trigger_rules": {
+    "default_prefix": "@",
+    "multiple_prefixes": [
+      "@",
+      "#"
+    ],
+    "split": "空格",
+    "search_scope": "只解析光标前最近且未被 split 终止的触发片段。",
+    "candidate_switch": "不同 prefix 可以使用不同候选集合；选择回调同时保留当前 prefix。",
+    "validation": "validateSearch 不通过时关闭 popup，不发起异步查询。"
+  },
+  "candidate_panel": {
+    "opening": "输入合法 prefix 后打开；普通文本、disabled、readOnly 或无效搜索不打开。",
+    "filter": "默认按 label/value 包含匹配；filterOption=false 时由调用方提供已过滤结果。",
+    "active_item": "打开时定位首个可用项；ArrowUp/ArrowDown 循环移动并跳过 disabled。",
+    "selection": "Enter 或鼠标选择活动项；选择后关闭 popup、写回文本并恢复光标。",
+    "closing": [
+      "Escape",
+      "失焦",
+      "完成选择",
+      "清除",
+      "搜索上下文失效"
+    ],
+    "placement": "默认 bottom，可明确指定 top；打开和滚动时必须按视口可用空间自动翻转，浮层不得被视口或容器裁剪。该规则是交付实现边界，不新增或虚构 Mentions 官方 prop。",
+    "scroll": "候选超过 250px 时仅 popup 内部纵向滚动。"
+  },
+  "selection_commit": {
+    "replace_scope": "仅替换当前 prefix 到光标之间的查询片段，保留光标前后其他自由文本。",
+    "separator": "选中值后补一个 split；已有 split 时不重复。",
+    "caret": "提交后移动到新插入 token 的 split 之后。",
+    "disabled": "禁用项和 loading 占位项不得提交。",
+    "announcement": "选择、清除、失败和重试结果通过不抢焦点的轻量 live region 反馈，默认 2400ms。"
+  },
+  "async_query": {
+    "debounce": "按业务数据量设置短防抖，示例使用离线延迟模拟。",
+    "loading": "只显示一个不可选择的加载项并阻止 Enter 提交。",
+    "stale_guard": "每次查询生成递增 requestId；只接收当前 requestId 且查询仍匹配的结果。",
+    "empty": "合法查询无结果时显示清楚的 notFoundContent。",
+    "error": "保留当前输入，popup 展示失败原因和重试按钮；重试仍绑定当前查询。",
+    "offline_delivery": "最终单 HTML 不请求网络、远程头像或外部数据。"
+  },
+  "variants": {
+    "sizes": [
+      "large",
+      "medium",
+      "small"
+    ],
+    "appearance": [
+      "outlined",
+      "filled",
+      "borderless",
+      "underlined"
+    ],
+    "placement": [
+      "top",
+      "bottom"
+    ],
+    "direction": [
+      "ltr",
+      "rtl"
+    ],
+    "protected": [
+      "readOnly",
+      "disabled"
+    ],
+    "feedback": [
+      "warning",
+      "error",
+      "success",
+      "validating"
+    ],
+    "rule": "error、warning、success、validating均为Mentions 6.6.1官方status；进入Form后再叠加反馈图标、帮助文字和校验流程。"
+  },
+  "form_feedback": {
+    "label": "正式表单提供可见 label，并通过 for/id 绑定 textarea。",
+    "required": "必填字段同步 aria-required。",
+    "validation": "校验失败保留字段旁具体原因并同步 aria-invalid 与 aria-describedby；多错误时同时显示可聚焦且可跳转的错误摘要。",
+    "submit": "提交前解析 mention token，校验数量和允许的 prefix。",
+    "focus_after_failure": "失败提交聚焦错误摘要；摘要内每一项跳转到对应字段。",
+    "reset": "恢复初始值、状态、辅助文字、错误摘要和焦点，不留下旧 popup。"
+  },
+  "state_contract": {
+    "normal": "可输入，未聚焦，popup 关闭。",
+    "hover": "只增强中性控件边界，不提前使用主色。",
+    "focused": "边框使用主色并显示唯一 2px 柔和 focus ring，不叠加 outline。",
+    "pressed": "按钮和候选项使用主色 pressed 与浅选择表面，几何尺寸不变化。",
+    "loading": "popup 显示 Spin 语义，候选不可选。",
+    "empty": "显示无匹配结果，不保留不存在的活动项。",
+    "warning": "显示警告边框和具体辅助说明，仍可编辑。",
+    "error": "显示错误边框、具体错误文字、状态图标、aria-invalid、aria-describedby 和下一步动作。",
+    "success": "作为 Form 反馈显示成功图标和说明。",
+    "validating": "作为 Form 反馈显示校验中图标和说明。",
+    "readOnly": "可聚焦、选择和复制，不允许输入、清除或打开候选。",
+    "disabled": "不可聚焦、输入、清除或选择。"
+  },
+  "accessibility": {
+    "textarea": "提供可访问名称，并同步 aria-expanded、aria-controls、aria-activedescendant、aria-invalid 和原生 disabled/readOnly。",
+    "popup": "使用 role=listbox，候选使用 role=option、tabindex=-1，并同步 aria-selected 与 aria-disabled；活动候选由 textarea 的 aria-activedescendant 指向。",
+    "keyboard": [
+      "ArrowDown",
+      "ArrowUp",
+      "Enter",
+      "Escape",
+      "Tab"
+    ],
+    "focus": "候选选择不把焦点移出 textarea；关闭后清除 aria-activedescendant。",
+    "clear_button": "使用 button 与 16px 内联 SVG，具有明确名称和 28px 点击区域，不使用字符临时代替图标。",
+    "color": "反馈同时使用图标、文字和颜色。",
+    "rtl": "文本方向、suffix 位置和 popup 逻辑起点同步镜像。"
+  },
+  "composition_patterns": [
+    {
+      "name": "协作说明",
+      "composition": "Form.Item + Mentions + Button",
+      "prefixes": [
+        "@",
+        "#"
+      ]
+    },
+    {
+      "name": "大型成员库",
+      "composition": "Mentions + async loading/empty/error",
+      "prefixes": [
+        "@"
+      ]
+    },
+    {
+      "name": "只读记录",
+      "composition": "Mentions readOnly + copied text",
+      "prefixes": [
+        "@"
+      ]
+    }
+  ],
+  "html_examples": [
+    "协作输入与多触发符",
+    "候选与异步边界",
+    "尺寸与视觉变体",
+    "自动高度、位置与 RTL",
+    "受控表单闭环",
+    "状态与保护边界"
+  ],
+  "preview_contract": {
+    "static_first": "默认态、尺寸、变体和八种状态必须直接写入可读 HTML，不使用空挂载容器。",
+    "javascript_scope": "JavaScript 仅负责候选检索、键盘选择、异步状态、自动高度和表单闭环。",
+    "static_state_isolation": "固定 Hover、Focus 和状态样本禁止真实焦点或指针叠加。",
+    "component_first": "先展示组件实物和结果，再给短说明；不放属性大全、源码映射或审计噪声。"
+  },
+  "independent_implementation": {
+    "information_structure": "按协作输入、异步边界、尺寸变体、行为边界、表单闭环和保护状态组织。",
+    "dom_strategy": "默认与常用状态采用静态组件实物，交互控制器按需替换对应宿主。",
+    "style_strategy": "只使用 Web D V3 语义角色，组件专属尺寸只记录在本合同，不创建第二套全局 Token。"
+  },
+  "generation_rules": [
+    "第一屏直接展示可输入、可选择的真实 Mentions，不以说明或参数表为主体。",
+    "按页面数据源确定 prefix、候选结构、异步策略和空/错反馈，不使用无业务含义占位名。",
+    "所有实例使用同一 Web D Token；语义插槽只解决布局与状态，不创建第二套皮肤。",
+    "每次生成前反查全部 literal Hex、字体、边界、圆角、尺寸和状态角色是否来自唯一 V3 合同。",
+    "异步场景必须同时定义 loading、empty、error/retry 和过期结果保护。",
+    "表单场景必须完成校验、提交、重置和可访问反馈闭环。",
+    "最终 HTML 保持离线、自包含；responsive-pattern按1280×720标准视口和720×900真实窄边界验证，不承担application-shell三视口验收。"
+  ],
+  "generation_checks": [
+    "输入 @ 和 # 是否切换正确候选集。",
+    "键盘是否跳过禁用项并能用 Escape 关闭。",
+    "选择后是否只替换当前查询片段并恢复光标。",
+    "异步旧结果是否被拦截，失败后是否可重试。",
+    "清除、readOnly、disabled 和 Form 反馈是否互不混淆。",
+    "popup、suffix 和 autoSize 是否无覆盖、裁切或双滚动。",
+    "默认、尺寸、变体和八种状态是否为源码可直接阅读的组件实物。",
+    "HTML 六组能力是否与本 JSON 一致。"
+  ],
+  "anti_patterns": [
+    "把 Mentions 当成普通 Select 或只展示静态标签。",
+    "文本中任意出现 prefix 就永久打开候选。",
+    "选择候选后覆盖整段文本或丢失光标后内容。",
+    "让旧异步结果覆盖新查询。",
+    "让 disabled 候选、loading 项或 readOnly 控件响应选择。",
+    "把完整属性表、Token 表、源码清单或调试日志放进范式页面。",
+    "通过局部换肤破坏 Web D 的唯一视觉规范。"
+  ],
+  "design_guidance": [
+    "可见 label 与字段绑定",
+    "键盘顺序和活动候选与视觉顺序一致",
+    "异步加载、空结果、失败重试和过期结果保护",
+    "多错误表单同时提供字段内错误和可聚焦错误摘要",
+    "清除及状态反馈使用一致的内联 SVG 图标",
+    "正文与控件 14px、辅助文字 12px、清晰浅边界和克制浮层阴影"
+  ]
+}

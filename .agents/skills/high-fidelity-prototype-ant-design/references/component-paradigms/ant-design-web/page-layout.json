@@ -1,0 +1,288 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.page-layout",
+  "name": "Page layout 页面内容布局",
+  "platform": "web",
+  "category": "页面骨架组合",
+  "presentation_archetype": "application-shell-frame",
+  "artifact_role": "application-shell",
+  "validation_profile": "platform-shell",
+  "applicable_states": [
+    "list",
+    "detail",
+    "analysis",
+    "loading",
+    "empty",
+    "error-with-retry",
+    "permission-limited",
+    "mode-tabs",
+    "content-tabs",
+    "advanced-filter",
+    "batch-selection",
+    "local-table-scroll"
+  ],
+  "preview": "./page-layout.html",
+  "routing_status": {
+    "canonical": false,
+    "component_kind": "page-composition",
+    "runtime_default": true,
+    "default_priority": 40,
+    "extends": "./layout.json",
+    "requires": "./app-shell.json",
+    "selection_mode": "conditional-append",
+    "use_only_when": "需求明确涉及 app-shell Workspace 内的页面高度链、页面内距、内容分带、单/双列布局或局部滚动边界；必须与 layout.json 和 app-shell.json 一起读取。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "shared": "../../design-system-contract.json#/shared",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "profile": "web-d",
+    "rule": "Page layout 页面内容布局 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 layout 组件族规则派生。"
+  },
+  "purpose": "在固定 Web D App Shell 的 Workspace 内，稳定组合列表、详情、分析与状态页面；统一内容高度链、内距来源、列布局和局部滚动边界。",
+  "content_boundary": {
+    "mode": "content-only",
+    "app_shell": "./app-shell.json",
+    "embed_target": "[data-page-scroll-owner]",
+    "rule": "Page layout 只提供 Workspace 内部内容，不声明应用壳、全局导航或页面主滚动容器。"
+  },
+  "composition_contract": "../../web-composition-contract.md",
+  "audit": "node scripts/audit-web-composition.mjs <目标原型.html>",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "references": [
+      "../../design-system-contract.json#/shared",
+      "../../design-system-contract.json#/platforms/web",
+      "../../web-composition-contract.md",
+      "./layout.json",
+      "./app-shell.json",
+      "./page-header.json",
+      "./form.json",
+      "./table.json",
+      "./tabs.json",
+      "./empty.json",
+      "./result.json",
+      "./skeleton.json"
+    ],
+    "rule": "页面布局只组合公开的 Ant Design 组件与 Web D Token，不创建 PageLayout 组件或自定义 Prop。"
+  },
+  "role_boundary": {
+    "layout": "Ant Design Layout 原子容器及 Sider/Header/Content 结构。",
+    "app_shell": "固定产品壳层，包含 196/56px Sider、48px Header、40px System Tabs 与唯一 Workspace。",
+    "page_header": "当前页面的标题、必要状态、页面操作和可选内容Tabs；Breadcrumb只在App Shell Topbar出现。",
+    "page_layout": "Workspace 内的内容高度链、内容分带、单/双列排布、内距来源与局部滚动边界。",
+    "overlay": "Modal 与 Drawer 的内部滚动由各自范式负责，不增加第二个页面滚动区。"
+  },
+  "dom_contract": {
+    "skeleton": [
+      "[data-page-host]",
+      "    [data-page-scope]",
+      "      [data-page-panel]",
+      "        [data-page-titlebar]",
+      "        [data-page-panel-body][data-body-padding]"
+    ],
+    "visible": "合同节点必须处于真实渲染骨架；禁止放入 template 或隐藏审计占位。",
+    "switching": "多页面演示只切换 data-page-scope 的 hidden 状态，不复制滚动容器或 host。",
+    "page_panel": "至少填满 Workspace 可用高度；短内容不缩成小卡片，长内容自然增长。",
+    "page_pattern_identity": "每个data-page-panel必须声明data-page-pattern；只允许list、detail、form、state、light-metric。starter中的placeholder必须在业务生成时替换。"
+  },
+  "page_region_contract": {
+    "page_header": "Topbar承载唯一业务路径Breadcrumb；data-page-titlebar只承载标题、必要状态和data-page-actions，禁止重复Breadcrumb或页面副标题。必要上下文说明进入Page Body内对应内容模块。新建等页面级动作只出现于此。",
+    "search": "data-search-area只承载data-filter-grid、data-filter-field和data-search-actions；查询、重置、展开收起不进入其他区域。",
+    "list_toolbar": "data-list-toolbar承载data-list-summary和data-list-actions；批量、导入、导出和列设置只出现于此。",
+    "table": "data-table-region承载真实Table及其局部横向滚动。",
+    "pagination": "data-pagination-region只位于Table之后并采用Pagination的具名nav、当前页和SVG翻页按钮。",
+    "order": "list模式按Page Header、Search Area、List Toolbar、Table Region、Pagination Region排列；Toolbar与Table为直接相邻兄弟节点。",
+    "uniqueness": "同一操作不得跨Page Header、Search Actions和List Actions重复，禁止空白按钮或字符箭头。"
+  },
+  "height_contract": {
+    "root": "html、body、应用根与页面主滚动由 app-shell 负责；本组合不得重复声明。",
+    "chain": "page-host、page-scope、page-panel、page-panel-body 均设置 min-width:0 与 min-height:0，并嵌入 app-shell Workspace。",
+    "host": "page-host 使用 min-height:100% 和纵向 flex。",
+    "scope": "当前 page-scope 使用 min-height:100% 和纵向 flex；hidden 页面 display:none。",
+    "panel": "page-panel 使用 flex:1、min-height:100%、纵向 flex 和纯白背景。",
+    "body": "page-panel-body 使用 flex:1，内容少时继续填满剩余高度。"
+  },
+  "spacing_contract": {
+    "workspace_padding_px": 20,
+    "section_gap_px": 16,
+    "default_body_padding_px": 16,
+    "page_header_content_height_px": 56,
+    "page_header_visible_height_px": 57,
+    "page_header_height_rule": "56px标题区节奏加1px底部分隔线；不再为Breadcrumb或默认副标题预留高度。",
+    "panel_radius_px": 6,
+    "default": "Workspace 外层由 App Shell 提供 20px；普通详情、表单、说明和分析页由 page-panel-body 提供一次 16px 内距，子区不再重复同向内距。",
+    "flush": "紧凑列表页由搜索区、工具栏、表格和分页自行承担边缘间距，page-panel-body 为 0。",
+    "forbidden": "禁止使用负 margin 抵消重复间距，也禁止在 Page Header 与首个正文模块间插入无语义空白带。"
+  },
+  "scroll_contract": {
+    "owner": "页面级纵向滚动只属于 app-shell 的 data-page-scroll-owner；Page layout 只作为其内容子树。",
+    "owner_style": "由 app-shell 固定 overflow-y:auto 与 overflow-x:hidden；本组合不得重复创建页面级滚动。",
+    "forbidden_owners": [
+      "body",
+      "page-host",
+      "page-scope",
+      "page-panel",
+      "page-panel-body"
+    ],
+    "local_scroll": {
+      "table": "宽表仅在 data-table-scroll 内横向滚动；冻结列背景必须不透明。",
+      "sider": "详情辅助列不独立纵向滚动；随 Workspace 一起滚动。",
+      "overlay": "Modal/Drawer body 可按各自合同局部滚动。",
+      "media": "代码、媒体或画布只有内容确实溢出时局部滚动。"
+    },
+    "scrollbar": "不要用固定空白或强制 scrollbar 占位模拟滚动。"
+  },
+  "page_patterns": {
+    "list": {
+      "body_padding": "flush",
+      "structure": "Page Header → 查询区 → List Toolbar → Table → Pagination",
+      "search": "单行查询区上下各12px、最小高度56px；使用两至四列Form，展开高级筛选时由内容自然增高，不保留下方空白带。",
+      "toolbar": "列表操作只出现一次，紧贴 Table，不额外增加底部分隔线。",
+      "table": "表头 40px、数据行 48px；文本与数字默认左对齐；操作列保持可见。",
+      "empty": "保留表头和列宽，在表体显示 Empty 与下一步动作。"
+    },
+    "detail": {
+      "body_padding": "default",
+      "structure": "Page Header → 可选 Content Tabs → 主信息区 + 320px 辅助区",
+      "main": "描述列表、时间线、子表格等主要信息，min-width:0。",
+      "aside": "状态、负责人、摘要和关联对象；不足空间时降到主区下方。",
+      "actions": "页面动作在 Page Header，区块动作在对应区块标题右侧。"
+    },
+    "analysis": {
+      "body_padding": "default",
+      "structure": "Page Header → 指标行 → 2fr/1fr 图表行 → 明细区",
+      "charts": "图表使用独立多色色卡，不限制为主色相邻色；标题、图例、坐标和更新时间齐全。",
+      "responsive": "1280px 仍保持核心双列；辅助说明可收纳，禁止整体缩放字体。"
+    },
+    "state": {
+      "body_padding": "default",
+      "structure": "Page Header → 状态切换 → 单一状态区",
+      "variants": [
+        "loading",
+        "empty",
+        "error",
+        "permission"
+      ],
+      "rule": "每次只呈现当前状态；保留页面结构，给出明确原因和下一步动作。"
+    }
+  },
+  "column_contract": {
+    "single": "minmax(0,1fr)",
+    "detail": "minmax(0,1fr) 320px",
+    "analysis": "minmax(0,2fr) minmax(300px,1fr)",
+    "gap_px": 16,
+    "collapse_rule": "内容可用宽度不足 980px 时双列改为单列；正式 1280px 产品视口按实际 Workspace 宽度决定，不压缩固定格式内容。"
+  },
+  "visual_contract": {
+    "authority": "../../design-system-contract.json#/shared + #/platforms/web",
+    "surfaces": "../../design-system-contract.json#/shared/surfaces",
+    "interaction": "../../design-system-contract.json#/shared/interaction_roles",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "spacing": "../../design-system-contract.json#/shared/spacing",
+    "body_font_px": 14,
+    "body_line_height_px": 22,
+    "page_title_px": 18,
+    "section_title_px": 16,
+    "subsection_title_px": 14,
+    "helper_px": 12,
+    "control_font_px": 14,
+    "control_height_px": 32,
+    "table_header_px": 40,
+    "table_row_px": 48,
+    "radius_px": 6,
+    "control_state_rule": "Default 使用中性轻边界，Hover 只增强中性边界，Focus 使用唯一主色边界与 2px 柔和外环；禁止叠加第二层 outline。",
+    "gradient": {
+      "frame": "forbidden-large-area",
+      "component_local": "allowed-by-component-contract",
+      "rule": "页面框架、画布、模块表面不铺大面积渐变；BorderBeam、图表局部填充、媒体遮罩等组件效果需在自身合同中声明。"
+    },
+    "status_rule": "常规状态文字保持中性，以独立语义色圆点和状态词识别；Warning 与 Danger 不共色。",
+    "chart_rule": "图表使用 shared.data_palette 的蓝、青、橙、紫等类别色，并保留图例、线型、标签和精确值。",
+    "shadow": "页面分带不使用悬浮阴影；层级由纯白表面、轻边界和浅灰画布表达。"
+  },
+  "responsive_contract": {
+    "formal_viewports": [
+      "1920x1080",
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "minimum_product_width_px": 1280,
+    "priority": "先收起 App Shell Sider，再收纳页面次要操作和辅助列；不缩放文字与控件。",
+    "table": "字段不可读时使用表格自身横向滚动，不挤压字段或让冻结列遮挡内容。",
+    "detail": "辅助列在实际内容区不足时移到主区下方。"
+  },
+  "accessibility": [
+    "当前页面只有一个可见 H1；隐藏 page-scope 不参与可访问树。",
+    "模式切换使用 tablist/tab/tabpanel，维护 aria-selected、tabindex 与 hidden。",
+    "列表表头使用 th 和 scope=col，状态不只靠颜色表达。",
+    "空、错、无权限和加载状态使用可见文字与 aria-live 反馈。",
+    "横向滚动表格可键盘聚焦并提供可访问名称。",
+    "Skeleton 不把装饰块暴露为无意义内容。"
+  ],
+  "generation_rules": [
+    "先复用 App Shell 和 Page Header，再选择 list、detail、analysis 或 state 页面模式。",
+    "复用 App Shell 唯一 page-scroll-owner；业务页面只创建一个 page-host。",
+    "所有实际 page-panel-body 必须明确选择 default 或 flush 内距。",
+    "普通详情和分析页使用 default；连续列表页使用 flush。",
+    "Page Header、Content Tabs 和正文按顺序贴合，不插入重复标题或异常空白。",
+    "列表 Toolbar 与 Table 直接相邻；数据操作不得复制到 Page Header。",
+    "表格只在自身横向滚动，页面不出现横向滚动。",
+    "页面短内容仍填满 Workspace；长内容只滚动 Workspace。",
+    "所有布局只读取统一 Web D Token，不自行创建颜色、圆角、字号或壳层尺寸。",
+    "最终单 HTML 自包含，并在四个正式桌面视口验证。"
+  ],
+  "pitfalls": [
+    "在 page-layout 中再次实现 Header、Sider 和 System Tabs。",
+    "为每个 page-scope 新建一个纵向滚动容器。",
+    "page-panel 高度随短内容收缩成一张小卡片。",
+    "Page Header、正文和子区各加一遍相同内距。",
+    "用负 margin 掩盖多余间距。",
+    "列表 Toolbar 和 Table 之间加入装饰分隔带。",
+    "双列固定像素总宽超过可用空间并造成整页横向滚动。",
+    "宽表撑开 Workspace 或冻结列遮挡数据。",
+    "把不同页面状态同时堆在页面上。",
+    "把 Preview 的说明外壳、返回入口或调试信息复制进业务原型。"
+  ],
+  "acceptance_contract": {
+    "visual": [
+      "V3 Web D Token",
+      "纯白内容模块",
+      "浅灰画布",
+      "6px 常规模块圆角",
+      "14px 正文与控件",
+      "12px 最小可见辅助文字",
+      "框架无大面积渐变，局部组件效果按合同",
+      "状态文字中性且语义色独立"
+    ],
+    "structure": [
+      "复用 App Shell 唯一 scroll owner",
+      "唯一 host",
+      "真实 scope/panel/body",
+      "连续高度链",
+      "内距变体"
+    ],
+    "patterns": [
+      "列表",
+      "详情",
+      "分析",
+      "加载/空/错/无权限"
+    ],
+    "interaction": [
+      "模式切换",
+      "筛选展开",
+      "表格横向滚动",
+      "状态切换",
+      "重试"
+    ],
+    "static": [
+      "相对路径",
+      "无外部资源",
+      "无组织专属标识、业务或路径",
+      "无虚构组件或 Prop"
+    ]
+  }
+}

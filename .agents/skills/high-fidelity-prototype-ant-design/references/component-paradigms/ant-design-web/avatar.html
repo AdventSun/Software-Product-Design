@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Avatar 头像 · Ant Design Web</title>
+  <style>
+    :root {
+      --action:#376FE6;
+      --action-hover:#2F64D8;
+      --action-pressed:#2859C5;
+      --action-soft:#F3F7FF;
+      --text:#2B3447;
+      --text-strong:#172033;
+      --secondary:#5F697C;
+      --supporting:#667085;
+      --disabled:#9AA7B8;
+      --canvas:#F6F8FB;
+      --module:#FFFFFF;
+      --subtle:#FCFDFE;
+      --sunken:#F2F5F9;
+      --border:#E3E8EF;
+      --divider:#E9EDF3;
+      --control-border:#C9D2DE;
+      --focus-ring:rgba(55,111,230,0.14);
+      --danger:#F04455;
+      --danger-soft:#FFF2F3;
+      --radius-sm:4px;
+      --radius:6px;
+      --radius-lg:8px;
+      --radius-overlay:10px;
+      --shadow-overlay:0 6px 20px rgba(16,24,40,0.10);
+      color-scheme:light;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--text);
+      letter-spacing:0;
+    }
+    * { box-sizing:border-box; }
+    html { background:var(--canvas); }
+    body { margin:0; background:var(--canvas); color:var(--text); font-size:14px; line-height:1.5715; }
+    button, input { font:inherit; letter-spacing:0; }
+    button { color:inherit; }
+    .page { width:min(1200px,calc(100% - 48px)); margin:24px auto 40px; }
+    .page-header { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:16px; }
+    .eyebrow { margin:0 0 4px; color:var(--action-hover); font-size:12px; line-height:18px; font-weight:600; text-transform:uppercase; }
+    h1 { margin:0; color:var(--text-strong); font-size:18px; line-height:26px; font-weight:600; }
+    .page-desc { margin:2px 0 0; color:var(--secondary); font-size:14px; line-height:22px; }
+    .meta { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+    .meta span { min-height:24px; display:inline-flex; align-items:center; padding:0 8px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--module); color:var(--secondary); font-size:12px; line-height:18px; }
+    .module { margin-top:16px; overflow:visible; border:1px solid var(--border); border-radius:var(--radius); background:var(--module); }
+    .module-head { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:10px 14px; border-bottom:1px solid var(--divider); }
+    .module-head h2 { margin:0; color:var(--text-strong); font-size:14px; line-height:22px; font-weight:600; }
+    .module-head p { margin:0; color:var(--secondary); font-size:12px; line-height:18px; text-align:right; }
+    .specimen-row { min-height:104px; display:grid; grid-template-columns:184px minmax(0,1fr); border-bottom:1px solid var(--divider); }
+    .specimen-row:last-child { border-bottom:0; }
+    .row-copy { padding:16px; border-right:1px solid var(--divider); }
+    .row-copy strong { display:block; margin-bottom:2px; color:var(--text-strong); font-size:14px; line-height:22px; }
+    .row-copy span { color:var(--secondary); font-size:12px; line-height:18px; }
+    .row-stage { min-width:0; display:flex; align-items:center; gap:24px; padding:16px; flex-wrap:wrap; }
+    .sample { min-width:48px; display:grid; justify-items:center; gap:6px; color:var(--secondary); font-size:12px; line-height:18px; }
+    .sample-label { white-space:nowrap; }
+    .split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .panel { min-width:0; min-height:240px; padding:16px; }
+    .panel + .panel { border-left:1px solid var(--divider); }
+    .panel-title { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:14px; }
+    .panel-title strong { color:var(--text-strong); font-size:14px; line-height:22px; }
+    .panel-title span { color:var(--secondary); font-size:12px; line-height:18px; text-align:right; }
+    .preview-line { min-height:76px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+    .actions { display:flex; align-items:center; gap:8px; margin-top:14px; flex-wrap:wrap; }
+    .btn { min-width:80px; height:32px; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 12px; border:1px solid var(--control-border); border-radius:var(--radius-sm); background:var(--module); color:var(--text); cursor:pointer; }
+    .btn:hover { border-color:#AAB5C4; color:var(--action-hover); }
+    .btn:active { color:var(--action-pressed); }
+    .btn:focus-visible, .avatar-action:focus-visible, .overflow-trigger:focus-visible { outline:0; border-color:var(--action); box-shadow:0 0 0 2px var(--focus-ring); }
+    .feedback { min-height:18px; margin-top:8px; color:var(--secondary); font-size:12px; line-height:18px; }
+    .group-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .group-case { min-width:0; min-height:156px; padding:16px; border-bottom:1px solid var(--divider); }
+    .group-case:nth-child(odd) { border-right:1px solid var(--divider); }
+    .group-case:nth-last-child(-n+2) { border-bottom:0; }
+    .group-case > strong { display:block; color:var(--text-strong); font-size:14px; line-height:22px; }
+    .case-note { margin:2px 0 14px; color:var(--secondary); font-size:12px; line-height:18px; }
+    .group-stage { min-height:74px; display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+    .boundary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--divider); }
+    .boundary { min-height:86px; padding:12px 14px; border-right:1px solid var(--divider); }
+    .boundary:last-child { border-right:0; }
+    .boundary strong { display:block; margin-bottom:2px; color:var(--text-strong); font-size:12px; line-height:18px; }
+    .boundary span { color:var(--secondary); font-size:12px; line-height:18px; }
+
+    .ant-avatar { position:relative; width:var(--avatar-size,32px); height:var(--avatar-size,32px); display:inline-flex; flex:none; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--avatar-border,transparent); border-radius:50%; background:var(--avatar-bg,var(--sunken)); color:var(--avatar-color,var(--supporting)); font-size:var(--avatar-font,14px); line-height:1; font-weight:600; text-align:center; vertical-align:middle; white-space:nowrap; }
+    .ant-avatar-square { border-radius:var(--radius); }
+    .ant-avatar-image { background:transparent; }
+    .ant-avatar > img, .ant-avatar > svg.avatar-image-node { width:100%; height:100%; display:block; object-fit:cover; }
+    .ant-avatar-string { display:inline-block; transform:scale(var(--avatar-scale,1)); transform-origin:center; }
+    .avatar-icon { width:50%; height:50%; display:block; fill:currentColor; }
+    .avatar-sm { --avatar-size:24px; --avatar-font:12px; }
+    .avatar-md { --avatar-size:32px; --avatar-font:14px; }
+    .avatar-lg { --avatar-size:40px; --avatar-font:14px; }
+    .avatar-xl { --avatar-size:64px; --avatar-font:18px; }
+    .avatar-soft-blue { --avatar-bg:#DCE6FF; --avatar-border:#B6CDFF; --avatar-color:var(--text-strong); }
+    .avatar-soft-teal { --avatar-bg:#D5F4EF; --avatar-border:#9EDFD6; --avatar-color:var(--text-strong); }
+    .avatar-soft-orange { --avatar-bg:#FDE8C6; --avatar-border:#D97706; --avatar-color:var(--text-strong); }
+    .avatar-soft-purple { --avatar-bg:#E8E0FF; --avatar-border:#8B6CF6; --avatar-color:var(--text-strong); }
+    .avatar-soft-rose { --avatar-bg:#F9DCE7; --avatar-border:#D94F7D; --avatar-color:var(--text-strong); }
+    .avatar-soft-green { --avatar-bg:#D8F0E4; --avatar-border:#23875C; --avatar-color:var(--text-strong); }
+    .avatar-default { --avatar-bg:var(--sunken); --avatar-border:var(--border); --avatar-color:var(--supporting); }
+    .fallback-content[hidden], .image-content[hidden] { display:none; }
+    .avatar-loading { --avatar-bg:var(--sunken); --avatar-border:var(--border); }
+    .avatar-loading .loading-ring { width:44%; height:44%; display:block; border:2px solid var(--control-border); border-top-color:var(--action); border-radius:50%; animation:avatar-spin 900ms linear infinite; }
+    .managed-placeholder { display:grid; place-items:center; width:100%; height:100%; color:var(--action-hover); font-size:12px; line-height:18px; font-weight:600; }
+    .managed-placeholder[hidden] { display:none; }
+    @keyframes avatar-spin { to { transform:rotate(360deg); } }
+
+    .ant-avatar-group { position:relative; display:inline-flex; align-items:center; isolation:isolate; }
+    .ant-avatar-group > * { position:relative; }
+    .ant-avatar-group > *:not(:first-child) { margin-inline-start:-8px; }
+    .ant-avatar-group .ant-avatar { border:2px solid var(--module); }
+    .overflow-wrap { position:relative; display:inline-flex; margin-inline-start:-8px; }
+    .overflow-trigger { width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:50%; background:transparent; cursor:pointer; }
+    .overflow-trigger .ant-avatar { --avatar-size:40px; --avatar-bg:var(--action-soft); --avatar-border:#C9D8FF; --avatar-color:var(--action-hover); }
+    .overflow-popover { position:absolute; z-index:60; inset-inline-end:0; bottom:calc(100% + 8px); width:max-content; max-width:272px; display:none; align-items:center; gap:6px; padding:10px; border:1px solid var(--border); border-radius:var(--radius-overlay); background:var(--module); box-shadow:var(--shadow-overlay); }
+    .overflow-wrap.is-open .overflow-popover, .overflow-wrap.hover-open:hover .overflow-popover, .overflow-wrap.hover-open:focus-within .overflow-popover { display:flex; }
+    .badge-wrap { position:relative; display:inline-flex; }
+    .badge-count { position:absolute; z-index:2; top:-6px; right:-8px; min-width:20px; height:20px; display:grid; place-items:center; padding:0 5px; border:2px solid var(--module); border-radius:10px; background:var(--danger); color:#fff; font-size:12px; line-height:16px; font-weight:600; }
+    .badge-dot { top:0; right:0; width:10px; min-width:10px; height:10px; padding:0; }
+    .avatar-action { width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:50%; background:transparent; cursor:pointer; text-decoration:none; }
+    .avatar-action:hover .ant-avatar { border-color:var(--action); }
+    .rtl-stage { direction:rtl; }
+    .responsive-avatar { --avatar-size:24px; }
+    @media (min-width:576px) { .responsive-avatar { --avatar-size:32px; } }
+    @media (min-width:768px) { .responsive-avatar { --avatar-size:40px; } }
+    @media (min-width:992px) { .responsive-avatar { --avatar-size:64px; } }
+    @media (min-width:1200px) { .responsive-avatar { --avatar-size:80px; } }
+    @media (min-width:1600px) { .responsive-avatar { --avatar-size:100px; } }
+    @media (min-width:1920px) { .responsive-avatar { --avatar-size:120px; } }
+    @media (max-width:900px) {
+      .split, .group-grid { grid-template-columns:1fr; }
+      .panel + .panel { border-left:0; border-top:1px solid var(--divider); }
+      .group-case:nth-child(odd) { border-right:0; }
+      .group-case:nth-last-child(2) { border-bottom:1px solid var(--divider); }
+      .boundary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .boundary:nth-child(2) { border-right:0; }
+      .boundary:nth-child(-n+2) { border-bottom:1px solid var(--divider); }
+    }
+    @media (max-width:680px) {
+      .page { width:calc(100% - 24px); margin:16px auto 28px; }
+      .page-header { display:block; }
+      .meta { justify-content:flex-start; margin-top:8px; }
+      .module-head { align-items:flex-start; flex-direction:column; gap:2px; }
+      .module-head p { text-align:left; }
+      .specimen-row { grid-template-columns:1fr; }
+      .row-copy { padding-bottom:4px; border-right:0; }
+      .row-stage { padding-top:8px; gap:16px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { scroll-behavior:auto!important; transition-duration:.001ms!important; animation-duration:.001ms!important; }
+    }
+  </style>
+</head>
+<body data-style-id="web-d" data-design-system-version="3.0.0">
+  <main class="page" data-ant-component="Avatar" data-ant-official-name="Avatar" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-runtime-default="true">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Data Display · Avatar</p>
+        <h1>Avatar 头像</h1>
+        <p class="page-desc">用图片、图标或短字符建立稳定身份；成员过多时由 Avatar.Group 收纳。</p>
+      </div>
+      <div class="meta" aria-label="范式摘要"><span>正文 14px</span><span>24 / 32 / 40px</span><span>方形圆角 6px</span><span>Ant 6.6.1</span></div>
+    </header>
+
+    <section class="module" aria-labelledby="content-title">
+      <div class="module-head"><h2 id="content-title">内容、形状与尺寸</h2><p>人员默认 circle，对象可用 square；常用列表优先 24 / 32 / 40px</p></div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>内容类型</strong><span>字符串图片、ReactNode 图片、图标与字符</span></div>
+        <div class="row-stage">
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar ant-avatar-image avatar-lg"><img alt="成员林然" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23DCE6FF'/%3E%3Ccircle%20cx='32'%20cy='25'%20r='12'%20fill='%238DAEFF'/%3E%3Cpath%20d='M13%2060c2-14%2011-21%2019-21s17%207%2019%2021'%20fill='%234F7DF3'/%3E%3C/svg%3E"></span><span class="sample-label">字符串图片</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar ant-avatar-image avatar-lg" role="img" aria-label="项目 Atlas"><svg class="avatar-image-node" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="6" fill="#D5F4EF"/><path d="M10 29l10-20 10 20h-5l-2-5h-7l-2 5z" fill="#168E84"/></svg></span><span class="sample-label">ReactNode</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-default avatar-lg" role="img" aria-label="默认成员"><svg class="avatar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14Z"/></svg></span><span class="sample-label">图标</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-lg" role="img" aria-label="周宁"><span class="ant-avatar-string">周</span></span><span class="sample-label">字符</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar ant-avatar-square avatar-soft-purple avatar-lg" role="img" aria-label="项目 P"><span class="ant-avatar-string">P</span></span><span class="sample-label">Square</span></div>
+        </div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>标准尺寸</strong><span>small、medium、large 与明确数值</span></div>
+        <div class="row-stage">
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-default avatar-sm" role="img" aria-label="24像素头像"><span class="ant-avatar-string">24</span></span><span class="sample-label">small · 24</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-md" role="img" aria-label="32像素头像"><span class="ant-avatar-string">32</span></span><span class="sample-label">medium · 32</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-orange avatar-lg" role="img" aria-label="40像素头像"><span class="ant-avatar-string">40</span></span><span class="sample-label">large · 40</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-rose avatar-xl" role="img" aria-label="64像素头像"><span class="ant-avatar-string">64</span></span><span class="sample-label">numeric · 64</span></div>
+        </div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>稳定身份色</strong><span>使用唯一分类色的浅填充和边界，不生成随机深色块</span></div>
+        <div class="row-stage">
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-lg" role="img" aria-label="林然"><span class="ant-avatar-string">林</span></span><span class="sample-label">Blue</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-lg" role="img" aria-label="周宁"><span class="ant-avatar-string">周</span></span><span class="sample-label">Teal</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-orange avatar-lg" role="img" aria-label="陈卓"><span class="ant-avatar-string">陈</span></span><span class="sample-label">Orange</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-purple avatar-lg" role="img" aria-label="赵敏"><span class="ant-avatar-string">赵</span></span><span class="sample-label">Purple</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-rose avatar-lg" role="img" aria-label="吴凡"><span class="ant-avatar-string">吴</span></span><span class="sample-label">Rose</span></div>
+          <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-green avatar-lg" role="img" aria-label="许言"><span class="ant-avatar-string">许</span></span><span class="sample-label">Green</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="lifecycle-title">
+      <div class="module-head"><h2 id="lifecycle-title">字符缩放与图片生命周期</h2><p>只缩放字符层；字符串图片失败后按 icon → children 回退</p></div>
+      <div class="split">
+        <div class="panel">
+          <div class="panel-title"><strong>长字符自适应</strong><span>ResizeObserver + gap</span></div>
+          <div class="preview-line">
+            <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-lg fit-avatar" role="img" aria-label="Lucy"><span class="ant-avatar-string">Lucy</span></span><span class="sample-label">Lucy</span></div>
+            <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-lg fit-avatar" role="img" aria-label="Customer Success"><span class="ant-avatar-string">Customer Success</span></span><span class="sample-label">长文本</span></div>
+            <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-purple avatar-lg fit-avatar" role="img" aria-label="动态名称"><span class="ant-avatar-string" id="dynamic-name">Edward</span></span><span class="sample-label">动态</span></div>
+          </div>
+          <div class="actions"><button data-ant-component="Button" class="btn" type="button" id="change-name">切换内容</button><button data-ant-component="Button" class="btn" type="button" id="change-gap">切换 gap</button></div>
+          <p class="feedback" id="dynamic-feedback" aria-live="polite">Edward · gap 4px · 字符完整居中</p>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><strong>图片回退</strong><span>src 变化后重新进入图片态</span></div>
+          <div class="preview-line">
+            <div class="sample"><span data-ant-component="Avatar" class="ant-avatar ant-avatar-image avatar-lg fallback-avatar" data-fallback="icon"><img class="image-content" alt="可回退成员" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23DCE6FF'/%3E%3Ccircle%20cx='32'%20cy='25'%20r='12'%20fill='%238DAEFF'/%3E%3Cpath%20d='M13%2060c2-14%2011-21%2019-21s17%207%2019%2021'%20fill='%234F7DF3'/%3E%3C/svg%3E"><svg class="avatar-icon fallback-content" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14Z"/></svg></span><span class="sample-label">icon 回退</span></div>
+            <div class="sample"><span data-ant-component="Avatar" class="ant-avatar ant-avatar-image avatar-soft-orange avatar-lg fallback-avatar" data-fallback="text"><img class="image-content" alt="字符回退成员" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23D5F4EF'/%3E%3Ccircle%20cx='32'%20cy='25'%20r='12'%20fill='%2365C9BC'/%3E%3Cpath%20d='M13%2060c2-14%2011-21%2019-21s17%207%2019%2021'%20fill='%23168E84'/%3E%3C/svg%3E"><span class="ant-avatar-string fallback-content" hidden>ABC</span></span><span class="sample-label">children 回退</span></div>
+            <div class="sample"><span data-ant-component="Avatar" class="ant-avatar ant-avatar-image avatar-lg" id="managed-avatar"><img class="managed-image" alt="托管图片" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23E8E0FF'/%3E%3Ccircle%20cx='32'%20cy='25'%20r='12'%20fill='%23C9B9FF'/%3E%3Cpath%20d='M13%2060c2-14%2011-21%2019-21s17%207%2019%2021'%20fill='%238B6CF6'/%3E%3C/svg%3E" srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20fill='%23E8E0FF'/%3E%3C/svg%3E 1x" draggable="false" crossorigin="anonymous"><span class="managed-placeholder" hidden aria-hidden="true">托管</span></span><span class="sample-label">onError=false</span></div>
+            <div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-lg avatar-loading" id="loading-avatar" role="img" aria-busy="true" aria-label="头像正在加载"><span class="loading-ring" aria-hidden="true"></span></span><span class="sample-label">loading</span></div>
+          </div>
+          <div class="actions"><button data-ant-component="Button" class="btn" type="button" id="fail-images">模拟失败</button><button data-ant-component="Button" class="btn" type="button" id="restore-images">恢复图片</button><button data-ant-component="Button" class="btn" type="button" id="toggle-loading" aria-pressed="true">切换 loading</button><button data-ant-component="Button" class="btn" type="button" id="managed-error">触发托管错误</button></div>
+          <p class="feedback" id="fallback-feedback" aria-live="polite">图片有效；srcSet、draggable=false、crossOrigin=anonymous 已传递</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="group-title">
+      <div class="module-head"><h2 id="group-title">Avatar.Group 与 Badge 组合</h2><p>Group 负责重叠和 +N；Badge 负责提醒，不改变 Avatar 内部结构</p></div>
+      <div class="group-grid">
+        <div class="group-case">
+          <strong>完整组与形状继承</strong><p class="case-note">Group size/shape 只作为子 Avatar 的默认值</p>
+          <div class="group-stage">
+            <div data-ant-component="Avatar.Group" class="ant-avatar-group" role="group" aria-label="四位项目成员"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-lg" role="img" aria-label="林然"><span class="ant-avatar-string">林</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-lg" role="img" aria-label="周宁"><span class="ant-avatar-string">周</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-orange avatar-lg" role="img" aria-label="陈卓"><span class="ant-avatar-string">陈</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-purple avatar-lg" role="img" aria-label="赵敏"><span class="ant-avatar-string">赵</span></span></div>
+            <div data-ant-component="Avatar.Group" class="ant-avatar-group" role="group" aria-label="方形对象组"><span data-ant-component="Avatar" class="ant-avatar ant-avatar-square avatar-soft-blue avatar-md" role="img" aria-label="项目A"><span class="ant-avatar-string">A</span></span><span data-ant-component="Avatar" class="ant-avatar ant-avatar-square avatar-soft-teal avatar-md" role="img" aria-label="项目B"><span class="ant-avatar-string">B</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-orange avatar-md" role="img" aria-label="人员陈卓"><span class="ant-avatar-string">陈</span></span></div>
+          </div>
+        </div>
+        <div class="group-case">
+          <strong>Hover / Focus 收纳</strong><p class="case-note">max={{ count: 2, popover: { trigger: 'hover' } }}；hover 或 focus-within 披露隐藏成员</p>
+          <div class="group-stage"><div data-ant-component="Avatar.Group" class="ant-avatar-group" role="group" aria-label="五位协作成员"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-lg" role="img" aria-label="林然"><span class="ant-avatar-string">林</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-lg" role="img" aria-label="周宁"><span class="ant-avatar-string">周</span></span><span data-ant-component="Popover" class="overflow-wrap hover-open"><button class="overflow-trigger" type="button" aria-label="查看其余3位成员" aria-expanded="false" aria-controls="hover-members"><span data-ant-component="Avatar" class="ant-avatar" aria-hidden="true"><span class="ant-avatar-string">+3</span></span></button><span class="overflow-popover" id="hover-members" role="dialog" aria-label="其余成员" aria-hidden="true"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-orange avatar-md" role="img" aria-label="陈卓"><span class="ant-avatar-string">陈</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-purple avatar-md" role="img" aria-label="赵敏"><span class="ant-avatar-string">赵</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-rose avatar-md" role="img" aria-label="吴凡"><span class="ant-avatar-string">吴</span></span></span></span></div></div>
+        </div>
+        <div class="group-case">
+          <strong>Click 收纳</strong><p class="case-note">max={{ count: 3, popover: { trigger: 'click' } }}；Escape 关闭后返回触发点</p>
+          <div class="group-stage"><div data-ant-component="Avatar.Group" class="ant-avatar-group" role="group" aria-label="五位审批成员"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-lg" role="img" aria-label="林然"><span class="ant-avatar-string">林</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-lg" role="img" aria-label="周宁"><span class="ant-avatar-string">周</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-orange avatar-lg" role="img" aria-label="陈卓"><span class="ant-avatar-string">陈</span></span><span data-ant-component="Popover" class="overflow-wrap" id="click-overflow"><button class="overflow-trigger" type="button" id="click-trigger" aria-label="查看其余2位成员" aria-expanded="false" aria-controls="click-members"><span data-ant-component="Avatar" class="ant-avatar" aria-hidden="true"><span class="ant-avatar-string">+2</span></span></button><span class="overflow-popover" id="click-members" role="dialog" aria-label="其余成员" aria-hidden="true"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-purple avatar-md" role="img" aria-label="赵敏"><span class="ant-avatar-string">赵</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-rose avatar-md" role="img" aria-label="吴凡"><span class="ant-avatar-string">吴</span></span></span></span></div></div><span class="feedback" id="group-feedback" aria-live="polite">其余成员已收起</span></div>
+        <div class="group-case">
+          <strong>Badge 与 RTL</strong><p class="case-note">数字、状态点和 RTL 分别维护可读语义与逻辑方向</p>
+          <div class="group-stage">
+            <span data-ant-component="Badge" class="badge-wrap"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-lg" role="img" aria-label="林然"><span class="ant-avatar-string">林</span></span><span class="badge-count" role="status" aria-label="3条未读消息">3</span></span>
+            <span data-ant-component="Badge" class="badge-wrap"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-lg" role="img" aria-label="周宁"><span class="ant-avatar-string">周</span></span><span class="badge-count badge-dot" role="status" aria-label="当前在线"></span></span>
+            <div data-ant-component="Avatar.Group" class="ant-avatar-group rtl-stage" role="group" aria-label="RTL成员组"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-md" role="img" aria-label="成员A"><span class="ant-avatar-string">A</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-md" role="img" aria-label="成员B"><span class="ant-avatar-string">B</span></span><span data-ant-component="Avatar" class="ant-avatar avatar-soft-orange avatar-md" role="img" aria-label="成员C"><span class="ant-avatar-string">C</span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="boundary-title" id="avatar-profile">
+      <div class="module-head"><h2 id="boundary-title">响应式与交互边界</h2><p>响应式尺寸离散切换；身份本身只有在确有命令或导航时才可交互</p></div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>七断点尺寸</strong><span>24 / 32 / 40 / 64 / 80 / 100 / 120px</span></div>
+        <div class="row-stage"><div class="sample"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue responsive-avatar" role="img" aria-label="响应式头像"><span class="ant-avatar-string">R</span></span><span class="sample-label">当前断点</span></div><span class="feedback" id="responsive-value">正在读取尺寸</span></div>
+      </div>
+      <div class="specimen-row">
+        <div class="row-copy"><strong>可操作身份</strong><span>命令用 button，导航用 link，均保留可读名称和焦点</span></div>
+        <div class="row-stage"><div class="sample"><button data-ant-component="Button" class="avatar-action" type="button" id="action-avatar" aria-label="打开林然快捷操作"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-blue avatar-lg" aria-hidden="true"><span class="ant-avatar-string">林</span></span></button><span class="sample-label">Button</span></div><div class="sample"><a class="avatar-action" href="#avatar-profile" aria-label="打开周宁资料"><span data-ant-component="Avatar" class="ant-avatar avatar-soft-teal avatar-lg" aria-hidden="true"><span class="ant-avatar-string">周</span></span></a><span class="sample-label">Link</span></div><span class="feedback" id="action-feedback" aria-live="polite">尚未触发操作</span></div>
+      </div>
+      <div class="boundary-grid">
+        <div class="boundary"><strong>图片可识别</strong><span>表达身份的图片提供 alt；相邻已有同名文本时可使用空 alt。</span></div>
+        <div class="boundary"><strong>内容保持短</strong><span>字符用于首字母或短名称，完整姓名放在相邻文本。</span></div>
+        <div class="boundary"><strong>组内可披露</strong><span>+N 打开后必须识别全部隐藏成员，并支持键盘关闭。</span></div>
+        <div class="boundary"><strong>不替代 Image</strong><span>需要检查大图细节时使用 Image，不放大 Avatar。</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const longNames = ['Edward', 'Customer Success', '数据治理组', 'U'];
+      const gaps = [4, 3, 2, 1];
+      let nameIndex = 0;
+      let gapIndex = 0;
+      const dynamicName = document.getElementById('dynamic-name');
+      const dynamicAvatar = dynamicName.closest('.ant-avatar');
+      const dynamicFeedback = document.getElementById('dynamic-feedback');
+
+      function fitAvatar(avatar, gap = 4) {
+        const text = avatar.querySelector('.ant-avatar-string');
+        if (!text) return;
+        text.style.setProperty('--avatar-scale', '1');
+        const available = avatar.clientWidth - gap * 2;
+        const scale = text.scrollWidth > available ? available / text.scrollWidth : 1;
+        text.style.setProperty('--avatar-scale', String(scale));
+      }
+      function fitAll() { document.querySelectorAll('.fit-avatar').forEach((avatar) => fitAvatar(avatar, Number(avatar.dataset.gap || 4))); }
+      document.getElementById('change-name').addEventListener('click', () => {
+        nameIndex = (nameIndex + 1) % longNames.length;
+        dynamicName.textContent = longNames[nameIndex];
+        dynamicAvatar.setAttribute('aria-label', longNames[nameIndex]);
+        fitAvatar(dynamicAvatar, gaps[gapIndex]);
+        dynamicFeedback.textContent = `${longNames[nameIndex]} · gap ${gaps[gapIndex]}px · 字符完整居中`;
+      });
+      document.getElementById('change-gap').addEventListener('click', () => {
+        gapIndex = (gapIndex + 1) % gaps.length;
+        dynamicAvatar.dataset.gap = String(gaps[gapIndex]);
+        fitAvatar(dynamicAvatar, gaps[gapIndex]);
+        dynamicFeedback.textContent = `${longNames[nameIndex]} · gap ${gaps[gapIndex]}px · 已重新测量`;
+      });
+
+      const validSources = new Map();
+      document.querySelectorAll('.fallback-avatar').forEach((avatar) => {
+        const image = avatar.querySelector('.image-content');
+        validSources.set(image, image.src);
+        image.addEventListener('error', () => {
+          image.hidden = true;
+          avatar.classList.remove('ant-avatar-image');
+          avatar.querySelector('.fallback-content').hidden = false;
+          avatar.setAttribute('role', 'img');
+          avatar.setAttribute('aria-label', image.alt || '头像图片加载失败');
+        });
+      });
+      document.getElementById('fail-images').addEventListener('click', () => {
+        document.querySelectorAll('.fallback-avatar .image-content').forEach((image) => { image.src = 'data:image/png;base64,AAAA'; });
+        document.getElementById('fallback-feedback').textContent = '默认分支已回退至 icon 或 children；onError=false 示例仍由业务保留。';
+      });
+      document.getElementById('restore-images').addEventListener('click', () => {
+        document.querySelectorAll('.fallback-avatar').forEach((avatar) => {
+          const image = avatar.querySelector('.image-content');
+          avatar.querySelector('.fallback-content').hidden = true;
+          avatar.classList.add('ant-avatar-image');
+          image.hidden = false;
+          image.src = validSources.get(image);
+          avatar.removeAttribute('role');
+          avatar.removeAttribute('aria-label');
+        });
+        managedImage.hidden = false;
+        managedPlaceholder.hidden = true;
+        managedImage.setAttribute('srcset', managedSrcSet);
+        managedImage.src = managedSource;
+        managedAvatar.removeAttribute('role');
+        managedAvatar.removeAttribute('aria-label');
+        document.getElementById('fallback-feedback').textContent = 'src 已更新，图片态和字符缩放已重置。';
+      });
+
+      const managedAvatar = document.getElementById('managed-avatar');
+      const managedImage = managedAvatar.querySelector('.managed-image');
+      const managedPlaceholder = managedAvatar.querySelector('.managed-placeholder');
+      const managedSource = managedImage.src;
+      const managedSrcSet = managedImage.getAttribute('srcset');
+      managedImage.addEventListener('error', (event) => {
+        event.preventDefault();
+        managedImage.hidden = true;
+        managedPlaceholder.hidden = false;
+        managedAvatar.setAttribute('role', 'img');
+        managedAvatar.setAttribute('aria-label', '图片加载失败，业务保留图片节点并显示托管占位');
+        document.getElementById('fallback-feedback').textContent = 'onError=false：保留 img 节点，业务占位已接管；未进入 icon/children 默认回退。';
+      });
+      document.getElementById('managed-error').addEventListener('click', () => {
+        managedImage.hidden = false;
+        managedPlaceholder.hidden = true;
+        managedImage.removeAttribute('srcset');
+        managedImage.src = 'data:image/png;base64,AAAA';
+        setTimeout(() => managedImage.dispatchEvent(new Event('error')), 0);
+      });
+      managedImage.addEventListener('load', () => {
+        managedImage.hidden = false;
+        managedPlaceholder.hidden = true;
+        managedAvatar.removeAttribute('role');
+        managedAvatar.removeAttribute('aria-label');
+        if (!managedImage.hasAttribute('srcset')) managedImage.setAttribute('srcset', managedSrcSet);
+      });
+
+      const loadingAvatar = document.getElementById('loading-avatar');
+      document.getElementById('toggle-loading').addEventListener('click', (event) => {
+        const loading = loadingAvatar.classList.toggle('avatar-loading');
+        loadingAvatar.setAttribute('aria-busy', String(loading));
+        loadingAvatar.setAttribute('aria-label', loading ? '头像正在加载' : '头像已加载');
+        event.currentTarget.setAttribute('aria-pressed', String(loading));
+        document.getElementById('fallback-feedback').textContent = loading ? 'loading：保留头像几何尺寸并等待图片完成。' : 'loading 已结束：头像几何尺寸保持不变。';
+      });
+
+      const hoverWrap = document.querySelector('.overflow-wrap.hover-open');
+      const hoverTrigger = hoverWrap.querySelector('.overflow-trigger');
+      const hoverPopover = document.getElementById('hover-members');
+      const setHoverExpanded = (open) => {
+        hoverTrigger.setAttribute('aria-expanded', String(open));
+        hoverPopover.setAttribute('aria-hidden', String(!open));
+      };
+      hoverWrap.addEventListener('pointerenter', () => setHoverExpanded(true));
+      hoverWrap.addEventListener('pointerleave', () => setHoverExpanded(false));
+      hoverWrap.addEventListener('focusin', () => setHoverExpanded(true));
+      hoverWrap.addEventListener('focusout', (event) => { if (!hoverWrap.contains(event.relatedTarget)) setHoverExpanded(false); });
+      hoverTrigger.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || hoverTrigger.getAttribute('aria-expanded') !== 'true') return;
+        event.preventDefault();
+        setHoverExpanded(false);
+        hoverTrigger.focus();
+      });
+
+      const clickWrap = document.getElementById('click-overflow');
+      const clickTrigger = document.getElementById('click-trigger');
+      const clickPopover = document.getElementById('click-members');
+      const groupFeedback = document.getElementById('group-feedback');
+      function setClickOpen(open) {
+        clickWrap.classList.toggle('is-open', open);
+        clickTrigger.setAttribute('aria-expanded', String(open));
+        clickPopover.setAttribute('aria-hidden', String(!open));
+        groupFeedback.textContent = open ? '其余2位成员已展开' : '其余成员已收起';
+      }
+      clickTrigger.addEventListener('click', () => setClickOpen(!clickWrap.classList.contains('is-open')));
+      clickTrigger.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !clickWrap.classList.contains('is-open')) return;
+        event.preventDefault();
+        setClickOpen(false);
+        clickTrigger.focus();
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (!clickWrap.contains(event.target) && clickWrap.classList.contains('is-open')) setClickOpen(false);
+      });
+
+      let actionCount = 0;
+      document.getElementById('action-avatar').addEventListener('click', () => {
+        actionCount += 1;
+        document.getElementById('action-feedback').textContent = `快捷操作已触发 ${actionCount} 次`;
+      });
+      function reportResponsive() {
+        const avatar = document.querySelector('.responsive-avatar');
+        const breakpoints = [[1920, 'xxxl'], [1600, 'xxl'], [1200, 'xl'], [992, 'lg'], [768, 'md'], [576, 'sm']];
+        const matched = breakpoints.find(([min]) => innerWidth >= min);
+        const label = matched ? matched[1] : 'xs';
+        document.getElementById('responsive-value').textContent = `当前 ${label} · ${Math.round(avatar.getBoundingClientRect().width)}px（xs 24 / sm 32 / md 40 / lg 64 / xl 80 / xxl 100 / xxxl 120）`;
+      }
+      addEventListener('resize', reportResponsive);
+      if ('ResizeObserver' in window) new ResizeObserver(fitAll).observe(document.querySelector('.page'));
+      requestAnimationFrame(() => { fitAll(); reportResponsive(); });
+    })();
+  </script>
+</body>
+</html>

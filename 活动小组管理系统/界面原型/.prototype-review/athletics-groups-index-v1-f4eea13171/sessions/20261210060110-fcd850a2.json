@@ -1,0 +1,224 @@
+{
+  "format": "protoWeb-review-session@1",
+  "prototypeId": "athletics-groups-index-v1",
+  "sessionId": "20261210060110-fcd850a2",
+  "dataScriptId": "prototypeAnnotationData",
+  "sourceHtml": "index.html",
+  "baseRevision": 1,
+  "baseHtmlHash": "b12db33a9ca2b483170424edd4663b0dabdc572291b332dc3403691f52c79be7",
+  "status": "draft",
+  "createdAt": "2026-12-10T06:01:10.305Z",
+  "updatedAt": "2026-12-10T06:01:10.305Z",
+  "operations": [],
+  "baseAnnotations": [
+    {
+      "id": "index-note-1",
+      "scope": "page:index",
+      "target": "#phase",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "报名以开始时刻为界",
+      "format": "markdown",
+      "content": "到达活动开始时刻，未处理的申请显示「已截止」。系统在提交时重新核对时间，此后固定报名名单。"
+    },
+    {
+      "id": "index-note-2",
+      "scope": "page:index",
+      "target": "#group-caption",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "报名人数按有效名单计算",
+      "format": "markdown",
+      "content": "汇总各组有效成员，组长本人只计一次。待审批、已拒绝、已撤回和已取消的人员均不占名额。"
+    },
+    {
+      "id": "index-note-3",
+      "scope": "page:index",
+      "target": "#personal-content",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "本人进度限定在当前活动",
+      "format": "markdown",
+      "content": "成员每场只能保留一条待审批申请或一份有效报名。被拒绝、撤回或小组关闭后保留最近结果，并可在开始前重新选组。"
+    },
+    {
+      "id": "index-note-4",
+      "scope": "modal:create",
+      "target": "#create-note",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "建组与报名同时生效",
+      "format": "markdown",
+      "content": "创建人同时成为组长和第一名报名成员。提交时再次检查本场既有申请与报名，避免从两个页面重复占名额。"
+    },
+    {
+      "id": "index-note-5",
+      "scope": "modal:publish",
+      "target": "#start-time",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "发布时校验未来时间",
+      "format": "markdown",
+      "content": "活动名称须有内容，开始时间须晚于提交时刻。校验失败时保留已填字段，修正后可重新发布。"
+    },
+    {
+      "id": "index-note-6",
+      "scope": "modal:leave",
+      "target": "#leave-copy",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "转交与退出一次完成",
+      "format": "markdown",
+      "content": "拟定规则要求有其他成员时选一名已报名成员接任。只有组长时先披露受影响的待审批人数，确认后关闭小组。"
+    },
+    {
+      "id": "index-note-7",
+      "scope": "modal:withdraw",
+      "target": "#withdraw-copy",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "撤回后释放选组资格",
+      "format": "markdown",
+      "content": "撤回成功后申请从组长的待审批清单移出。原审批入口再次提交时须读取最新结果。"
+    }
+  ],
+  "baseGlobalMeta": {
+    "name": "活动小组管理系统",
+    "version": "V1.0",
+    "updatedAt": "2026-12-10"
+  },
+  "workingGlobalMeta": {
+    "name": "活动小组管理系统",
+    "version": "V1.0",
+    "updatedAt": "2026-12-10"
+  },
+  "baseGlobalSections": [
+    {
+      "id": "walk",
+      "title": "角色与演练入口",
+      "format": "markdown",
+      "content": "选右上角姓名切换演示身份。\n\n- **陈予安（成员）** 在城市田径运动会向追风小队申请入组。\n- **林知远（组长）** 在追风小队详情同意申请，再切回陈予安核对报名结果。\n- **许清禾（组织者）** 在活动汇总核对人数，或从活动详情发布新活动。\n- 切到已开始的 **周末接力赛**，由林知远更正登记，再以许清禾身份核对三类到场人数。"
+    },
+    {
+      "id": "scope",
+      "title": "演示数据与报名口径",
+      "format": "markdown",
+      "content": "同一活动每人最多占一个报名名额，另一场活动独立计算。组长占一行，待审批申请不占名额。\n\n初次打开时生成未来和已开始的两场模拟活动。同一浏览器、同一预览地址下保存办理结果。演示身份用于体验各角色，正式系统应在服务端鉴权、校时和提交事务。"
+    },
+    {
+      "id": "review",
+      "title": "组长退出的评审项",
+      "format": "markdown",
+      "content": "**REQ-004 首版拟定规则，待评审确认。** 有其他已报名成员时，原组长须指定一人接任。仅剩组长时，确认后关闭小组，受影响的待审批成员可重新选组。"
+    }
+  ],
+  "workingGlobalSections": [
+    {
+      "id": "walk",
+      "title": "角色与演练入口",
+      "format": "markdown",
+      "content": "选右上角姓名切换演示身份。\n\n- **陈予安（成员）** 在城市田径运动会向追风小队申请入组。\n- **林知远（组长）** 在追风小队详情同意申请，再切回陈予安核对报名结果。\n- **许清禾（组织者）** 在活动汇总核对人数，或从活动详情发布新活动。\n- 切到已开始的 **周末接力赛**，由林知远更正登记，再以许清禾身份核对三类到场人数。",
+      "_editState": "original"
+    },
+    {
+      "id": "scope",
+      "title": "演示数据与报名口径",
+      "format": "markdown",
+      "content": "同一活动每人最多占一个报名名额，另一场活动独立计算。组长占一行，待审批申请不占名额。\n\n初次打开时生成未来和已开始的两场模拟活动。同一浏览器、同一预览地址下保存办理结果。演示身份用于体验各角色，正式系统应在服务端鉴权、校时和提交事务。",
+      "_editState": "original"
+    },
+    {
+      "id": "review",
+      "title": "组长退出的评审项",
+      "format": "markdown",
+      "content": "**REQ-004 首版拟定规则，待评审确认。** 有其他已报名成员时，原组长须指定一人接任。仅剩组长时，确认后关闭小组，受影响的待审批成员可重新选组。",
+      "_editState": "original"
+    }
+  ],
+  "workingAnnotations": [
+    {
+      "id": "index-note-1",
+      "scope": "page:index",
+      "target": "#phase",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "报名以开始时刻为界",
+      "format": "markdown",
+      "content": "到达活动开始时刻，未处理的申请显示「已截止」。系统在提交时重新核对时间，此后固定报名名单。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "index-note-2",
+      "scope": "page:index",
+      "target": "#group-caption",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "报名人数按有效名单计算",
+      "format": "markdown",
+      "content": "汇总各组有效成员，组长本人只计一次。待审批、已拒绝、已撤回和已取消的人员均不占名额。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "index-note-3",
+      "scope": "page:index",
+      "target": "#personal-content",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "本人进度限定在当前活动",
+      "format": "markdown",
+      "content": "成员每场只能保留一条待审批申请或一份有效报名。被拒绝、撤回或小组关闭后保留最近结果，并可在开始前重新选组。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "index-note-4",
+      "scope": "modal:create",
+      "target": "#create-note",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "建组与报名同时生效",
+      "format": "markdown",
+      "content": "创建人同时成为组长和第一名报名成员。提交时再次检查本场既有申请与报名，避免从两个页面重复占名额。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "index-note-5",
+      "scope": "modal:publish",
+      "target": "#start-time",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "发布时校验未来时间",
+      "format": "markdown",
+      "content": "活动名称须有内容，开始时间须晚于提交时刻。校验失败时保留已填字段，修正后可重新发布。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "index-note-6",
+      "scope": "modal:leave",
+      "target": "#leave-copy",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "转交与退出一次完成",
+      "format": "markdown",
+      "content": "拟定规则要求有其他成员时选一名已报名成员接任。只有组长时先披露受影响的待审批人数，确认后关闭小组。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "index-note-7",
+      "scope": "modal:withdraw",
+      "target": "#withdraw-copy",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "撤回后释放选组资格",
+      "format": "markdown",
+      "content": "撤回成功后申请从组长的待审批清单移出。原审批入口再次提交时须读取最新结果。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    }
+  ]
+}

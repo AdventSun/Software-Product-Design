@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Divider 分割线</title>
+    <style>
+      :root {
+        --canvas:#F6F8FB;
+        --module:#FFF;
+        --border:#E3E8EF;
+        --divider:#E9EDF3;
+        --text:#2B3447;
+        --strong:#172033;
+        --secondary:#5F697C;
+        --support:#667085;
+        --link:#2F64D8;
+        --focus:#376FE6;
+        --focus-ring:rgba(55,111,230,0.14);
+        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+        color:var(--text);
+        font-size:14px;
+        line-height:22px;
+        letter-spacing:0
+      }
+      * {
+        box-sizing:border-box
+      }
+      html,body {
+        min-width:320px;
+        margin:0;
+        background:var(--canvas)
+      }
+      body {
+        min-height:100vh
+      }
+      .page {
+        width:min(100% - 40px,1180px);
+        margin:auto;
+        padding:20px 0 40px
+      }
+      .page-head {
+        display:flex;
+        align-items:flex-end;
+        justify-content:space-between;
+        gap:24px;
+        margin-bottom:16px
+      }
+      h1 {
+        margin:0;
+        color:var(--strong);
+        font-size:18px;
+        line-height:26px;
+        font-weight:600
+      }
+      .lead {
+        margin:4px 0 0;
+        color:var(--secondary)
+      }
+      .summary {
+        color:var(--support);
+        font-size:12px;
+        white-space:nowrap
+      }
+      .section {
+        margin-top:12px;
+        border:1px solid var(--border);
+        border-radius:6px;
+        background:var(--module);
+        overflow:hidden
+      }
+      .section-head {
+        display:flex;
+        min-height:44px;
+        align-items:center;
+        justify-content:space-between;
+        gap:16px;
+        padding:10px 16px;
+        border-bottom:1px solid var(--divider)
+      }
+      .section-head h2 {
+        margin:0;
+        color:var(--strong);
+        font-size:16px;
+        line-height:24px;
+        font-weight:600
+      }
+      .section-head p {
+        margin:0;
+        color:var(--support);
+        font-size:12px;
+        line-height:18px
+      }
+      .section-body {
+        padding:20px 24px
+      }
+      .copy {
+        margin:0;
+        color:var(--secondary)
+      }
+      .copy strong {
+        color:var(--text);
+        font-weight:600
+      }
+      .grid {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:12px
+      }
+      .grid.two {
+        grid-template-columns:repeat(2,minmax(0,1fr))
+      }
+      .sample {
+        min-width:0;
+        padding:16px;
+        border:1px solid var(--border);
+        border-radius:6px;
+        background:var(--module)
+      }
+      .sample-label {
+        margin:0 0 12px;
+        color:var(--secondary);
+        font-size:12px;
+        line-height:18px
+      }
+      .sample-note {
+        margin:10px 0 0;
+        color:var(--support);
+        font-size:12px;
+        line-height:18px
+      }
+      .ant-divider {
+        display:flex;
+        clear:both;
+        width:100%;
+        min-width:0;
+        margin:24px 0;
+        border-block-start:1px solid var(--divider)
+      }
+      .ant-divider-sm {
+        margin-block:8px
+      }
+      .ant-divider-md {
+        margin-block:16px
+      }
+      .ant-divider-lg {
+        margin-block:24px
+      }
+      .ant-divider-with-text {
+        align-items:center;
+        margin-block:16px;
+        border-block-start:0;
+        color:var(--text);
+        font-size:16px;
+        font-weight:500;
+        line-height:24px;
+        white-space:nowrap
+      }
+      .ant-divider-with-text.ant-divider-plain {
+        font-size:14px;
+        font-weight:400;
+        line-height:22px
+      }
+      .ant-divider-rail {
+        flex:1 1 auto;
+        width:auto;
+        min-width:0;
+        border-block-start:1px solid var(--divider)
+      }
+      .ant-divider-inner-text {
+        display:block;
+        flex:none;
+        min-width:0;
+        max-width:72%;
+        padding-inline:1em;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap
+      }
+      .ant-divider-with-text-start .ant-divider-rail-start {
+        flex:0 0 5%;
+        width:auto
+      }
+      .ant-divider-with-text-start .ant-divider-rail-end {
+        flex:1 1 auto;
+        width:auto
+      }
+      .ant-divider-with-text-end .ant-divider-rail-start {
+        flex:1 1 auto;
+        width:auto
+      }
+      .ant-divider-with-text-end .ant-divider-rail-end {
+        flex:0 0 5%;
+        width:auto
+      }
+      .ant-divider-dashed,.ant-divider-dashed .ant-divider-rail {
+        border-block-start-style:dashed
+      }
+      .ant-divider-dotted,.ant-divider-dotted .ant-divider-rail {
+        border-block-start-style:dotted
+      }
+      .ant-divider-vertical {
+        display:inline-block;
+        width:0;
+        height:.9em;
+        margin-inline:8px;
+        vertical-align:middle;
+        border-block-start:0;
+        border-inline-start:1px solid var(--divider)
+      }
+      .row {
+        display:grid;
+        grid-template-columns:72px minmax(0,1fr);
+        align-items:center;
+        gap:12px;
+        min-height:54px;
+        border-bottom:1px solid var(--divider)
+      }
+      .row:last-child {
+        border-bottom:0
+      }
+      .row-name {
+        color:var(--secondary);
+        font-size:12px
+      }
+      .inline {
+        display:flex;
+        min-height:36px;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:0;
+        padding:7px 12px;
+        border:1px solid var(--border);
+        border-radius:6px
+      }
+      .inline a {
+        position:relative;
+        color:var(--link);
+        text-decoration:none;
+        min-height:24px;
+        display:inline-flex;
+        align-items:center
+      }
+      .inline a:hover {
+        text-decoration:underline
+      }
+      .inline a:focus-visible {
+        outline:0;
+        outline-width:0
+      }
+      .inline a:focus-visible::after {
+        content:"";
+        position:absolute;
+        inset:-3px;
+        border:2px solid var(--focus-ring);
+        border-radius:4px;
+        pointer-events:none
+      }
+      .muted {
+        color:var(--secondary)
+      }
+      .narrow {
+        width:min(360px,100%)
+      }
+      .rtl {
+        direction:rtl
+      }
+      .rules {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:16px
+      }
+      .rules h3 {
+        margin:0 0 8px;
+        font-size:14px;
+        line-height:22px
+      }
+      .rules ul {
+        margin:0;
+        padding-inline-start:18px;
+        color:var(--secondary)
+      }
+      .rules li+li {
+        margin-top:4px
+      }
+      @media(max-width:820px) {
+        .page {
+          width:min(100% - 24px,680px);
+          padding-top:16px
+        }
+        .page-head,.section-head {
+          align-items:flex-start
+        }
+        .summary {
+          white-space:normal;
+          text-align:end
+        }
+        .grid,.grid.two,.rules {
+          grid-template-columns:1fr
+        }
+        .section-body {
+          padding:16px
+        }
+      }
+      @media(max-width:520px) {
+        .page-head,.section-head {
+          display:block
+        }
+        .summary,.section-head p {
+          margin-top:4px;
+          text-align:start
+        }
+        .ant-divider-with-text {
+          font-size:14px;
+          line-height:22px
+        }
+      }
+      @media(prefers-reduced-motion:reduce) {
+        *,*::before,*::after {
+          scroll-behavior:auto!important;
+          transition-duration:0.01ms!important;
+          animation-duration:0.01ms!important
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page" data-ant-component="Divider" data-component="divider" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+      <header class="page-head">
+        <div>
+          <h1>Divider 分割线</h1>
+          <p class="lead">用于区分章节、信息组和同一行中的文字操作；不表达业务状态。</p>
+        </div>
+        <div class="summary">Ant Design Web 6.6.1 · Web D</div>
+      </header>
+      <section class="section" id="basic">
+        <div class="section-head">
+          <h2>代表性水平分隔</h2>
+          <p>默认使用 solid 与 large 间距</p>
+        </div>
+        <div class="section-body">
+          <p class="copy">
+            <strong>基础信息</strong>
+            <br>编号、归属和负责人组成一个内容组。</p>
+          <div data-ant-component="Divider" class="ant-divider ant-divider-lg" role="separator" aria-orientation="horizontal">
+          </div>
+          <p class="copy">
+            <strong>联系信息</strong>
+            <br>联系人和联系方式属于下一组内容。</p>
+        </div>
+      </section>
+      <section class="section" id="title-placement">
+        <div class="section-head">
+          <h2>标题位置与 plain</h2>
+          <p>titlePlacement 使用逻辑 start、center、end</p>
+        </div>
+        <div class="section-body grid">
+          <div class="sample">
+            <p class="sample-label">start</p>
+            <div data-ant-component="Divider" class="ant-divider ant-divider-with-text ant-divider-with-text-start" role="separator" aria-orientation="horizontal" data-ant-semantic="root">
+              <span class="ant-divider-rail ant-divider-rail-start" data-ant-semantic="rail">
+              </span>
+              <span class="ant-divider-inner-text" data-ant-semantic="content">履约信息</span>
+              <span class="ant-divider-rail ant-divider-rail-end" data-ant-semantic="rail">
+              </span>
+            </div>
+            <p class="copy">计划交付：2026-08-18</p>
+          </div>
+          <div class="sample">
+            <p class="sample-label">center（默认）</p>
+            <div data-ant-component="Divider" class="ant-divider ant-divider-with-text" role="separator" aria-orientation="horizontal">
+              <span class="ant-divider-rail">
+              </span>
+              <span class="ant-divider-inner-text">阶段结果</span>
+              <span class="ant-divider-rail">
+              </span>
+            </div>
+            <p class="copy">完成项与待确认项保持对等分组。</p>
+          </div>
+          <div class="sample">
+            <p class="sample-label">end</p>
+            <div data-ant-component="Divider" class="ant-divider ant-divider-with-text ant-divider-with-text-end" role="separator" aria-orientation="horizontal">
+              <span class="ant-divider-rail ant-divider-rail-start">
+              </span>
+              <span class="ant-divider-inner-text">补充说明</span>
+              <span class="ant-divider-rail ant-divider-rail-end">
+              </span>
+            </div>
+            <p class="copy">同步时间属于附加信息。</p>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="variants">
+        <div class="section-head">
+          <h2>size 与 variant</h2>
+          <p>size 只影响水平间距；线型只表达边界强弱</p>
+        </div>
+        <div class="section-body grid two">
+          <div class="sample">
+            <p class="sample-label">small / medium / large</p>
+            <div class="row">
+              <span class="row-name">Small</span>
+              <div>
+                <span class="copy">紧凑字段组</span>
+                <div data-ant-component="Divider" class="ant-divider ant-divider-sm" role="separator" aria-orientation="horizontal">
+                </div>
+                <span class="copy">下一字段组</span>
+              </div>
+            </div>
+            <div class="row">
+              <span class="row-name">Medium</span>
+              <div>
+                <span class="copy">常规内容组</span>
+                <div data-ant-component="Divider" class="ant-divider ant-divider-md" role="separator" aria-orientation="horizontal">
+                </div>
+                <span class="copy">下一内容组</span>
+              </div>
+            </div>
+            <div class="row">
+              <span class="row-name">Large</span>
+              <div>
+                <span class="copy">独立章节</span>
+                <div data-ant-component="Divider" class="ant-divider ant-divider-lg" role="separator" aria-orientation="horizontal">
+                </div>
+                <span class="copy">下一章节</span>
+              </div>
+            </div>
+          </div>
+          <div class="sample">
+            <p class="sample-label">solid / dashed / dotted</p>
+            <div class="row">
+              <span class="row-name">Solid</span>
+              <div data-ant-component="Divider" class="ant-divider ant-divider-md" role="separator" aria-orientation="horizontal">
+              </div>
+            </div>
+            <div class="row">
+              <span class="row-name">Dashed</span>
+              <div data-ant-component="Divider" class="ant-divider ant-divider-md ant-divider-dashed" role="separator" aria-orientation="horizontal">
+              </div>
+            </div>
+            <div class="row">
+              <span class="row-name">Dotted</span>
+              <div data-ant-component="Divider" class="ant-divider ant-divider-md ant-divider-dotted" role="separator" aria-orientation="horizontal">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="vertical">
+        <div class="section-head">
+          <h2>plain 标题与 vertical</h2>
+          <p>vertical 仅用于单行文字、链接或元数据</p>
+        </div>
+        <div class="section-body grid two">
+          <div class="sample">
+            <p class="sample-label">plain：正文层级</p>
+            <div data-ant-component="Divider" class="ant-divider ant-divider-with-text ant-divider-with-text-start ant-divider-plain" role="separator" aria-orientation="horizontal">
+              <span class="ant-divider-rail ant-divider-rail-start">
+              </span>
+              <span class="ant-divider-inner-text">变更记录</span>
+              <span class="ant-divider-rail ant-divider-rail-end">
+              </span>
+            </div>
+            <p class="copy">记录标题不应替代真实模块标题。</p>
+          </div>
+          <div class="sample">
+            <p class="sample-label">单行链接</p>
+            <div class="inline">
+              <a href="#vertical">查看</a>
+              <span data-ant-component="Divider" class="ant-divider ant-divider-vertical" role="separator" aria-orientation="vertical">
+              </span>
+              <a href="#vertical">编辑</a>
+              <span data-ant-component="Divider" class="ant-divider ant-divider-vertical" role="separator" aria-orientation="vertical">
+              </span>
+              <a href="#vertical">更多</a>
+            </div>
+            <p class="sample-note">Divider 本身不可聚焦，链接保留键盘焦点。</p>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="boundaries">
+        <div class="section-head">
+          <h2>长标题与 RTL 边界</h2>
+          <p>窄容器单行省略，完整文本保留在 title 与 aria-label</p>
+        </div>
+        <div class="section-body grid two">
+          <div class="sample narrow">
+            <p class="sample-label">long-title</p>
+            <div data-ant-component="Divider" class="ant-divider ant-divider-with-text ant-divider-with-text-start" role="separator" aria-orientation="horizontal">
+              <span class="ant-divider-rail ant-divider-rail-start">
+              </span>
+              <span class="ant-divider-inner-text" title="跨区域客户服务协同与异常处理记录" aria-label="跨区域客户服务协同与异常处理记录">跨区域客户服务协同与异常处理记录</span>
+              <span class="ant-divider-rail ant-divider-rail-end">
+              </span>
+            </div>
+            <p class="copy">标题不撑破容器，也不产生横向滚动。</p>
+          </div>
+          <div class="sample rtl" dir="rtl">
+            <p class="sample-label">RTL · start 随阅读方向变化</p>
+            <div data-ant-component="Divider" class="ant-divider ant-divider-with-text ant-divider-with-text-start" role="separator" aria-orientation="horizontal">
+              <span class="ant-divider-rail ant-divider-rail-start">
+              </span>
+              <span class="ant-divider-inner-text" title="معلومات الطلب" aria-label="معلومات الطلب">معلومات الطلب</span>
+              <span class="ant-divider-rail ant-divider-rail-end">
+              </span>
+            </div>
+            <p class="copy">موضع البداية متوافق مع اتجاه القراءة.</p>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="rules">
+        <div class="section-head">
+          <h2>使用边界</h2>
+          <p>中性的结构边界，不承担状态表达</p>
+        </div>
+        <div class="section-body rules">
+          <div>
+            <h3>适合</h3>
+            <ul>
+              <li>区分两个明确的内容组或章节。</li>
+              <li>分隔同一行中的文字链接和低频操作。</li>
+              <li>使用逻辑 start/end，兼容 RTL。</li>
+            </ul>
+          </div>
+          <div>
+            <h3>避免</h3>
+            <ul>
+              <li>为每个字段或列表行重复加线。</li>
+              <li>用颜色或线型表示成功、警告和错误。</li>
+              <li>在多行内容或卡片分栏中使用 vertical。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

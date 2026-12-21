@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.index-selector",
+  "canonical_id": "index-selector",
+  "name": "索引选择",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./index-selector.html",
+  "artifact_role": "composition-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "indexed",
+    "searching",
+    "filtered",
+    "selected",
+    "empty",
+    "cleared"
+  ],
+  "purpose": "把SearchBar、IndexBar和List组合为可搜索、可索引定位的单项选择流程。",
+  "choose_when": [
+    "候选项较多且有稳定字母或分组索引。"
+  ],
+  "avoid_when": [
+    "少量选项使用Selector。",
+    "层级数据使用Cascader。",
+    "搜索结果中不再显示误导性索引。"
+  ],
+  "ownership": {
+    "search": "负责查询文本、清除和结果模式。",
+    "index": "仅在完整列表模式定位分组。",
+    "list": "负责候选项、单选和选中状态。",
+    "host": "负责提交选中值。"
+  },
+  "anatomy": {
+    "root": "选择流程。",
+    "search": "16px输入。",
+    "indexbar": "完整列表索引。",
+    "list": "候选列表。",
+    "option": "单项选择。",
+    "result": "已选路径/空状态。"
+  },
+  "props": {
+    "query": {
+      "type": "string",
+      "default": ""
+    },
+    "value": {
+      "type": "string | null",
+      "default": null
+    },
+    "groups": {
+      "type": "Group[]",
+      "default": []
+    }
+  },
+  "value_model": {
+    "mode": "query为空为indexed；有query为filtered并隐藏索引。",
+    "search": "按可见标签过滤，不臆造结果。",
+    "selection": "点击结果提交唯一value。",
+    "clear": "清除查询恢复原分组与索引位置。"
+  },
+  "states": {
+    "indexed": "完整分组索引。",
+    "searching": "输入中。",
+    "filtered": "筛选结果。",
+    "selected": "单项已选。",
+    "empty": "无匹配。",
+    "cleared": "清除后恢复。"
+  },
+  "interaction": {
+    "input": "实时过滤并更新数量。",
+    "index": "仅indexed模式跳组。",
+    "select": "选择并回写。",
+    "clear": "清空搜索并恢复列表。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "SearchBar固定在当前内容顶部，列表唯一滚动；索引44px触控列。"
+  },
+  "accessibility": {
+    "search": "输入16px，有label和清除按钮。",
+    "index": "跳组按钮44px且搜索时隐藏。",
+    "option": "radio语义与aria-checked。",
+    "status": "结果数、空和选择使用live。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "fill": "#F2F4F7",
+    "primary": "#376FE6",
+    "border": "#C9D2DE",
+    "input_px": 16,
+    "row_px": 52
+  },
+  "specimen_groups": [
+    {
+      "id": "flow",
+      "purpose": "搜索、索引、列表和选择"
+    },
+    {
+      "id": "mode",
+      "purpose": "indexed、filtered和cleared"
+    },
+    {
+      "id": "result",
+      "purpose": "selected与empty"
+    },
+    {
+      "id": "boundary",
+      "purpose": "索引隐藏、输入字号和滚动归属"
+    }
+  ],
+  "required_variants": [
+    "indexed-list",
+    "filtered-list",
+    "selected-option",
+    "empty-result"
+  ],
+  "required_states": [
+    "indexed",
+    "searching",
+    "filtered",
+    "selected",
+    "empty",
+    "cleared"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "search",
+      "selector": "input[data-interaction=index-search]",
+      "result": "过滤候选"
+    },
+    {
+      "id": "clear",
+      "selector": "button[data-interaction=index-clear]",
+      "result": "清除并恢复"
+    },
+    {
+      "id": "index",
+      "selector": "button[data-interaction=index-jump]",
+      "result": "定位分组"
+    },
+    {
+      "id": "select",
+      "selector": "button[data-interaction=index-select]",
+      "result": "选择唯一项"
+    }
+  ],
+  "boundary_cases": [
+    "搜索时隐藏索引",
+    "无结果保留清除",
+    "清除恢复分组",
+    "索引只定位不选择",
+    "输入16px",
+    "列表单滚动"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "flow",
+      "json_path": "$.value_model.mode",
+      "specimen_id": "flow",
+      "dom_selector": "[data-component-anatomy=root]",
+      "browser_assertion": "完整联动"
+    },
+    {
+      "capability_id": "search",
+      "json_path": "$.value_model.search",
+      "specimen_id": "flow",
+      "dom_selector": "input[data-interaction=index-search]",
+      "browser_assertion": "过滤"
+    },
+    {
+      "capability_id": "select",
+      "json_path": "$.value_model.selection",
+      "specimen_id": "selected",
+      "dom_selector": "button[data-interaction=index-select]",
+      "browser_assertion": "单选"
+    },
+    {
+      "capability_id": "empty",
+      "json_path": "$.states.empty",
+      "specimen_id": "empty",
+      "dom_selector": "[data-state=empty]",
+      "browser_assertion": "空结果"
+    },
+    {
+      "capability_id": "clear",
+      "json_path": "$.value_model.clear",
+      "specimen_id": "cleared",
+      "dom_selector": "button[data-interaction=index-clear]",
+      "browser_assertion": "恢复"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=index-selector]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=root]",
+      "[data-component-anatomy=search]",
+      "[data-component-anatomy=indexbar]",
+      "[data-component-anatomy=list]",
+      "[data-component-anatomy=option]",
+      "[data-component-anatomy=result]"
+    ],
+    "state_selectors": [
+      "[data-state=indexed]",
+      "[data-state=searching]",
+      "[data-state=filtered]",
+      "[data-state=selected]",
+      "[data-state=empty]",
+      "[data-state=cleared]"
+    ],
+    "interaction_selectors": [
+      "input[data-interaction=index-search]",
+      "button[data-interaction=index-clear]",
+      "button[data-interaction=index-jump]",
+      "button[data-interaction=index-select]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [
+        ".search-box"
+      ],
+      "other_control_selectors": [
+        "button.selector-control"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 1,
+    "first_view_min_specimens_by_viewport": {
+      "844x390": 1
+    }
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.index-selector",
+    "mobile.index-bar",
+    "mobile.search-bar",
+    "mobile.list"
+  ],
+  "audit_components": [
+    "index-selector",
+    "index-bar",
+    "search-bar",
+    "list"
+  ],
+  "acceptance": [
+    "搜索、索引、列表和选择联动完整。",
+    "搜索时索引隐藏。",
+    "空结果与清除恢复可用。",
+    "输入16px、触控44px且单滚动。"
+  ]
+}

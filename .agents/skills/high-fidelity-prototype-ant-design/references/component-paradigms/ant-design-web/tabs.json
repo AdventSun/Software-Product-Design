@@ -1,0 +1,334 @@
+{
+  "schema_version": "3.1.0",
+  "id": "ant-design-web.tabs",
+  "name": "Tabs 标签页",
+  "version": "6.6.1",
+  "platform": "web",
+  "category": "导航",
+  "preview": "./tabs.html",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "controlled",
+    "uncontrolled",
+    "disabled",
+    "centered",
+    "icon",
+    "line",
+    "card",
+    "editable-card",
+    "small",
+    "medium",
+    "large",
+    "top",
+    "bottom",
+    "start",
+    "end",
+    "rtl",
+    "indicator-size",
+    "indicator-align",
+    "extra-left",
+    "extra-right",
+    "overflow",
+    "more-popup-search",
+    "add",
+    "remove",
+    "closable-false",
+    "hide-add",
+    "animated-ink",
+    "animated-pane",
+    "destroy-on-hidden",
+    "force-render",
+    "semantic-dom",
+    "native-element-ref",
+    "keyboard",
+    "drag-reorder-alternative",
+    "long-label",
+    "reduced-motion"
+  ],
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "paired_composition": "./tab.json",
+    "use_when": "默认处理 Ant Design Tabs 的原子结构、变体、状态与交互。",
+    "append_composition_when": "需求明确包含业务内容分区、Badge、溢出菜单或未保存状态协同时，再追加 tab.json；系统页签改读 tab-bar.json。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "family": "navigation",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "组件类型、结构和交互遵循 Ant Design Web；字体、色彩、间距、圆角、画布、反馈、滚动和响应式遵循唯一 Web D。"
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "type": [
+      "line",
+      "card",
+      "editable-card"
+    ],
+    "size": [
+      "large",
+      "medium",
+      "small"
+    ],
+    "tabPlacement": [
+      "top",
+      "end",
+      "bottom",
+      "start"
+    ],
+    "items": "当前入口；TabPane、tabPosition、destroyInactiveTabPane、indicatorSize、popupClassName仅记录迁移边界",
+    "animated_default": {
+      "inkBar": true,
+      "tabPane": false
+    },
+    "semantic_dom": [
+      "root",
+      "item",
+      "remove",
+      "indicator",
+      "header",
+      "body",
+      "content",
+      "popup.root"
+    ],
+    "ref": "nativeElement"
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=tabs 标识范式；每个实际 Tabs 实例独立声明 root/header/item/remove/indicator/body/content。",
+    "supporting_components": [
+      "Badge",
+      "Button",
+      "Dropdown",
+      "Input.Search",
+      "Modal"
+    ],
+    "overflow": "More 使用 Dropdown menu/menuitem；搜索字段使用 Input.Search，不把 overflow popup 伪装成 Select。",
+    "editable": "未保存关闭使用真实 Modal；禁止 window.confirm。",
+    "initial_markup": "全部 Tabs 变体和初始 Indicator 直接存在于 HTML；JavaScript 只更新状态。"
+  },
+  "application_override": {
+    "default": "line + top + 首项 activeKey",
+    "reason": "component-specimen 优先展示同层级内容切换；不承担 Web D 系统多页签。"
+  },
+  "purpose": "在同一信息层级内切换一组相互排斥的内容面板，并保持标签、内容、焦点和生命周期同步。",
+  "selection_logic": {
+    "use_tabs": [
+      "同一页面或容器内有 2 至 7 个平级内容视图。",
+      "切换后仍处于当前业务对象和当前任务上下文。",
+      "用户需要反复比较不同面板，且标签名称可稳定概括内容。"
+    ],
+    "use_segmented_or_radio_instead": [
+      "只是改变同一份数据的展示方式、排序、时间粒度或少量筛选条件。",
+      "选项数量少、切换结果轻量，不承载独立内容面板。"
+    ],
+    "use_navigation_instead": [
+      "选项属于不同业务模块、不同页面层级或会改变 URL 与页面任务。",
+      "需要主导航、左侧菜单、步骤流或面包屑表达层级。"
+    ],
+    "system_tabs_boundary": "Web D 的系统内多页面页签由应用 Shell 合同管理，包含首页固定、刷新、关闭当前/左右/其他/全部、页签列表与全屏；不得由普通内容 Tabs 自由推导。"
+  },
+  "anatomy": [
+    {
+      "part": "root",
+      "required": true,
+      "rule": "承载类型、尺寸、方向、活动键和语义样式，不能承担应用级系统页签职责。"
+    },
+    {
+      "part": "header",
+      "required": true,
+      "rule": "包含 tablist、可选起止侧附加操作、溢出入口和 editable 新增入口。"
+    },
+    {
+      "part": "item",
+      "required": true,
+      "rule": "原生 button、role=tab，通过 aria-controls 关联唯一 panel；可包含短标签、同策略图标、徽标或独立关闭按钮。"
+    },
+    {
+      "part": "indicator",
+      "required": false,
+      "rule": "Line 活动项使用 2px 指示条；Card 和 Editable Card 不依赖指示条表达选中。"
+    },
+    {
+      "part": "body",
+      "required": true,
+      "rule": "承载与活动键同步的内容面板，不因标签文字长度改变位置。"
+    },
+    {
+      "part": "panel",
+      "required": true,
+      "rule": "role=tabpanel，通过 aria-labelledby 反向关联 tab；隐藏、保留或销毁策略由业务状态决定。"
+    },
+    {
+      "part": "overflow",
+      "required": false,
+      "rule": "标签过多时保持单行，由具名按钮打开 Dropdown menu；不可见项仍可被选择，禁用项不可激活。"
+    }
+  ],
+  "variants": {
+    "line": {
+      "use": "默认首选，用于页面或模块内的平级内容切换。",
+      "placements": [
+        "top",
+        "bottom",
+        "start",
+        "end"
+      ],
+      "visual": "透明背景、活动文字使用主色，并由 2px 指示条定位。"
+    },
+    "card": {
+      "use": "容器边界明确、标签与白色内容面板连成一体的分区。",
+      "placements": [
+        "top",
+        "bottom"
+      ],
+      "visual": "未选项使用浅灰背景和边框，活动项连接白色内容面板。"
+    },
+    "editable_card": {
+      "use": "可新增、关闭和排序的文档、分析视图或配置对象。",
+      "placements": [
+        "top",
+        "bottom"
+      ],
+      "visual": "沿用 Card；新增、关闭与更多入口使用独立具名按钮。",
+      "minimum_rule": "建议至少保留一个 closable=false 的核心视图，避免工作区为空。"
+    }
+  },
+  "sizes": {
+    "small": {
+      "use": "紧凑弹窗、窄容器和次级内容区",
+      "line_height_px": 32,
+      "font_px": 14
+    },
+    "medium": {
+      "use": "默认页面内容标签",
+      "line_height_px": 38,
+      "font_px": 14
+    },
+    "large": {
+      "use": "低密度页头或宽松展示页，不替代系统页签",
+      "line_height_px": 46,
+      "font_px": 16
+    }
+  },
+  "item_model": {
+    "required": [
+      "key",
+      "label",
+      "children"
+    ],
+    "optional": [
+      "icon",
+      "disabled",
+      "closable",
+      "closeIcon",
+      "forceRender",
+      "destroyOnHidden"
+    ],
+    "label_rule": "同组使用一致语法和短名词，通常 2 至 7 个中文字符；不要写句子。",
+    "icon_rule": "仅在图标能增强识别时使用，同组保持全有或全无，不把图标作为唯一标签。",
+    "badge_rule": "徽标不得改变标签高度；数量、未读与禁用不能只靠颜色表达。",
+    "close_rule": "关闭按钮与 role=tab 为同级可聚焦按钮，不能嵌套 button。"
+  },
+  "states": {
+    "idle": "次级文字色，无指示条或活动卡片背景。",
+    "hover": "使用主色 hover，不改变标签几何和面板尺寸。",
+    "selected": "同步 activeKey、aria-selected、tabindex、indicator/card 和可见 panel。",
+    "focus_visible": "显示清晰的主色焦点环，不能被 overflow:hidden 截断。",
+    "disabled": "保留位置，aria-disabled=true，不响应点击和方向键激活。",
+    "overflow": "主列表保持单行，更多入口暴露不可见可用项。",
+    "editing": "可新增、关闭和排序；固定项不显示关闭入口。",
+    "loading": "内容面板可独立加载，标签栏几何和活动项不得抖动。",
+    "empty": "面板空状态说明原因并给出下一步，不移除对应标签。"
+  },
+  "interaction": {
+    "selection": "点击有效 tab 后同时更新 activeKey、aria-selected、roving tabindex 和可见 panel。",
+    "keyboard_horizontal": "ArrowLeft/ArrowRight 循环移动并激活，Home/End 到首尾，跳过 disabled。",
+    "keyboard_vertical": "ArrowUp/ArrowDown 循环移动并激活，Home/End 到首尾，声明 aria-orientation=vertical。",
+    "editable_add": "新增后立即激活新项，把焦点移到新 tab，并同步创建具名 panel。",
+    "editable_remove": "关闭活动项后，原索引仍有下一项则激活下一项；关闭末项时激活前一项；关闭非活动项时保持当前项。",
+    "reorder": "拖拽排序不改变 activeKey；同时提供键盘移动或菜单式替代入口，并播报新顺序。",
+    "overflow_open": "具名按钮通过 aria-controls 关联 Dropdown menu；打开后焦点进入搜索框，ArrowDown 进入首个可用 menuitem。",
+    "overflow_close": "选择、点击外部或按 Escape 关闭；Escape 将焦点返回触发器。",
+    "extra": "附加操作放在可滚动 tablist 之外，不挤占标签的可见宽度。",
+    "motion": "指示条和面板动画可独立控制；prefers-reduced-motion 下关闭位移。"
+  },
+  "panel_lifecycle": {
+    "retain_default": "包含表单草稿、滚动位置、请求状态或昂贵初始化时保留隐藏面板。",
+    "destroy_on_hidden": "面板无本地状态、重新加载成本低且需要释放资源时才销毁。",
+    "force_render": "需要预加载尺寸、图表或首切无延迟时使用；不应默认应用到所有面板。",
+    "unsaved_guard": "关闭 editable tab 前如有未保存内容，必须使用 Modal 确认或提供保存路径，不能调用浏览器原生 confirm。"
+  },
+  "responsive": {
+    "wide": "标签按内容宽度排列，不平均拉伸制造空洞。",
+    "narrow": "保持单行并使用水平滚动或更多列表，禁止换行。",
+    "side_placement": "只有内容区有足够剩余宽度时使用 start/end；狭窄容器回退 top。",
+    "scroll_owner": "标签导航只管理自身横向或纵向溢出，不能生成第二个页面级主滚动区。"
+  },
+  "accessibility": [
+    "使用 tablist、tab、tabpanel，并用 aria-controls 与 aria-labelledby 双向关联。",
+    "只有活动 tab 的 tabindex=0，其余可用项为 -1；disabled 不进入激活路径。",
+    "水平与垂直方向使用对应方向键，垂直列表声明 aria-orientation=vertical。",
+    "新增、关闭、更多和附加操作均使用原生具名 button，不嵌套交互元素。",
+    "overflow popup 使用 menu/menuitem，触发器同步 aria-expanded 和 aria-controls；搜索使用 Input.Search。",
+    "选中、禁用、未读和排序状态不能只靠颜色表达。",
+    "关闭活动项、选择溢出项和完成排序后，焦点必须落到仍可操作的明确位置。"
+  ],
+  "visual": {
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "indicator_px": 2,
+    "surface": "纯白",
+    "canvas": "浅灰",
+    "page_gradient": false,
+    "primary": "使用 Web D 唯一主色",
+    "density": "按类型、尺寸和状态成组展示；说明只补关键选择边界。"
+  },
+  "generation_rules": [
+    "先判断内容是否同级；默认生成 Line + Top，不把 Tabs 当主导航或系统页签。",
+    "容器边界明确时才使用 Card；只有对象可新增和关闭时使用 Editable Card。",
+    "同组标签保持短名词和一致语法，通常控制在 2 至 7 项。",
+    "每个 tab 必须关联真实 panel，切换时同步视觉、内容、ARIA 和焦点状态。",
+    "尺寸按容器密度选择，同一组不得混用 small、medium 和 large。",
+    "标签过多保持单行并提供滚动或更多列表，禁止换行和挤压文字。",
+    "Start/End 仅用于有足够宽度的 Line，窄容器回退 Top。",
+    "Editable Card 关闭活动项时遵循官方相邻项算法，并处理未保存内容。",
+    "面板生命周期按草稿、请求、性能和预加载需求选择，不默认销毁。",
+    "所有样式只从唯一 Web D 读取；单 HTML 内联必要 CSS、图标和脚本，不使用外部资源。"
+  ],
+  "forbidden": [
+    "用内容 Tabs 模拟系统内多页面页签、主导航、步骤流或筛选器。",
+    "只改变标签文字颜色却不切换 panel、activeKey 和 ARIA。",
+    "标签换行、不同高度、内容挤压附加操作或产生页面级横向滚动。",
+    "在 Start/End 使用 Card 或 Editable Card。",
+    "把关闭 button 嵌套在 tab button 内，或关闭后丢失活动项与焦点。",
+    "disabled 项仍可通过鼠标或键盘激活。",
+    "销毁包含未保存表单、滚动位置或请求状态的隐藏面板。",
+    "使用第三方运行依赖、外部字体、网络图片、源码链接、调试日志或逐项 API 清单。",
+    "在组件文件创建局部主色、渐变、过大圆角或其他偏离 Web D 的 Token。"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "620x900 验证 Start/End 回退 Top、overflow 和长标签"
+    ],
+    "browser": [
+      "每个实际 Tabs 只有一个 aria-selected=true 和一个可见 panel，双向关系正确",
+      "root/header/item/remove/indicator/body/content/popup.root Semantic DOM 完整",
+      "Line/Card/Editable、Small/Medium/Large、Top/Bottom/Start/End、RTL 正确",
+      "Arrow/Home/End 跳过 disabled，RTL 水平方向反转",
+      "Editable 新增、关闭、相邻回退、键盘排序替代和未保存 Modal 正确",
+      "Overflow Dropdown、Input.Search、menuitem、筛选、Escape 回焦和活动项同步正确",
+      "窄容器 Start/End 回退 Top，不产生页面横向溢出",
+      "Popup 10px/z60、Modal 10px/z120、reduced-motion 正确",
+      "无 window.confirm、Console Error、外部请求和第二套 Token"
+    ]
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209142551-0f7617df",
+  "prototypeKey": "803dd6ff4d791beb",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/实验室管理系统/界面原型/index.html",
+  "sourceHash": "412f08bb76a81ae3f792d66399b2eca5068c7569f2583105b51a8c4b4b6bab7f",
+  "platform": "web",
+  "pages": [
+    {
+      "id": "page:index",
+      "key": "index",
+      "title": "实验室工作台",
+      "scope": "page:index",
+      "selector": "[data-page-scope=\"index\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "工作空间",
+      "rootSelector": "[data-page-scope=\"index\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:index-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:index",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:index-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:index",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    }
+  ],
+  "commands": [
+    {
+      "id": "cmd-mxgcgwz0-f8h3jd",
+      "label": "编辑文字",
+      "pageId": "page:index",
+      "patches": [
+        {
+          "type": "set-inner-html",
+          "target": {
+            "domPath": [
+              1,
+              0,
+              3,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "runtimePageId": "page:index",
+            "runtimeScope": "page",
+            "runtimePath": [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "runtimeRootSelector": "[data-page-scope=\"index\"]",
+            "tagName": "div",
+            "originalText": "3项",
+            "sourceAttributes": {}
+          },
+          "html": "<b data-he-selected=\"true\">3</b><span>项</span>",
+          "before": "<b>3</b><span>项</span>",
+          "after": "<b data-he-selected=\"true\">3</b><span>项</span>"
+        }
+      ],
+      "createdAt": "2026-12-09T16:30:30.637Z"
+    },
+    {
+      "id": "cmd-mxgch0jl-xr251j",
+      "label": "微调位置",
+      "pageId": "page:index",
+      "patches": [
+        {
+          "type": "set-attribute",
+          "target": {
+            "domPath": [
+              1,
+              0,
+              3,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "runtimePageId": "page:index",
+            "runtimeScope": "page",
+            "runtimePath": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "runtimeRootSelector": "[data-page-scope=\"index\"]",
+            "tagName": "b",
+            "originalText": "3",
+            "sourceAttributes": {}
+          },
+          "name": "style",
+          "value": "position: relative; left: -1px; top: 0px;",
+          "before": null,
+          "after": "position: relative; left: -1px; top: 0px;"
+        }
+      ],
+      "createdAt": "2026-12-09T16:30:35.265Z"
+    },
+    {
+      "id": "cmd-mxgch0up-6fkfj9",
+      "label": "微调位置",
+      "pageId": "page:index",
+      "patches": [
+        {
+          "type": "set-attribute",
+          "target": {
+            "domPath": [
+              1,
+              0,
+              3,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "runtimePageId": "page:index",
+            "runtimeScope": "page",
+            "runtimePath": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "runtimeRootSelector": "[data-page-scope=\"index\"]",
+            "tagName": "b",
+            "originalText": "3",
+            "sourceAttributes": {}
+          },
+          "name": "style",
+          "value": "position: relative; left: 0px; top: 0px;",
+          "before": "position: relative; left: -1px; top: 0px;",
+          "after": "position: relative; left: 0px; top: 0px;"
+        }
+      ],
+      "createdAt": "2026-12-09T16:30:35.665Z"
+    },
+    {
+      "id": "cmd-mxgch6oz-38sjou",
+      "label": "编辑文字",
+      "pageId": "page:index",
+      "patches": [
+        {
+          "type": "set-inner-html",
+          "target": {
+            "domPath": [
+              1,
+              0,
+              3,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "runtimePageId": "page:index",
+            "runtimeScope": "page",
+            "runtimePath": [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "runtimeRootSelector": "[data-page-scope=\"index\"]",
+            "tagName": "div",
+            "originalText": "3项",
+            "sourceAttributes": {}
+          },
+          "html": "<b style=\"position: relative; left: 0px; top: 0px;\">2</b><span>项</span>",
+          "before": "<b style=\"position: relative; left: 0px; top: 0px;\">3</b><span>项</span>",
+          "after": "<b style=\"position: relative; left: 0px; top: 0px;\">2</b><span>项</span>"
+        }
+      ],
+      "createdAt": "2026-12-09T16:30:43.235Z"
+    }
+  ],
+  "rejectedCommands": [],
+  "cursor": 4,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": true,
+    "viewportWidth": 1440,
+    "viewportHeight": 900,
+    "zoom": 0.7,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T14:25:51.584Z",
+  "updatedAt": "2026-12-09T16:30:49.887Z",
+  "server": {
+    "pid": 33394,
+    "url": "http://127.0.0.1:53297/"
+  }
+}

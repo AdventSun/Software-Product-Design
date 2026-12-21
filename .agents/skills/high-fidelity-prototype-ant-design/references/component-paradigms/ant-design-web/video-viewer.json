@@ -1,0 +1,405 @@
+{
+  "schema_version": "6.0.0",
+  "id": "ant-design-web.video-viewer",
+  "name": "Video Viewer 视频查看器组合范式",
+  "version": "6.6.1",
+  "platform": "web",
+  "family": "media",
+  "presentation_archetype": "media-gesture-stage",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "closed",
+    "open-paused",
+    "playing",
+    "seeking",
+    "buffering",
+    "muted",
+    "captions-on",
+    "single-group",
+    "multi-group",
+    "switching-item",
+    "immersive",
+    "ended",
+    "replay",
+    "error",
+    "empty",
+    "focus-trap",
+    "focus-return",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "category": "媒体 / 反馈组合",
+  "classification": "composite-extension",
+  "description": "本范式以原生 HTMLVideoElement 承担媒体播放，以 Modal、Slider、Button、Popover、Tabs、Listy、Empty 和 Result 组织全屏查看器。",
+  "preview": "./video-viewer.html",
+  "local_color_exceptions": [
+    {
+      "value": "media-preview-local-overlays",
+      "colors": [
+        "rgba(255,255,255,0.16)",
+        "rgba(255,255,255,0.06)",
+        "rgba(255,255,255,0.1)"
+      ],
+      "reason": "只用于深色媒体舞台内的细分隔、列表悬停和当前项表面；不得进入页面画布、普通内容模块或应用主题。"
+    }
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/media",
+    "profile": "web-d",
+    "family": "media",
+    "rule": "这是原生 video 与 Ant Design 控件的组合；媒体遮罩仅限功能边界，控件视觉与反馈只从 Web D 派生。",
+    "component_contracts": [
+      "./modal.json",
+      "./slider.json",
+      "./button.json",
+      "./tooltip.json",
+      "./popover.json",
+      "./tabs.json",
+      "./listy.json",
+      "./spin.json",
+      "./empty.json",
+      "./result.json"
+    ]
+  },
+  "related_profile": "./README.md",
+  "official_boundary": "媒体内核使用原生 HTMLVideoElement，界面组合已核验的 Ant Design Web 组件。",
+  "authority": {
+    "component_semantics": "Ant Design Web 6.6.1 + HTMLVideoElement",
+    "visual_system": "Web D V3",
+    "rule": "Ant Design只提供Modal、Slider、Button、Tooltip、Popover、Tabs、List、Empty和Result语义；全部视觉与媒体局部表面来自唯一Web D V3。"
+  },
+  "local_assets": [
+    {
+      "role": "poster-and-thumbnail",
+      "file": "../../../assets/ant-design-web/video-viewer-flower-poster.jpg",
+      "mime": "image/jpeg",
+      "sha256": "FB0E72BA50B1685043F025BBF3081EE20DE11557516341011DE77FCA5784258B",
+      "provenance": "本地化的通用花卉照片；范式 HTML 使用相对资产引用，生成交付时再按 Skill 规则内嵌。"
+    },
+    {
+      "role": "playable-video",
+      "file": "../../../assets/ant-design-web/video-viewer-flower.mp4",
+      "mime": "video/mp4",
+      "sha256": "0CD83D944A6CA7822B4A8306CECC60A36E859B041F6702C6A1AD9EAD78924451",
+      "provenance": "本地化的 CC0 视频素材；范式 HTML 使用相对资产引用，生成交付时再按 Skill 规则内嵌。"
+    }
+  ],
+  "composition_components": [
+    {
+      "component": "Modal",
+      "responsibility": "全屏遮罩、对话框语义、滚动锁定、焦点圈定与关闭恢复。",
+      "paradigm": "./modal.json"
+    },
+    {
+      "component": "Slider",
+      "responsibility": "播放进度与音量的连续值输入、键盘操作和可见轨道。",
+      "paradigm": "./slider.json"
+    },
+    {
+      "component": "Button",
+      "responsibility": "播放、静音、字幕、全屏、前后切换和关闭命令。",
+      "paradigm": "./button.json"
+    },
+    {
+      "component": "Tooltip",
+      "responsibility": "图标按钮的名称提示；title 作为离线等价实现。",
+      "paradigm": "./tooltip.json"
+    },
+    {
+      "component": "Popover",
+      "responsibility": "倍速选项和音量设置浮层。",
+      "paradigm": "./popover.json"
+    },
+    {
+      "component": "Tabs",
+      "responsibility": "多组视频的组别切换。",
+      "paradigm": "./tabs.json"
+    },
+    {
+      "component": "Listy",
+      "responsibility": "视频条目、缩略图、时长和当前项；使用 listbox/option 选择语义，不使用已弃用 List。",
+      "paradigm": "./listy.json"
+    },
+    {
+      "component": "Spin + Empty + Result",
+      "responsibility": "媒体缓冲、空列表、加载失败与重试入口，各自使用独立状态职责。",
+      "loading_paradigm": "./spin.json",
+      "paradigm": "./empty.json",
+      "secondary_paradigm": "./result.json"
+    }
+  ],
+  "capability_coverage": {
+    "core": [
+      "全屏遮罩与居中视频舞台。",
+      "上传者、更新时间和当前视频标题。",
+      "单组视频与多组视频两种入口。",
+      "右侧列表及多组 Tabs。",
+      "列表缩略图、名称、时长和当前项。",
+      "上一条、下一条和循环边界。",
+      "中央播放按钮及播放/暂停同步。",
+      "播放进度、点击或拖动跳转和当前/总时长。",
+      "音量、静音和倍速。",
+      "字幕开关与文字替代。",
+      "沉浸全屏模式。",
+      "遮罩、关闭按钮和 Escape 关闭。",
+      "键盘播放与前后切换。"
+    ],
+    "enhanced": [
+      "真实 HTMLVideoElement 播放，进度由媒体事件与 currentTime 驱动。",
+      "焦点圈定、关闭后焦点恢复和页面滚动锁定。",
+      "方向键跳转、Shift+方向键切片、M 静音、C 字幕、F 沉浸模式。",
+      "buffering、error、empty、ended 与重试路径。",
+      "桌面、平板和窄屏的列表重排与控件防重叠。"
+    ]
+  },
+  "anatomy": [
+    {
+      "part": "mask",
+      "required": true,
+      "rule": "覆盖视口并弱化背景；点击遮罩按配置关闭。"
+    },
+    {
+      "part": "dialog",
+      "required": true,
+      "rule": "role=dialog、aria-modal=true，打开后圈定焦点。"
+    },
+    {
+      "part": "header",
+      "required": true,
+      "rule": "显示当前视频标题、上传者和更新时间，保留关闭入口。"
+    },
+    {
+      "part": "stage",
+      "required": true,
+      "rule": "16:9 媒体舞台，使用 object-fit:contain，不拉伸画面。"
+    },
+    {
+      "part": "video",
+      "required": true,
+      "rule": "原生 video 提供真实媒体状态、时长、进度、音量和倍速。"
+    },
+    {
+      "part": "center-play",
+      "required": false,
+      "rule": "暂停时显示，播放后隐藏；按钮有清晰可访问名称。"
+    },
+    {
+      "part": "progress",
+      "required": true,
+      "rule": "独立 range 承载进度；拖动后同步 currentTime。"
+    },
+    {
+      "part": "toolbar",
+      "required": true,
+      "rule": "播放、时间、音量、字幕、倍速和沉浸模式保持可见。"
+    },
+    {
+      "part": "navigation",
+      "required": false,
+      "rule": "多条媒体时显示上一条和下一条，并与列表当前项同步。"
+    },
+    {
+      "part": "playlist",
+      "required": false,
+      "rule": "单组使用标题列表；多组先选 Tab 再选条目。"
+    },
+    {
+      "part": "state-layer",
+      "required": false,
+      "rule": "加载、失败和空列表覆盖舞台或列表，并提供明确恢复路径。"
+    }
+  ],
+  "native_media_contract": {
+    "properties": [
+      "currentTime",
+      "duration",
+      "paused",
+      "ended",
+      "volume",
+      "muted",
+      "playbackRate",
+      "readyState"
+    ],
+    "methods": [
+      "play()",
+      "pause()",
+      "load()"
+    ],
+    "events": [
+      "loadedmetadata",
+      "timeupdate",
+      "play",
+      "pause",
+      "waiting",
+      "canplay",
+      "ended",
+      "error",
+      "volumechange",
+      "ratechange"
+    ],
+    "autoplay_rule": "禁止自动有声播放；用户点击后才调用 play。"
+  },
+  "composition_contract": {
+    "modal": {
+      "open": "受控",
+      "keyboard": true,
+      "mask": true,
+      "scrollLock": true,
+      "focusable": {
+        "trap": true,
+        "focusTriggerAfterClose": true
+      },
+      "zIndex": 120
+    },
+    "sliders": [
+      {
+        "use": "progress",
+        "min": 0,
+        "max": 100,
+        "step": 0.1,
+        "aria": "播放进度"
+      },
+      {
+        "use": "volume",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "aria": "音量"
+      }
+    ],
+    "speed_options": [
+      0.5,
+      1,
+      1.5,
+      2
+    ],
+    "list_modes": [
+      "single-group",
+      "multi-group-tabs"
+    ],
+    "boundary_states": [
+      "loading",
+      "error-with-retry",
+      "empty-with-close"
+    ]
+  },
+  "generation_contract": {
+    "media_element": "读取 native_media_contract；播放进度、时长、音量和播放状态必须来自 HTMLVideoElement。",
+    "viewer_shell": "Modal 受控打开与关闭，负责遮罩、滚动锁定、焦点循环和关闭后焦点恢复。",
+    "playback_controls": "Button + Slider 控制播放、进度、音量、静音、倍速和字幕，状态同步到 aria 属性。",
+    "playlist": "Listy/Tabs 管理 currentGroup 与 currentIndex；上一条、下一条和点击列表共享同一状态。",
+    "boundary": "loading、error-with-retry、empty-with-close 读取 composition_contract，不把失败态伪装成正常播放。"
+  },
+  "interaction_rules": [
+    "打开时暂停背景媒体、锁定页面滚动、聚焦对话框内首个主要控制。",
+    "播放按钮、中央按钮、视频舞台点击和 Space 使用同一受控播放状态。",
+    "拖动进度条只改变 currentTime，不使用独立计时器伪造进度。",
+    "切换视频或组别时暂停、重置到该片段起点并同步标题、列表和进度。",
+    "同一时刻只打开一个设置浮层；Escape 优先退出沉浸模式，再关闭浮层或查看器。",
+    "媒体失败时保留上下文，提供重试与关闭；空列表不显示无效播放控件。",
+    "关闭后暂停视频、恢复 body 滚动并把焦点返回原触发按钮。"
+  ],
+  "keyboard": [
+    {
+      "key": "Space",
+      "action": "播放或暂停"
+    },
+    {
+      "key": "ArrowLeft / ArrowRight",
+      "action": "后退或前进 5 秒"
+    },
+    {
+      "key": "Shift + ArrowLeft / ArrowRight",
+      "action": "上一条或下一条"
+    },
+    {
+      "key": "M",
+      "action": "静音或恢复音量"
+    },
+    {
+      "key": "C",
+      "action": "开关字幕"
+    },
+    {
+      "key": "F",
+      "action": "开关沉浸模式"
+    },
+    {
+      "key": "Escape",
+      "action": "退出沉浸、关闭浮层或关闭查看器"
+    },
+    {
+      "key": "Tab / Shift+Tab",
+      "action": "在查看器内循环焦点"
+    }
+  ],
+  "responsive_rules": [
+    "桌面端主舞台与 360px 播放列表并列。",
+    "平板端列表收窄，舞台继续保持 16:9 和 object-fit:contain。",
+    "窄屏改为上下结构：主舞台在上，列表在下；控件收起非关键文字但不隐藏核心按钮。",
+    "所有图标按钮保持至少 32px，窄屏主要播放入口保持至少 44px。"
+  ],
+  "accessibility": [
+    "dialog 使用 aria-modal 和可追踪标题；打开后焦点进入，关闭后恢复。",
+    "每个图标按钮提供 aria-label 与 title；状态按钮同步 aria-pressed 或 aria-expanded。",
+    "进度和音量使用 range，提供可读名称、最小值、最大值和当前值。",
+    "进度使用当前时间/总时长 aria-valuetext，音量使用百分比 aria-valuetext。",
+    "字幕按钮可见且不只在 hover 时出现；无对白素材仍提供画面文字描述。",
+    "播放列表使用 listbox/option 与 aria-selected，同步当前视频。",
+    "状态同时使用文字和视觉，不只依赖颜色或动画。"
+  ],
+  "application_scenarios": [
+    {
+      "scenario": "在线课程分章节播放",
+      "recommendation": "多分组 Tabs + 播放列表，并显示字幕和当前章节。"
+    },
+    {
+      "scenario": "商品或功能演示视频",
+      "recommendation": "单组查看器，保留播放、进度、音量和关闭入口。"
+    },
+    {
+      "scenario": "客服知识库操作录像",
+      "recommendation": "单组或多组列表，切换条目时同步标题、进度和选中项。"
+    },
+    {
+      "scenario": "培训资料中的异常素材",
+      "recommendation": "保留错误原因、重试与关闭；空列表不显示失效控制。"
+    }
+  ],
+  "known_pitfalls": [
+    {
+      "issue": "把 Ant Design 描述成拥有官方 VideoViewer 组件。",
+      "fix": "明确它是原生 video 与多项官方组件的组合范式。"
+    },
+    {
+      "issue": "使用 setInterval 增长进度，画面没有真实播放。",
+      "fix": "进度、时长和播放状态必须来自 HTMLVideoElement。"
+    },
+    {
+      "issue": "图片或视频依赖外部 URL，离线打开后空白。",
+      "fix": "资产放入 Skill，并在生成 HTML 时转成 data URI。"
+    },
+    {
+      "issue": "控件只在 hover 时出现，键盘或触屏用户无法操作。",
+      "fix": "核心控件始终可见并具有焦点样式。"
+    },
+    {
+      "issue": "切换列表后标题、当前项和媒体进度不同步。",
+      "fix": "使用统一 currentGroup/currentIndex 状态驱动全部区域。"
+    },
+    {
+      "issue": "窄屏仍保留桌面双栏，视频被压到不可用。",
+      "fix": "680px 以下改为舞台与列表上下布局。"
+    }
+  ],
+  "anti_patterns": [
+    "单组、多组、列表和浮层四个示例复制同一块静态播放器。",
+    "自动有声播放或打开即抢占全屏。",
+    "用内联手绘 SVG 替代项目已有图标体系。",
+    "错误态只有“播放失败”，没有重试、关闭和原因。",
+    "全屏弹层关闭后不恢复滚动和焦点。"
+  ]
+}

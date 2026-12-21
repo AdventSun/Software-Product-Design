@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209144324-45dd487d",
+  "prototypeKey": "c218c4046f6cdbf3",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/实验室管理系统/界面原型/request.html",
+  "sourceHash": "9db2a61563937817a95d5b420c02d106eb7d1e180585aeaea43997b193086fc3",
+  "platform": "web",
+  "pages": [
+    {
+      "id": "page:request",
+      "key": "request",
+      "title": "申请详情",
+      "scope": "page:request",
+      "selector": "[data-page-scope=\"request\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "资源办理",
+      "rootSelector": "[data-page-scope=\"request\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:request-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:request",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:request-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:request",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    },
+    {
+      "id": "surface:request-approve-server",
+      "title": "确认整机分配",
+      "kind": "modal",
+      "pageId": "page:request",
+      "rootSelector": "body:has([data-proto-route=\"modal:approve-server\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:approve-server\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:approve-server\"]"
+    },
+    {
+      "id": "surface:request-approve-device",
+      "title": "现场交接借出",
+      "kind": "modal",
+      "pageId": "page:request",
+      "rootSelector": "body:has([data-proto-route=\"modal:approve-device\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:approve-device\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:approve-device\"]"
+    },
+    {
+      "id": "surface:request-reject",
+      "title": "拒绝资源申请",
+      "kind": "modal",
+      "pageId": "page:request",
+      "rootSelector": "body:has([data-proto-route=\"modal:reject\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:reject\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:reject\"]"
+    },
+    {
+      "id": "surface:request-withdraw",
+      "title": "撤回资源申请",
+      "kind": "modal",
+      "pageId": "page:request",
+      "rootSelector": "body:has([data-proto-route=\"modal:withdraw\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:withdraw\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:withdraw\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 1440,
+    "viewportHeight": 900,
+    "zoom": 0.7,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T14:43:24.659Z",
+  "updatedAt": "2026-12-09T14:43:25.192Z",
+  "server": {
+    "pid": 32478,
+    "url": "http://127.0.0.1:61942/"
+  }
+}

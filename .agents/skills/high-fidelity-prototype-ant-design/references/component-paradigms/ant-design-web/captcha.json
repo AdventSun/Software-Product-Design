@@ -1,0 +1,245 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.captcha-composition",
+  "name": "Captcha 验证码组合",
+  "platform": "web",
+  "version": "6.6.1",
+  "preview": "./captcha.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "family": "data-entry",
+    "rule": "视觉、尺寸、状态与交互边界从唯一 Web D 母规范及 data-entry 组件族规则派生。"
+  },
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "image-inline",
+    "image-large",
+    "challenge-refresh",
+    "challenge-id-replaced",
+    "alternative-verification",
+    "otp",
+    "recipient-masked",
+    "idle",
+    "requesting",
+    "countdown",
+    "invalid",
+    "expired",
+    "rate-limited",
+    "verified",
+    "paste",
+    "backspace",
+    "arrow-navigation",
+    "mask",
+    "disabled",
+    "loading",
+    "error-recovery",
+    "responsive",
+    "semantic-dom",
+    "security-boundary"
+  ],
+  "category": "form-composition",
+  "summary": "使用 Ant Design Input、Input.OTP、Button 与 Form.Item 组织图片挑战和一次性验证码；Ant Design 不提供名为 Captcha 的原生组件。",
+  "composition_identity": {
+    "is_official_component": false,
+    "allowed_parts": [
+      "Input",
+      "Input.OTP",
+      "Button",
+      "Form.Item"
+    ],
+    "rule": "生成时组合已验证的官方组件，不创建 Captcha props、Captcha API 或第二套输入控件。"
+  },
+  "visual_contract": {
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "control_height_px": 32,
+    "otp_cell_px": 40,
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "control_border": "#C9D2DE",
+    "control_border_hover": "#AAB5C4",
+    "control_border_focus": "#376FE6",
+    "focus_ring": "rgba(55, 111, 230, 0.14)",
+    "error_border": "#F04455",
+    "error_text": "#B42318",
+    "rule": "控件状态直接继承唯一 V3；Canvas 内部的挑战字符只使用 data_palette 色，不反向修改应用 Token。"
+  },
+  "challenge_data_colors": [
+    "#4F7DF3",
+    "#168E84",
+    "#D97706",
+    "#8B6CF6"
+  ],
+  "selection": [
+    {
+      "need": "风险触发后的图片挑战",
+      "use": "Input + 图片挑战载体 + Button",
+      "condition": "必须提供刷新、错误恢复和非图片替代验证。"
+    },
+    {
+      "need": "短信或邮箱的一次性验证码",
+      "use": "Input.OTP + Button",
+      "condition": "接收账号通过本地格式校验后才允许请求服务端发送。"
+    },
+    {
+      "need": "复杂的人机验证或第三方风险验证",
+      "use": "受控业务容器",
+      "condition": "遵循供应方安全与可访问合同，不伪装成 Ant Design 原生组件。"
+    }
+  ],
+  "anatomy": {
+    "shared": [
+      "visible label",
+      "input",
+      "action",
+      "field feedback",
+      "recovery path"
+    ],
+    "image_challenge": [
+      "text Input",
+      "challenge image",
+      "refresh Button",
+      "alternative verification"
+    ],
+    "one_time_code": [
+      "masked recipient",
+      "send Button",
+      "Input.OTP group",
+      "verify Button",
+      "countdown feedback"
+    ]
+  },
+  "image_challenge": {
+    "layouts": {
+      "inline": {
+        "input_height_px": 32,
+        "image_size_px": [
+          112,
+          32
+        ],
+        "gap_px": 8,
+        "use_for": "紧凑表单"
+      },
+      "large": {
+        "input_width_px": 240,
+        "image_size_px": [
+          240,
+          84
+        ],
+        "gap_px": 8,
+        "use_for": "需要扩大识别区域的挑战"
+      }
+    },
+    "refresh": "刷新必须向服务端申请新的 challengeId，旧挑战立即失效；按钮有可访问名称并支持键盘。",
+    "feedback": "错误、过期与频率限制在字段附近显示原因和下一步，不只改变边框颜色。",
+    "alternative": "提供语音或其他可完成的验证路径，图片不能成为唯一途径。"
+  },
+  "one_time_code": {
+    "component": "Input.OTP",
+    "length": 6,
+    "cell_size_px": [
+      40,
+      40
+    ],
+    "input": "仅接收业务允许的字符；数字码使用 inputmode=numeric 与 autocomplete=one-time-code。",
+    "keyboard": {
+      "advance": "输入一位后移动到下一格",
+      "backspace": "当前格为空时回到前一格并允许修正",
+      "arrows": "左右方向键在相邻格移动",
+      "paste": "从当前格开始填入可用字符，最多填至 length"
+    },
+    "completion": "全部填满后只表示格式完整，仍须提交服务端验证。",
+    "mask": "需要隐藏时只改变显示，不改变提交值；不得记录或回显完整验证码。"
+  },
+  "state_machine": [
+    {
+      "state": "idle",
+      "input": "enabled",
+      "action": "send or refresh",
+      "feedback": "helper"
+    },
+    {
+      "state": "requesting",
+      "input": "stable",
+      "action": "loading and disabled",
+      "feedback": "正在发送或生成"
+    },
+    {
+      "state": "countdown",
+      "input": "enabled",
+      "action": "disabled with remaining time",
+      "feedback": "有效期与接收结果"
+    },
+    {
+      "state": "invalid",
+      "input": "aria-invalid",
+      "action": "enabled after correction",
+      "feedback": "错误原因与修正方式"
+    },
+    {
+      "state": "expired",
+      "input": "previous value invalidated",
+      "action": "resend or refresh",
+      "feedback": "旧码已失效"
+    },
+    {
+      "state": "rate_limited",
+      "input": "unchanged",
+      "action": "disabled until allowed",
+      "feedback": "明确可重试时间"
+    },
+    {
+      "state": "verified",
+      "input": "complete",
+      "action": "continue",
+      "feedback": "服务端确认成功"
+    }
+  ],
+  "validation": {
+    "recipient": "先做手机号或邮箱格式校验；服务端仍须再次校验并执行风险策略。",
+    "code": "本地只检查长度和字符格式，真伪、有效期和错误次数由服务端校验。",
+    "trigger": "接收账号通常在 blur 后校验；验证码在提交或填满后校验，避免每输入一位就报错。",
+    "focus": "错误时聚焦第一个需要修正的真实输入控件。"
+  },
+  "security_and_privacy": [
+    "challengeId、验证码真值、有效期、错误次数和发送频率不得由前端决定。",
+    "刷新挑战时旧 challengeId 立即失效，不能只替换画面。",
+    "接收账号只展示完成任务所需的最少信息。",
+    "发送中、倒计时和频率受限时阻止重复请求。",
+    "前端预览只演示状态，不作为验证码安全实现。"
+  ],
+  "accessibility": [
+    "label 与输入显式关联，不能只使用 placeholder。",
+    "图片挑战具有可读说明、刷新按钮名称和非图片替代路径。",
+    "OTP 根使用 role=group，每格具有从 1 开始的 aria-label。",
+    "错误通过 aria-invalid、aria-describedby 或 aria-live 宣布，不只依赖颜色。",
+    "倒计时文案可读，但不应每秒通过 live region 重复播报。",
+    "所有刷新、发送、验证和清空操作均支持键盘与可见 focus-visible。"
+  ],
+  "responsive": {
+    "desktop_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "rule": "Web D 保持桌面表单骨架；输入、挑战图和动作在窄容器中重排且不造成页面横向滚动。"
+  },
+  "prohibited": [
+    "声明 Ant Design 原生提供 Captcha 组件",
+    "把前端生成或比较字符作为真实安全验证",
+    "图片不可识别且没有替代验证",
+    "倒计时期间仍可重复发送",
+    "刷新图片但继续接受旧 challengeId",
+    "只显示红框而不说明错误与恢复方式",
+    "展示完整接收账号或在日志中记录验证码"
+  ],
+  "component_contracts": [
+    "./input.json",
+    "./button.json",
+    "./form.json"
+  ]
+}

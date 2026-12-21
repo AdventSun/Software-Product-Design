@@ -1,0 +1,320 @@
+{
+  "schema_version": "5.0.0",
+  "shell_version": "web-d-3.0.0",
+  "id": "ant-design-web.app-shell",
+  "name": "Web D 应用框架",
+  "platform": "web",
+  "category": "应用级组合",
+  "presentation_archetype": "application-shell-frame",
+  "artifact_role": "application-shell",
+  "validation_profile": "platform-shell",
+  "applicable_states": [
+    "sider expanded and collapsed",
+    "one-to-four-level navigation",
+    "pinned home and closable system tabs",
+    "tab switch refresh close list fullscreen and open-in-new-window",
+    "list detail form dashboard and state page composition",
+    "modal drawer popconfirm message notification",
+    "single workspace scroll and local table scroll",
+    "four desktop viewports and focus-not-obscured"
+  ],
+  "preview": "./app-shell.html",
+  "composition_contract": "../../web-composition-contract.md",
+  "required_regions": {
+    "application": "data-web-app + data-proto-app + data-proto-platform=web + data-shell-version=web-d-3.0.0",
+    "sider": "data-shell-region=sider",
+    "topbar": "data-shell-region=topbar",
+    "system_tabs": "data-shell-region=system-tabs",
+    "workspace": "data-shell-region=workspace"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "shared": "../../design-system-contract.json#/shared",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "profile": "web-d",
+    "authoring": "../../paradigm-authoring-contract.json#/presentation_archetypes/application-shell-frame",
+    "component_contracts": [
+      "./layout.json",
+      "./menu.json",
+      "./breadcrumb.json",
+      "./tabs.json",
+      "./dropdown.json",
+      "./modal.json",
+      "./drawer.json",
+      "./message.json",
+      "./table.json"
+    ],
+    "rule": "应用框架只组合已验证的 Ant Design 组件合同；平台 Token、外壳尺寸和滚动规则只从唯一 Web D 读取。"
+  },
+  "purpose": "为全行业 Web 中后台原型提供稳定应用外壳，使业务需求变化只影响菜单、页签标题和工作区模块，不随机改变导航、页签、浮层、尺寸与滚动归属。",
+  "variation_boundary": {
+    "fixed": [
+      "应用根 DOM 层级与 data-shell-version",
+      "196/56px Sider、48px Topbar、40px 系统页签、唯一 Workspace",
+      "Sider 固定纯白表面、轻分隔线、深色正文和浅主色选中态；禁止深色或渐变导航",
+      "Topbar 中当前位置、全局搜索、通知和账号入口的顺序",
+      "固定首页名称‘工作台’、固定图标、不可关闭状态和页签工具顺序",
+      "导航收展、页签状态机、浮层选型、滚动归属与全部 Design Token"
+    ],
+    "business_variable": [
+      "品牌名称与简短副标题",
+      "一至四级菜单树、业务页签名称与页面内容",
+      "Breadcrumb、页面标题、页面操作与业务数据"
+    ],
+    "default_rule": "用户材料没有提供某项业务信息时使用 app-shell.html 的对应默认值，不得自行换一套结构、文案或交互。"
+  },
+  "frame": {
+    "root": {
+      "structure": "Layout 根节点使用 48px 顶栏、40px 系统页签和剩余工作区，左侧 Sider 跨越三行。",
+      "scroll": "html、body 与应用根固定视口且不滚动。"
+    },
+    "sider": {
+      "expanded_px": 196,
+      "collapsed_px": 56,
+      "surface": "#/shared/surfaces/module",
+      "text": "#/shared/surfaces/text",
+      "selected_surface": "#/shared/interaction_roles/selection_surface",
+      "selected_text": "#/shared/interaction_roles/link",
+      "content": [
+        "品牌标识",
+        "一至四级 Menu",
+        "底部收展按钮"
+      ],
+      "overflow": "只有菜单内容真实超高时局部纵向滚动。"
+    },
+    "topbar": {
+      "height_px": 48,
+      "content": [
+        "当前位置",
+        "全局搜索",
+        "通知",
+        "账号入口"
+      ],
+      "order": "固定按当前位置 → 弹性空白 → 全局搜索 → 通知 → 账号入口排列；页面级日期、筛选、刷新、导出和新增不进入 Topbar。",
+      "boundary": "不承载业务筛选、日期和页面级操作。"
+    },
+    "system_tabs": {
+      "height_px": 40,
+      "content": [
+        "固定首页",
+        "业务页签",
+        "页签列表",
+        "全屏",
+        "更多操作"
+      ],
+      "pinned_home": "名称固定为‘工作台’，位于第一项，不可关闭；不得在不同生成结果中改成‘首页’、‘仪表盘’或业务页名称。",
+      "boundary": "只管理应用内多页面任务，不替代页面内容 Tabs。"
+    },
+    "workspace": {
+      "role": "唯一页面级纵向滚动区",
+      "content_order": [
+        "页面标题与操作",
+        "页面反馈",
+        "业务模块"
+      ],
+      "local_scroll": "宽表、Drawer 正文、Modal 正文和媒体预览仅在自身内容溢出时局部滚动。"
+    }
+  },
+  "navigation_model": {
+    "maximum_depth": 4,
+    "branch": "父节点只展开或收起，不打开业务页面；同级展开保持单一路径。",
+    "leaf": "叶子节点更新 aria-current、祖先高亮、Breadcrumb、页面标题和系统页签。",
+    "collapsed": "只显示一级图标，保留当前路径和完整可访问名称；56px 状态不丢失展开数据。",
+    "open_page": "点击未打开的叶子创建独立可关闭页签；已存在同名页签则复用并激活。"
+  },
+  "system_tab_state_machine": {
+    "home": {
+      "pinned": true,
+      "closable": false,
+      "fallback": "关闭全部可关闭页后激活固定首页。"
+    },
+    "selection": "活动页签唯一，同时同步 aria-selected、roving tabindex、页面标题和页签列表状态。",
+    "refresh": "只在活动页签显示，刷新期间保持页签尺寸不变并以 aria-busy 和 Message 反馈。",
+    "close_active": "关闭活动页签后优先激活原索引处的右侧页签；没有右侧时选择左侧；最终回退固定首页。",
+    "close_inactive": "保持当前活动页签。",
+    "actions": {
+      "required": [
+        "刷新当前",
+        "关闭当前",
+        "关闭左侧",
+        "关闭右侧",
+        "关闭其他",
+        "关闭全部可关闭页",
+        "页签列表",
+        "全屏"
+      ],
+      "disabled": "目标范围没有可关闭页时禁用对应动作。"
+    },
+    "keyboard": {
+      "tabs": "ArrowLeft/ArrowRight 循环切换，Home/End 到首尾。",
+      "menus": "ArrowUp/ArrowDown 移动，Escape 关闭并返回触发器。"
+    },
+    "overflow": "页签始终单行；可视区隐藏溢出，全部页签由独立列表访问，不换行或压缩文字。"
+  },
+  "workspace_composition": {
+    "continuity": "页面画布浅灰，信息模块纯白并用边框或分隔线组织，避免无意义卡片堆叠。",
+    "title": "页面标题区只包含18px/26px 600的唯一标题、必要状态和页面级操作；不重复Topbar Breadcrumb，不放页面副标题。必要说明和辅助元信息进入正文对应模块。",
+    "module_header": "44px；标题 14px/22px 600。",
+    "metrics": "四列紧凑指标带，数值 24px/32px 600，容器窄时调整列数而不缩小正文。",
+    "charts": "使用独立多色色卡，图例和数值始终可见；图表颜色不受主色相邻色限制。",
+    "table": "表头 36px、数据行 40px；文字、数字、时间、状态和操作统一左对齐；超宽表只在自身容器横向滚动。",
+    "states": "加载、空、错误、无权限与成功状态保持框架尺寸稳定，并提供下一步操作。"
+  },
+  "overlay_selection": {
+    "modal": {
+      "use": "短任务、新增和关键确认",
+      "standard_width_px": 520,
+      "layout": "标题和页脚固定，正文超高独立滚动。"
+    },
+    "drawer": {
+      "use": "上下文详情和轻量编辑",
+      "standard_width_px": 420,
+      "placement": "right",
+      "layout": "标题和页脚固定，正文独立滚动。"
+    },
+    "popconfirm": "危险轻操作就近确认，不打开完整 Modal。",
+    "message": "短反馈位于顶部居中，默认 2400ms，不承载需要用户确认的任务。",
+    "notification": "异步结果位于右上角，保留可执行的后续入口。",
+    "shared_close_paths": [
+      "具名关闭按钮",
+      "取消或完成按钮",
+      "Escape",
+      "允许时点击遮罩"
+    ],
+    "focus": "打开后焦点进入浮层并锁定在浮层内；关闭后返回原触发按钮。"
+  },
+  "visual_contract": {
+    "authority": "../../design-system-contract.json#/shared + #/platforms/web",
+    "surfaces": "../../design-system-contract.json#/shared/surfaces",
+    "interaction": "../../design-system-contract.json#/shared/interaction_roles",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "spacing": "../../design-system-contract.json#/shared/spacing",
+    "radius_px": 6,
+    "overlay_radius_px": 10,
+    "body": "14px/22px 400",
+    "control": "14px/22px 400",
+    "page_title": "18px/26px 600",
+    "helper": "12px/18px 400",
+    "control_state_rule": "Default 使用中性轻边界，Hover 只增强中性边界，Focus 使用唯一主色边界与 2px 柔和外环；禁止叠加第二层 outline。",
+    "gradient": {
+      "frame_allowed": false,
+      "component_local_allowed": true,
+      "rule": "Web D 外壳、导航、系统页签、页面画布和模块表面不铺大面积渐变；局部组件效果必须由自身合同明确，不能改变外壳层级。"
+    },
+    "density": "4px 基础尺度；工作区 20px 内边距、16px 分区间距、12px 字段间距。",
+    "css_variables": [
+      "--ds-primary",
+      "--ds-primary-hover",
+      "--ds-primary-active",
+      "--ds-primary-action",
+      "--ds-primary-text",
+      "--ds-primary-soft",
+      "--ds-canvas",
+      "--ds-surface",
+      "--ds-surface-subtle",
+      "--ds-sunken",
+      "--ds-text",
+      "--ds-text-strong",
+      "--ds-text-secondary",
+      "--ds-supporting",
+      "--ds-border",
+      "--ds-divider",
+      "--ds-control-border",
+      "--ds-control-border-hover",
+      "--ds-radius",
+      "--ds-radius-overlay"
+    ],
+    "status_rule": "状态文字保持中性，以不同语义色圆点和明确状态词区分；Warning 与 Danger 不共用颜色。",
+    "chart_rule": "图表从 shared.data_palette 解析蓝、青、橙、紫等独立类别色，并同时提供线型、图例、精确值和文本摘要。",
+    "raw_color_rule": "应用壳层和通用组件只使用唯一合同角色；业务图表只解析 shared.data_palette，禁止创建第二套全局 Token。"
+  },
+  "accessibility": [
+    "导航、页签、菜单和浮层使用对应语义角色与具名按钮。",
+    "当前叶子使用 aria-current=page，父节点维护 aria-expanded。",
+    "活动页签使用 roving tabindex，菜单和页签支持键盘操作。",
+    "导航密集页面提供跳到主内容入口。",
+    "焦点环清晰可见，状态不只靠颜色表达。",
+    "图表提供可读 aria-label，并把数值和图例作为可见文本。"
+  ],
+  "responsive": {
+    "viewports": [
+      "1920x1080",
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "minimum_width_px": 1280,
+    "rule": "保持控制台骨架；只在明确阈值收起侧栏、压缩搜索和辅助列，不缩小正文、控件或页签高度。",
+    "horizontal_overflow": "页面根不得横向滚动，只有真实宽表和媒体容器允许局部横向滚动。"
+  },
+  "generation_sequence": [
+    "读取唯一 Web D 和本应用框架合同。",
+    "按需求建立最多四级菜单树，区分 branch 与 leaf。",
+    "创建固定首页和需求涉及的业务页签，保留完整操作集。",
+    "在Topbar维护唯一Breadcrumb，在workspace内放置页面标题、反馈和业务模块；页面标题区不重复路径或无信息副标题。",
+    "按任务复杂度固定选择 Modal、Drawer、Popconfirm、Message 或 Notification。",
+    "业务模块只组合同目录已验证的 Ant Design 组件合同。",
+    "验证四个桌面视口、导航收展、页签状态机、浮层焦点和唯一滚动。"
+  ],
+  "stability_invariants": [
+    "业务变化不得改变 196/56px Sider、48px Topbar、40px 系统页签和唯一 workspace 滚动。",
+    "业务变化不得随机改成顶栏主导航、深色侧栏、无系统页签或多主滚动区。",
+    "固定首页始终显示‘工作台’，Topbar 与页签工具的顺序不得因业务或生成次数变化。",
+    "表格、表单和看板内容可变化，但字体、间距、圆角、边框、对齐和浮层选型保持稳定。",
+    "新组件先读取其权威 HTML/JSON，再从唯一 Web D 派生，不在 app-shell 内创造第二套 Token。"
+  ],
+  "forbidden": [
+    "把 Web D 改成大面积渐变、深色画布、超大圆角或卡片墙；组件局部功能渐变不等同于修改 Web D 外壳。",
+    "父栏目直接打开页面，或导航切页不更新 Breadcrumb、页签和标题。",
+    "固定首页可关闭，或关闭当前页签后随机激活其他页。",
+    "缺少刷新、关闭左右、关闭其他、关闭全部、页签列表或全屏。",
+    "让 body、应用根、workspace 与多个业务模块同时纵向滚动。",
+    "将 Modal、Drawer 和 Message 按页面随机互换。",
+    "使用网络资源、外部字体、CDN、其他 UI 组件库、源码链接或开发审计文本。"
+  ],
+  "acceptance": {
+    "visual": [
+      "四档桌面视口框架尺寸稳定",
+      "浅灰画布与纯白模块",
+      "Web 框架无大面积渐变，组件局部渐变按自身合同",
+      "正文与常规控件 14px、可见辅助文字至少 12px",
+      "默认控件边界轻，Hover 与 Focus 逐级增强",
+      "状态文字中性且 Warning/Danger 色相独立",
+      "无页面级横向滚动",
+      "表格统一左对齐"
+    ],
+    "navigation": [
+      "一至四级",
+      "父节点展开",
+      "叶子开页",
+      "196/56px 收展",
+      "路径与 Breadcrumb 同步"
+    ],
+    "tabs": [
+      "固定首页",
+      "切换",
+      "刷新",
+      "五种关闭动作",
+      "列表",
+      "全屏",
+      "键盘",
+      "焦点恢复"
+    ],
+    "layers": [
+      "Modal 520px",
+      "Drawer 420px",
+      "四种关闭路径",
+      "焦点锁定",
+      "关闭后回焦"
+    ],
+    "runtime": [
+      "单 HTML 离线自包含",
+      "相对路径",
+      "0 Error",
+      "0 Warning",
+      "无组织专属标识、业务或路径"
+    ]
+  }
+}

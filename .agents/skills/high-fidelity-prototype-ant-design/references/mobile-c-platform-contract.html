@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile C 平台实物</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #376fe6;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --primary-pressed: #2859c5;
+      --primary-soft: #f3f7ff;
+      --canvas: #f6f8fb;
+      --surface: #ffffff;
+      --text: #2b3447;
+      --text-secondary: #5f697c;
+      --border: #e3e8ef;
+      --divider: #e9edf3;
+      --control: #c9d2de;
+      --control-hover: #aab5c4;
+      --success: #12a06a;
+      --warning: #f2a51a;
+      --danger: #f04455;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --nav-height: 52px;
+      --tabs-height: 44px;
+      --tabbar-height: 72px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; min-height: 100%; background: var(--canvas); color: var(--text); }
+
+    button, input { font: inherit; }
+
+    button { color: inherit; }
+
+    .app {
+      width: min(100%, 430px);
+      height: 100dvh;
+      min-height: 390px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--canvas);
+      border-inline: 1px solid #E3E8EF;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+
+    .safe-nav {
+      padding-top: var(--safe-top);
+      background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar {
+      height: var(--nav-height);
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      align-items: center;
+      padding-inline: 8px;
+    }
+
+    .navbar-title {
+      margin: 0;
+      overflow: hidden;
+      font-size: 18px;
+      line-height: 26px;
+      font-weight: 600;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-button {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .icon-button[hidden] { visibility: hidden; display: inline-grid; }
+
+    .icon-button:active { background: #E7EFFF; }
+
+    .icon-button:focus-visible,
+    .content-tab:focus-visible,
+    .tabbar-item:focus-visible,
+    .task-row:focus-visible,
+    .primary-button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .search-input:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .content-tabs {
+      height: var(--tabs-height);
+      padding-inline: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: stretch;
+      background: var(--surface);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .content-tabs[hidden] { display: none; }
+
+    .content-tab {
+      min-width: 0;
+      min-height: 44px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .content-tab[aria-selected="true"] {
+      color: var(--primary-pressed);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .screen-content {
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      scroll-padding-block: 16px calc(var(--tabbar-height) + var(--safe-bottom) + 16px);
+      padding: 16px;
+    }
+
+    .screen-content:focus { outline: none; }
+
+    .search-field { margin-bottom: 16px; }
+
+    .search-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--control);
+      border-radius: 4px;
+      padding: 9px 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    .search-input:hover { border-color: var(--control-hover); }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .summary-item {
+      min-width: 0;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .summary-item + .summary-item { border-left: 1px solid var(--border); }
+
+    .summary-value {
+      display: block;
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      line-height: 30px;
+      font-weight: 600;
+    }
+
+    .summary-label {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .section-heading {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+
+    .task-list {
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .task-item + .task-item,
+    .static-row + .static-row { border-top: 1px solid var(--divider); }
+
+    .task-row {
+      width: 100%;
+      min-height: 64px;
+      padding: 10px 12px;
+      border: 0;
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .task-row:active { background: var(--primary-soft); }
+
+    .task-main { min-width: 0; }
+
+    .task-title {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+    }
+
+    .task-meta {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .status {
+      min-width: 58px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #2859c5;
+      background: var(--primary-soft);
+      font-size: 12px;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    .status.warning { color: #a15c00; background: #fff8e8; }
+
+    .detail-panel { display: none; }
+
+    .detail-panel[data-active="true"] { display: block; }
+
+    .detail-surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .detail-surface h2 { margin: 0; font-size: 18px; line-height: 26px; }
+
+    .detail-surface h2:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .detail-surface p { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+
+    .detail-grid { margin: 16px 0 0; }
+
+    .detail-line {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 12px;
+      padding-block: 10px;
+      border-top: 1px solid var(--divider);
+      font-size: 14px;
+      line-height: 22px;
+    }
+
+    .detail-line dt { color: var(--text-secondary); }
+
+    .detail-line dd { margin: 0; overflow-wrap: anywhere; }
+
+    .primary-button {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 16px;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .primary-button:active { background: var(--primary-pressed); }
+
+    .page-view[hidden] { display: none; }
+
+    .static-row {
+      min-height: 56px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      background: var(--surface);
+    }
+
+    .static-title { font-size: 14px; line-height: 22px; font-weight: 500; }
+
+    .static-meta { color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: right; }
+
+    .safe-tabbar {
+      padding-bottom: var(--safe-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--divider);
+    }
+
+    .safe-tabbar[hidden] { display: none; }
+
+    .tabbar {
+      height: var(--tabbar-height);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tabbar-item {
+      min-width: 0;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 3px;
+      font-size: 12px;
+      line-height: 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .tabbar-item[aria-selected="true"] { color: var(--primary-pressed); font-weight: 600; }
+
+    .tabbar-item .icon { width: 22px; height: 22px; }
+
+    .sr-status {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (orientation: landscape) and (min-width: 600px) {
+      .app { width: 100%; max-width: none; }
+      .screen-content { width: min(100%, 680px); margin-inline: auto; }
+      .summary-item { padding-block: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" data-proto-app data-proto-platform="mobile" data-mobile-platform="mobile-c" data-shell-version="mobile-c-1.0.0" data-ia-signature="首页|事项|消息|我的">
+    <header class="safe-nav">
+      <div class="navbar" data-ant-mobile-component="NavBar" data-component-anatomy="nav-bar-root">
+        <button class="icon-button" id="backButton" type="button" aria-label="返回" hidden>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <h1 class="navbar-title" id="pageTitle">事项中心</h1>
+        <button class="icon-button" id="searchButton" type="button" aria-label="聚焦搜索">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="content-tabs" id="contentTabsBar" role="tablist" aria-label="事项范围" data-ant-mobile-component="Tabs" data-component-anatomy="tabs-root">
+      <button class="content-tab" id="tab-today" type="button" role="tab" aria-selected="true" aria-controls="screenContent" data-filter="today">今日</button>
+      <button class="content-tab" id="tab-week" type="button" role="tab" aria-selected="false" aria-controls="screenContent" data-filter="week" tabindex="-1">本周</button>
+      <button class="content-tab" id="tab-all" type="button" role="tab" aria-selected="false" aria-controls="screenContent" data-filter="all" tabindex="-1">全部</button>
+    </div>
+
+    <section class="screen-content" id="screenContent" role="tabpanel" aria-labelledby="tab-today" tabindex="-1" data-primary-scroll data-proto-scroll-container>
+      <div id="listPanel">
+        <div class="search-field">
+          <label class="search-label" for="taskSearch">搜索事项</label>
+          <input class="search-input" id="taskSearch" type="search" autocomplete="off" placeholder="输入事项名称或负责人">
+        </div>
+
+        <div class="summary-strip" aria-label="事项摘要">
+          <div class="summary-item"><strong class="summary-value">12</strong><span class="summary-label">待处理</span></div>
+          <div class="summary-item"><strong class="summary-value">5</strong><span class="summary-label">今日完成</span></div>
+          <div class="summary-item"><strong class="summary-value">2</strong><span class="summary-label">临近时限</span></div>
+        </div>
+
+        <h2 class="section-heading">优先事项</h2>
+        <div class="task-list" role="list" data-ant-mobile-component="List" data-component-anatomy="list-root">
+          <div class="task-item" role="listitem"><button class="task-row" type="button" data-scope="today week all" data-task="服务申请复核" data-owner="陈晓" data-time="今天 14:30">
+            <span class="task-main"><span class="task-title">服务申请复核</span><span class="task-meta">陈晓 · 今天 14:30</span></span><span class="status warning">临近时限</span>
+          </button></div>
+          <div class="task-item" role="listitem"><button class="task-row" type="button" data-scope="today week all" data-task="协作事项确认" data-owner="周敏" data-time="今天 17:00">
+            <span class="task-main"><span class="task-title">协作事项确认</span><span class="task-meta">周敏 · 今天 17:00</span></span><span class="status">待确认</span>
+          </button></div>
+          <div class="task-item" role="listitem"><button class="task-row" type="button" data-scope="week all" data-task="资料完整性检查" data-owner="林越" data-time="周四 10:00">
+            <span class="task-main"><span class="task-title">资料完整性检查</span><span class="task-meta">林越 · 周四 10:00</span></span><span class="status">进行中</span>
+          </button></div>
+        </div>
+      </div>
+
+      <section class="page-view" id="tasksView" hidden aria-labelledby="tasksViewTitle">
+        <h2 class="section-heading" id="tasksViewTitle">全部事项</h2>
+        <div class="task-list" role="list">
+          <div class="static-row" role="listitem"><span class="static-title">等待确认</span><span class="static-meta">4项</span></div>
+          <div class="static-row" role="listitem"><span class="static-title">处理中</span><span class="static-meta">6项</span></div>
+          <div class="static-row" role="listitem"><span class="static-title">今日完成</span><span class="static-meta">5项</span></div>
+        </div>
+      </section>
+
+      <section class="page-view" id="messagesView" hidden aria-labelledby="messagesViewTitle">
+        <h2 class="section-heading" id="messagesViewTitle">消息</h2>
+        <div class="task-list" role="list">
+          <div class="static-row" role="listitem"><span class="static-title">事项状态已更新</span><span class="static-meta">10:24</span></div>
+          <div class="static-row" role="listitem"><span class="static-title">协作人补充了说明</span><span class="static-meta">09:40</span></div>
+        </div>
+      </section>
+
+      <section class="page-view" id="profileView" hidden aria-labelledby="profileViewTitle">
+        <h2 class="section-heading" id="profileViewTitle">我的</h2>
+        <div class="task-list" role="list">
+          <div class="static-row" role="listitem"><span class="static-title">本周完成</span><span class="static-meta">18项</span></div>
+          <div class="static-row" role="listitem"><span class="static-title">待协作</span><span class="static-meta">3项</span></div>
+          <div class="static-row" role="listitem"><span class="static-title">消息提醒</span><span class="static-meta">已开启</span></div>
+        </div>
+      </section>
+
+      <article class="detail-panel" id="detailPanel" data-active="false" aria-labelledby="detailTitle">
+        <div class="detail-surface">
+          <h2 id="detailTitle" tabindex="-1">事项详情</h2>
+          <p>当前事项信息与处理路径保持在同一页面栈中。</p>
+          <dl class="detail-grid">
+            <div class="detail-line"><dt>事项名称</dt><dd id="detailTask">服务申请复核</dd></div>
+            <div class="detail-line"><dt>负责人</dt><dd id="detailOwner">陈晓</dd></div>
+            <div class="detail-line"><dt>处理时限</dt><dd id="detailTime">今天 14:30</dd></div>
+          </dl>
+          <button class="primary-button" type="button" id="completeButton">确认处理</button>
+        </div>
+      </article>
+    </section>
+
+    <footer class="safe-tabbar" id="safeTabbar">
+      <nav class="tabbar" aria-label="主导航" data-ant-mobile-component="TabBar" data-component-anatomy="tab-bar-root">
+        <button class="tabbar-item" type="button" aria-selected="true" aria-current="page" data-title="事项中心" data-view="home">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4Z"/><path d="M9 20v-6h6v6"/></svg><span>首页</span>
+        </button>
+        <button class="tabbar-item" type="button" aria-selected="false" data-title="事项" data-view="tasks">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>事项</span>
+        </button>
+        <button class="tabbar-item" type="button" aria-selected="false" data-title="消息" data-view="messages">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14v10H9l-4 3Z"/><path d="M9 10h6"/></svg><span>消息</span>
+        </button>
+        <button class="tabbar-item" type="button" aria-selected="false" data-title="我的" data-view="profile">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.7-3.6 3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/></svg><span>我的</span>
+        </button>
+      </nav>
+    </footer>
+
+    <div class="sr-status" id="liveStatus" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    (() => {
+      const contentTabs = [...document.querySelectorAll('.content-tab')]
+      const contentTabsBar = document.getElementById('contentTabsBar')
+      const taskRows = [...document.querySelectorAll('.task-row')]
+      const tabbarItems = [...document.querySelectorAll('.tabbar-item')]
+      const listPanel = document.getElementById('listPanel')
+      const destinationViews = {
+        home: listPanel,
+        tasks: document.getElementById('tasksView'),
+        messages: document.getElementById('messagesView'),
+        profile: document.getElementById('profileView')
+      }
+      const detailPanel = document.getElementById('detailPanel')
+      const safeTabbar = document.getElementById('safeTabbar')
+      const backButton = document.getElementById('backButton')
+      const searchButton = document.getElementById('searchButton')
+      const taskSearch = document.getElementById('taskSearch')
+      const screenContent = document.getElementById('screenContent')
+      const pageTitle = document.getElementById('pageTitle')
+      const liveStatus = document.getElementById('liveStatus')
+      let activeFilter = 'today'
+      let activeDestination = 'home'
+      const destinationScroll = new Map()
+      let returnScroll = 0
+      let returnFocus = null
+
+      function announce(message) {
+        liveStatus.textContent = ''
+        requestAnimationFrame(() => { liveStatus.textContent = message })
+      }
+
+      function applyFilter() {
+        const term = taskSearch.value.trim().toLowerCase()
+        let visible = 0
+        taskRows.forEach(row => {
+          const matchesScope = row.dataset.scope.split(' ').includes(activeFilter)
+          const matchesTerm = !term || row.textContent.toLowerCase().includes(term)
+          row.hidden = !(matchesScope && matchesTerm)
+          if (!row.hidden) visible += 1
+        })
+        announce(`当前显示 ${visible} 项事项`)
+      }
+
+      function selectContentTab(nextTab) {
+        contentTabs.forEach(tab => {
+          const selected = tab === nextTab
+          tab.setAttribute('aria-selected', String(selected))
+          tab.tabIndex = selected ? 0 : -1
+        })
+        activeFilter = nextTab.dataset.filter
+        screenContent.setAttribute('aria-labelledby', nextTab.id)
+        screenContent.scrollTop = 0
+        applyFilter()
+      }
+
+      contentTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectContentTab(tab))
+        tab.addEventListener('keydown', event => {
+          if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+          event.preventDefault()
+          const offset = event.key === 'ArrowRight' ? 1 : -1
+          const next = contentTabs[(index + offset + contentTabs.length) % contentTabs.length]
+          selectContentTab(next)
+          next.focus()
+        })
+      })
+
+      taskSearch.addEventListener('input', applyFilter)
+      searchButton.addEventListener('click', () => taskSearch.focus())
+
+      taskRows.forEach(row => row.addEventListener('click', () => {
+        returnScroll = screenContent.scrollTop
+        returnFocus = row
+        document.getElementById('detailTask').textContent = row.dataset.task
+        document.getElementById('detailOwner').textContent = row.dataset.owner
+        document.getElementById('detailTime').textContent = row.dataset.time
+        listPanel.hidden = true
+        detailPanel.dataset.active = 'true'
+        contentTabsBar.hidden = true
+        safeTabbar.hidden = true
+        backButton.hidden = false
+        searchButton.hidden = true
+        pageTitle.textContent = '事项详情'
+        screenContent.scrollTop = 0
+        document.getElementById('detailTitle').focus?.()
+        announce('已进入事项详情')
+      }))
+
+      function closeDetail() {
+        listPanel.hidden = false
+        detailPanel.dataset.active = 'false'
+        contentTabsBar.hidden = false
+        safeTabbar.hidden = false
+        backButton.hidden = true
+        searchButton.hidden = false
+        pageTitle.textContent = '事项中心'
+        screenContent.scrollTop = returnScroll
+        returnFocus?.focus()
+        announce('已返回事项列表')
+      }
+
+      backButton.addEventListener('click', closeDetail)
+      document.getElementById('completeButton').addEventListener('click', () => {
+        announce('事项已确认处理')
+        closeDetail()
+      })
+
+      tabbarItems.forEach(item => item.addEventListener('click', () => {
+        destinationScroll.set(activeDestination, screenContent.scrollTop)
+        activeDestination = item.dataset.view
+        Object.entries(destinationViews).forEach(([key, view]) => { view.hidden = key !== activeDestination })
+        contentTabsBar.hidden = activeDestination !== 'home'
+        searchButton.hidden = activeDestination !== 'home'
+        tabbarItems.forEach(candidate => {
+          const selected = candidate === item
+          candidate.setAttribute('aria-selected', String(selected))
+          if (selected) candidate.setAttribute('aria-current', 'page')
+          else candidate.removeAttribute('aria-current')
+        })
+        pageTitle.textContent = item.dataset.title
+        screenContent.scrollTop = destinationScroll.get(activeDestination) || 0
+        screenContent.focus()
+        announce(`已切换到${item.dataset.title}`)
+      }))
+    })()
+  </script>
+</body>
+</html>

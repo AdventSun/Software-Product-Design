@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209092016-76bd3c29",
+  "prototypeKey": "6378ed1e94d9aaae",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/index.html",
+  "sourceHash": "2c0f5823e32a0994c13e25868d2a7ae060f406484f05eed0fa72241a78e44548",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:home",
+      "key": "home",
+      "title": "客房预订",
+      "scope": "page:home",
+      "selector": "[data-screen-id=\"home\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "rootSelector": "[data-screen-id=\"home\"]",
+      "activeSelector": "[data-screen-id=\"home\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:front-desk",
+      "title": "联系酒店前台",
+      "kind": "modal",
+      "pageId": "page:home",
+      "rootSelector": "#dialog-layer",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "#mobile-action[data-act=\"contact\"]"
+    },
+    {
+      "id": "surface:dates",
+      "title": "选择入住与离店日期",
+      "kind": "drawer",
+      "pageId": "page:home",
+      "rootSelector": "#calendar-layer",
+      "contentSelector": "#calendar-layer .sheet",
+      "openSelector": "[data-act=\"pick-stay\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T09:20:16.105Z",
+  "updatedAt": "2026-12-09T12:58:59.458Z",
+  "server": null
+}

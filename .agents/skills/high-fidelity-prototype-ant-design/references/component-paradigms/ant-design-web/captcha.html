@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Captcha 验证码组合 - Ant Design Web</title>
+    <style>
+      :root {
+        --action: #376fe6;
+        --action-hover: #2f64d8;
+        --action-pressed: #2859c5;
+        --text: #2b3447;
+        --strong: #172033;
+        --secondary: #5f697c;
+        --supporting: #667085;
+        --border: #e3e8ef;
+        --divider: #e9edf3;
+        --control-border: #c9d2de;
+        --control-hover: #aab5c4;
+        --canvas: #f6f8fb;
+        --surface: #ffffff;
+        --surface-subtle: #fcfdfe;
+        --sunken: #f2f5f9;
+        --disabled-text: #9aa7b8;
+        --danger: #f04455;
+        --danger-text: #b42318;
+        --success: #12a06a;
+        --success-text: #087f5b;
+        --selection-border: #a8c0ff;
+        --selection-surface: #edf3ff;
+        --focus-ring: rgba(55, 111, 230, 0.14);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        color: var(--text);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        font-size: 14px;
+        line-height: 22px;
+        letter-spacing: 0;
+      }
+      button,
+      input {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      .page {
+        width: min(1180px, calc(100% - 32px));
+        margin: auto;
+        padding: 24px 0 48px;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 16px;
+      }
+      .head h1 {
+        margin: 2px 0;
+        color: var(--strong);
+        font-size: 18px;
+        line-height: 26px;
+      }
+      .muted,
+      .meta,
+      .hint {
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .meta {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .module {
+        margin-top: 16px;
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .mh {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .mh h2 {
+        margin: 0;
+        color: var(--strong);
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .body {
+        padding: 16px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .demo {
+        min-width: 0;
+        padding: 16px;
+        border-right: 1px solid var(--divider);
+      }
+      .demo:last-child {
+        border-right: 0;
+      }
+      .demo h3 {
+        margin: 0 0 4px;
+        color: var(--strong);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .label {
+        display: block;
+        margin: 0 0 6px;
+        font-weight: 500;
+      }
+      .req {
+        margin-right: 4px;
+        color: var(--danger-text);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .input {
+        width: 100%;
+        height: 32px;
+        padding: 4px 10px;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        outline: 0;
+      }
+      .row .input {
+        flex: 1 1 150px;
+      }
+      .input:hover,
+      .cell:hover {
+        border-color: var(--control-hover);
+      }
+      .input:focus,
+      .cell:focus {
+        border-color: var(--action);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .input[aria-invalid="true"],
+      .cell[aria-invalid="true"] {
+        border-color: var(--danger);
+      }
+      .input[aria-invalid="true"]:focus,
+      .cell[aria-invalid="true"]:focus {
+        box-shadow: 0 0 0 2px rgba(240, 68, 85, 0.12);
+      }
+      .challenge {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex: 0 0 112px;
+        width: 112px;
+        height: 32px;
+        overflow: hidden;
+        background: var(--surface-subtle);
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+      }
+      .challenge.large {
+        width: 240px;
+        height: 84px;
+      }
+      .challenge canvas {
+        width: 100%;
+        height: 100%;
+      }
+      .refresh {
+        position: absolute;
+        inset: 0;
+        color: var(--action-hover);
+        background: var(--surface);
+        border: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .challenge:hover .refresh,
+      .refresh:focus-visible {
+        opacity: 0.96;
+      }
+      .text {
+        min-height: 32px;
+        padding: 3px 0;
+        color: var(--action-hover);
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      .feedback {
+        min-height: 22px;
+        margin-top: 5px;
+        color: var(--supporting);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .error {
+        color: var(--danger-text);
+      }
+      .success {
+        color: var(--success-text);
+      }
+      button:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .btn {
+        min-height: 32px;
+        padding: 0 12px;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .btn:hover:not(:disabled) {
+        color: var(--action-hover);
+        border-color: var(--control-hover);
+      }
+      .btn:active:not(:disabled) {
+        color: var(--action-pressed);
+      }
+      .btn:disabled {
+        color: var(--disabled-text);
+        background: var(--sunken);
+        border-color: var(--border);
+        cursor: not-allowed;
+      }
+      .primary {
+        color: #ffffff;
+        background: var(--action);
+        border-color: var(--action);
+      }
+      .primary:hover:not(:disabled) {
+        color: #ffffff;
+        background: var(--action-hover);
+        border-color: var(--action-hover);
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(270px, 0.85fr);
+        gap: 16px;
+      }
+      .panel {
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .ph {
+        min-height: 44px;
+        padding: 10px 14px;
+        color: var(--strong);
+        border-bottom: 1px solid var(--divider);
+        font-weight: 600;
+      }
+      .pb {
+        padding: 16px;
+      }
+      .recipient {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+      }
+      .otp-title {
+        display: flex;
+        justify-content: space-between;
+        margin: 16px 0 7px;
+      }
+      .otp {
+        display: flex;
+        gap: 8px;
+      }
+      .cell {
+        width: 40px;
+        height: 40px;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        outline: 0;
+        text-align: center;
+        font-size: 18px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .states {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .state {
+        padding: 14px;
+        border-right: 1px solid var(--divider);
+        border-bottom: 1px solid var(--divider);
+      }
+      .state:nth-child(2n) {
+        border-right: 0;
+      }
+      .state:nth-last-child(-n + 2) {
+        border-bottom: 0;
+      }
+      .state h3 {
+        margin: 0 0 4px;
+        color: var(--strong);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .state p {
+        margin: 0;
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .boundaries {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .boundary {
+        padding: 14px;
+        border-right: 1px solid var(--divider);
+      }
+      .boundary:last-child {
+        border-right: 0;
+      }
+      .boundary h3 {
+        margin: 0 0 5px;
+        color: var(--strong);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .boundary p {
+        margin: 0;
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .badge {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 1px 7px;
+        color: var(--action-pressed);
+        background: var(--selection-surface);
+        border: 1px solid var(--selection-border);
+        border-radius: 4px;
+        font-size: 12px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .demo {
+          border-right: 0;
+          border-bottom: 1px solid var(--divider);
+        }
+        .demo:last-child {
+          border-bottom: 0;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .boundaries {
+          grid-template-columns: 1fr 1fr;
+        }
+        .boundary:nth-child(2) {
+          border-right: 0;
+        }
+        .boundary:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--divider);
+        }
+      }
+      @media (max-width: 560px) {
+        .page {
+          width: calc(100% - 24px);
+          padding-top: 16px;
+        }
+        .head {
+          display: block;
+        }
+        .meta {
+          margin-top: 6px;
+          text-align: left;
+        }
+        .mh {
+          display: block;
+          padding: 10px 12px;
+        }
+        .mh span {
+          display: block;
+        }
+        .body,
+        .pb {
+          padding: 12px;
+        }
+        .challenge.large {
+          width: 100%;
+        }
+        .recipient {
+          grid-template-columns: 1fr;
+        }
+        .recipient .btn {
+          width: 100%;
+        }
+        .otp {
+          justify-content: space-between;
+          gap: 4px;
+        }
+        .cell {
+          width: calc((100% - 20px) / 6);
+          max-width: 40px;
+        }
+        .actions {
+          flex-wrap: wrap;
+        }
+        .actions .btn {
+          flex: 1;
+        }
+        .boundaries {
+          grid-template-columns: 1fr;
+        }
+        .boundary {
+          border-right: 0 !important;
+          border-bottom: 1px solid var(--divider);
+        }
+        .boundary:last-child {
+          border-bottom: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-paradigm-root
+      data-ant-component="captcha-composition"
+      data-component="captcha"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header class="head">
+        <div>
+          <div class="muted">FORM COMPOSITION · WEB</div>
+          <h1>Captcha 验证码组合</h1>
+          <div class="muted">
+            Captcha 不是 Ant Design 原生组件，本页只组合
+            Input、Input.OTP、Button 与 Form.Item。
+          </div>
+        </div>
+        <div class="meta">Ant Design Web 6.6.1<br />响应式参考</div>
+      </header>
+      <form class="captcha-form" data-ant-component="Form" aria-label="验证码组合示例" novalidate>
+      <section class="module">
+        <header class="mh">
+          <h2>图片挑战</h2>
+          <span class="muted">行内与大图布局，刷新会替换 challengeId</span>
+        </header>
+        <div class="body">
+          <div class="grid">
+            <article class="demo">
+              <h3>行内挑战</h3>
+              <div class="hint">适合紧凑表单</div>
+              <label class="label" for="image-code"
+                ><span class="req">*</span>图片验证码</label
+              >
+              <div class="row">
+                <input
+                  class="input"
+                  data-ant-component="Input"
+                  id="image-code"
+                  maxlength="4"
+                  autocomplete="off"
+                  placeholder="输入 4 位字符"
+                  aria-describedby="image-help"
+                />
+                <div class="challenge" data-box>
+                  <canvas
+                    width="112"
+                    height="32"
+                    role="img"
+                    aria-label="图片验证码挑战，可刷新或改用语音验证"
+                  ></canvas
+                  ><button
+                    class="refresh"
+                    type="button"
+                    data-ant-component="Button"
+                    data-refresh
+                    aria-label="刷新图片验证码"
+                  >
+                    换一张
+                  </button>
+                </div>
+              </div>
+              <div
+                id="image-help"
+                class="feedback"
+                data-image
+                aria-live="polite"
+              >
+                看不清可刷新，或使用语音验证
+              </div>
+              <button class="text" type="button" data-ant-component="Button" data-audio>
+                使用语音验证
+              </button>
+            </article>
+            <article class="demo">
+              <h3>下方大图</h3>
+              <div class="hint">字符复杂时扩大识别区域</div>
+              <label class="label" for="large-code"
+                ><span class="req">*</span>图片验证码</label
+              >
+              <div class="stack">
+                <input
+                  class="input"
+                  data-ant-component="Input"
+                  id="large-code"
+                  maxlength="4"
+                  autocomplete="off"
+                  placeholder="输入 4 位字符"
+                />
+                <div class="challenge large" data-box>
+                  <canvas
+                    width="240"
+                    height="84"
+                    role="img"
+                    aria-label="大图验证码挑战，可刷新或改用其他验证"
+                  ></canvas
+                  ><button
+                    class="refresh"
+                    type="button"
+                    data-ant-component="Button"
+                    data-refresh
+                    aria-label="刷新大图验证码"
+                  >
+                    换一张
+                  </button>
+                </div>
+              </div>
+              <div class="feedback" data-large>
+                图片与输入框分行，仍属于同一字段
+              </div>
+            </article>
+            <article class="demo">
+              <h3>失效与恢复</h3>
+              <div class="hint">错误状态提供原因与动作</div>
+              <label class="label" for="error-code"
+                ><span class="req">*</span>图片验证码</label
+              >
+              <div class="row">
+                <input
+                  class="input"
+                  data-ant-component="Input"
+                  id="error-code"
+                  value="7KQ2"
+                  aria-invalid="true"
+                  aria-describedby="error-help"
+                />
+                <div class="challenge" data-box>
+                  <canvas
+                    width="112"
+                    height="32"
+                    role="img"
+                    aria-label="已失效的图片验证码挑战"
+                  ></canvas
+                  ><button
+                    class="refresh"
+                    type="button"
+                    data-ant-component="Button"
+                    data-refresh
+                    aria-label="重新生成图片验证码"
+                  >
+                    重新生成
+                  </button>
+                </div>
+              </div>
+              <div class="feedback error" id="error-help" role="alert">
+                验证码已失效，请刷新挑战后重新输入
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="module">
+        <header class="mh">
+          <h2>一次性验证码</h2>
+          <span class="muted">默认 6 位，支持粘贴、退格和方向键</span>
+        </header>
+        <div class="body">
+          <div class="layout">
+            <article class="panel">
+              <header class="ph">Input.OTP 验证流程</header>
+              <div class="pb">
+                <label class="label" for="recipient">接收手机号或邮箱</label>
+                <div class="recipient">
+                  <input
+                    class="input"
+                    data-ant-component="Input"
+                    id="recipient"
+                    value="138 0000 2468"
+                    autocomplete="tel"
+                    aria-describedby="recipient-help"
+                  /><button class="btn" type="button" data-ant-component="Button" data-send>
+                    发送验证码
+                  </button>
+                </div>
+                <div id="recipient-help" class="feedback" data-recipient>
+                  仅校验本地格式；真伪和频率由服务端判断
+                </div>
+                <div class="otp-title">
+                  <strong id="otp-label">短信验证码</strong
+                  ><span class="hint">有效期 5 分钟</span>
+                </div>
+                <div
+                  class="otp"
+                  role="group"
+                  aria-labelledby="otp-label"
+                  data-otp
+                  data-ant-component="Input.OTP"
+                >
+                  <input
+                    class="cell"
+                    data-ant-component="Input.OTP"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="1"
+                    aria-label="验证码第 1 位"
+                  /><input
+                    class="cell"
+                    data-ant-component="Input.OTP"
+                    inputmode="numeric"
+                    maxlength="1"
+                    aria-label="验证码第 2 位"
+                  /><input
+                    class="cell"
+                    data-ant-component="Input.OTP"
+                    inputmode="numeric"
+                    maxlength="1"
+                    aria-label="验证码第 3 位"
+                  /><input
+                    class="cell"
+                    data-ant-component="Input.OTP"
+                    inputmode="numeric"
+                    maxlength="1"
+                    aria-label="验证码第 4 位"
+                  /><input
+                    class="cell"
+                    data-ant-component="Input.OTP"
+                    inputmode="numeric"
+                    maxlength="1"
+                    aria-label="验证码第 5 位"
+                  /><input
+                    class="cell"
+                    data-ant-component="Input.OTP"
+                    inputmode="numeric"
+                    maxlength="1"
+                    aria-label="验证码第 6 位"
+                  />
+                </div>
+                <div class="feedback" data-otp-feedback aria-live="polite">
+                  可直接粘贴完整 6 位验证码
+                </div>
+                <div class="actions">
+                  <button class="btn primary" type="button" data-ant-component="Button" data-verify>
+                    验证并继续</button
+                  ><button class="btn" type="button" data-ant-component="Button" data-clear>清空</button
+                  ><button
+                    class="btn"
+                    type="button"
+                    data-ant-component="Button"
+                    data-mask
+                    aria-pressed="false"
+                  >
+                    隐藏输入
+                  </button>
+                </div>
+                <div class="muted">
+                  前端不判断验证码真伪、有效期或错误次数。
+                </div>
+              </div>
+            </article>
+            <article class="panel">
+              <header class="ph">过程状态</header>
+              <div class="states">
+                <div class="state">
+                  <h3>等待发送</h3>
+                  <p>账号通过本地格式校验后才能请求发送。</p>
+                </div>
+                <div class="state">
+                  <h3>发送中</h3>
+                  <p>Loading 锁定按钮，防止重复请求。</p>
+                </div>
+                <div class="state">
+                  <h3>倒计时</h3>
+                  <p>显示剩余时间，live region 不逐秒播报。</p>
+                </div>
+                <div class="state">
+                  <h3>已过期</h3>
+                  <p>旧码失效，重新发送后使用新验证码。</p>
+                </div>
+                <div class="state">
+                  <h3>频率受限</h3>
+                  <p>说明可重试时间，等待后再操作。</p>
+                </div>
+                <div class="state">
+                  <h3>已验证</h3>
+                  <p>仅表示服务端确认成功，可继续流程。</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      </form>
+      <section class="module">
+        <header class="mh">
+          <h2>替代路径与安全边界</h2>
+          <span class="muted">前端预览不构成真实安全实现</span>
+        </header>
+        <div class="body">
+          <div class="boundaries">
+            <article class="boundary">
+              <h3>非图片替代</h3>
+              <p>语音验证或其他服务端验证可完成同一任务。</p>
+              <span class="badge">可访问</span>
+            </article>
+            <article class="boundary">
+              <h3>服务端决定</h3>
+              <p>challengeId、真值、有效期、错误次数和频率由服务端校验。</p>
+              <span class="badge">安全边界</span>
+            </article>
+            <article class="boundary">
+              <h3>风险触发</h3>
+              <p>仅在需要时呈现挑战，减少认知负担。</p>
+              <span class="badge">按风险出现</span>
+            </article>
+            <article class="boundary">
+              <h3>错误恢复</h3>
+              <p>区分 invalid、expired、rate-limited 和 verified。</p>
+              <span class="badge">明确动作</span>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const boxes = [...document.querySelectorAll("[data-box]")];
+        const codes = ["7KQ2", "M4R8", "P9LX", "C2V6"];
+        const challengeColors = ["#4F7DF3", "#168E84", "#D97706", "#8B6CF6"];
+        let sequence = 0;
+
+        function draw(box) {
+          const canvas = box.querySelector("canvas");
+          const context = canvas.getContext("2d");
+          const code = codes[sequence % codes.length];
+          const nextId = sequence + 1;
+          sequence = nextId;
+          context.clearRect(0, 0, canvas.width, canvas.height);
+          context.fillStyle = "#F7F9FC";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.lineWidth = 1;
+          context.strokeStyle = "#D9E0E9";
+          for (let index = 0; index < 3; index += 1) {
+            const y = Math.round(((index + 1) * canvas.height) / 4);
+            context.beginPath();
+            context.moveTo(8, y + (index % 2 ? 3 : -2));
+            context.lineTo(canvas.width - 8, y - (index % 2 ? 2 : -3));
+            context.stroke();
+          }
+          const fontSize = canvas.height > 40 ? 32 : 18;
+          context.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          context.textAlign = "center";
+          context.textBaseline = "middle";
+          [...code].forEach((character, index) => {
+            context.save();
+            const x = ((index + 0.5) * canvas.width) / code.length;
+            const rotation = (index % 2 ? 1 : -1) * 0.08;
+            context.translate(x, canvas.height / 2);
+            context.rotate(rotation);
+            context.fillStyle = challengeColors[index];
+            context.fillText(character, 0, 0);
+            context.restore();
+          });
+          box.dataset.challengeId = `challenge-${nextId}`;
+        }
+
+        boxes.forEach(draw);
+        document.querySelectorAll("[data-refresh]").forEach((button) =>
+          button.addEventListener("click", () => {
+            const box = button.closest("[data-box]");
+            const demo = box.closest(".demo");
+            const input = demo.querySelector(".input");
+            const feedback = demo.querySelector(".feedback");
+            draw(box);
+            input?.removeAttribute("aria-invalid");
+            if (input) input.value = "";
+            if (feedback) {
+              feedback.className = "feedback success";
+              feedback.textContent = "已生成新挑战，旧 challengeId 已失效";
+            }
+            button.focus();
+          }),
+        );
+
+        document.querySelector("[data-audio]").addEventListener("click", () => {
+          const feedback = document.querySelector("[data-image]");
+          feedback.className = "feedback success";
+          feedback.textContent = "已切换到语音验证，按服务端流程继续";
+        });
+
+        const cells = [...document.querySelectorAll(".cell")];
+        const otpFeedback = document.querySelector("[data-otp-feedback]");
+        function message(type, text) {
+          otpFeedback.className = `feedback${type ? ` ${type}` : ""}`;
+          otpFeedback.textContent = text;
+        }
+        function check() {
+          const value = cells.map((cell) => cell.value).join("");
+          cells.forEach((cell) => cell.removeAttribute("aria-invalid"));
+          message(
+            value.length === 6 ? "success" : "",
+            value.length === 6
+              ? "已输入完整验证码，可提交服务端校验"
+              : "可直接粘贴完整 6 位验证码",
+          );
+        }
+        function fill(start, text) {
+          const digits = text.replace(/\D/g, "").slice(0, 6 - start);
+          digits.split("").forEach((value, index) => {
+            cells[start + index].value = value;
+          });
+          cells[Math.min(start + digits.length, 5)].focus();
+          check();
+        }
+        cells.forEach((cell, index) => {
+          cell.addEventListener("input", () => {
+            cell.value = cell.value.replace(/\D/g, "").slice(-1);
+            if (cell.value && index < 5) cells[index + 1].focus();
+            check();
+          });
+          cell.addEventListener("keydown", (event) => {
+            if (event.key === "Backspace" && !cell.value && index) {
+              cells[index - 1].value = "";
+              cells[index - 1].focus();
+              check();
+            }
+            if (event.key === "ArrowLeft" && index) {
+              event.preventDefault();
+              cells[index - 1].focus();
+            }
+            if (event.key === "ArrowRight" && index < 5) {
+              event.preventDefault();
+              cells[index + 1].focus();
+            }
+          });
+          cell.addEventListener("paste", (event) => {
+            event.preventDefault();
+            fill(index, event.clipboardData.getData("text"));
+          });
+        });
+
+        const send = document.querySelector("[data-send]");
+        const recipient = document.querySelector("#recipient");
+        const recipientFeedback = document.querySelector("[data-recipient]");
+        const maskRecipient = (value) =>
+          value.includes("@")
+            ? value.replace(/^(.{2}).+(@.+)$/, "$1***$2")
+            : value.replace(/^(\d{3})\d{4}(\d{4})$/, "$1 **** $2");
+        send.addEventListener("click", () => {
+          const value = recipient.value.replace(/\s/g, "");
+          const valid = /^(?:1\d{10}|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(value);
+          if (!valid) {
+            recipient.setAttribute("aria-invalid", "true");
+            recipientFeedback.className = "feedback error";
+            recipientFeedback.textContent =
+              "请输入有效的手机号或邮箱，修正后再发送";
+            recipient.focus();
+            return;
+          }
+          recipient.removeAttribute("aria-invalid");
+          send.disabled = true;
+          send.textContent = "发送中";
+          recipientFeedback.className = "feedback";
+          recipientFeedback.textContent = "正在请求发送验证码";
+          setTimeout(() => {
+            let left = 3;
+            send.textContent = `${left} 秒后重发`;
+            recipientFeedback.className = "feedback success";
+            recipientFeedback.textContent = `验证码已发送至 ${maskRecipient(value)}，请在 5 分钟内完成验证`;
+            const timer = setInterval(() => {
+              left -= 1;
+              if (left) send.textContent = `${left} 秒后重发`;
+              else {
+                clearInterval(timer);
+                send.disabled = false;
+                send.textContent = "重新发送";
+              }
+            }, 1000);
+          }, 350);
+        });
+
+        document
+          .querySelector("[data-verify]")
+          .addEventListener("click", () => {
+            const value = cells.map((cell) => cell.value).join("");
+            if (value.length < 6) {
+              cells.forEach((cell) =>
+                cell.setAttribute("aria-invalid", "true"),
+              );
+              message("error", "请输入完整的 6 位验证码");
+              cells.find((cell) => !cell.value)?.focus();
+            } else message("success", "格式完整，等待服务端校验");
+          });
+        document.querySelector("[data-clear]").addEventListener("click", () => {
+          cells.forEach((cell) => {
+            cell.value = "";
+          });
+          check();
+          cells[0].focus();
+        });
+        document
+          .querySelector("[data-mask]")
+          .addEventListener("click", (event) => {
+            const masked =
+              event.currentTarget.getAttribute("aria-pressed") === "true";
+            cells.forEach((cell) => {
+              cell.type = masked ? "text" : "password";
+            });
+            event.currentTarget.setAttribute("aria-pressed", String(!masked));
+            event.currentTarget.textContent = masked ? "隐藏输入" : "显示输入";
+            cells[0].focus();
+          });
+      })();
+    </script>
+  </body>
+</html>

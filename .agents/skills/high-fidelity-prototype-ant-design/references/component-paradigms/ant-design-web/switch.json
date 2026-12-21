@@ -1,0 +1,208 @@
+{
+  "schema_version": "13.0.0",
+  "id": "ant-design-web.switch",
+  "name": "Switch 开关",
+  "version": "6.6.1",
+  "platform": "web",
+  "library": "Ant Design",
+  "category": "数据录入",
+  "family": "data-entry",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "unchecked",
+    "checked",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled",
+    "loading-unchecked",
+    "loading-checked",
+    "medium",
+    "small",
+    "checked-children",
+    "unchecked-children",
+    "controlled",
+    "default",
+    "value-alias",
+    "semantic-dom",
+    "keyboard",
+    "rtl",
+    "form-binding",
+    "reduced-motion"
+  ],
+  "preview": "./switch.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "authoring": "../../paradigm-authoring-contract.json#/presentation_archetypes/form-state-matrix",
+    "content_standard": "../../paradigm-content-standard.md",
+    "family": "data-entry",
+    "profile": "web-d",
+    "rule": "组件结构与几何遵循 Ant Design Web，应用级字体、色彩、间距、圆角、画布、反馈和滚动遵循唯一 Web D。"
+  },
+  "purpose": "在两个互斥状态间立即切换并生效；如果用户必须提交整份表单后才生效，应改用 Checkbox。",
+  "selection_logic": {
+    "use_switch": [
+      "操作对象只有开启与关闭两个稳定状态。",
+      "切换后立即改变系统状态或配置，不等待额外提交。",
+      "当前状态可被持续读取，并允许用户再次反向切换。"
+    ],
+    "use_checkbox_instead": [
+      "布尔字段只是表单草稿的一部分，需要与其他字段一起提交。",
+      "用户表达同意、确认或多项选择，而不是启停持续状态。"
+    ],
+    "use_button_instead": [
+      "触发一次性命令、任务或跳转，没有持续的开关状态。",
+      "高风险动作需要二次确认，且执行后不能简单反向恢复。"
+    ]
+  },
+  "anatomy": [
+    {
+      "part": "root",
+      "required": true,
+      "rule": "原生 button，使用 role=switch，承载尺寸、状态、焦点、disabled、aria-checked 与 aria-busy。"
+    },
+    {
+      "part": "indicator",
+      "required": true,
+      "rule": "白色圆形把手；checked 时移动到结束侧，loading 时承载旋转指示器。"
+    },
+    {
+      "part": "content",
+      "required": true,
+      "rule": "checked 与 unchecked 两个内容节点同时保留，通过位移和透明度切换，避免结构抖动。"
+    }
+  ],
+  "sizes": {
+    "medium": {
+      "use": "常规设置项、详情页与表单旁的即时控制",
+      "track": "44×22px",
+      "padding_px": 2,
+      "indicator_px": 18,
+      "content_min_margin_px": 9,
+      "content_max_margin_px": 24
+    },
+    "small": {
+      "use": "数据表格、紧凑工具条和高密度列表",
+      "track": "28×16px",
+      "padding_px": 2,
+      "indicator_px": 12,
+      "content_min_margin_px": 6,
+      "content_max_margin_px": 18
+    }
+  },
+  "content_variants": {
+    "plain": "默认方案；由外部标题和说明表达控制对象。",
+    "short_text": "只使用“开/关”、On/Off 或同等长度的短词，宽度按最长内容扩展。",
+    "number": "仅适合 1/0 等已有明确语义的场景，外部仍需可见标签。",
+    "icon": "使用一眼可识别的勾/叉等成对图标，不以图标替代外部业务标签。",
+    "forbidden": "不要把原因、状态说明或超过四个汉字的文案塞入轨道。"
+  },
+  "states": {
+    "unchecked": "中性轨道，把手位于起始侧，aria-checked=false。",
+    "checked": "主色轨道，把手位于结束侧，aria-checked=true。",
+    "hover": "未选轨道加深；已选轨道使用主色 hover，不改变几何。",
+    "focus_visible": "显示 2px 主色半透明外轮廓，不能只依赖浏览器默认边框。",
+    "active": "把手沿运动方向短暂拉伸 5px，松开后恢复圆形。",
+    "disabled": "保留 checked 值，整体透明度降低并使用原生 disabled。",
+    "loading": "把手内显示旋转指示，设置 aria-busy=true，并强制进入不可操作状态。"
+  },
+  "value_binding": {
+    "controlled": "按 checked ?? value 读取；checked 是主入口，value 仅为别名；点击只发出下一值，视觉由外部值更新。",
+    "uncontrolled": "初值按 defaultChecked ?? defaultValue ?? false 读取，defaultChecked 是主入口；之后由组件内部维护。",
+    "form": "在 Form.Item 中显式使用 valuePropName=checked；不得误用默认 value 绑定。",
+    "priority": "显式 false 是有效值，不得因 false 而回退到 value/defaultValue。"
+  },
+  "interaction": {
+    "pointer": "有效点击切换到 !checked，先更新或请求状态，再提供清晰结果反馈。",
+    "keyboard": "Space/Enter 沿用原生 button 点击；不额外虚构方向键修改值。",
+    "callbacks": "onChange 与 onClick 接收相同下一值和原始事件；disabled/loading 时均不得触发。",
+    "focus": "异步操作结束后恢复到原 Switch 的焦点路径。",
+    "motion": "轨道、把手和内容使用 Web D 180ms；reduced-motion 下关闭位移与旋转。"
+  },
+  "composition": {
+    "setting_row": "左侧标题与辅助说明，右侧 medium Switch；整行保持 68px 左右的稳定高度。",
+    "dense_table": "仅在字段语义清楚且行内有名称时使用 small；不要只放一个无标签开关列。",
+    "master_detail": "主开关关闭时子开关保留原值但 disabled，再次开启后恢复原状态。",
+    "async_remote": "请求开始后进入 loading；成功更新受控值，失败保持旧值并显示原因。",
+    "high_risk": "若切换可能造成不可逆影响，不能仅依赖 Switch；改为明确命令与确认流程。"
+  },
+  "async_contract": {
+    "before_request": "记录旧值，显示下一状态意图。",
+    "pending": "保持旧值、loading=true、disabled=true，阻止并发请求。",
+    "success": "更新受控值，移除 loading，显示已开启或已关闭。",
+    "failure": "恢复或保留旧值，移除 loading，显示失败原因和可执行的重试入口。"
+  },
+  "accessibility": [
+    "根节点使用原生 button、role=switch 和同步的 aria-checked。",
+    "每个 Switch 必须有可见标题，或通过 aria-label/aria-labelledby 获得等价名称。",
+    "不得仅靠轨道颜色表达状态；把手位置、aria-checked 与必要文字共同表达。",
+    "disabled 使用原生属性；loading 同时设置 aria-busy=true。",
+    "焦点轮廓清晰可见，键盘操作与鼠标结果一致。",
+    "Switch 可保持 Ant Design 官方 22px 常规轨道与 16px 紧凑轨道；同时保留可见对象标签、原生 button 键盘操作和清晰 focus-visible，不能以紧凑轨道为由缩小周边行级操作区域。"
+  ],
+  "visual": {
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "supporting_control_radius_px": 4,
+    "specimen_module_radius_px": 6,
+    "track_radius": "999px",
+    "surface": "纯白",
+    "canvas": "浅灰",
+    "page_gradient": false,
+    "primary": "使用 Web D 唯一主色",
+    "content_density": "组件按尺寸、变体和状态成行展示；模块间距 16px，模块内部按 8px 倍数组织。"
+  },
+  "generation_rules": [
+    "先判断是否为立即生效的持续两态；不是则选择 Checkbox 或 Button。",
+    "默认使用 medium 无内容 Switch，并为每个实例提供明确业务标题和辅助说明。",
+    "表格或紧凑区可使用 small，但必须保留行名称和足够的点击上下文。",
+    "需要对比组件能力时，按尺寸 × 内容 × checked 状态成行展示，不做 API 说明页。",
+    "disabled 和 loading 必须同时保留 checked 与 unchecked 两种可能状态，不得强制归零。",
+    "主从联动关闭主项时只禁用子项，不擅自清空子项原值。",
+    "远端切换一律使用受控值与 loading，成功后更新，失败时保留旧值并说明原因。",
+    "轨道内文案保持极短；完整含义放在外部标签和说明中。",
+    "所有页面只从唯一 Web D 读取色彩、字体、间距、圆角和反馈，不创建局部主题。",
+    "生成单 HTML 时内联必要 CSS、图标和脚本，不使用 CDN、外部字体或网络图片。"
+  ],
+  "official_contract": {
+    "version": "6.6.1",
+    "default_size": "medium",
+    "default_checked": false,
+    "aliases": {
+      "value": "checked",
+      "defaultValue": "defaultChecked"
+    },
+    "callbacks": [
+      "onChange(checked,event)",
+      "onClick(checked,event)"
+    ],
+    "semantic_dom": [
+      "root",
+      "content",
+      "indicator"
+    ],
+    "form_binding": "Form.Item valuePropName=checked"
+  },
+  "application_override": {
+    "rule": "Web D 使用唯一应用主色、画布、模块面和 14px 正文；官方 medium/small 轨道几何保留。",
+    "applied_values": {
+      "body_font_px": 14,
+      "module_radius_px": 6,
+      "motion_ms": 180
+    }
+  },
+  "forbidden": [
+    "把 Switch 用作需要整表提交的普通布尔字段。",
+    "使用 div 模拟开关却缺少 role、aria-checked 或键盘行为。",
+    "loading 期间允许重复点击或提前改变受控视觉值。",
+    "主项关闭时清空所有子项，导致重新开启后丢失用户配置。",
+    "把长文案、状态原因或多个图标塞入开关轨道。",
+    "无可见标签也无可访问名称，只凭位置猜测控制对象。",
+    "只用颜色区分开启与关闭。",
+    "在正式范式中展示源码链接、逐项接口清单、调试日志或其他设计体系样例。",
+    "使用渐变、过大圆角或与 Web D 不一致的局部 Token。"
+  ]
+}

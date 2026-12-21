@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>ConfigProvider 配置作用域 - Ant Design Web D</title>
+  <style>
+    :root {
+      --ds-primary: #376FE6;
+      --ds-primary-hover: #2F64D8;
+      --ds-primary-active: #2859C5;
+      --ds-primary-text: #2F64D8;
+      --ds-primary-soft: #F3F7FF;
+      --ds-text: #2B3447;
+      --ds-text-strong: #172033;
+      --ds-text-secondary: #5F697C;
+      --ds-supporting: #667085;
+      --ds-disabled-text: #9AA7B8;
+      --ds-border: #E3E8EF;
+      --ds-divider: #E9EDF3;
+      --ds-control-border: #C9D2DE;
+      --ds-control-border-hover: #AAB5C4;
+      --ds-canvas: #F6F8FB;
+      --ds-surface: #FFFFFF;
+      --ds-surface-subtle: #FCFDFE;
+      --ds-sunken: #F2F5F9;
+      --ds-disabled: #F2F4F7;
+      --ds-success: #12A06A;
+      --ds-success-text: #087F5B;
+      --ds-success-soft: #F0FBF6;
+      --ds-success-border: #B8ECD6;
+      --ds-focus-ring: rgba(55, 111, 230, .14);
+      --ds-radius-small: 4px;
+      --ds-radius: 6px;
+      --ds-radius-overlay: 10px;
+      --ds-shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--ds-text);
+      font-size: 14px;
+      line-height: 22px;
+      letter-spacing: 0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body { overflow-x: hidden; background: var(--ds-canvas); color: var(--ds-text); }
+    button, input { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    svg { display: block; flex: none; }
+    [hidden] { display: none !important; }
+    :where(button, input, [tabindex]:not([tabindex="-1"]), [role="menuitem"]):focus-visible {
+      outline: 0;
+      border-color: var(--ds-primary);
+      box-shadow: 0 0 0 2px var(--ds-focus-ring);
+    }
+
+    .page { width: min(1440px, calc(100% - 40px)); margin: 20px auto 40px; }
+    .hero { display: flex; min-height: 58px; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
+    .hero h1 { margin: 0; color: var(--ds-text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .hero p { margin: 2px 0 0; color: var(--ds-text-secondary); }
+    .meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .meta span { display: inline-flex; height: 28px; align-items: center; padding: 0 9px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); color: var(--ds-text-secondary); font-size: 12px; white-space: nowrap; }
+
+    .band { margin-bottom: 16px; overflow: visible; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); }
+    .band-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--ds-divider); }
+    .band-head h2 { margin: 0; color: var(--ds-text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .band-head span { color: var(--ds-supporting); font-size: 12px; line-height: 18px; text-align: right; }
+    .spec-row { display: grid; min-height: 72px; grid-template-columns: 176px minmax(0, 1fr); align-items: stretch; border-bottom: 1px solid var(--ds-divider); }
+    .spec-row:last-child { border-bottom: 0; }
+    .row-name { display: flex; flex-direction: column; justify-content: center; padding: 12px 16px; border-right: 1px solid var(--ds-divider); background: var(--ds-surface-subtle); }
+    .row-name strong { color: var(--ds-text-strong); font-weight: 600; }
+    .row-name span { margin-top: 2px; color: var(--ds-supporting); font-size: 12px; line-height: 18px; }
+    .specimens { min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 16px; }
+    .specimens.column { display: block; }
+
+    .btn, .input, .select-control { height: 32px; border: 1px solid var(--ds-control-border); border-radius: var(--ds-radius-small); background: var(--ds-surface); color: var(--ds-text); font-size: 14px; line-height: 22px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; font-weight: 500; white-space: nowrap; }
+    .btn:hover { border-color: var(--ds-control-border-hover); color: var(--ds-primary-text); }
+    .btn:active { border-color: var(--ds-primary-active); color: var(--ds-primary-active); }
+    .btn.primary { border-color: var(--ds-primary); background: var(--ds-primary); color: #FFFFFF; }
+    .btn.primary:hover { border-color: var(--ds-primary-hover); background: var(--ds-primary-hover); color: #FFFFFF; }
+    .btn.primary:active { border-color: var(--ds-primary-active); background: var(--ds-primary-active); color: #FFFFFF; }
+    .btn:disabled, .input:disabled, .select-control:disabled { border-color: var(--ds-border); background: var(--ds-disabled); color: var(--ds-disabled-text); }
+    .input { width: 188px; padding: 0 10px; }
+    .input::placeholder { color: var(--ds-supporting); }
+    .input:hover, .select-control:hover { border-color: var(--ds-control-border-hover); }
+    .input:focus-visible, .select-control:focus-visible { border-color: var(--ds-primary); outline: 0; box-shadow: 0 0 0 2px var(--ds-focus-ring); }
+    .select-wrap { position: relative; display: inline-flex; }
+    .select-control { min-width: 170px; display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 32px 0 10px; text-align: start; cursor: pointer; }
+    .select-control:disabled { cursor: not-allowed; }
+    .select-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .select-wrap > svg { position: absolute; top: 50%; right: 10px; width: 14px; height: 14px; color: var(--ds-supporting); pointer-events: none; transform: translateY(-50%); }
+    .select-wrap.is-open > svg { transform: translateY(-50%) rotate(180deg); }
+    .select-popup { position: absolute; z-index: 70; top: calc(100% + 4px); left: 0; min-width: 100%; padding: 4px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-overlay); background: var(--ds-surface); box-shadow: var(--ds-shadow-floating); }
+    .select-popup[hidden] { display: none; }
+    .select-option { width: 100%; min-height: 32px; display: flex; align-items: center; padding: 5px 8px; border: 0; border-radius: var(--ds-radius-small); background: var(--ds-surface); color: var(--ds-text); text-align: start; white-space: nowrap; }
+    .select-option:hover, .select-option.is-active { background: var(--ds-primary-soft); color: var(--ds-primary-text); }
+    .select-option[aria-selected="true"] { background: var(--ds-primary-soft); color: var(--ds-primary-text); font-weight: 600; }
+    .checkbox { position: relative; display: inline-flex; min-height: 32px; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer; }
+    .checkbox input { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+    .ant-checkbox-inner { position: relative; width: 16px; height: 16px; flex: none; border: 1px solid var(--ds-control-border); border-radius: var(--ds-radius-small); background: var(--ds-surface); }
+    .checkbox:hover .ant-checkbox-inner { border-color: var(--ds-control-border-hover); }
+    .checkbox input:focus-visible + .ant-checkbox-inner { border-color: var(--ds-primary); box-shadow: 0 0 0 2px var(--ds-focus-ring); }
+    .checkbox input:checked + .ant-checkbox-inner { border-color: var(--ds-primary); background: var(--ds-primary); }
+    .checkbox input:checked + .ant-checkbox-inner::after { position: absolute; width: 5px; height: 9px; left: 5px; top: 1px; border-right: 2px solid #FFFFFF; border-bottom: 2px solid #FFFFFF; transform: rotate(45deg); content: ""; }
+    .tag { display: inline-flex; min-height: 24px; align-items: center; padding: 0 8px; border: 1px solid #C9D8FF; border-radius: var(--ds-radius-small); background: var(--ds-primary-soft); color: var(--ds-primary-text); font-size: 12px; }
+    .helper { color: var(--ds-supporting); font-size: 12px; line-height: 18px; }
+    .success-note { display: inline-flex; min-height: 28px; align-items: center; gap: 7px; padding: 3px 9px; border: 1px solid var(--ds-success-border); border-radius: var(--ds-radius); background: var(--ds-success-soft); color: var(--ds-text); font-size: 12px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-success); }
+
+    .sizes { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .size-sample { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); }
+    .size-sample > span { width: 80px; flex: none; color: var(--ds-supporting); font-size: 12px; white-space: nowrap; }
+    .size-sample .input { min-width: 0; flex: 1; }
+    .size-compact :is(.input, .btn) { height: 28px; }
+    .size-large :is(.input, .btn) { height: 36px; }
+    .filled { border-color: transparent; background: var(--ds-sunken); }
+    .borderless { border-color: transparent; background: transparent; }
+    .underlined { border-color: transparent; border-bottom-color: var(--ds-control-border); border-radius: 0; background: transparent; }
+    .underlined:focus-visible { border-bottom-color: var(--ds-primary); }
+
+    .scope-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .scope-card { min-width: 0; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface); }
+    .scope-title { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--ds-divider); background: var(--ds-surface-subtle); }
+    .scope-title strong { color: var(--ds-text-strong); font-weight: 600; }
+    .scope-title span { color: var(--ds-supporting); font-size: 12px; }
+    .scope-body { display: flex; min-height: 68px; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px; }
+    .scope-body.compact :is(.input, .select-control, .btn) { height: 28px; }
+    .scope-body .input { min-width: 140px; flex: 1; }
+    .scope-body .select-control { min-width: 124px; }
+    .scope-pair + .scope-pair { margin-top: 10px; }
+
+    .locale-grid { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .locale-sample { min-width: 0; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); }
+    .locale-title { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--ds-divider); background: var(--ds-surface-subtle); }
+    .locale-title strong { color: var(--ds-text-strong); font-weight: 600; }
+    .locale-title span { color: var(--ds-supporting); font-size: 12px; }
+    .locale-body { display: flex; min-height: 64px; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px; }
+    .date-control { min-width: 162px; justify-content: space-between; font-weight: 400; }
+    .pagination { display: inline-flex; align-items: center; gap: 4px; }
+    .page-btn { width: 32px; height: 32px; padding: 0; }
+    .page-btn.current { border-color: var(--ds-primary); color: var(--ds-primary-text); background: var(--ds-primary-soft); }
+    [dir="rtl"] .select-control { padding: 0 10px 0 32px; }
+    [dir="rtl"] .select-wrap > svg { right: auto; left: 10px; }
+
+    .empty-grid { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .empty { min-height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); text-align: center; }
+    .empty.compact { min-height: 88px; }
+    .empty svg { width: 36px; height: 28px; margin-bottom: 6px; color: var(--ds-disabled-text); }
+    .empty strong { color: var(--ds-text-strong); font-weight: 500; }
+    .empty span { color: var(--ds-supporting); font-size: 12px; }
+    .popup-host { position: relative; display: inline-flex; }
+    .popup { position: absolute; z-index: 60; top: 40px; left: 0; width: 184px; padding: 6px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-overlay); background: var(--ds-surface); box-shadow: var(--ds-shadow-floating); }
+    .popup button { width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: var(--ds-radius-small); background: transparent; color: var(--ds-text); text-align: left; }
+    .popup button:hover, .popup button:focus-visible { background: var(--ds-primary-soft); color: var(--ds-primary-text); }
+    .boundary-list { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .boundary-item { min-height: 58px; padding: 8px 10px; border-left: 2px solid #A8C0FF; background: var(--ds-surface-subtle); }
+    .boundary-item strong { display: block; color: var(--ds-text-strong); font-size: 12px; font-weight: 600; }
+    .boundary-item span { display: block; margin-top: 2px; color: var(--ds-supporting); font-size: 12px; line-height: 18px; }
+    .contract-grid { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .contract-sample { min-width: 0; padding: 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); background: var(--ds-surface-subtle); }
+    .contract-sample h3 { margin: 0 0 6px; color: var(--ds-text-strong); font-size: 13px; line-height: 20px; font-weight: 600; }
+    .contract-sample p { margin: 0; color: var(--ds-supporting); font-size: 12px; line-height: 18px; }
+    .contract-sample .contract-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+    .contract-sample .input { width: 160px; }
+    .contract-sample .btn { min-width: 88px; }
+    .contract-status { color: var(--ds-text-secondary); font-size: 12px; line-height: 18px; }
+    .contract-status.success { color: var(--ds-success-text); }
+    .component-override { border-color: var(--ds-success); background: var(--ds-success-soft); color: var(--ds-success-text); }
+    .wave-target { position: relative; overflow: hidden; }
+    .wave-target.wave-pulse::after { position: absolute; inset: 50% auto auto 50%; width: 12px; height: 12px; border-radius: 50%; background: var(--ds-focus-ring); content: ""; pointer-events: none; transform: translate(-50%, -50%) scale(1); animation: provider-wave .45s ease-out forwards; }
+    @keyframes provider-wave { to { opacity: 0; transform: translate(-50%, -50%) scale(14); } }
+    .code-pill { display: inline-flex; min-height: 24px; align-items: center; padding: 0 8px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-small); background: var(--ds-surface); color: var(--ds-text-secondary); font-size: 12px; }
+    .sr-only { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media (max-width: 1365px) {
+      .page { width: calc(100% - 32px); }
+      .sizes { gap: 8px; }
+      .size-sample { padding: 8px; }
+      .scope-body { padding: 10px; }
+    }
+    @media (max-width: 760px) {
+      .page { width: calc(100% - 24px); margin-top: 12px; }
+      .hero { display: block; }
+      .meta { justify-content: flex-start; margin-top: 10px; }
+      .spec-row { grid-template-columns: 1fr; }
+      .row-name { border-right: 0; border-bottom: 1px solid var(--ds-divider); }
+      .sizes, .scope-grid, .locale-grid, .empty-grid, .boundary-list, .contract-grid { grid-template-columns: 1fr; }
+      .band-head { align-items: flex-start; flex-direction: column; gap: 2px; padding: 10px 12px; }
+      .band-head span { text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-paradigm-root data-ant-component="ConfigProvider" data-component="config-provider" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="foundation-board" data-artifact-role="foundation-specimen" data-validation-profile="foundation-reference">
+    <header class="hero">
+      <div>
+        <h1>ConfigProvider 配置作用域</h1>
+        <p>一个根级默认，局部只覆盖业务所需；组件状态与数据不因配置变化而重置。</p>
+      </div>
+      <div class="meta" aria-label="范式摘要">
+        <span>Web D</span><span>正文与控件 14px</span><span>28 / 32 / 36px</span><span>唯一视觉合同</span>
+      </div>
+    </header>
+
+    <section class="band" aria-labelledby="defaults-title">
+      <header class="band-head"><h2 id="defaults-title">跨组件默认</h2><span>ConfigProvider 自身不可见，必须用真实子组件呈现配置结果</span></header>
+      <div class="spec-row">
+        <div class="row-name"><strong>根级标准</strong><span>medium · outlined · LTR</span></div>
+        <div class="specimens">
+          <input class="input" data-ant-component="Input" aria-label="项目编号" placeholder="输入项目编号">
+          <div class="select-wrap" data-ant-component="Select" data-config-select data-value="all"><button class="select-control" type="button" role="combobox" aria-label="项目状态" aria-haspopup="listbox" aria-expanded="false" aria-controls="root-status-options" data-select-trigger><span class="select-label" data-select-label>全部状态</span></button><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="select-popup" id="root-status-options" role="listbox" hidden data-select-popup><button class="select-option" type="button" role="option" aria-selected="true" data-option-value="all">全部状态</button><button class="select-option" type="button" role="option" aria-selected="false" data-option-value="active">进行中</button><button class="select-option" type="button" role="option" aria-selected="false" data-option-value="done">已完成</button></div></div>
+          <label class="checkbox" data-ant-component="Checkbox"><input type="checkbox" checked><span class="ant-checkbox-inner" data-checkbox-visual aria-hidden="true"></span><span>仅看我负责</span></label>
+          <button class="btn" data-ant-component="Button" type="button">重置</button>
+          <button class="btn primary" data-ant-component="Button" type="button">查询</button>
+          <span class="tag">统一根作用域</span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>尺寸映射</strong><span>small / medium / large</span></div>
+        <div class="specimens">
+          <div class="sizes">
+            <div class="size-sample size-compact"><span>small · 28</span><input class="input" data-ant-component="Input" aria-label="小尺寸输入" value="紧凑工具栏"><button class="btn" data-ant-component="Button" type="button">操作</button></div>
+            <div class="size-sample"><span>medium · 32</span><input class="input" data-ant-component="Input" aria-label="标准尺寸输入" value="默认工作区"><button class="btn primary" data-ant-component="Button" type="button">保存</button></div>
+            <div class="size-sample size-large"><span>large · 36</span><input class="input" data-ant-component="Input" aria-label="大尺寸输入" value="关键录入区"><button class="btn" data-ant-component="Button" type="button">继续</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>输入变体</strong><span>由业务语义决定，不随机换样式</span></div>
+        <div class="specimens">
+          <input class="input" data-ant-component="Input" aria-label="描边输入" value="outlined">
+          <input class="input filled" data-ant-component="Input" aria-label="填充输入" value="filled">
+          <input class="input borderless" data-ant-component="Input" aria-label="无边框输入" value="borderless">
+          <input class="input underlined" data-ant-component="Input" aria-label="下划线输入" value="underlined">
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>整段禁用</strong><span>交互禁用，原因仍可读</span></div>
+        <div class="specimens">
+          <input class="input" data-ant-component="Input" aria-label="禁用输入" value="审批处理中" disabled>
+          <div class="select-wrap" data-ant-component="Select" data-config-select data-value="locked"><button class="select-control" type="button" role="combobox" aria-label="禁用状态" aria-haspopup="listbox" aria-expanded="false" aria-controls="disabled-status-options" data-select-trigger disabled><span class="select-label" data-select-label>不可修改</span></button><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="select-popup" id="disabled-status-options" role="listbox" hidden data-select-popup><button class="select-option" type="button" role="option" aria-selected="true" data-option-value="locked">不可修改</button></div></div>
+          <button class="btn" data-ant-component="Button" type="button" disabled>保存</button>
+          <span class="helper">锁定原因：审批处理中；返回、帮助和说明仍保持可达。</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="scope-title">
+      <header class="band-head"><h2 id="scope-title">嵌套作用域</h2><span>未声明值继承父级；实例属性优先于当前层与父层默认</span></header>
+      <div class="spec-row">
+        <div class="row-name"><strong>局部尺寸</strong><span>只改变当前工具栏密度</span></div>
+        <div class="specimens column">
+          <div class="scope-grid">
+            <article class="scope-card"><header class="scope-title"><strong>父作用域</strong><span>medium · 32px</span></header><div class="scope-body"><input class="input" data-ant-component="Input" aria-label="父作用域输入" value="客户资料"><div class="select-wrap" data-ant-component="Select" data-config-select data-value="pending"><button class="select-control" type="button" role="combobox" aria-label="父作用域状态" aria-haspopup="listbox" aria-expanded="false" aria-controls="parent-status-options" data-select-trigger><span class="select-label" data-select-label>待完善</span></button><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="select-popup" id="parent-status-options" role="listbox" hidden data-select-popup><button class="select-option" type="button" role="option" aria-selected="true" data-option-value="pending">待完善</button><button class="select-option" type="button" role="option" aria-selected="false" data-option-value="ready">已完善</button></div></div><button class="btn primary" data-ant-component="Button" type="button">提交</button></div></article>
+            <article class="scope-card"><header class="scope-title"><strong>嵌套工具栏</strong><span>small · 28px</span></header><div class="scope-body compact"><input class="input" data-ant-component="Input" aria-label="嵌套作用域输入" value="批量标签"><div class="select-wrap" data-ant-component="Select" data-config-select data-value="batch"><button class="select-control" type="button" role="combobox" aria-label="嵌套作用域操作" aria-haspopup="listbox" aria-expanded="false" aria-controls="nested-action-options" data-select-trigger><span class="select-label" data-select-label>批量操作</span></button><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="select-popup" id="nested-action-options" role="listbox" hidden data-select-popup><button class="select-option" type="button" role="option" aria-selected="true" data-option-value="batch">批量操作</button><button class="select-option" type="button" role="option" aria-selected="false" data-option-value="tag">添加标签</button></div></div><button class="btn primary" data-ant-component="Button" type="button">应用</button></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>局部解除禁用</strong><span>显式 false 只恢复当前边界</span></div>
+        <div class="specimens column">
+          <div class="scope-grid">
+            <article class="scope-card"><header class="scope-title"><strong>父级只读区</strong><span>componentDisabled=true</span></header><div class="scope-body"><input class="input" data-ant-component="Input" aria-label="父级禁用输入" value="已归档记录" disabled><button class="btn" data-ant-component="Button" type="button" disabled>修改</button><span class="helper">归档记录不允许修改。</span></div></article>
+            <article class="scope-card"><header class="scope-title"><strong>补充说明区</strong><span>componentDisabled=false</span></header><div class="scope-body"><input class="input" data-ant-component="Input" aria-label="局部重新启用输入" value="补充归档说明"><button class="btn primary" data-ant-component="Button" type="button">保存说明</button><span class="success-note"><span class="status-dot"></span>继承同一主题与语言</span></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>主题继承与覆盖</strong><span>token 继承；components 只改专属值</span></div>
+        <div class="specimens">
+          <div class="contract-grid">
+            <article class="contract-sample"><h3>父级 theme.token</h3><p>根 Provider 只建立一次应用主题；局部 Provider 继承未声明 Token。</p><div class="contract-line"><button class="btn primary" data-ant-component="Button" type="button" data-theme-target>统一主色</button><span class="code-pill">继承 token</span></div></article>
+            <article class="contract-sample"><h3>局部 components.Button</h3><p>组件覆盖仅作用于 Button，不生成第二套通用色板。</p><div class="contract-line"><button class="btn wave-target" data-ant-component="Button" type="button" data-theme-toggle aria-pressed="false">启用专属覆盖</button><span class="contract-status" data-theme-status>当前：跟随父级</span></div></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="locale-title">
+      <header class="band-head"><h2 id="locale-title">Locale 与 Direction</h2><span>内置文案和逻辑方向成组变化；业务数据、输入和分页状态保持不变</span></header>
+      <div class="spec-row">
+        <div class="row-name"><strong>语言包</strong><span>内置文案，不翻译业务内容</span></div>
+        <div class="specimens">
+          <div class="locale-grid">
+            <article class="locale-sample"><header class="locale-title"><strong>zh-CN</strong><span>内置中文</span></header><div class="locale-body"><button class="btn date-control" data-ant-component="DatePicker" data-static-sample data-picker-trigger type="button">请选择日期<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" stroke="currentColor"/><path d="M5 2.5v3M11 2.5v3M2.5 6.5h11" stroke="currentColor"/></svg></button><nav class="pagination" data-ant-component="Pagination" aria-label="中文分页"><button class="btn page-btn" type="button" disabled aria-label="上一页"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 4-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn page-btn current" type="button" aria-current="page">1</button><button class="btn page-btn" type="button">2</button><button class="btn page-btn" type="button" aria-label="下一页"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav><span class="helper">共 28 条</span></div></article>
+            <article class="locale-sample"><header class="locale-title"><strong>en-US</strong><span>Built-in English</span></header><div class="locale-body"><button class="btn date-control" data-ant-component="DatePicker" data-static-sample data-picker-trigger type="button">Select date<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" stroke="currentColor"/><path d="M5 2.5v3M11 2.5v3M2.5 6.5h11" stroke="currentColor"/></svg></button><nav class="pagination" data-ant-component="Pagination" aria-label="English pagination"><button class="btn page-btn" type="button" disabled aria-label="Previous page"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 4-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn page-btn current" type="button" aria-current="page">1</button><button class="btn page-btn" type="button">2</button><button class="btn page-btn" type="button" aria-label="Next page"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav><span class="helper">28 items</span></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>逻辑方向</strong><span>顺序、图标和弹层位置一起变化</span></div>
+        <div class="specimens">
+          <div class="locale-grid">
+            <article class="locale-sample"><header class="locale-title"><strong>LTR</strong><span>left to right</span></header><div class="locale-body"><div class="select-wrap" data-ant-component="Select" data-config-select data-value="https"><button class="select-control" type="button" role="combobox" aria-label="LTR 协议" aria-haspopup="listbox" aria-expanded="false" aria-controls="ltr-protocol-options" data-select-trigger><span class="select-label" data-select-label>https://</span></button><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="select-popup" id="ltr-protocol-options" role="listbox" hidden data-select-popup><button class="select-option" type="button" role="option" aria-selected="true" data-option-value="https">https://</button><button class="select-option" type="button" role="option" aria-selected="false" data-option-value="http">http://</button></div></div><input class="input" data-ant-component="Input" aria-label="LTR 地址" value="example.com"><button class="btn primary" data-ant-component="Button" type="button">下一步<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></article>
+            <article class="locale-sample" dir="rtl"><header class="locale-title"><strong>RTL</strong><span>right to left</span></header><div class="locale-body"><div class="select-wrap" data-ant-component="Select" data-config-select data-value="https"><button class="select-control" type="button" role="combobox" aria-label="RTL 协议" aria-haspopup="listbox" aria-expanded="false" aria-controls="rtl-protocol-options" data-select-trigger><span class="select-label" data-select-label>https://</span></button><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="select-popup" id="rtl-protocol-options" role="listbox" hidden data-select-popup><button class="select-option" type="button" role="option" aria-selected="true" data-option-value="https">https://</button><button class="select-option" type="button" role="option" aria-selected="false" data-option-value="http">http://</button></div></div><input class="input" data-ant-component="Input" aria-label="RTL 地址" value="example.com"><button class="btn primary" data-ant-component="Button" type="button">التالي<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 4-4 4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>配置变更稳定性</strong><span>不重挂载子树，不清空业务状态</span></div>
+        <div class="specimens">
+          <input class="input" data-ant-component="Input" aria-label="保持值的输入" value="状态保持不变">
+          <button class="btn" data-ant-component="Button" type="button" data-direction-toggle aria-pressed="false">切换方向</button>
+          <span class="contract-status" data-direction-status>当前：LTR；输入值与分页状态保持。</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="output-title">
+      <header class="band-head"><h2 id="output-title">共享输出边界</h2><span>renderEmpty 只统一基础节奏；弹层容器必须跟随真实滚动与裁切边界</span></header>
+      <div class="spec-row">
+        <div class="row-name"><strong>Render Empty</strong><span>按组件家族保留不同密度</span></div>
+        <div class="specimens">
+          <div class="empty-grid">
+            <div class="empty"><svg viewBox="0 0 40 30" fill="none" aria-hidden="true"><rect x="5" y="4" width="30" height="22" rx="4" stroke="currentColor"/><path d="M12 12h16M12 18h10" stroke="currentColor" stroke-linecap="round"/></svg><strong>暂无记录</strong><span>Table / List 常规空状态</span></div>
+            <div class="empty compact"><svg viewBox="0 0 40 30" fill="none" aria-hidden="true"><rect x="5" y="4" width="30" height="22" rx="4" stroke="currentColor"/><path d="M12 12h16M12 18h10" stroke="currentColor" stroke-linecap="round"/></svg><strong>暂无选项</strong><span>Select / Cascader 紧凑空状态</span></div>
+            <div class="empty"><svg viewBox="0 0 40 30" fill="none" aria-hidden="true"><rect x="5" y="4" width="30" height="22" rx="4" stroke="currentColor"/><circle cx="15" cy="14" r="3" stroke="currentColor"/><path d="M22 12h7M22 17h7M11 22h8" stroke="currentColor" stroke-linecap="round"/></svg><strong>暂无成员</strong><span>Transfer 明确空对象</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>Popup Container</strong><span>局部容器只在需要时声明</span></div>
+        <div class="specimens">
+          <div class="popup-host" data-popup-host>
+            <button class="btn" data-ant-component="Button" type="button" data-popup-trigger aria-expanded="false" aria-controls="provider-popup">打开局部下拉<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="popup" id="provider-popup" role="menu" data-popup hidden>
+              <button type="button" role="menuitem">查看详情</button>
+              <button type="button" role="menuitem">复制记录</button>
+              <button type="button" role="menuitem">导出数据</button>
+            </div>
+          </div>
+          <span class="helper" data-popup-status>默认挂载 document.body；局部滚动或 Drawer 内才改为触发器容器。</span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>Wave 与工程边界</strong><span>交互反馈、静态方法和安全策略各有归属</span></div>
+        <div class="specimens">
+          <div class="contract-grid">
+            <article class="contract-sample"><h3>WaveConfig</h3><p>波纹只反馈组件交互；触发类型可配置，禁用时不运行。</p><div class="contract-line"><button class="btn primary wave-target" data-ant-component="Button" type="button" data-wave-target>触发 wave</button><label class="checkbox" data-ant-component="Checkbox"><input type="checkbox" data-wave-disabled><span class="ant-checkbox-inner" data-checkbox-visual aria-hidden="true"></span><span>禁用</span></label><div class="select-wrap" data-ant-component="Select" data-config-select data-value="click" data-wave-trigger><button class="select-control" type="button" role="combobox" aria-label="Wave 触发类型" aria-haspopup="listbox" aria-expanded="false" aria-controls="wave-trigger-options" data-select-trigger><span class="select-label" data-select-label>click</span></button><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="select-popup" id="wave-trigger-options" role="listbox" hidden data-select-popup><button class="select-option" type="button" role="option" aria-selected="true" data-option-value="click">click</button><button class="select-option" type="button" role="option" aria-selected="false" data-option-value="pointerdown">pointerdown</button><button class="select-option" type="button" role="option" aria-selected="false" data-option-value="mousedown">mousedown</button></div></div><span class="contract-status" data-wave-status>triggerType：click</span></div></article>
+            <article class="contract-sample"><h3>Static boundary</h3><p>Message、Notification、Modal 静态方法不自动消费 React Context；由 App/useX 或 holderRender 承接。</p><div class="contract-line"><button class="btn" data-ant-component="Button" type="button" data-static-boundary>记录边界</button><span class="contract-status" data-static-status>ConfigProvider.config() · holderRender 未配置</span></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>工程接入约束</strong><span>不把配置字段伪装成产品设置</span></div>
+        <div class="specimens">
+          <span class="code-pill">prefixCls：ant（可定制）</span><span class="code-pill">iconPrefixCls：anticon（可定制）</span><span class="code-pill">csp.nonce：服务端注入</span><span class="code-pill">warning.strict：开发期聚合</span><span class="helper">SSR 只输出稳定标记；CSP nonce 必须由服务端或构建链提供，不能写入业务 Token 或静态界面。</span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-name"><strong>责任边界</strong><span>避免形成第二套全局系统</span></div>
+        <div class="specimens">
+          <div class="boundary-list">
+            <div class="boundary-item"><strong>唯一根节点</strong><span>应用入口只创建一个根 ConfigProvider。</span></div>
+            <div class="boundary-item"><strong>局部最小覆盖</strong><span>只声明 size、disabled 或 popup 边界。</span></div>
+            <div class="boundary-item"><strong>反馈由 App 承接</strong><span>Message、Modal、Notification 读取 Global / App 合同。</span></div>
+            <div class="boundary-item"><strong>工程属性不入界面</strong><span>prefixCls、CSP、warning 不作为产品功能展示。</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <span class="sr-only" data-live role="status" aria-live="polite"></span>
+
+  <script>
+    (function () {
+      const host = document.querySelector('[data-popup-host]');
+      const trigger = document.querySelector('[data-popup-trigger]');
+      const popup = document.querySelector('[data-popup]');
+      const status = document.querySelector('[data-popup-status]');
+      const live = document.querySelector('[data-live]');
+      const themeTarget = document.querySelector('[data-theme-target]');
+      const themeToggle = document.querySelector('[data-theme-toggle]');
+      const themeStatus = document.querySelector('[data-theme-status]');
+      const directionToggle = document.querySelector('[data-direction-toggle]');
+      const directionStatus = document.querySelector('[data-direction-status]');
+      const waveTarget = document.querySelector('[data-wave-target]');
+      const waveDisabled = document.querySelector('[data-wave-disabled]');
+      const waveTrigger = document.querySelector('[data-wave-trigger]');
+      const waveStatus = document.querySelector('[data-wave-status]');
+      const staticBoundary = document.querySelector('[data-static-boundary]');
+      const staticStatus = document.querySelector('[data-static-status]');
+
+      function selectOptions(root) {
+        return Array.from(root.querySelectorAll('[role="option"]'));
+      }
+
+      function closeSelect(root, returnFocus) {
+        const selectTrigger = root.querySelector('[data-select-trigger]');
+        root.querySelector('[data-select-popup]').hidden = true;
+        selectTrigger.setAttribute('aria-expanded', 'false');
+        if (returnFocus) selectTrigger.focus();
+      }
+
+      function closeOtherSelects(activeRoot) {
+        document.querySelectorAll('[data-config-select]').forEach(function (root) {
+          if (root !== activeRoot && !root.querySelector('[data-select-popup]').hidden) closeSelect(root, false);
+        });
+      }
+
+      function chooseSelectOption(root, option) {
+        selectOptions(root).forEach(function (item) {
+          item.setAttribute('aria-selected', String(item === option));
+        });
+        root.dataset.value = option.dataset.optionValue;
+        root.querySelector('[data-select-label]').textContent = option.textContent;
+        root.dispatchEvent(new CustomEvent('config-select-change', { bubbles: true }));
+        closeSelect(root, true);
+      }
+
+      document.querySelectorAll('[data-config-select]').forEach(function (root) {
+        const selectTrigger = root.querySelector('[data-select-trigger]');
+        const selectPopup = root.querySelector('[data-select-popup]');
+        if (selectTrigger.disabled) return;
+
+        selectTrigger.addEventListener('click', function () {
+          const willOpen = selectPopup.hidden;
+          closeOtherSelects(root);
+          selectPopup.hidden = !willOpen;
+          selectTrigger.setAttribute('aria-expanded', String(willOpen));
+          if (willOpen) (selectOptions(root).find(function (item) { return item.getAttribute('aria-selected') === 'true'; }) || selectOptions(root)[0]).focus();
+        });
+
+        root.addEventListener('keydown', function (event) {
+          const options = selectOptions(root);
+          const current = options.indexOf(document.activeElement);
+          if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && selectPopup.hidden) {
+            event.preventDefault();
+            selectTrigger.click();
+            return;
+          }
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const offset = event.key === 'ArrowDown' ? 1 : -1;
+            options[(current + offset + options.length) % options.length].focus();
+          }
+          if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            options[event.key === 'Home' ? 0 : options.length - 1].focus();
+          }
+          if ((event.key === 'Enter' || event.key === ' ') && document.activeElement.matches('[role="option"]')) {
+            event.preventDefault();
+            chooseSelectOption(root, document.activeElement);
+          }
+          if (event.key === 'Escape' && !selectPopup.hidden) {
+            event.preventDefault();
+            closeSelect(root, true);
+          }
+        });
+
+        selectPopup.addEventListener('click', function (event) {
+          const option = event.target.closest('[role="option"]');
+          if (option) chooseSelectOption(root, option);
+        });
+      });
+
+      function items() {
+        return Array.from(popup.querySelectorAll('[role="menuitem"]'));
+      }
+
+      function openPopup() {
+        popup.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        items()[0].focus();
+      }
+
+      function closePopup(returnFocus) {
+        popup.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        if (returnFocus) trigger.focus();
+      }
+
+      trigger.addEventListener('click', function () {
+        if (popup.hidden) openPopup(); else closePopup(true);
+      });
+
+      popup.addEventListener('click', function (event) {
+        const item = event.target.closest('[role="menuitem"]');
+        if (!item) return;
+        status.textContent = '已选择：' + item.textContent + '；焦点已返回触发器。';
+        live.textContent = '已选择：' + item.textContent;
+        closePopup(true);
+      });
+
+      popup.addEventListener('keydown', function (event) {
+        const list = items();
+        const current = list.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const offset = event.key === 'ArrowDown' ? 1 : -1;
+          list[(current + offset + list.length) % list.length].focus();
+        }
+        if (event.key === 'Home' || event.key === 'End') {
+          event.preventDefault();
+          list[event.key === 'Home' ? 0 : list.length - 1].focus();
+        }
+      });
+
+      document.addEventListener('pointerdown', function (event) {
+        if (!popup.hidden && !host.contains(event.target)) closePopup(false);
+        document.querySelectorAll('[data-config-select]').forEach(function (root) {
+          if (!root.contains(event.target) && !root.querySelector('[data-select-popup]').hidden) closeSelect(root, false);
+        });
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !popup.hidden) {
+          event.preventDefault();
+          closePopup(true);
+        }
+      });
+
+      themeToggle.addEventListener('click', function () {
+        const enabled = themeToggle.getAttribute('aria-pressed') !== 'true';
+        themeToggle.setAttribute('aria-pressed', String(enabled));
+        themeToggle.classList.toggle('component-override', enabled);
+        themeStatus.textContent = enabled ? '当前：Button 专属覆盖；父级 token 仍继承' : '当前：跟随父级';
+        themeStatus.classList.toggle('success', enabled);
+        live.textContent = enabled ? '已启用 Button 专属主题覆盖' : '已恢复父级主题';
+      });
+
+      directionToggle.addEventListener('click', function () {
+        const rtl = document.documentElement.dir !== 'rtl';
+        document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+        directionToggle.setAttribute('aria-pressed', String(rtl));
+        directionStatus.textContent = '当前：' + (rtl ? 'RTL' : 'LTR') + '；输入值与分页状态保持。';
+      });
+
+      waveTrigger.addEventListener('config-select-change', function () {
+        waveStatus.textContent = 'triggerType：' + waveTrigger.dataset.value;
+      });
+      waveDisabled.addEventListener('change', function () {
+        waveStatus.textContent = waveDisabled.checked ? 'wave.disabled：true；不运行波纹' : 'triggerType：' + waveTrigger.dataset.value;
+      });
+      waveTarget.addEventListener('click', function () {
+        if (waveDisabled.checked) return;
+        waveTarget.classList.remove('wave-pulse');
+        void waveTarget.offsetWidth;
+        waveTarget.classList.add('wave-pulse');
+        live.textContent = '已触发 wave：' + waveTrigger.dataset.value;
+      });
+
+      staticBoundary.addEventListener('click', function () {
+        staticStatus.textContent = '已记录：静态调用需 App/useX 或 holderRender 承接；不自动继承 Context';
+        staticStatus.classList.add('success');
+        live.textContent = '已记录静态 API 边界';
+      });
+    })();
+  </script>
+</body>
+</html>

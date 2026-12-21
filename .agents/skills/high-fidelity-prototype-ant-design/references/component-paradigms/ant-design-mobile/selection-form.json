@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.selection-form",
+  "canonical_id": "selection-form",
+  "name": "选择表单",
+  "platform": "mobile",
+  "family": "selection",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./selection-form.html",
+  "artifact_role": "composition-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "selected",
+    "indeterminate",
+    "disabled",
+    "invalid",
+    "submitted"
+  ],
+  "purpose": "在Form内按互斥、多选、布尔确认和长列表职责选择Radio、Checkbox或CheckList，并执行联合校验。",
+  "choose_when": [
+    "提交任务包含一项互斥选择、多项选择或明确确认。"
+  ],
+  "avoid_when": [
+    "短视图切换使用Segmented。",
+    "筛选使用Selector或Filter。",
+    "不混用Radio和Checkbox表达同一字段。"
+  ],
+  "ownership": {
+    "radio": "一个字段只能选一项。",
+    "checkbox": "多项独立选择或布尔确认。",
+    "checklist": "长列表单/多选。",
+    "form": "联合校验、错误摘要和提交。"
+  },
+  "anatomy": {
+    "root": "选择表单。",
+    "group": "带标题与说明的字段组。",
+    "option": "44px选择行。",
+    "indicator": "标准Radio/Checkbox。",
+    "error": "组级错误。",
+    "summary": "提交错误摘要。",
+    "submit": "提交操作。"
+  },
+  "props": {
+    "delivery": {
+      "type": "string | null",
+      "default": null
+    },
+    "services": {
+      "type": "string[]",
+      "default": []
+    },
+    "agreed": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "value_model": {
+    "radio": "选择新项替换旧值。",
+    "checkbox": "每项独立增删；全选可indeterminate。",
+    "agreement": "布尔确认独立校验。",
+    "validation": "提交时联合验证必选配送方式、至少一项服务和确认。"
+  },
+  "states": {
+    "default": "未选。",
+    "selected": "已选。",
+    "indeterminate": "部分选择。",
+    "disabled": "不可更改但仍可读。",
+    "invalid": "组级错误与摘要。",
+    "submitted": "校验通过。"
+  },
+  "interaction": {
+    "radio": "点击整行单选。",
+    "checkbox": "点击整行切换。",
+    "all": "全选/半选。",
+    "summary": "跳到首个错误组。",
+    "submit": "联合校验。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "单列组，选项行至少44px，长列表在当前正文滚动。"
+  },
+  "accessibility": {
+    "groups": "fieldset/legend或radiogroup/group。",
+    "option": "原生input与可见indicator联动。",
+    "error": "aria-describedby与组级文字。",
+    "summary": "提交失败后可聚焦并跳首错。",
+    "color": "选中不只靠颜色。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "border": "#C9D2DE",
+    "primary": "#376FE6",
+    "focus_ring": "rgba(55, 111, 230, 0.14)",
+    "danger": "#B42318",
+    "indicator_px": 20,
+    "touch_px": 44
+  },
+  "specimen_groups": [
+    {
+      "id": "form",
+      "purpose": "互斥、多选和布尔确认"
+    },
+    {
+      "id": "state",
+      "purpose": "选中、半选和禁用"
+    },
+    {
+      "id": "validation",
+      "purpose": "组错误、摘要和跳转"
+    },
+    {
+      "id": "boundary",
+      "purpose": "组件选型、长列表和提交"
+    }
+  ],
+  "required_variants": [
+    "radio-group",
+    "checkbox-group",
+    "boolean-confirm",
+    "check-list",
+    "joint-validation"
+  ],
+  "required_states": [
+    "default",
+    "selected",
+    "indeterminate",
+    "disabled",
+    "invalid",
+    "submitted"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "radio",
+      "selector": "input[data-interaction=selection-radio]",
+      "result": "互斥选择"
+    },
+    {
+      "id": "checkbox",
+      "selector": "input[data-interaction=selection-checkbox]",
+      "result": "多选"
+    },
+    {
+      "id": "agreement",
+      "selector": "input[data-interaction=selection-agreement]",
+      "result": "布尔确认"
+    },
+    {
+      "id": "submit",
+      "selector": "button[data-interaction=selection-submit]",
+      "result": "联合校验"
+    },
+    {
+      "id": "summary",
+      "selector": "button[data-interaction=selection-summary]",
+      "result": "跳首错"
+    }
+  ],
+  "boundary_cases": [
+    "同字段不混Radio和Checkbox",
+    "全选半选同步",
+    "禁用不响应",
+    "至少一项校验",
+    "确认独立校验",
+    "长列表使用CheckList"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "form",
+      "json_path": "$.ownership.form",
+      "specimen_id": "form",
+      "dom_selector": "[data-component-anatomy=root]",
+      "browser_assertion": "三字段"
+    },
+    {
+      "capability_id": "radio",
+      "json_path": "$.value_model.radio",
+      "specimen_id": "radio",
+      "dom_selector": "input[type=radio]:checked",
+      "browser_assertion": "互斥"
+    },
+    {
+      "capability_id": "checkbox",
+      "json_path": "$.value_model.checkbox",
+      "specimen_id": "checkbox",
+      "dom_selector": "[aria-checked=mixed]",
+      "browser_assertion": "多选半选"
+    },
+    {
+      "capability_id": "validation",
+      "json_path": "$.value_model.validation",
+      "specimen_id": "validation",
+      "dom_selector": "[data-variant=joint-validation]",
+      "browser_assertion": "联合校验"
+    },
+    {
+      "capability_id": "checklist",
+      "json_path": "$.ownership.checklist",
+      "specimen_id": "check-list",
+      "dom_selector": "[data-variant=check-list]",
+      "browser_assertion": "长列表边界"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=selection-form]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=root]",
+      "[data-component-anatomy=group]",
+      "[data-component-anatomy=option]",
+      "[data-component-anatomy=indicator]",
+      "[data-component-anatomy=error]",
+      "[data-component-anatomy=summary]",
+      "[data-component-anatomy=submit]"
+    ],
+    "state_selectors": [
+      "[data-state=default]",
+      "[data-state=selected]",
+      "[data-state=indeterminate]",
+      "[data-state=disabled]",
+      "[data-state=invalid]",
+      "[data-state=submitted]"
+    ],
+    "interaction_selectors": [
+      "input[data-interaction=selection-radio]",
+      "input[data-interaction=selection-checkbox]",
+      "input[data-interaction=selection-agreement]",
+      "button[data-interaction=selection-submit]",
+      "button[data-interaction=selection-summary]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.selection-control"
+      ],
+      "static_state_selectors": [],
+      "proxy_control_pairs": [
+        {
+          "trigger_selector": "input.selection-input",
+          "indicator_selector": ".indicator",
+          "scope_selector": "label.option"
+        }
+      ]
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 1,
+    "first_view_min_specimens_by_viewport": {
+      "844x390": 0
+    }
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.selection-form",
+    "mobile.radio",
+    "mobile.checkbox",
+    "mobile.check-list",
+    "mobile.form"
+  ],
+  "audit_components": [
+    "selection-form",
+    "radio",
+    "checkbox",
+    "check-list",
+    "form"
+  ],
+  "acceptance": [
+    "互斥、多选、布尔确认和长列表选型完整。",
+    "标准indicator、半选和禁用正确。",
+    "联合校验与摘要可跳转。",
+    "横竖屏触控和焦点完整。"
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.tag",
+  "canonical_id": "tag",
+  "name": "Tag 标签",
+  "platform": "mobile",
+  "family": "data-display",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./tag.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "primary",
+    "success",
+    "warning",
+    "danger",
+    "outline",
+    "solid",
+    "round",
+    "clickable",
+    "selected"
+  ],
+  "purpose": "用短文本标记对象属性、分类或离散语义，支持实色、线框和可选点击行为。",
+  "choose_when": [
+    "对象需要显示类别、属性、来源或短状态。",
+    "多个离散标签需要成组阅读。"
+  ],
+  "avoid_when": [
+    "数量提醒使用Badge。",
+    "主要操作使用Button。",
+    "复杂筛选使用Selector或CheckList。"
+  ],
+  "ownership": {
+    "tag": "负责color、fill、round及可选onClick。",
+    "host": "负责标签词汇、选择状态和业务动作。"
+  },
+  "anatomy": {
+    "root": "标签视觉根。",
+    "label": "短标签文本。",
+    "touch_envelope": "可点击标签的44px触控包络。"
+  },
+  "props": {
+    "color": {
+      "type": "default | primary | success | warning | danger | string",
+      "default": "default"
+    },
+    "fill": {
+      "type": "solid | outline",
+      "default": "solid"
+    },
+    "round": {
+      "type": "boolean",
+      "default": false
+    },
+    "onClick": {
+      "type": "MouseEvent handler",
+      "default": null
+    }
+  },
+  "value_model": {
+    "semantic": "固定语义映射V3文本、边界和浅色面。",
+    "custom": "自定义色仅用于有明确领域含义且记录到局部色合同的场景。",
+    "content": "保持简短单行；长描述改用正文。",
+    "interactive": "只有onClick时才具备可操作语义和选择状态。"
+  },
+  "states": {
+    "default": "中性分类。",
+    "primary": "重点属性。",
+    "success": "成功或有效。",
+    "warning": "风险提示。",
+    "danger": "异常或危险。",
+    "outline": "白底线框。",
+    "solid": "语义填充面。",
+    "round": "胶囊形。",
+    "clickable": "可点击且44px热区。",
+    "selected": "交互标签已选择。"
+  },
+  "interaction": {
+    "click": "onClick执行标签动作。",
+    "toggle": "用作轻量开关时必须表达aria-pressed；复杂多选改用Selector。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "标签自然换行，单个标签不拆字。"
+  },
+  "accessibility": {
+    "text": "可见文字至少12px。",
+    "semantic": "语义色同时保留状态词。",
+    "interactive": "可点击示例使用button和aria-pressed。",
+    "touch": "可操作标签热区不小于44px。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "primary": "#376FE6",
+    "primary_surface": "#EDF3FF",
+    "success": "#087F5B",
+    "success_surface": "#F0FBF6",
+    "warning": "#A15C00",
+    "warning_surface": "#FFF8E8",
+    "danger": "#B42318",
+    "danger_surface": "#FFF2F3",
+    "border": "#E3E8EF",
+    "radius_px": 4
+  },
+  "specimen_groups": [
+    {
+      "id": "semantic",
+      "purpose": "五种语义"
+    },
+    {
+      "id": "fill",
+      "purpose": "solid与outline"
+    },
+    {
+      "id": "shape",
+      "purpose": "普通、round和长度"
+    },
+    {
+      "id": "interaction",
+      "purpose": "点击和selected"
+    }
+  ],
+  "required_variants": [
+    "default",
+    "primary",
+    "success",
+    "warning",
+    "danger",
+    "solid",
+    "outline",
+    "round"
+  ],
+  "required_states": [
+    "default",
+    "primary",
+    "success",
+    "warning",
+    "danger",
+    "outline",
+    "solid",
+    "round",
+    "clickable",
+    "selected"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "tag-toggle",
+      "selector": "button[data-interaction=tag-toggle]",
+      "result": "切换aria-pressed与结果文本"
+    }
+  ],
+  "boundary_cases": [
+    "标签不代替按钮",
+    "文字不低于12px",
+    "长内容改正文",
+    "语义不只靠颜色",
+    "点击时44px热区",
+    "自定义色需声明"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "semantic",
+      "json_path": "$.props.color",
+      "specimen_id": "semantic",
+      "dom_selector": "[data-variant=primary]",
+      "browser_assertion": "五种语义"
+    },
+    {
+      "capability_id": "fill",
+      "json_path": "$.props.fill",
+      "specimen_id": "outline",
+      "dom_selector": "[data-state=outline]",
+      "browser_assertion": "实色与线框"
+    },
+    {
+      "capability_id": "round",
+      "json_path": "$.props.round",
+      "specimen_id": "round",
+      "dom_selector": "[data-variant=round]",
+      "browser_assertion": "胶囊形"
+    },
+    {
+      "capability_id": "content",
+      "json_path": "$.value_model.content",
+      "specimen_id": "length",
+      "dom_selector": "[data-variant=long]",
+      "browser_assertion": "短词不拆字"
+    },
+    {
+      "capability_id": "toggle",
+      "json_path": "$.interaction.toggle",
+      "specimen_id": "interactive",
+      "dom_selector": "button[data-interaction=tag-toggle]",
+      "browser_assertion": "选择状态"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=tag]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=tag-root]",
+      "[data-component-anatomy=label]",
+      "[data-component-anatomy=touch-envelope]"
+    ],
+    "state_selectors": [
+      "[data-state=default]",
+      "[data-state=primary]",
+      "[data-state=success]",
+      "[data-state=warning]",
+      "[data-state=danger]",
+      "[data-state=outline]",
+      "[data-state=solid]",
+      "[data-state=round]",
+      "[data-state=clickable]",
+      "[data-state=selected]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=tag-toggle]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.tag-action"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 11,
+    "first_view_min_specimens": 5
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.tag"
+  ],
+  "audit_components": [
+    "tag"
+  ],
+  "acceptance": [
+    "五语义、两填充、形状和交互均有实物。",
+    "语义文本清晰且不只靠颜色。",
+    "可点击标签有焦点、44px热区和pressed状态。",
+    "横竖屏自然换行且无溢出。"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "3cb95a6f8d1cf746799fccca13080a782cc1e8d20fbe3618ff56c38e06e7193d",
+  "platform": "web",
+  "source": "agent",
+  "createdAt": "2026-12-09T14:26:38.294Z",
+  "pages": [
+    {
+      "id": "page:requests",
+      "key": "requests",
+      "title": "资源申请",
+      "scope": "page:requests",
+      "selector": "[data-page-scope=\"requests\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "资源办理",
+      "rootSelector": "[data-page-scope=\"requests\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:requests-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:requests",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:requests-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:requests",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    }
+  ]
+}

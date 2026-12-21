@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.hierarchy-navigation",
+  "canonical_id": "hierarchy-navigation",
+  "name": "多级栏目导航",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./hierarchy-navigation.html",
+  "artifact_role": "composition-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "level_1",
+    "level_2",
+    "level_3",
+    "level_4",
+    "restored",
+    "empty"
+  ],
+  "purpose": "在Mobile C内管理二至四级栏目进入、返回栈、页面标题、滚动和焦点恢复。",
+  "choose_when": [
+    "功能结构确有二至四级层次。"
+  ],
+  "avoid_when": [
+    "同级内容切换使用Tabs。",
+    "筛选条件不创建新层级。",
+    "不超过四级。"
+  ],
+  "ownership": {
+    "navbar": "显示当前层标题与返回。",
+    "list": "展示下一层入口。",
+    "stack": "保存每层标题、焦点和scrollTop。",
+    "safe_area": "页面底部安全区。"
+  },
+  "anatomy": {
+    "root": "层级页面容器。",
+    "navbar": "当前层导航。",
+    "back": "返回控制。",
+    "content": "唯一滚动内容。",
+    "entry": "下级入口。",
+    "path": "当前路径反馈。"
+  },
+  "props": {
+    "maxDepth": {
+      "type": "number",
+      "default": 4
+    },
+    "initialPath": {
+      "type": "PageNode[]",
+      "default": "root"
+    }
+  },
+  "value_model": {
+    "push": "点击入口把当前scrollTop和触发器压栈。",
+    "pop": "返回恢复上一层title、scrollTop与焦点。",
+    "depth": "二至四级使用同一NavBar，不叠加多个导航。",
+    "leaf": "叶子页展示内容而非空列表。"
+  },
+  "states": {
+    "level_1": "根级。",
+    "level_2": "二级。",
+    "level_3": "三级。",
+    "level_4": "四级上限。",
+    "restored": "返回后状态恢复。",
+    "empty": "无下级时展示叶子内容。"
+  },
+  "interaction": {
+    "enter": "入口进入下一层。",
+    "back": "返回并恢复焦点/滚动。",
+    "system_back": "与NavBar返回执行同一pop。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "NavBar固定52px，正文唯一滚动；横屏列表行仍44px以上。"
+  },
+  "accessibility": {
+    "title": "每层标题更新并作为主标题。",
+    "back": "返回按钮包含上一层名称。",
+    "focus": "进入聚焦新标题，返回聚焦原入口。",
+    "path": "live区域通知当前路径。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "navbar_px": 52,
+    "row_min_px": 52,
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "primary": "#376FE6",
+    "border": "#E3E8EF"
+  },
+  "specimen_groups": [
+    {
+      "id": "flow",
+      "purpose": "一级到四级路径"
+    },
+    {
+      "id": "back",
+      "purpose": "返回、焦点和滚动恢复"
+    },
+    {
+      "id": "leaf",
+      "purpose": "叶子页和空下级"
+    },
+    {
+      "id": "boundary",
+      "purpose": "最大深度、筛选与同级内容边界"
+    }
+  ],
+  "required_variants": [
+    "two-level",
+    "three-level",
+    "four-level",
+    "leaf",
+    "restore"
+  ],
+  "required_states": [
+    "level_1",
+    "level_2",
+    "level_3",
+    "level_4",
+    "restored",
+    "empty"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "enter",
+      "selector": "button[data-interaction=hierarchy-enter]",
+      "result": "进入下一层"
+    },
+    {
+      "id": "back",
+      "selector": "button[data-interaction=hierarchy-back]",
+      "result": "返回并恢复"
+    }
+  ],
+  "boundary_cases": [
+    "最多四级",
+    "筛选不入栈",
+    "Tabs不入栈",
+    "叶子不显示空列表",
+    "返回恢复焦点",
+    "系统返回复用pop"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "flow",
+      "json_path": "$.value_model.push",
+      "specimen_id": "flow",
+      "dom_selector": "[data-component-anatomy=root]",
+      "browser_assertion": "进入四级"
+    },
+    {
+      "capability_id": "back",
+      "json_path": "$.value_model.pop",
+      "specimen_id": "back",
+      "dom_selector": "[data-state=restored]",
+      "browser_assertion": "恢复"
+    },
+    {
+      "capability_id": "leaf",
+      "json_path": "$.value_model.leaf",
+      "specimen_id": "leaf",
+      "dom_selector": "[data-state=empty]",
+      "browser_assertion": "叶子内容"
+    },
+    {
+      "capability_id": "depth",
+      "json_path": "$.value_model.depth",
+      "specimen_id": "depth",
+      "dom_selector": "[data-state=level_4]",
+      "browser_assertion": "四级上限"
+    },
+    {
+      "capability_id": "restore",
+      "json_path": "$.states.restored",
+      "specimen_id": "restore",
+      "dom_selector": "[data-variant=restore]",
+      "browser_assertion": "焦点滚动"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=hierarchy-navigation]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=root]",
+      "[data-component-anatomy=navbar]",
+      "[data-component-anatomy=back]",
+      "[data-component-anatomy=content]",
+      "[data-component-anatomy=entry]",
+      "[data-component-anatomy=path]"
+    ],
+    "state_selectors": [
+      "[data-state=level_1]",
+      "[data-state=level_2]",
+      "[data-state=level_3]",
+      "[data-state=level_4]",
+      "[data-state=restored]",
+      "[data-state=empty]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=hierarchy-back]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.nav-control",
+        "button.entry"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 1,
+    "first_view_min_specimens_by_viewport": {
+      "844x390": 1
+    }
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.hierarchy-navigation",
+    "mobile.nav-bar",
+    "mobile.list",
+    "mobile.safe-area"
+  ],
+  "audit_components": [
+    "hierarchy-navigation",
+    "nav-bar",
+    "list",
+    "safe-area"
+  ],
+  "acceptance": [
+    "二至四级进入、返回、叶子和恢复均有实物。",
+    "只使用一个NavBar和正文滚动。",
+    "返回栈与系统返回一致。",
+    "焦点和scrollTop可恢复。"
+  ]
+}

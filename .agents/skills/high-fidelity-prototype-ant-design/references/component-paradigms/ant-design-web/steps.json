@@ -1,0 +1,245 @@
+{
+  "schema_version": "6.1.0",
+  "id": "ant-design-web.steps",
+  "name": "Steps 步骤条",
+  "version": "6.6.1",
+  "platform": "web",
+  "family": "navigation",
+  "category": "导航",
+  "preview": "./steps.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "profile": "web-d",
+    "family": "navigation",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "authoring": "../../paradigm-authoring-contract.json#/presentation_archetypes/navigation-hierarchy",
+    "rule": "只使用唯一 Web D Design System；Steps 组件语义来自 Ant Design Web 6.6.1。"
+  },
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "filled",
+    "outlined",
+    "medium",
+    "small",
+    "wait",
+    "process",
+    "finish",
+    "error",
+    "horizontal",
+    "vertical",
+    "responsive",
+    "title-placement",
+    "dot",
+    "inline",
+    "navigation",
+    "panel",
+    "percent",
+    "custom-icon",
+    "clickable",
+    "disabled",
+    "initial",
+    "max-count",
+    "ellipsis",
+    "offset",
+    "semantic-dom-root",
+    "semantic-dom-item",
+    "keyboard",
+    "rtl",
+    "long-content",
+    "reduced-motion"
+  ],
+  "purpose": "把有明确先后关系的任务拆成阶段，同时表达当前位置、完成、等待、错误和禁用状态。",
+  "official_contract": {
+    "types": {
+      "default": "通用阶段、向导和只读进度。",
+      "dot": "信息较少的里程碑，横向标题位于节点下方。",
+      "inline": "对象列表中的行内进度，content 通过 Tooltip 展示。",
+      "navigation": "页面级连续阶段导航。",
+      "panel": "强连续流程的面板式阶段，始终保持横向。"
+    },
+    "variants": [
+      "filled",
+      "outlined"
+    ],
+    "sizes": [
+      "medium",
+      "small"
+    ],
+    "status": [
+      "wait",
+      "process",
+      "finish",
+      "error"
+    ],
+    "props": [
+      "current",
+      "initial",
+      "items",
+      "status",
+      "orientation",
+      "titlePlacement",
+      "type",
+      "variant",
+      "size",
+      "responsive",
+      "percent",
+      "maxCount",
+      "offset",
+      "onChange"
+    ],
+    "item_props": [
+      "title",
+      "subTitle",
+      "content",
+      "icon",
+      "status",
+      "disabled",
+      "onClick"
+    ],
+    "responsive_threshold_px": 532
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=steps 标识范式，不把整张预览页声明成单个 Steps。",
+    "steps_instances": "每个实际 Steps 根独立声明 Steps，并落 root、item、itemWrapper、itemIcon、itemSection、itemHeader、itemTitle、itemSubtitle、itemContent、itemRail 中实际存在的 Semantic DOM。",
+    "supporting_components": [
+      "Tooltip",
+      "Button"
+    ]
+  },
+  "application_override": {
+    "reason": "Web D 统一使用 14px 正文、12px 辅助文字、6px 模块圆角和 16px 模块间距。",
+    "tokens_source": "references/design-system-contract.json#/platforms/web"
+  },
+  "anatomy": [
+    "root",
+    "item",
+    "itemWrapper",
+    "itemIcon",
+    "itemSection",
+    "itemHeader",
+    "itemTitle",
+    "itemSubtitle",
+    "itemContent",
+    "itemRail"
+  ],
+  "item_anatomy": [
+    "root",
+    "wrapper",
+    "icon",
+    "section",
+    "header",
+    "title",
+    "subtitle",
+    "content",
+    "rail"
+  ],
+  "status_derivation": {
+    "current_default": 0,
+    "initial_default": 0,
+    "status_default": "process",
+    "precedence": "item.status 优先于 current 自动推导。",
+    "before_current": "finish",
+    "at_current": "使用整体 status，默认 process。",
+    "after_current": "wait",
+    "initial_rule": "initial 参与显示序号和回调索引映射，组件内部使用 current - initial 定位原 items。"
+  },
+  "orientation": {
+    "values": [
+      "horizontal",
+      "vertical"
+    ],
+    "responsive_default": true,
+    "responsive_rule": "responsive 为 true 且组件容器小于 532px 时转为 vertical。",
+    "responsive_false": "responsive=false 时保持显式 orientation，不得被媒体查询强制改为 vertical。",
+    "panel_rule": "type=panel 强制 horizontal。",
+    "title_placement_rule": "type=dot 或 inline 时横向标题在节点下方；vertical 时标题位于节点右侧；navigation 固定横向标题。"
+  },
+  "progress": {
+    "scope": "只绘制当前 process 步骤的 percent。",
+    "render": "使用 SVG 圆环与数值文字，不使用渐变。",
+    "aria": [
+      "aria-valuemin=0",
+      "aria-valuemax=100",
+      "aria-valuenow=percent",
+      "可读 aria-label"
+    ],
+    "inline_rule": "type=inline 忽略 percent。"
+  },
+  "max_count": {
+    "enabled_when": "maxCount >= 3 且 items.length > maxCount。",
+    "retained": "保留首项、尾项、当前项，按邻近优先补齐。",
+    "ellipsis": "每个隐藏区间插入一个 disabled 省略项，隐藏区间存在 error 时省略项继承 error。",
+    "callback": "可见步骤返回原始索引，省略项 originIndex=-1 且不触发回调。",
+    "identity": "保留 item.key；缺少 key 时使用原始索引维持稳定身份。"
+  },
+  "interaction": {
+    "readonly": "没有 onChange 或 item.onClick 时保持静态 div。",
+    "clickable": "可用步骤使用 role=button、tabindex=0 与等价键盘语义，支持鼠标、Enter 和 Space；复杂步骤内容不塞入原生 button。",
+    "disabled": "disabled 和省略步骤不响应鼠标或键盘，不进入操作焦点顺序。",
+    "current": "当前步骤设置 aria-current=step，点击当前项不重复调用整体 onChange。",
+    "inline_tooltip": "inline 有 content 时提供 role=tooltip 与 aria-describedby。",
+    "keyboard": "原生 button 提供可达焦点；状态切换不依赖 animationend。"
+  },
+  "semantic_dom": {
+    "root": "步骤条根节点。",
+    "item": "单个步骤项节点。",
+    "itemWrapper": "步骤项内容包装。",
+    "itemIcon": "步骤图标或进度环。",
+    "itemSection": "标题与内容区域。",
+    "itemHeader": "标题行与连接线。",
+    "itemTitle": "步骤标题。",
+    "itemSubtitle": "步骤副标题。",
+    "itemContent": "步骤详情。",
+    "itemRail": "步骤连接线。"
+  },
+  "visual_contract": {
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "module_radius_px": 6,
+    "surface": "纯白",
+    "canvas": "浅灰",
+    "status_rule": "状态同时使用图标、文字和连接线，不只依赖颜色。",
+    "motion_rule": "只对状态变化使用短动效，并遵循 prefers-reduced-motion。",
+    "responsive_rule": "窄容器局部转为纵向，长标题与 content 允许换行。"
+  },
+  "forbidden": [
+    "无先后关系的平级内容不使用 Steps。",
+    "不默认允许跳到未完成步骤。",
+    "不让 disabled 或省略项响应点击和键盘。",
+    "不把 API、Token、源码、测试日志或覆盖统计放进 specimen。",
+    "不使用外部运行资源或第二套 Token。"
+  ],
+  "generation_rules": [
+    "先确认任务存在明确先后关系，再选择 Steps。",
+    "先确定 type，再确定 orientation、variant、size 和 titlePlacement。",
+    "先按 current 推导状态，再应用 item.status 覆盖。",
+    "步骤过多时使用 vertical 或 maxCount，不压缩到标题重叠。",
+    "percent 只作用于非 inline 的 process 步骤。",
+    "完整向导同时提供当前状态和上一项、下一项操作。",
+    "所有样式继承唯一 Web D Design System。"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "520px窄容器验证 responsive=true 转纵向，responsive=false 保持显式方向",
+      "maxCount 验证首项、尾项、当前项、省略区间状态和原始索引回调"
+    ],
+    "browser": [
+      "实际 Steps 根与全部可见 StepItem Semantic DOM 身份完整",
+      "完成、进行、等待、错误和禁用同时具有非颜色状态信息",
+      "可点击步骤支持鼠标、Enter、Space、禁用边界和当前步骤不重复回调",
+      "inline Tooltip 可由键盘聚焦显示并以 aria-describedby 关联",
+      "percent 仅出现在 process 步骤且提供 progressbar 精确值",
+      "窄容器无横向溢出，长标题与 content 可换行"
+    ]
+  },
+  "design_guidance": [
+    "多步骤流程提供明确进度。",
+    "可点击步骤完整键盘可达并显示焦点。",
+    "状态同时使用颜色、图标和文字。",
+    "正文与状态文字保持可读对比度，长内容自然换行。"
+  ]
+}

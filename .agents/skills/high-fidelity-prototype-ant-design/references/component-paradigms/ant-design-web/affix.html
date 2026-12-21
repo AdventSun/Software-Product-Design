@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Affix 固钉 · Ant Design Web</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --solid-action-text: #FFFFFF;
+      --success: #12A06A;
+      --text-strong: #172033;
+      --text: #2B3447;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --canvas-quiet: #F9FAFC;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --radius-control: 4px;
+      --radius-module: 6px;
+      --shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+      --focus-ring: rgba(55, 111, 230, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-width: 320px; margin: 0; }
+    body {
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    h1, h2, h3, p { margin: 0; }
+    button { font: inherit; }
+    .page { width: min(1240px, calc(100% - 40px)); margin: 24px auto 64px; }
+    .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .page-header h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { margin-top: 2px; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+    .version { flex: none; color: var(--text-supporting); font-size: 12px; }
+    .section { margin-top: 12px; overflow: visible; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--surface); }
+    .section-header { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .section-header h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+    .section-header p { color: var(--text-secondary); font-size: 12px; line-height: 20px; text-align: right; }
+    .section-body { padding: 16px; }
+    .demo-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; }
+    .state { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+    .state::before { width: 7px; height: 7px; border-radius: 50%; background: var(--text-supporting); content: ""; }
+    .state.is-affixed::before { background: var(--success); }
+
+    .state-list { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); }
+    .state-row { display: grid; grid-template-columns: 136px minmax(0, 1fr) 240px; min-width: 0; align-items: center; gap: 16px; padding: 12px; }
+    .state-row + .state-row { border-top: 1px solid var(--divider); }
+    .state-name strong, .state-name span { display: block; }
+    .state-name span, .state-rule { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .state-row .affix-node { min-height: 44px; }
+    .state-row .affix-node.is-preview-affixed { box-shadow: var(--shadow-floating); }
+
+    .affix-outer { min-width: 0; }
+    .affix-placeholder { display: none; width: 100%; }
+    .affix-placeholder.is-visible { display: block; }
+    .affix-node {
+      display: flex;
+      min-width: 0;
+      min-height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+    }
+    .affix-node.ant-affix { z-index: 20; box-shadow: var(--shadow-floating); }
+    .affix-copy { min-width: 0; }
+    .affix-copy strong { display: block; font-weight: 600; }
+    .affix-copy span { display: block; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .actions { display: flex; flex: none; align-items: center; gap: 8px; }
+    .ant-btn {
+      display: inline-flex;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-control);
+      background: var(--surface);
+      color: var(--text);
+      line-height: 30px;
+      cursor: pointer;
+    }
+    .ant-btn:hover { border-color: var(--control-border-hover); color: var(--primary-hover); }
+    .ant-btn:active { border-color: var(--primary-active); color: var(--primary-active); }
+    .ant-btn-primary { border-color: var(--primary); background: var(--primary); color: var(--solid-action-text); }
+    .ant-btn-primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); color: var(--solid-action-text); }
+    .ant-btn-primary:active { border-color: var(--primary-active); background: var(--primary-active); color: var(--solid-action-text); }
+    .ant-btn:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--focus-ring); }
+    .scroll-viewport:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+    .action-feedback { min-height: 20px; margin-top: 6px; color: var(--text-secondary); font-size: 12px; }
+
+    .window-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .intro-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-subtle); }
+    .intro-item strong, .intro-item span { display: block; }
+    .intro-item span { margin-top: 2px; color: var(--text-secondary); font-size: 12px; }
+    .sample-list { margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius-control); }
+    .sample-row { display: grid; grid-template-columns: 1.4fr .8fr .8fr; gap: 16px; min-height: 42px; align-items: center; padding: 0 12px; }
+    .sample-row + .sample-row { border-top: 1px solid var(--divider); }
+    .sample-row span { color: var(--text-secondary); }
+
+    .local-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .local-card { min-width: 0; }
+    .scroll-frame { position: relative; height: 260px; overflow: visible; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--canvas-quiet); }
+    .scroll-viewport { height: 100%; overflow-y: auto; border-radius: inherit; scrollbar-gutter: stable; scroll-padding-block: 64px; }
+    .scroll-content { min-height: 720px; padding: 12px; }
+    .scroll-lead { display: flex; height: 86px; align-items: center; margin-bottom: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text-secondary); }
+    .mini-list { margin-top: 8px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }
+    .mini-row { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px; }
+    .mini-row + .mini-row { border-top: 1px solid var(--divider); }
+    .mini-row span { color: var(--text-secondary); font-size: 12px; }
+    .bottom-spacer { height: 390px; }
+
+    .boundary { padding: 10px 14px; border-top: 1px solid var(--divider); color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+    .boundary strong { color: var(--text); }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+
+    @media (max-width: 760px) {
+      .page { width: calc(100% - 24px); margin-top: 12px; }
+      .page-header { align-items: flex-start; }
+      .section-header { display: block; }
+      .section-header p { margin-top: 2px; text-align: left; }
+      .window-intro, .local-grid { grid-template-columns: 1fr; }
+      .state-row { grid-template-columns: 1fr; gap: 8px; }
+      .sample-row { grid-template-columns: 1fr; gap: 2px; padding-block: 8px; }
+      .affix-node { align-items: flex-start; }
+      .actions { flex-wrap: wrap; justify-content: flex-end; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-component="Affix" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="affix" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-affix-paradigm>
+    <header class="page-header">
+      <div>
+        <h1>Affix 固钉</h1>
+        <p>在明确的纵向滚动范围内，让关键操作持续出现在可视边界。</p>
+      </div>
+      <span class="version">Ant Design 6.6.1 · Web D</span>
+    </header>
+
+    <section class="section" aria-labelledby="states-title">
+      <header class="section-header">
+        <h2 id="states-title">状态与占位</h2>
+        <p>同一内容节点配合等尺寸占位，固定前后不发生布局跳动。</p>
+      </header>
+      <div class="section-body">
+        <div class="state-list">
+          <div class="state-row" data-ant-component="Affix" data-static-sample inert>
+            <div class="state-name"><strong>Normal</strong><span>未达到阈值</span></div>
+            <div class="affix-node">
+              <div class="affix-copy"><strong>筛选摘要</strong><span>普通文档流</span></div>
+              <div class="actions"><button data-ant-component="Button" class="ant-btn" type="button">修改筛选</button></div>
+            </div>
+            <span class="state-rule">普通文档流，不创建可见占位。</span>
+          </div>
+          <div class="state-row" data-ant-component="Affix" data-static-sample inert>
+            <div class="state-name"><strong>Affixed Top</strong><span>达到顶部阈值</span></div>
+            <div class="affix-node is-preview-affixed">
+              <div class="affix-copy"><strong>批量操作</strong><span>固定于目标顶部</span></div>
+              <div class="actions"><button data-ant-component="Button" class="ant-btn" type="button">导出</button><button data-ant-component="Button" class="ant-btn ant-btn-primary" type="button">分配</button></div>
+            </div>
+            <span class="state-rule">固定在目标顶部，保留等尺寸占位。</span>
+          </div>
+          <div class="state-row" data-ant-component="Affix" data-static-sample inert>
+            <div class="state-name"><strong>Affixed Bottom</strong><span>长流程未到原操作区</span></div>
+            <div class="affix-node is-preview-affixed">
+              <div class="affix-copy"><strong>表单操作</strong><span>固定于目标底部</span></div>
+              <div class="actions"><button data-ant-component="Button" class="ant-btn" type="button">存草稿</button><button data-ant-component="Button" class="ant-btn ant-btn-primary" type="button">提交</button></div>
+            </div>
+            <span class="state-rule">固定在目标底部，到达原位置后恢复。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="window-title">
+      <header class="section-header">
+        <h2 id="window-title">Window 目标</h2>
+        <p>独立长页使用 Window；应用内应把 target 指向唯一主滚动工作区。</p>
+      </header>
+      <div class="section-body">
+        <div class="window-intro">
+          <div class="intro-item"><strong>Window</strong><span>默认 target</span></div>
+          <div class="intro-item"><strong>offsetTop 12px</strong><span>只选择顶部边界</span></div>
+          <div class="intro-item"><strong>占位开启</strong><span>固定前后尺寸一致</span></div>
+        </div>
+        <div class="demo-label"><span>操作栏</span><span class="state" data-state="window">normal</span></div>
+        <div class="affix-outer" data-ant-component="Affix" data-affix data-target="window" data-offset-top="12">
+          <div class="affix-placeholder" aria-hidden="true"></div>
+          <div class="affix-node" data-affix-node>
+            <div class="affix-copy"><strong>批量操作</strong><span>固定前后保持同一 DOM 与键盘顺序</span></div>
+            <div class="actions"><button data-ant-component="Button" class="ant-btn" type="button" data-action="secondary">查看</button><button data-ant-component="Button" class="ant-btn ant-btn-primary" type="button" data-action="primary">执行</button></div>
+          </div>
+        </div>
+        <p class="action-feedback" data-feedback="window">&nbsp;</p>
+        <div class="sample-list" aria-label="示例条目列表">
+          <div class="sample-row"><strong>条目一</strong><span>状态：进行中</span><span>更新于今日</span></div>
+          <div class="sample-row"><strong>条目二</strong><span>状态：待处理</span><span>更新于昨日</span></div>
+          <div class="sample-row"><strong>条目三</strong><span>状态：已完成</span><span>更新于昨日</span></div>
+          <div class="sample-row"><strong>条目四</strong><span>状态：进行中</span><span>更新于前日</span></div>
+          <div class="sample-row"><strong>条目五</strong><span>状态：待处理</span><span>更新于前日</span></div>
+          <div class="sample-row"><strong>条目六</strong><span>状态：已完成</span><span>更新于前日</span></div>
+          <div class="sample-row"><strong>条目七</strong><span>状态：进行中</span><span>更新于前日</span></div>
+          <div class="sample-row"><strong>条目八</strong><span>状态：已完成</span><span>更新于前日</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="local-title">
+      <header class="section-header">
+        <h2 id="local-title">局部纵向滚动容器</h2>
+        <p>顶部和底部一次只选择一种偏移；固定层不创建第二主滚动区。</p>
+      </header>
+      <div class="section-body local-grid">
+        <article class="local-card">
+          <div class="demo-label"><span>顶部固定 · offsetTop 8px</span><span class="state" data-state="local-top">normal</span></div>
+          <div class="scroll-frame">
+            <div class="scroll-viewport" data-scroll="local-top" tabindex="0" aria-label="顶部 Affix 示例滚动容器">
+              <div class="scroll-content">
+                <div class="scroll-lead">向下滚动后，筛选摘要固定在当前容器顶部。</div>
+                <div class="affix-outer" data-ant-component="Affix" data-affix data-target="local-top" data-offset-top="8">
+                  <div class="affix-placeholder" aria-hidden="true"></div>
+                  <div class="affix-node" data-affix-node>
+                    <div class="affix-copy"><strong>筛选摘要</strong><span>状态：进行中</span></div>
+                    <div class="actions"><button data-ant-component="Button" class="ant-btn" type="button" data-action="filter">修改筛选</button></div>
+                  </div>
+                </div>
+                <div class="mini-list">
+                  <div class="mini-row"><strong>条目一</strong><span>进行中</span></div>
+                  <div class="mini-row"><strong>条目二</strong><span>待处理</span></div>
+                  <div class="mini-row"><strong>条目三</strong><span>已完成</span></div>
+                  <div class="mini-row"><strong>条目四</strong><span>进行中</span></div>
+                  <div class="mini-row"><strong>条目五</strong><span>待处理</span></div>
+                  <div class="mini-row"><strong>条目六</strong><span>已完成</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="action-feedback" data-feedback="local-top">&nbsp;</p>
+        </article>
+
+        <article class="local-card">
+          <div class="demo-label"><span>底部固定 · offsetBottom 8px</span><span class="state" data-state="local-bottom">affixed</span></div>
+          <div class="scroll-frame">
+            <div class="scroll-viewport" data-scroll="local-bottom" tabindex="0" aria-label="底部 Affix 示例滚动容器">
+              <div class="scroll-content">
+                <div class="scroll-lead">长表单未滚到原操作区时，提交操作固定在容器底部。</div>
+                <div class="bottom-spacer" aria-hidden="true"></div>
+                <div class="affix-outer" data-ant-component="Affix" data-affix data-target="local-bottom" data-offset-bottom="8">
+                  <div class="affix-placeholder" aria-hidden="true"></div>
+                  <div class="affix-node" data-affix-node>
+                    <div class="affix-copy"><strong>表单操作</strong><span>保留原宽高与焦点顺序</span></div>
+                    <div class="actions"><button data-ant-component="Button" class="ant-btn" type="button" data-action="save">保存</button><button data-ant-component="Button" class="ant-btn ant-btn-primary" type="button" data-action="submit">提交</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="action-feedback" data-feedback="local-bottom">&nbsp;</p>
+        </article>
+      </div>
+      <p class="boundary"><strong>选用边界：</strong>只用于单向纵向滚动；水平滚动、固定列和二维位移使用对应布局能力。空间不足时先收起次要操作，仍会遮挡正文则取消固定。</p>
+    </section>
+  </main>
+  <div class="sr-only" data-affix-live role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      var instances = [];
+
+      function targetFor(name) {
+        return name === 'window' ? window : document.querySelector('[data-scroll="' + name + '"]');
+      }
+
+      function targetRect(target) {
+        return target === window ? { top: 0, bottom: window.innerHeight } : target.getBoundingClientRect();
+      }
+
+      function createAffix(outer) {
+        var node = outer.querySelector('[data-affix-node]');
+        var placeholder = outer.querySelector('.affix-placeholder');
+        var name = outer.dataset.target;
+        var target = targetFor(name);
+        var offsetTop = outer.hasAttribute('data-offset-top') ? Number(outer.dataset.offsetTop) : undefined;
+        var offsetBottom = outer.hasAttribute('data-offset-bottom') ? Number(outer.dataset.offsetBottom) : undefined;
+        var stateNode = document.querySelector('[data-state="' + name + '"]');
+        var lastAffixed = false;
+
+        function setState(affixed) {
+          if (lastAffixed === affixed) return;
+          lastAffixed = affixed;
+          stateNode.textContent = affixed ? (offsetTop !== undefined ? 'affixed_top' : 'affixed_bottom') : 'released';
+          stateNode.classList.toggle('is-affixed', affixed);
+          outer.dispatchEvent(new CustomEvent('affixchange', { detail: { affixed: affixed } }));
+        }
+
+        function clearFixed() {
+          node.classList.remove('ant-affix');
+          node.style.position = '';
+          node.style.top = '';
+          node.style.bottom = '';
+          node.style.left = '';
+          node.style.width = '';
+          node.style.height = '';
+          placeholder.classList.remove('is-visible');
+          placeholder.style.width = '';
+          placeholder.style.height = '';
+          setState(false);
+        }
+
+        function measure() {
+          target = targetFor(name);
+          if (!target || (name === 'window' && window.innerWidth < 760)) {
+            clearFixed();
+            return;
+          }
+          var outerBox = outer.getBoundingClientRect();
+          if (!outerBox.width || !outerBox.height) return;
+          var boundary = targetRect(target);
+          var fixedTop = offsetTop !== undefined && Math.round(boundary.top) > Math.round(outerBox.top) - offsetTop;
+          var fixedBottom = !fixedTop && offsetBottom !== undefined && Math.round(boundary.bottom) < Math.round(outerBox.bottom) + offsetBottom;
+          if (!fixedTop && !fixedBottom) {
+            clearFixed();
+            return;
+          }
+          placeholder.style.width = outerBox.width + 'px';
+          placeholder.style.height = node.offsetHeight + 'px';
+          placeholder.classList.add('is-visible');
+          node.classList.add('ant-affix');
+          node.style.position = 'fixed';
+          node.style.left = outerBox.left + 'px';
+          node.style.width = outerBox.width + 'px';
+          node.style.height = node.offsetHeight + 'px';
+          node.style.top = fixedTop ? boundary.top + offsetTop + 'px' : '';
+          node.style.bottom = fixedBottom ? window.innerHeight - boundary.bottom + offsetBottom + 'px' : '';
+          setState(true);
+        }
+
+        if (target) ['scroll', 'touchstart', 'touchmove', 'touchend', 'pageshow', 'load'].forEach(function (eventName) {
+          target.addEventListener(eventName, measure, { passive: eventName === 'scroll' });
+        });
+        window.addEventListener('resize', measure);
+        if (target !== window) window.addEventListener('scroll', measure, { passive: true });
+        if (typeof ResizeObserver === 'function') {
+          var observer = new ResizeObserver(measure);
+          observer.observe(outer);
+          observer.observe(node);
+        }
+        measure();
+        return { name: name, outer: outer, node: node, placeholder: placeholder, measure: measure, get affixed() { return lastAffixed; } };
+      }
+
+      document.querySelectorAll('[data-affix]').forEach(function (outer) {
+        instances.push(createAffix(outer));
+      });
+
+      var messages = {
+        secondary: '已打开当前条目',
+        primary: '已执行当前操作',
+        filter: '筛选条件已打开',
+        save: '内容已保存',
+        submit: '提交已完成'
+      };
+      var live = document.querySelector('[data-affix-live]');
+      document.querySelectorAll('[data-action]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var outer = button.closest('[data-affix]');
+          var feedback = document.querySelector('[data-feedback="' + outer.dataset.target + '"]');
+          feedback.textContent = messages[button.dataset.action];
+          live.textContent = feedback.textContent;
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>

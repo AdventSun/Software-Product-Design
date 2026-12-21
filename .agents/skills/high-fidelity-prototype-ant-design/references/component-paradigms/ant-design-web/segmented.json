@@ -1,0 +1,275 @@
+{
+  "schema_version": "15.0.0",
+  "id": "ant-design-web.segmented",
+  "name": "Segmented 分段选择器",
+  "platform": "web",
+  "family": "data-display",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "controlled",
+    "uncontrolled",
+    "string-options",
+    "number-options",
+    "object-options",
+    "block",
+    "horizontal",
+    "vertical",
+    "orientation-precedence",
+    "default-shape",
+    "round-shape",
+    "large",
+    "medium",
+    "small",
+    "disabled-all",
+    "disabled-item",
+    "icon-label",
+    "icon-only",
+    "tooltip",
+    "custom-label",
+    "dynamic-options",
+    "invalid-controlled-value",
+    "name",
+    "semantic-dom",
+    "keyboard",
+    "rtl",
+    "long-label",
+    "reduced-motion"
+  ],
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "official_contract": {
+    "version": "6.6.1",
+    "options": [
+      "string",
+      "number",
+      "object"
+    ],
+    "objectOptionValueBoundary": "object option 只是 label/value/disabled/icon/tooltip 等配置结构；对外 value 仍为 string 或 number，不返回整个配置对象。",
+    "defaultValue": "options first available value",
+    "controlledInvalidValue": "keep no selected item; do not fall back",
+    "orientation": "horizontal | vertical; orientation takes priority over vertical",
+    "sizes": {
+      "large": 40,
+      "medium": 32,
+      "small": 24
+    },
+    "shape": [
+      "default",
+      "round"
+    ],
+    "semanticDom": [
+      "root",
+      "icon",
+      "label",
+      "item"
+    ],
+    "styleAuthority": "官方组件 Token 不作为第二套视觉来源；可见颜色、字号、圆角、阴影和动效只从 Web D V3 派生。"
+  },
+  "application_override": {
+    "mediumHeightPx": 32,
+    "reason": "Web D 组件中 medium 使用 V3 32px；轨道含 2px 内边距，CSS item 高度为 28px。"
+  },
+  "purpose": "在 2-5 个互斥选项之间即时切换关联视图、时间范围或紧凑模式。",
+  "selection": {
+    "use_when": [
+      "2-5 个短选项互斥，选择后同一区域内容立即变化",
+      "切换列表/卡片、日/周/月、宽松/紧凑等局部模式",
+      "选项数量稳定，用户需要比 Select 更直观地比较全部选项"
+    ],
+    "avoid_when": [
+      "系统导航、系统内页签、需要关闭或刷新的任务页签使用 Tabs",
+      "选项很多或标签较长时使用 Select、Radio 或专用筛选器",
+      "允许多选时使用 Checkbox、Select multiple 或 Tag 过滤",
+      "需要提交后才生效的表单选择默认使用 Radio，避免制造即时切换预期"
+    ]
+  },
+  "anatomy": {
+    "root": "灰色选择轨道，承载方向、尺寸、形态、铺满与整组禁用。",
+    "item": "可点击 label，内部保留同名原生 radio；支持单项禁用。",
+    "label": "短文本、图标加文本、纯图标或双行复合标签。",
+    "selection": "当前项使用纯白背景、深色文字和轻阴影，不使用大面积主色填充。",
+    "motion_thumb": "值变化时短暂从旧项移动到新项；动画结束后由选中 item 承担静态视觉。"
+  },
+  "tokens": {
+    "trackBackground": "#F2F5F9",
+    "trackPadding": 2,
+    "itemColor": "#5F697C",
+    "itemHoverColor": "#172033",
+    "itemHoverBackground": "#F9FAFC",
+    "itemActiveBackground": "#F2F5F9",
+    "itemSelectedBackground": "#FFFFFF",
+    "itemSelectedColor": "#172033",
+    "focusColor": "#376FE6",
+    "defaultRadius": 4,
+    "roundRadius": 999,
+    "motionDurationMs": 180
+  },
+  "sizes": [
+    {
+      "name": "large",
+      "height_px": 40,
+      "use_when": "宽松内容区或突出显示的局部模式切换"
+    },
+    {
+      "name": "medium",
+      "height_px": 32,
+      "use_when": "Web D 常规工具栏、筛选区和内容模块"
+    },
+    {
+      "name": "small",
+      "height_px": 24,
+      "use_when": "紧凑表格工具栏和次级筛选"
+    }
+  ],
+  "variants": [
+    {
+      "name": "text",
+      "rule": "默认形态，使用 2-5 个短文本标签。"
+    },
+    {
+      "name": "icon-text",
+      "rule": "图标辅助辨识，文字仍是主要含义。"
+    },
+    {
+      "name": "icon-only",
+      "rule": "仅用于含义明确的常见图标，必须提供 aria-label 和 Hover/Focus Tooltip。"
+    },
+    {
+      "name": "custom-label",
+      "rule": "允许主次两行，整体高度 52px；次文案只补充范围，不写长说明。"
+    },
+    {
+      "name": "block",
+      "rule": "所有选项等分占满容器，窄容器不足时只允许控件所在局部横向滚动。"
+    },
+    {
+      "name": "vertical",
+      "rule": "在窄侧栏中纵向排列少量局部模式；不替代栏目导航。"
+    },
+    {
+      "name": "round",
+      "rule": "仅用于短标签和轻量切换；常规中后台优先 4px 默认形态。"
+    }
+  ],
+  "states": [
+    {
+      "name": "default",
+      "visual": "透明 item 位于浅灰轨道上。"
+    },
+    {
+      "name": "hover",
+      "visual": "使用 #F9FAFC 中性浅色反馈。"
+    },
+    {
+      "name": "active",
+      "visual": "按下时使用 #F2F5F9 反馈。"
+    },
+    {
+      "name": "focus-visible",
+      "visual": "键盘聚焦显示主色浅焦点环，鼠标点击不常驻焦点环。"
+    },
+    {
+      "name": "selected",
+      "visual": "纯白背景、深色文字和轻阴影。"
+    },
+    {
+      "name": "disabled",
+      "visual": "弱化文字并同时禁止指针、键盘和表单选择。"
+    }
+  ],
+  "interaction": {
+    "default_value": "未指定值时首次创建默认选择第一个可用选项；后续 options 更新不擅自重置有效选择。",
+    "controlled": "受控 value 是唯一数据源；即使值暂时不在 options 中也不自动改写为首项。",
+    "pointer": "点击可用 item 立即更新 value 和关联内容，不需要提交按钮。",
+    "keyboard": "同名 radio 支持 ArrowLeft/ArrowUp 选择前一项、ArrowRight/ArrowDown 选择后一项，循环并跳过 disabled；不虚构 Home/End 行为。",
+    "orientation": "horizontal 或 vertical；存在 orientation 时优先于旧 vertical 兼容属性。",
+    "dynamic_options": "增加或更新选项后保留当前仍有效的值；新选项不自动抢占当前选择。",
+    "motion": "值变化时测量新旧 item 的位置与尺寸，短暂显示移动 thumb；prefers-reduced-motion 时关闭位移动画。",
+    "rtl": "direction=rtl 时保留原生 radio 顺序和可访问名称，视觉排列与 thumb 位置按 RTL 方向呈现。",
+    "empty": "options 为空或受控值无匹配项时不产生可选 checked；保留 radiogroup 的不可用边界。"
+  },
+  "motion_exception": {
+    "scope": "仅绝对定位的选中 thumb",
+    "reason": "Ant Design 官方 MotionThumb 需要在不同宽高选项间同时过渡 transform 与尺寸；该层不参与文档流，不引起周围布局回流。",
+    "boundary": "其余动效仍只使用 opacity/transform；快速切换必须取消旧状态，reduced-motion 直接呈现最终选中项。"
+  },
+  "semantic_dom": {
+    "root": "radiogroup 根节点，负责方向、尺寸、形态、禁用和布局。",
+    "item": "每个选项的 label 与原生 radio 输入。",
+    "label": "选项视觉内容，支持文字、图标和双行自定义标签。",
+    "icon": "可选的 16px 辅助图标，不承载唯一语义。"
+  },
+  "composition": {
+    "dashboard_range": [
+      "放在看板标题或工具栏附近，选择后同时更新指标、图表数据和时间口径文案。",
+      "图表色卡独立于主色，Segmented 只控制数据范围，不改变整页主题。"
+    ],
+    "view_switch": [
+      "卡片/列表切换应更新同一组业务数据的呈现结构，不切换到完全无关页面。",
+      "图标与文案保持一致含义，不能只改按钮选中态而不更新内容。"
+    ],
+    "list_filter": [
+      "适合全部/进行中/有风险等少量互斥筛选，并同步更新结果数量。",
+      "表格列宽和页面框架保持稳定；过滤不制造页面横向滚动。"
+    ],
+    "density": [
+      "宽松/紧凑属于当前列表或表格的局部密度设置，不影响全局字号和导航。"
+    ]
+  },
+  "content_rules": [
+    "每项优先使用 2-6 个汉字或简短数字范围，避免一项换行而其他项单行。",
+    "同一组使用平行、互斥且颗粒度一致的标签，例如日/周/月/季度。",
+    "纯图标必须有可读名称；Tooltip 不是唯一语义，原生 radio 仍需 aria-label。",
+    "双行标签的次文本只说明时间、范围或数量，不能变成说明段落。",
+    "不得把 Segmented 写成系统内页签、面包屑、导航菜单或多选标签。"
+  ],
+  "accessibility": [
+    "root 使用 radiogroup 和 aria-orientation；每项保留原生 input[type=radio]。",
+    "同一组 radio 使用稳定且唯一的 name，disabled 必须落到原生 input。",
+    "键盘焦点清晰可见，方向键循环跳过禁用项。",
+    "颜色以外同时通过白底、阴影、文字和原生 checked 表达选中状态。",
+    "纯图标项提供 aria-label，并同时响应 Hover 和 Focus Tooltip。"
+  ],
+  "responsive": {
+    "desktop": "1440、1366、1280px 保持 Web D 固定字号和控件高度，不按视口整体缩放。",
+    "narrow_container": "优先缩短标签或改用 Select；确需铺满时只允许控件局部横向滚动，页面本身不得横向滚动。",
+    "vertical": "垂直模式保持每项完整点击区域，不把长文本压缩为不可读窄列。"
+  },
+  "generation_rules": [
+    "先判断是否为少量互斥且即时切换的局部模式；不满足时选择 Radio、Select、Checkbox 或 Tabs。",
+    "默认使用 32px、4px 圆角、浅灰轨道和纯白选中项；页面遵循 Web D 的 14px 正文、纯白模块和无渐变规则。",
+    "选中态不用大面积主色填充；主色只用于焦点、链接和关键操作。",
+    "所有选项必须是真实可操作的同名原生 radio，选择后同步更新关联内容。",
+    "方向键循环并跳过 disabled，整组禁用时所有 input 同步 disabled。",
+    "图标、复合标签、动态选项和受控同步按真实业务需要使用，不在一个业务页面堆叠全部变体。",
+    "最终 HTML 自包含，不依赖 CDN、在线图片、外部字体、npm 或后端。"
+  ],
+  "acceptance": {
+    "viewports": [
+      "1280x720"
+    ],
+    "container_boundaries": [
+      "常规工具栏",
+      "铺满控件局部横向滚动",
+      "垂直窄容器"
+    ],
+    "checks": [
+      "第一屏直接看到可操作 Segmented 与真实关联内容，不加入无关的开发过程信息",
+      "三种尺寸、默认/圆形、铺满、垂直、图标、复合标签和六种状态清晰",
+      "点击、方向键、禁用跳过、动态追加、受控同步和业务筛选真实可操作",
+      "无页面横向溢出、重复 ID、双滚动、渐变和外部请求",
+      "表格所有字段统一左对齐"
+    ]
+  },
+  "preview": "./segmented.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "Segmented 分段选择器的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-display 组件族规则派生。",
+    "style_id": "web-d"
+  }
+}

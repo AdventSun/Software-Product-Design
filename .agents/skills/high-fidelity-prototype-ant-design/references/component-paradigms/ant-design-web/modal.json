@@ -1,0 +1,424 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.modal",
+  "name": "Modal 对话框",
+  "platform": "web",
+  "family": "feedback-overlays",
+  "presentation_archetype": "overlay-specimen-runtime",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "standard",
+    "confirm",
+    "danger-confirm",
+    "large-content",
+    "method-info",
+    "method-success",
+    "method-error",
+    "method-warning",
+    "method-confirm",
+    "loading",
+    "confirm-loading",
+    "async-success",
+    "async-failure",
+    "mask-close",
+    "escape",
+    "focus-trap",
+    "focus-return",
+    "body-scroll",
+    "scroll-lock",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "library": "Ant Design 6.6.1",
+  "purpose": "在不离开当前页面的前提下完成确认、短表单或高优先级任务。",
+  "official_contract": {
+    "version": "6.6.1",
+    "component": "Modal",
+    "current_props": [
+      "afterClose",
+      "afterOpenChange",
+      "cancelButtonProps",
+      "cancelText",
+      "centered",
+      "classNames",
+      "closable",
+      "closeIcon",
+      "confirmLoading",
+      "destroyOnHidden",
+      "focusable",
+      "footer",
+      "forceRender",
+      "getContainer",
+      "keyboard",
+      "loading",
+      "mask",
+      "modalRender",
+      "okButtonProps",
+      "okText",
+      "okType",
+      "open",
+      "scrollLock",
+      "style",
+      "styles",
+      "title",
+      "width",
+      "wrapClassName",
+      "zIndex",
+      "onCancel",
+      "onOk"
+    ],
+    "semantic_dom": [
+      "root",
+      "header",
+      "body",
+      "footer",
+      "container",
+      "title",
+      "wrapper",
+      "mask",
+      "close"
+    ],
+    "current_structures": {
+      "mask": "6.3.0起使用boolean或{enabled, blur, closable}，不再以maskClosable作为生成入口。",
+      "focusable": "6.2.0起使用{trap, focusTriggerAfterClose}；静态方法另支持autoFocusButton。",
+      "scrollLock": "6.5.0起显式控制页面滚动锁，默认true。",
+      "semantic_style": "classNames/styles按Semantic DOM配置，不绑定内部源码类名。"
+    },
+    "deprecated": {
+      "destroyOnClose": "使用destroyOnHidden。",
+      "focusTriggerAfterClose": "使用focusable.focusTriggerAfterClose。",
+      "maskClosable": "使用mask.closable。",
+      "bodyStyle": "使用styles.body。",
+      "maskStyle": "使用styles.mask。",
+      "Modal.method.autoFocusButton": "使用focusable.autoFocusButton。"
+    },
+    "methods": [
+      "info",
+      "success",
+      "error",
+      "warning",
+      "confirm",
+      "destroyAll",
+      "useModal"
+    ],
+    "official_defaults": {
+      "modal_width": 520,
+      "method_width": 416,
+      "keyboard": true,
+      "scrollLock": true,
+      "zIndex": 1000
+    },
+    "profile_override": "Web D把确认类宽度稳定为420px，并使用平台z-index 120；其余API语义保持官方。"
+  },
+  "selection": [
+    {
+      "need": "一句话即可确认的普通操作",
+      "use": "Popconfirm"
+    },
+    {
+      "need": "需要解释后确认或存在明显风险",
+      "use": "Confirm Modal"
+    },
+    {
+      "need": "短表单、少量上下文或集中编辑",
+      "use": "Standard Modal"
+    },
+    {
+      "need": "复杂详情、跨区编辑或长流程",
+      "use": "Drawer 或独立页面"
+    }
+  ],
+  "anatomy": {
+    "semantic_nodes": [
+      "root",
+      "mask",
+      "wrapper",
+      "container",
+      "header",
+      "title",
+      "body",
+      "footer",
+      "close"
+    ],
+    "header": "标题左对齐；普通 Modal 右上角提供关闭按钮",
+    "body": "唯一内容滚动区；不得让标题、底栏或页面同时滚动",
+    "footer": "右对齐，取消在左、主操作在右；同一底栏仅一个 Primary",
+    "runtime": "活动弹窗使用 role=dialog、aria-modal=true，并由标题提供 aria-labelledby"
+  },
+  "locked_sizes": {
+    "standard": {
+      "width": 520,
+      "use": "常规信息与短表单"
+    },
+    "confirm": {
+      "width": 420,
+      "use": "普通二次确认"
+    },
+    "danger": {
+      "width": 420,
+      "use": "不可撤销或高风险确认"
+    },
+    "large": {
+      "width": 760,
+      "use": "表格、详情与较长内容"
+    },
+    "responsive": "视口不足时宽度为 calc(100vw - 48px)，不得产生横向滚动"
+  },
+  "tokens": {
+    "canvas": "../../design-system-contract.json#/shared/surfaces/canvas",
+    "container": "../../design-system-contract.json#/shared/surfaces/module",
+    "text": "../../design-system-contract.json#/shared/surfaces/text",
+    "secondary_text": "../../design-system-contract.json#/shared/surfaces/secondary_text",
+    "border": "../../design-system-contract.json#/shared/surfaces/border",
+    "divider": "../../design-system-contract.json#/shared/surfaces/divider",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "semantic": "../../design-system-contract.json#/shared/semantic_colors",
+    "semantic_surfaces": "../../design-system-contract.json#/shared/semantic_surfaces",
+    "radius": "../../design-system-contract.json#/shared/radius/overlay",
+    "shadow": "../../design-system-contract.json#/shared/elevation/overlay",
+    "mask": "../../design-system-contract.json#/shared/surfaces/scrim",
+    "body_font": "14px/22px",
+    "title_font": "16px/24px",
+    "control_height": 32,
+    "layer": "../../design-system-contract.json#/platforms/web/z_index/modal",
+    "message_layer": "../../design-system-contract.json#/platforms/web/z_index/message"
+  },
+  "variants": {
+    "standard": {
+      "width": 520,
+      "close_button": true,
+      "mask_closable": true,
+      "keyboard": true,
+      "footer": "Cancel + Primary"
+    },
+    "confirm": {
+      "width": 420,
+      "close_button": false,
+      "mask_closable": false,
+      "keyboard": true,
+      "content": "语义图标 + 标题 + 简洁说明",
+      "auto_focus": "Primary"
+    },
+    "danger": {
+      "width": 420,
+      "close_button": false,
+      "mask_closable": false,
+      "footer": "Cancel + Danger",
+      "rule": "必须明确后果，不以红色作为唯一风险提示"
+    },
+    "large": {
+      "width": 760,
+      "close_button": true,
+      "body_scroll": true,
+      "rule": "标题和底栏固定，正文独立滚动"
+    }
+  },
+  "rendering_contracts": {
+    "controlled_modal": {
+      "structure": [
+        "root",
+        "mask",
+        "wrapper",
+        "container",
+        "header",
+        "title",
+        "body",
+        "footer",
+        "close"
+      ],
+      "rule": "普通受控 Modal 保留独立 Header、可见标题与可选关闭按钮。"
+    },
+    "static_method": {
+      "structure": [
+        "root",
+        "mask",
+        "wrapper",
+        "container",
+        "body",
+        "semantic_icon",
+        "confirm_title",
+        "confirm_content",
+        "footer"
+      ],
+      "rule": "Modal.info、success、error、warning、confirm 不渲染普通 Header 和右上角关闭按钮；标题属于确认正文结构。",
+      "single_action": [
+        "info",
+        "success",
+        "error",
+        "warning"
+      ],
+      "two_actions": [
+        "confirm",
+        "danger_confirm"
+      ]
+    }
+  },
+  "responsive_pattern": {
+    "official_defaults": {
+      "modal_width": 520,
+      "method_width": 416,
+      "z_index": 1000
+    },
+    "web_d_overrides": {
+      "standard_width": 520,
+      "confirm_width": 420,
+      "danger_width": 420,
+      "large_width": 760,
+      "modal_z_index": 120,
+      "message_z_index": 160,
+      "narrow_width": "calc(100vw - 48px)"
+    },
+    "rule": "官方默认值与 Web D 平台覆盖分开记录；应用宽度不改写 Ant Design 默认值。"
+  },
+  "content_rules": [
+    "标题描述用户要完成的任务，不使用“提示”等空泛词",
+    "确认正文说明对象、动作和不可逆后果，控制在两段内",
+    "表单字段较多、需要分步或频繁对照页面时改用 Drawer/独立页面",
+    "大内容 Modal 只用于仍能在单一上下文内完成的任务",
+    "正文 Loading 使用骨架并隐藏底栏；数据就绪后恢复正文与操作"
+  ],
+  "close_matrix": {
+    "standard": {
+      "close": true,
+      "cancel": true,
+      "mask": true,
+      "escape": true,
+      "primary": true
+    },
+    "confirm": {
+      "close": false,
+      "cancel": true,
+      "mask": false,
+      "escape": true,
+      "primary": true
+    },
+    "danger": {
+      "close": false,
+      "cancel": true,
+      "mask": false,
+      "escape": true,
+      "primary": true
+    },
+    "confirm_loading": {
+      "close": false,
+      "cancel": false,
+      "mask": false,
+      "escape": false,
+      "primary": false
+    }
+  },
+  "loading": {
+    "body_loading": "正文显示 Skeleton，页脚隐藏，不展示不可操作按钮",
+    "confirm_loading": "确定按钮显示 Loading 并设置 aria-busy；阻止重复提交和全部关闭路径",
+    "completion": "成功后关闭并通过 aria-live 告知结果；失败后恢复按钮并保留弹窗",
+    "message_duration": "../../design-system-contract.json#/platforms/web/overlays/message/duration_ms"
+  },
+  "async_contract": {
+    "pending": "onOk 返回 Promise 后立即锁定全部关闭路径；快速重复点击只触发一次提交。",
+    "resolve": "Promise resolve 后关闭当前弹窗，并使用 Message 反馈成功。",
+    "reject": "Promise reject 后恢复按钮、在正文显示可感知错误、保留输入和弹窗，并把焦点返回主操作。"
+  },
+  "focus": {
+    "open": "保存触发器；普通表单聚焦首个字段，确认弹窗聚焦主操作",
+    "trap": "Tab 与 Shift+Tab 只在最上层弹窗内循环",
+    "close": "关闭后把焦点归还给原触发器",
+    "escape": "仅关闭最上层可关闭弹窗；提交处理中忽略 Escape"
+  },
+  "state": {
+    "default": "关闭后保留组件状态",
+    "reset": "需要每次重新开始时使用 destroyOnHidden；Form 同时设置 preserve=false",
+    "route_change": "静态确认在路由切换时统一 destroyAll",
+    "context": "需要主题、语言或业务 Context 时使用 App/useModal，不使用脱离 Context 的静态方法",
+    "instance_lifecycle": "静态实例必须支持 update、destroy；路由切换或宿主卸载时使用 destroyAll。",
+    "hook_result": "useModal.confirm 可等待并返回 true/false，调用方据此继续或中止后续流程。",
+    "form_reset": "destroyOnHidden 只销毁 Modal 子树；需要清空 Form 时同时设置 preserve=false。"
+  },
+  "layering": {
+    "position": "Web D 默认垂直居中；视口四周保留 24px 安全间距，超高时仅正文滚动。",
+    "background": "打开后页面内容 inert 且锁定页面滚动，关闭后恢复原状态。",
+    "nested": "默认禁止多个同级 Modal；确需子确认时只允许最上层响应键盘、遮罩和焦点。",
+    "z_index": 120,
+    "message_z_index": 160
+  },
+  "accessibility": [
+    "标题必须可见且与 dialog 关联",
+    "关闭按钮必须有可访问名称",
+    "保持明显的 focus-visible，不依赖鼠标完成任务",
+    "遮罩不能代替明确的取消路径",
+    "异步状态通过 aria-busy 和 aria-live 对辅助技术可感知",
+    "prefers-reduced-motion 下关闭缩放和位移动画"
+  ],
+  "avoid": [
+    "把 Modal 当作多步骤复杂页面",
+    "任意创造宽度、圆角、遮罩或按钮顺序",
+    "长正文带动标题和底栏一起滚动",
+    "危险确认允许误触遮罩关闭",
+    "提交处理中仍允许重复提交或 Escape 关闭",
+    "同时打开多个同级 Modal",
+    "默认使用拖拽、模糊遮罩、渐变背景或自定义非 Ant 交互"
+  ],
+  "verification_requirements": {
+    "default_viewport": "1280x720",
+    "supplemental_boundary": "720x900用于验证宽度收敛、Body滚动与无根横溢；本范式不承担完整应用外壳三视口验收。",
+    "computed_style": [
+      "V3画布/模块/文字",
+      "输入default/hover/focus",
+      "按钮default/hover/pressed/disabled",
+      "Overlay 10px/shadow/mask/z-index",
+      "四类语义面"
+    ],
+    "geometry": [
+      "宽度420/520/760",
+      "视口安全边距24px",
+      "Header/Footer固定",
+      "仅Body滚动"
+    ],
+    "interaction": [
+      "open初始焦点",
+      "Tab/Shift+Tab trap",
+      "close/cancel/mask/Escape/ok矩阵",
+      "回焦",
+      "body loading",
+      "confirmLoading锁定",
+      "resolve关闭+Message",
+      "reject保留+alert+重试",
+      "长内容滚动"
+    ],
+    "runtime": [
+      "0页面横向溢出",
+      "0双纵向滚动",
+      "0 Console/Page error",
+      "0外部请求"
+    ]
+  },
+  "preview": "./modal.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "profile": "web-d",
+    "rule": "Modal 对话框 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 feedback-overlays 组件族规则派生。",
+    "style_id": "web-d"
+  },
+  "design_guidance": [
+    "关闭、输入、取消和主操作都提供可见焦点。",
+    "异步失败保留内容、给出下一步并把焦点返回主操作。",
+    "提交期间锁定重复操作，完成后显示成功或错误结果。",
+    "失败信息使用 role=alert、可见文字和语义色共同表达。",
+    "标题与Footer固定，正文独立滚动，焦点不被持久区域遮挡。",
+    "保持纯白容器、轻边界和必要Overlay阴影，不使用玻璃、深色或装饰渐变。",
+    "遮罩与滚动锁",
+    "标题/正文/操作区",
+    "普通确认与危险确认",
+    "正文独立滚动",
+    "关闭路径",
+    "Web 420/520/760固定宽度",
+    "Ant Modal.method五类",
+    "focus trap与回焦",
+    "loading/confirmLoading",
+    "Promise成功失败事务",
+    "App/useModal Context",
+    "destroyOnHidden与Form preserve边界"
+  ]
+}

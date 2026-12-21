@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.safe-area",
+  "canonical_id": "safe-area",
+  "name": "SafeArea 安全区",
+  "platform": "mobile",
+  "family": "foundation-layout",
+  "official_version": "5.42.3",
+  "library": "Ant Design Mobile 5.42.3",
+  "stability": "stable",
+  "preview": "./safe-area.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "required_component_ids": ["mobile.safe-area"],
+  "audit_components": ["safe-area"],
+  "purpose": "为页面顶部、底部固定区域和系统手势区提供由运行环境决定的安全内距，避免内容被刘海、状态栏或底部手势区遮挡。",
+  "choose_when": [
+    "页面顶部或底部内容需要避开系统安全区时",
+    "固定导航或固定操作栏需要保留真实 env(safe-area-inset-*) 内距时",
+    "同一布局需要在有刘海设备、无刘海设备和桌面环境稳定运行时"
+  ],
+  "avoid_when": [
+    "需要替代 NavBar、Footer 或操作栏自身的常规高度和内边距时",
+    "需要模拟设备尺寸或用固定像素值伪造运行时安全区时",
+    "需要键盘避让、状态展示、事件响应或可见业务内容时"
+  ],
+  "ownership": {
+    "component_owns": [
+      "空的 div 根节点及其 display:block、width:100% 布局行为",
+      "position=top 或 bottom 对应的 env(safe-area-inset-*) padding",
+      "--adm-safe-area-multiple 全局值与根节点 --multiple 局部值的计算关系"
+    ],
+    "consumer_owns": [
+      "固定导航、固定操作栏和正文的布局位置与常规尺寸",
+      "页面是否固定区域、滚动区域及其内容偏移",
+      "仅在页面整体缩放时设置 multiple 的倒数补偿"
+    ]
+  },
+  "official_contract": {
+    "documentation": "SafeArea 安全区",
+    "api_summary": "唯一 prop 为 position='top'|'bottom'，必填且无默认值；组件输出空 div，无 children、状态、事件或交互。"
+  },
+  "anatomy": {
+    "root": "空 div 根节点，display:block、width:100%，aria-hidden=true，不可聚焦",
+    "top_inset": "position=top 时将 env(safe-area-inset-top) 乘以 --multiple 后作为 padding-top",
+    "bottom_inset": "position=bottom 时将 env(safe-area-inset-bottom) 乘以 --multiple 后作为 padding-bottom"
+  },
+  "props": {
+    "position": {
+      "type": "enum",
+      "values": ["top", "bottom"],
+      "required": true,
+      "default": null,
+      "description": "选择应用顶部或底部安全区。"
+    },
+    "children": {
+      "supported": false,
+      "description": "SafeArea 不承载子内容。"
+    }
+  },
+  "value_model": {
+    "position": {
+      "type": "enum",
+      "values": ["top", "bottom"],
+      "required": true,
+      "default": null
+    },
+    "multiple": {
+      "type": "number",
+      "source": "var(--adm-safe-area-multiple, 1)",
+      "local_precedence": "根节点 --multiple 优先于全局 --adm-safe-area-multiple",
+      "default": 1,
+      "purpose": "仅用于页面整体缩放的倒数补偿，不是任意高度调节器"
+    }
+  },
+  "states": {
+    "top": "使用 padding-top: calc(env(safe-area-inset-top, 0px) * var(--multiple))",
+    "bottom": "使用 padding-bottom: calc(env(safe-area-inset-bottom, 0px) * var(--multiple))",
+    "desktop_or_zero_inset": "env 值为 0px 时保留空节点并计算为 0px，这是正确结果"
+  },
+  "interaction": {
+    "behavior": "无交互、无事件、无状态切换；安全区尺寸只由运行环境和 multiple 计算",
+    "scroll": "SafeArea 不创建滚动容器，页面只由所属 Mobile C 页面定义正文滚动归属"
+  },
+  "responsive": {
+    "required_viewports": [
+      {"width": 375, "height": 812},
+      {"width": 390, "height": 844},
+      {"width": 414, "height": 896},
+      {"width": 844, "height": 390, "orientation": "landscape"}
+    ],
+    "viewport_meta": "width=device-width, initial-scale=1, viewport-fit=cover",
+    "height": "全屏页面使用 100dvh；不得用固定设备高度或固定安全区像素值替代 env",
+    "fixed_regions": "固定顶部或底部区域由页面负责布局，SafeArea 只提供对应真实系统内距并避免内容重叠",
+    "overflow": "页面横向溢出禁止，SafeArea 节点不得改变正文宽度"
+  },
+  "accessibility": {
+    "semantics": "空节点使用 aria-hidden=true，不进入可访问树，不设置 tabindex，不承载业务文案",
+    "focus": "组件不可聚焦且不抢夺焦点；焦点管理由相邻业务控件负责",
+    "touch": "SafeArea 不是可操作控件；相邻业务控件仍保持至少 44x44px 触控区和 8px 间距",
+    "motion": "组件无动效；页面若有动效必须提供 prefers-reduced-motion 降级"
+  },
+  "design_system_mapping": {
+    "style_id": "mobile-c",
+    "token_sources": {
+      "colors": "../../design-system-contract.json#/shared",
+      "typography": "../../design-system-contract.json#/shared/typography/mobile_c",
+      "spacing": "../../design-system-contract.json#/shared/spacing",
+      "motion": "../../design-system-contract.json#/shared/motion"
+    },
+    "roles": {
+      "layout_family": "foundation-layout",
+      "surface": "继承相邻 NavBar、Footer 或 TabBar 所属页面表面",
+      "inset_source": "浏览器 env(safe-area-inset-top|bottom)"
+    },
+    "rules": [
+      "不创建组件级颜色、字体或页面级第二套 Token",
+      "不使用固定 20px、34px 或设备型号判断模拟安全区",
+      "不把 SafeArea 作为 NavBar、Footer 或 TabBar 本身的高度"
+    ]
+  },
+  "placement": {
+    "top": "放在顶部业务内容之前",
+    "bottom": "放在底部操作内容之后",
+    "order": "top SafeArea -> top content -> one scrollable body -> bottom actions -> bottom SafeArea",
+    "boundary": "固定区域的安全区与业务内容保持单一职责，不叠加多个 fixed 安全区层"
+  },
+  "specimen_groups": [
+    {"id": "positions", "purpose": "top、bottom和env=0"},
+    {"id": "integrations", "purpose": "top+NavBar、bottom+操作栏、bottom+TabBar"},
+    {"id": "multiple", "purpose": "multiple缩放补偿"},
+    {"id": "single-handling", "purpose": "底部安全区不重复叠加"}
+  ],
+  "required_variants": ["top", "bottom", "top-navbar", "bottom-actions", "bottom-tabbar", "multiple-2", "single-handling"],
+  "required_states": ["env-zero", "env-positive-compatible", "multiple-default", "multiple-custom", "non-interactive"],
+  "interaction_entry_points": [{"id": "none", "reason": "SafeArea是纯布局空节点，无业务交互"}],
+  "boundary_cases": ["env=0时节点保留", "multiple只补偿整体缩放", "一个实例只处理top或bottom", "固定业务区域自身高度不由SafeArea替代", "同一边缘只处理一次"],
+  "json_to_html_coverage": [
+    {"capability_id": "top", "json_path": "$.props.position", "specimen_id": "top", "dom_selector": "[data-specimen-id=top]", "browser_assertion": "top空节点paddingTop等于computed env"},
+    {"capability_id": "bottom", "json_path": "$.props.position", "specimen_id": "bottom", "dom_selector": "[data-specimen-id=bottom]", "browser_assertion": "bottom空节点paddingBottom等于computed env"},
+    {"capability_id": "env-zero", "json_path": "$.states.desktop_or_zero_inset", "specimen_id": "env-zero", "dom_selector": "[data-state=env-zero]", "browser_assertion": "桌面computed为0px且节点存在"},
+    {"capability_id": "env-positive-compatible", "json_path": "$.responsive.required_viewports", "specimen_id": "top", "dom_selector": "[data-position=top]", "browser_assertion": "正inset环境按env乘multiple计算且不写死设备值"},
+    {"capability_id": "non-interactive", "json_path": "$.interaction.behavior", "specimen_id": "top", "dom_selector": "[data-position=top]", "browser_assertion": "空节点无tabindex、事件或子内容"},
+    {"capability_id": "top-navbar", "json_path": "$.placement.top", "specimen_id": "top-navbar", "dom_selector": "[data-specimen-id=top-navbar]", "browser_assertion": "SafeArea在NavBar内容之前"},
+    {"capability_id": "bottom-actions", "json_path": "$.placement.bottom", "specimen_id": "bottom-actions", "dom_selector": "[data-specimen-id=bottom-actions]", "browser_assertion": "SafeArea在操作栏之后"},
+    {"capability_id": "bottom-tabbar", "json_path": "$.placement.bottom", "specimen_id": "bottom-tabbar", "dom_selector": "[data-specimen-id=bottom-tabbar]", "browser_assertion": "SafeArea在TabBar之后且不重复"},
+    {"capability_id": "multiple", "json_path": "$.value_model.multiple", "specimen_id": "multiple", "dom_selector": "[data-multiple=\"2\"]", "browser_assertion": "公式包含var(--multiple)且值为2"},
+    {"capability_id": "single-handling", "json_path": "$.placement.boundary", "specimen_id": "single-handling", "dom_selector": "[data-state=single-handling]", "browser_assertion": "目标边缘仅一个SafeArea节点"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=safe-area]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=safe-area-root]"],
+    "state_selectors": ["[data-position=top]", "[data-position=bottom]", "[data-state=env-zero]", "[data-multiple=\"2\"]", "[data-state=single-handling]"],
+    "interaction_selectors": [],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": [], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 5
+  },
+  "local_functional_colors": [],
+  "acceptance": [
+    "JSON 可解析，id、canonical_id、platform、family 与预览一致",
+    "required_component_ids 严格等于 [mobile.safe-area]，audit_components 严格等于 [safe-area]",
+    "HTML 为单文件自包含页面，只有 SafeArea 组件标记，且没有外部请求",
+    "top 与 bottom 节点均为空 div、aria-hidden=true、不可聚焦，并使用真实 env 与 --multiple 公式",
+    "桌面 env=0 时节点仍存在且计算为 0px，不使用固定安全区模拟值",
+    "375x812、390x844、414x896、844x390 四个视口无横向溢出、遮挡、双安全区或小于 44px 的业务控件",
+    "页面使用 100dvh 且只有一个正文滚动容器，存在 prefers-reduced-motion 规则",
+    "无 Console Error、Page Error 和外部网络请求"
+  ]
+}

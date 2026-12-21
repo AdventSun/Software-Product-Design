@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.dot-loading",
+  "canonical_id": "dot-loading",
+  "name": "DotLoading 点状加载中",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./dot-loading.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "loading",
+    "default",
+    "primary",
+    "inverse",
+    "reduced_motion"
+  ],
+  "purpose": "用随文字字号和颜色适配的三个点表达短暂、轻量、内联等待。",
+  "choose_when": [
+    "按钮文字、行内文案或紧凑区域需要轻量等待。",
+    "等待内容不需要占据独立大区域。"
+  ],
+  "avoid_when": [
+    "独立区块加载用SpinLoading或Skeleton。",
+    "长时间未知等待必须补充说明或进度。"
+  ],
+  "ownership": {
+    "component": "只负责三个点的视觉运动与颜色继承。",
+    "host": "可读加载文案、aria-live、超时与重试由宿主负责。"
+  },
+  "anatomy": {
+    "root": "随1em缩放的内联SVG容器。",
+    "dots": "三个8单位圆角矩形，错峰垂直运动。"
+  },
+  "props": {
+    "color": {
+      "type": "default | primary | white | string",
+      "default": "default"
+    }
+  },
+  "value_model": {
+    "size": "1em自动跟随当前font-size。",
+    "color": "default使用secondary，primary使用主色，white用于已通过对比的深色局部表面，自定义使用currentColor优先。"
+  },
+  "states": {
+    "loading": "持续错峰运动。",
+    "default": "中性辅助色。",
+    "primary": "主色强调。",
+    "inverse": "白色仅用于深色局部。",
+    "reduced_motion": "停止位移动画并保持三点可见。"
+  },
+  "interaction": {
+    "none": "非交互组件，不接受焦点或点击。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "内联不改变行高，不造成布局跳动。"
+  },
+  "accessibility": {
+    "status": "动画本身aria-hidden，宿主提供可读“加载中”状态。",
+    "motion": "prefers-reduced-motion停止运动。",
+    "color": "白色变体只在对比充足的局部表面。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "default": "#5F697C",
+    "primary": "#376FE6",
+    "inverse": "#FFFFFF",
+    "sizes_px": [
+      14,
+      18,
+      24
+    ]
+  },
+  "specimen_groups": [
+    {
+      "id": "colors",
+      "purpose": "default、primary、white和currentColor"
+    },
+    {
+      "id": "sizes",
+      "purpose": "14、18、24px自动尺寸"
+    },
+    {
+      "id": "composition",
+      "purpose": "按钮、行内文字和列表尾部"
+    },
+    {
+      "id": "motion",
+      "purpose": "动画与reduced-motion"
+    }
+  ],
+  "required_variants": [
+    "default",
+    "primary",
+    "white",
+    "current-color",
+    "small",
+    "large"
+  ],
+  "required_states": [
+    "loading",
+    "default",
+    "primary",
+    "inverse",
+    "reduced-motion"
+  ],
+  "interaction_entry_points": [],
+  "boundary_cases": [
+    "随字号缩放",
+    "白色只用于深色局部",
+    "动画不改变布局",
+    "必须有可读状态文案",
+    "reduced-motion停止位移"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "colors",
+      "json_path": "$.props.color",
+      "specimen_id": "colors",
+      "dom_selector": "[data-variant=default]",
+      "browser_assertion": "四种颜色角色"
+    },
+    {
+      "capability_id": "sizes",
+      "json_path": "$.value_model.size",
+      "specimen_id": "large",
+      "dom_selector": "[data-variant=large]",
+      "browser_assertion": "字号递增"
+    },
+    {
+      "capability_id": "composition",
+      "json_path": "$.choose_when",
+      "specimen_id": "composition",
+      "dom_selector": "[data-variant=inline]",
+      "browser_assertion": "行内不跳动"
+    },
+    {
+      "capability_id": "motion",
+      "json_path": "$.states.reduced_motion",
+      "specimen_id": "motion",
+      "dom_selector": "[data-state=reduced-motion]",
+      "browser_assertion": "降级可读"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=dot-loading]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=loading-root]",
+      "[data-component-anatomy=dots]"
+    ],
+    "state_selectors": [
+      "[data-state=loading]",
+      "[data-state=default]",
+      "[data-state=primary]",
+      "[data-state=inverse]",
+      "[data-state=reduced-motion]"
+    ],
+    "interaction_selectors": [],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 6
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.dot-loading"
+  ],
+  "audit_components": [
+    "dot-loading"
+  ],
+  "acceptance": [
+    "颜色、尺寸、组合和减少动态均有实物。",
+    "加载文案由宿主提供，组件不抢焦点。",
+    "动画不造成布局位移。",
+    "横竖屏无溢出或外部请求。"
+  ]
+}

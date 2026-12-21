@@ -1,0 +1,265 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.main-sidenav",
+  "name": "Layout.Sider 主侧边导航",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "navigation",
+  "category": "导航组合",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "expanded",
+    "collapsed",
+    "level-1",
+    "level-2",
+    "level-3",
+    "level-4",
+    "selected-leaf",
+    "ancestor",
+    "open-parent",
+    "disabled",
+    "long-label",
+    "extra",
+    "footer",
+    "menu-scroll",
+    "collapsed-tooltip",
+    "collapsed-popup",
+    "overlay-closed",
+    "overlay-open",
+    "mask",
+    "skip-link",
+    "keyboard",
+    "focus-return",
+    "selected-persistence",
+    "open-keys-restore",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "preview": "./main-sidenav.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "profile": "web-d",
+    "rule": "本文件只定义 app-shell 内的主侧栏组件；完整应用框架仍以 app-shell 为唯一权威。"
+  },
+  "purpose": "为 Web 应用提供稳定的一至四级主导航、展开收起、当前位置、固定底部入口和窄桌面覆盖式访问。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "official_components": [
+      "Layout.Sider",
+      "Menu",
+      "Tooltip",
+      "Badge",
+      "Button"
+    ],
+    "boundary": "本文件只定义主侧边导航；48px Header、40px 系统页签和业务 Content 的完整组合由 app-shell/page-layout 合同负责。",
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+      "./layout.json",
+      "./menu.json",
+      "./tooltip.json",
+      "./badge.json",
+      "./button.json"
+    ]
+  },
+  "anatomy": {
+    "sider": "固定纯白 Layout.Sider、轻分隔线、深色正文与浅主色选中态；禁止深色或渐变侧栏，同时锁定 width、min-width、max-width 和 flex-basis。",
+    "brand": "48px 高品牌区；展开显示标记与名称，收起保留可识别标记。",
+    "menu": "Menu mode=inline，承载一至四级稳定 items、selectedKeys 和 openKeys。",
+    "parent": "有 children 的标题，只控制展开或收起，不写入 selectedKeys。",
+    "leaf": "真正页面入口；选中后设置 aria-current=page 并更新路径与内容。",
+    "extra": "待处理数量或轻量状态；收起时不撑宽侧栏，并保留可读名称。",
+    "footer": "帮助、设置和收起按钮固定在底部，不随主菜单滚走。",
+    "collapsed_popup": "侧栏收起后点击一级父栏目，以竖向 Popup 展示全部可达叶子。",
+    "responsive_mask": "窄桌面覆盖式导航的遮罩，阻止背景交互并提供关闭路径。"
+  },
+  "visual_contract": {
+    "theme": "light-only",
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "sider_width_px": {
+      "expanded": 196,
+      "collapsed": 56,
+      "overlay_max": 280
+    },
+    "brand_height_px": 48,
+    "item_height_px": 40,
+    "item_gap_px": 4,
+    "item_radius_px": 4,
+    "indent_per_level_px": 20,
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "primary": "#376FE6",
+    "selected_surface": "#F3F7FF",
+    "gradient": "forbidden",
+    "rule": "不提供深浅主题切换，不允许页面按业务随机改变侧栏宽度、字号、圆角或选中态。"
+  },
+  "tree_contract": {
+    "levels": {
+      "min": 1,
+      "max": 4
+    },
+    "source": "优先使用 Ant Design Menu items 数组和稳定业务 key。",
+    "level_1": "图标、文字、可选 extra 和展开箭头。",
+    "level_2_to_4": "每级增加 20px 逻辑缩进；保持 40px 行高和 14px 文字。",
+    "too_deep": "超过四级时重组信息架构，不继续缩进或缩小字号。",
+    "long_label": "单行省略；收起或截断时通过 Tooltip 和可访问名称提供完整文本。"
+  },
+  "selection_contract": {
+    "selected_keys": "只有一个当前叶子 key；父栏目不成为页面。",
+    "open_keys": "与 selectedKeys 独立；同级一级栏目默认手风琴展开。",
+    "ancestor_state": "根据当前叶子的 keyPath 推导祖先强调，不把祖先写入 selectedKeys。",
+    "collapse": "收起时视觉 openKeys 为空，缓存展开路径；重新展开后恢复。",
+    "unknown_key": "找不到 key 时回到安全首页或最近有效祖先默认叶子，不伪造选中态。",
+    "disabled": "aria-disabled=true，点击与键盘均不更新页面。"
+  },
+  "collapse_contract": {
+    "expanded": {
+      "width_px": 196,
+      "content": "图标、完整文字、extra、箭头和内嵌子列表"
+    },
+    "collapsed": {
+      "width_px": 56,
+      "content": "一级图标和可访问名称",
+      "submenu": "点击一级父栏目打开竖向 Popup"
+    },
+    "trigger": "30px 或 40px 真实 Button；同步 aria-expanded、aria-controls 和明确名称。",
+    "focus": "切换后焦点停留在同一收起按钮。",
+    "tooltip": "收起后 hover 与 focus 均显示一句名称；Tooltip 不是唯一可访问名称。",
+    "selected_persistence": "收起、展开和 Popup 选择不得清空当前页面。"
+  },
+  "responsive_contract": {
+    "product_min_width_px": 1280,
+    "formal_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "desktop": "保持 196/56px 常驻 Sider，内容设置 min-width:0。",
+    "overlay_breakpoint_px": 992,
+    "overlay": "产品明确支持更窄桌面时，Sider 以 min(280px,86vw) 覆盖打开，不压缩内容。",
+    "overlay_close": [
+      "再次点击触发器",
+      "点击遮罩",
+      "Escape",
+      "选择叶子页面"
+    ],
+    "overlay_focus": "打开后进入第一个可用导航项；关闭后返回 Header 触发器。"
+  },
+  "scroll_contract": {
+    "sider": "品牌和底部入口固定；栏目真实溢出时只让菜单正文纵向滚动。",
+    "workspace": "应用壳层的唯一主纵向滚动区。",
+    "table": "超宽表格只在自身容器横向滚动。",
+    "body": "正式应用根不参与主滚动；范式文档只由页面外层滚动。",
+    "forbidden": "body、Sider、Header 与 Content 同时成为主纵向滚动区。"
+  },
+  "keyboard_contract": {
+    "skip_link": "进入页面后可直接跳过长导航到主要内容。",
+    "vertical": {
+      "previous_next": [
+        "ArrowUp",
+        "ArrowDown"
+      ],
+      "first_last": [
+        "Home",
+        "End"
+      ]
+    },
+    "hierarchy": {
+      "open": [
+        "ArrowRight",
+        "Enter"
+      ],
+      "close": [
+        "ArrowLeft",
+        "Escape"
+      ]
+    },
+    "popup": "Escape 关闭并返回一级父栏目。",
+    "disabled": "从导航顺序中跳过或阻断激活。",
+    "tab_order": "与视觉顺序一致，不创建跨区域正 tabindex。"
+  },
+  "states": {
+    "default": "可操作但未选中。",
+    "hover": "浅灰背景，不改变行高或图标位置。",
+    "focus": "使用统一 focus-visible。",
+    "selected_leaf": "浅蓝背景、主色文字、aria-current=page。",
+    "ancestor": "主色文字或字体强调，强度低于当前叶子。",
+    "open_parent": "箭头旋转且 aria-expanded=true。",
+    "collapsed": "只显示一级图标，当前路径与 selectedKeys 保留。",
+    "disabled": "低强调、aria-disabled=true、无导航行为。",
+    "responsive_open": "遮罩、背景 inert、焦点进入侧栏。"
+  },
+  "host_action_state": "侧栏宿主页面的主操作按钮使用 Web D primary.solid_action，hover 切换为 primary.hover；导航选中态不得代替按钮状态。",
+  "interaction_contract": [
+    "父栏目点击只更新 openKeys；叶子点击才更新 selectedKeys、面包屑和页面标题。",
+    "打开一个一级栏目时关闭其他一级栏目及其后代，当前叶子所在祖先路径除外。",
+    "收起前缓存 openKeys；展开时恢复，不把上一次路径重置到默认。",
+    "折叠 Popup 中选择叶子后关闭 Popup，并同步正式 Menu 的当前项和祖先路径。",
+    "底部帮助和设置与主菜单叶子采用同一选中、焦点和导航模型。",
+    "响应式状态与人工收起状态分别记录，不互相覆盖。"
+  ],
+  "accessibility": [
+    "使用 aside、nav、ul/li、role=menu/menuitem 和单个主要 main 地标。",
+    "父栏目同步 aria-haspopup、aria-expanded 和 aria-controls。",
+    "当前叶子使用 aria-current=page，不能只靠颜色表达。",
+    "徽标提供完整文本名称，不只显示红点或数字。",
+    "收起 Tooltip 同时支持 hover 与 focus，并用 aria-describedby 关联。",
+    "覆盖式 Sider 打开时背景 inert，Escape、遮罩和选择叶子均可关闭。",
+    "提供 Skip Link，所有操作保留可见焦点环。"
+  ],
+  "generation_rules": [
+    "中后台默认生成浅色 Web D 主侧栏，不询问深浅主题或任意宽度。",
+    "从真实信息架构生成稳定 key、items、selectedKeys 和 openKeys，最多四级。",
+    "父栏目只展开，叶子才成为当前页面；祖先高亮从 keyPath 推导。",
+    "固定使用 196/56px、40px 行高、20px 层级缩进、4px 圆角和无渐变视觉。",
+    "收起后保留图标、选中路径、Tooltip 和可操作子菜单 Popup。",
+    "品牌和底部入口固定，菜单正文与业务 workspace 各自按职责滚动。",
+    "最终单 HTML 自包含，并在三个正式 Web 视口验证无页面横向滚动。"
+  ],
+  "pitfalls": [
+    "直接使用 Ant 官方 200/80px 深色侧栏，破坏 Web D 唯一框架。",
+    "提供主题切换或页面级宽度选择，导致同一产品导航随机变化。",
+    "把父栏目与叶子同时设为 selectedKeys，当前位置不明确。",
+    "只改变 Sider 宽度，未同步 Menu inlineCollapsed、Tooltip 和 Popup。",
+    "折叠或路由更新后清空 selectedKeys 与 openKeys。",
+    "四级栏目继续缩小字号或行高，导致难以扫描和点击。",
+    "底部设置入口跟随菜单滚走，或 Header、Sider、Content 出现多个主滚动区。",
+    "窄桌面把侧栏与内容并排压缩，没有遮罩、Escape 和焦点返回。"
+  ],
+  "acceptance_contract": {
+    "static": [
+      "JSON 可解析",
+      "路径全部相对",
+      "无外部资源",
+      "无组织专属标识、业务或路径",
+      "无渐变",
+      "无深色主题切换",
+      "一至四级结构可识别"
+    ],
+    "visual": [
+      "196/56px Sider",
+      "48px 品牌区",
+      "40px 菜单项",
+      "4px 圆角",
+      "浅色选中面",
+      "三个 Web 视口无页面横向溢出"
+    ],
+    "interaction": [
+      "一级手风琴",
+      "四级展开路径",
+      "叶子选中",
+      "收起与恢复",
+      "折叠 Tooltip",
+      "折叠 Popup",
+      "禁用阻断",
+      "键盘移动",
+      "覆盖式打开与关闭",
+      "焦点返回"
+    ]
+  }
+}

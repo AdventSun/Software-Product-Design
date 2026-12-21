@@ -1,0 +1,391 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.notification",
+  "name": "Notification 通知提醒",
+  "platform": "web",
+  "preview": "./notification.html",
+  "presentation_archetype": "overlay-specimen-runtime",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "info",
+    "success",
+    "warning",
+    "error",
+    "title",
+    "description",
+    "actions",
+    "closable",
+    "duration",
+    "persistent",
+    "progress",
+    "paused",
+    "six-placement",
+    "same-key-update",
+    "stacked",
+    "max-count",
+    "destroy",
+    "role-alert",
+    "role-status",
+    "focus-return",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "library": "Ant Design Web 6.6.1",
+  "purpose": "在不阻断当前操作的前提下，向用户补充全局反馈、处理结果与可选后续动作。",
+  "official_contract": {
+    "version": "6.6.1",
+    "component": "Notification",
+    "methods": [
+      "success",
+      "error",
+      "info",
+      "warning",
+      "open",
+      "destroy"
+    ],
+    "current_item_props": [
+      "actions",
+      "className",
+      "classNames",
+      "closable",
+      "closeIcon",
+      "description",
+      "duration",
+      "showProgress",
+      "pauseOnHover",
+      "icon",
+      "key",
+      "title",
+      "placement",
+      "role",
+      "style",
+      "styles",
+      "onClick",
+      "onClose",
+      "props"
+    ],
+    "instance_config": [
+      "top",
+      "bottom",
+      "closeIcon",
+      "getContainer",
+      "placement",
+      "showProgress",
+      "pauseOnHover",
+      "rtl",
+      "stack",
+      "maxCount"
+    ],
+    "preview_supporting_components": [
+      "Button",
+      "Select",
+      "Switch"
+    ],
+    "semantic_dom": [
+      "list",
+      "listContent",
+      "wrapper",
+      "root",
+      "title",
+      "description",
+      "actions",
+      "icon",
+      "section",
+      "close",
+      "progress"
+    ],
+    "deprecated": {
+      "message": "6.x使用title。",
+      "btn": "使用actions。",
+      "static_method": "默认使用App或useNotification取得上下文实例。"
+    },
+    "defaults": {
+      "duration_seconds": 4.5,
+      "placement": "topRight",
+      "role": "alert",
+      "closable": true,
+      "pauseOnHover": true,
+      "stack": {
+        "threshold": 3
+      }
+    },
+    "profile_override": "Web D将默认时长固定为5秒、宽度固定340px、层级固定140；API与生命周期保持官方。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "profile": "web-d",
+    "family": "feedback-overlays",
+    "rule": "Notification 通知提醒 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 feedback-overlays 组件族规则派生。",
+    "contract": "../../design-system-contract.json#/platforms/web",
+    "style_id": "web-d",
+    "component_family": "feedback.notification"
+  },
+  "selection": {
+    "use_notification": [
+      "反馈需要标题与补充说明",
+      "结果与当前操作区无直接空间关系",
+      "允许用户继续操作当前页面",
+      "需要在通知中提供一个或两个轻量后续动作"
+    ],
+    "use_message_instead": "仅反馈简短即时结果，不需要标题、说明或后续动作。",
+    "use_alert_instead": "反馈必须持续留在当前内容上下文中，或需要随页面内容一起阅读。",
+    "use_modal_instead": "必须立即决策、存在高风险后果，或不完成确认就不能继续。"
+  },
+  "canonical": {
+    "placement": "topRight",
+    "width_px": 340,
+    "edge_offset_px": 24,
+    "gap_px": 8,
+    "z_index": 140,
+    "duration_ms": 5000,
+    "pause_on_hover": true,
+    "pause_on_focus": true,
+    "show_progress": false,
+    "closable": true,
+    "radius_px": 10,
+    "shadow": "../../design-system-contract.json#/shared/elevation/floating",
+    "gradient": false
+  },
+  "anatomy": {
+    "semantic_nodes": [
+      "list",
+      "listContent",
+      "root",
+      "wrapper",
+      "icon",
+      "section",
+      "title",
+      "description",
+      "actions",
+      "close",
+      "progress"
+    ],
+    "wrapper": "固定宽度的通知主体，承载状态、内容、操作、关闭与进度。",
+    "icon": "状态图标，与标题和文字共同表达语义，不单独依赖颜色。",
+    "section": "标题、说明与操作的内容区。",
+    "close": "独立关闭按钮；点击不得冒泡为通知主体操作。",
+    "progress": "自动关闭倒计时的可选视觉反馈，只使用语义色实色。"
+  },
+  "variants": {
+    "info": {
+      "icon": "info",
+      "marker": "../../design-system-contract.json#/shared/semantic_colors/info",
+      "text": "../../design-system-contract.json#/shared/semantic_text_colors/info",
+      "surface": "../../design-system-contract.json#/shared/semantic_surfaces/info/background",
+      "use_for": "排队、处理中、普通提醒"
+    },
+    "success": {
+      "icon": "check",
+      "marker": "../../design-system-contract.json#/shared/semantic_colors/success",
+      "text": "../../design-system-contract.json#/shared/semantic_text_colors/success",
+      "surface": "../../design-system-contract.json#/shared/semantic_surfaces/success/background",
+      "use_for": "保存、发布、同步等完成结果"
+    },
+    "warning": {
+      "icon": "warning",
+      "marker": "../../design-system-contract.json#/shared/semantic_colors/warning",
+      "text": "../../design-system-contract.json#/shared/semantic_text_colors/warning",
+      "surface": "../../design-system-contract.json#/shared/semantic_surfaces/warning/background",
+      "use_for": "需要关注但尚未失败的状态"
+    },
+    "error": {
+      "icon": "close",
+      "marker": "../../design-system-contract.json#/shared/semantic_colors/danger",
+      "text": "../../design-system-contract.json#/shared/semantic_text_colors/danger",
+      "surface": "../../design-system-contract.json#/shared/semantic_surfaces/danger/background",
+      "use_for": "失败、异常或无法继续的后台结果"
+    },
+    "open": {
+      "use_for": "自定义图标或不属于四种标准状态的通知",
+      "constraint": "自定义形式仍必须保留标题、关闭路径和一致的 340px 宽度。"
+    }
+  },
+  "content_contract": {
+    "title": {
+      "required": true,
+      "rule": "先写结果或当前状态，保持一行可扫描；避免只写“提示”。"
+    },
+    "description": {
+      "required": false,
+      "rule": "说明影响、原因或下一步，不重复标题。"
+    },
+    "actions": {
+      "max_count": 2,
+      "rule": "仅放与本次通知直接相关的轻量动作；主操作在右，次操作在左。"
+    },
+    "close": {
+      "rule": "默认显示；常驻通知必须显示。item 级 closable 显式值优先于实例默认值。",
+      "resolution": {
+        "undefined": "继承实例配置；实例也未配置时显示关闭按钮",
+        "true": "显示关闭按钮",
+        "false": "隐藏关闭按钮",
+        "null": "按显式关闭处理，隐藏关闭按钮"
+      }
+    }
+  },
+  "lifecycle": {
+    "auto_close": {
+      "default_duration_ms": 5000,
+      "duration_source": "../../design-system-contract.json#/platforms/web/overlays/notification/duration_ms",
+      "duration_zero": "不自动关闭",
+      "pause": "鼠标悬停或焦点进入时暂停，离开后从剩余时间继续。",
+      "progress": "只在 duration 大于 0 时显示；使用实色，不使用渐变。"
+    },
+    "update": {
+      "key": "相同 key 更新原通知，不新增实例。",
+      "reset": "更新时必须清除旧类型 class、inline style、semantic style、计时器和关闭回调，再应用完整新配置。"
+    },
+    "destroy": {
+      "single": "按 key 关闭指定通知。",
+      "all": "无 key 时关闭当前实例创建的全部通知。",
+      "callback": "关闭按钮同时存在 item onClose 与实例 onClose 时，每个回调各执行一次。"
+    }
+  },
+  "queue": {
+    "stack": {
+      "default": true,
+      "threshold": 3,
+      "offset_px": 8,
+      "visible_when_collapsed": 3,
+      "behavior": "超过阈值时折叠为层叠结构；悬停或焦点进入通知区域后展开。"
+    },
+    "max_count": {
+      "default": null,
+      "behavior": "硬性数量上限；新通知进入后移除最早的超额通知。",
+      "difference": "stack 保留历史并折叠展示，maxCount 会真正移除超额实例，两者不得混为一个配置。"
+    }
+  },
+  "placements": {
+    "allowed": [
+      "topRight",
+      "topLeft",
+      "bottomRight",
+      "bottomLeft",
+      "top",
+      "bottom"
+    ],
+    "default": "topRight",
+    "rule": "同一业务域固定使用一个方位；仅因页面已有固定浮层遮挡时调整，不随机切换。"
+  },
+  "context": {
+    "preferred": [
+      "App 提供的 notification 实例",
+      "useNotification 返回的 api 与 contextHolder"
+    ],
+    "static_method": "静态方法不能自动继承 ConfigProvider、主题与国际化上下文；生成正式原型时不作为默认方式。",
+    "holder_rule": "contextHolder 必须渲染在需要继承上下文的节点内部，但不得放进循环或重复创建。"
+  },
+  "semantic_styles": {
+    "scope": "root 与 11 个 semantic node 可分别扩展 className/style。",
+    "merge_order": "设计系统默认样式 → 实例级 semantic styles → item 级 semantic styles。",
+    "update_rule": "同 key 更新必须先移除旧 semantic class 与 style，避免跨状态残留。",
+    "constraint": "扩展只用于业务必要的尺寸或内容适配，不得创建第二套颜色、圆角和字体 Token。"
+  },
+  "accessibility": {
+    "role_alert": "默认用于需要及时播报的反馈。",
+    "role_status": "后台完成、非紧急结果等不应打断用户的反馈使用 status。",
+    "focus": "通知包含操作时，按钮必须可键盘聚焦；悬停暂停也必须提供 focus 暂停。",
+    "focus_return": "手动关闭或通知动作可回到来源；timeout、maxCount、destroy 与程序化关闭不得抢夺用户当前焦点。",
+    "close_label": "图标关闭按钮必须提供可读的 aria-label。",
+    "color": "状态必须同时使用图标和文字表达，不能只依赖颜色。"
+  },
+  "responsive": {
+    "minimum_viewport_width_px": 390,
+    "required_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720",
+      "390x844"
+    ],
+    "rule": "保持 340px 固定宽度和 24px 安全边距；390px 窄宽下使用 calc(100vw - 48px) 作为可视上限；通知列表超高时只在通知区域内部滚动，不增加页面级滚动轴。"
+  },
+  "do": [
+    "标题直接表达结果，说明补充原因或下一步",
+    "同一事件流用相同 key 更新进度和结果",
+    "需要处理的常驻通知提供明确动作和关闭入口",
+    "全局只建立少量稳定的 notification 实例"
+  ],
+  "avoid": [
+    "用 Notification 代替必须阻断的确认弹窗",
+    "在通知里放多字段表单或超过两个操作",
+    "把 stack 与 maxCount 当成同一个能力",
+    "同一页面随机切换通知方位、宽度或持续时间",
+    "使用渐变进度条、过大圆角或业务自定义阴影",
+    "在 render 阶段直接调用通知方法"
+  ],
+  "generation_checklist": [
+    "已选择 Notification 而非 Message、Alert 或 Modal",
+    "宽度固定 340px，默认右上，边距 24px，层级 140",
+    "标题、说明、操作和关闭路径符合内容合同",
+    "同 key 更新同步替换样式、计时器与回调",
+    "stack 与 maxCount 分开配置和说明",
+    "常驻通知可关闭，自动关闭通知可悬停和聚焦暂停",
+    "状态使用图标、文字和颜色共同表达",
+    "页面没有外部依赖、第二套 Token 或额外主滚动区"
+  ],
+  "verification_requirements": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "computed_style": [
+      "V3画布/模块/文字",
+      "Notification 340px/10px/floating shadow",
+      "语义图标面",
+      "Button、Select与Switch状态",
+      "z-index 140"
+    ],
+    "geometry": [
+      "边缘24px",
+      "gap8px",
+      "SVG图标和关闭按钮居中",
+      "长标题重排",
+      "区域超高内部滚动"
+    ],
+    "interaction": [
+      "四类型与role",
+      "手动关闭",
+      "5秒自动关闭",
+      "Hover/Focus暂停恢复",
+      "同key更新",
+      "stack折叠/展开",
+      "maxCount移除最早项",
+      "常驻actions",
+      "destroyAll",
+      "六placement"
+    ],
+    "runtime": [
+      "0页面横向溢出",
+      "0页面新增主滚动轴",
+      "0 Console/Page error",
+      "0外部请求"
+    ]
+  },
+  "design_guidance": [
+    "普通非关键通知在3–5秒内自动关闭，Web D固定5秒。",
+    "后台非紧急完成使用role=status，紧急异常才使用role=alert。",
+    "关闭和操作按钮提供Hover及2px键盘焦点。",
+    "所有操作均有Click/键盘入口，不依赖Hover触发。",
+    "白色浮层、轻阴影、清晰标题与说明，不使用装饰渐变。",
+    "四种语义类型",
+    "标题与说明",
+    "右上固定",
+    "手动关闭",
+    "自动关闭",
+    "多条堆叠",
+    "340px Web D宽度",
+    "六种placement",
+    "actions最多2个",
+    "key更新",
+    "stack与maxCount分离",
+    "progress",
+    "Hover/Focus暂停",
+    "role alert/status",
+    "App/useNotification Context",
+    "Semantic DOM"
+  ]
+}

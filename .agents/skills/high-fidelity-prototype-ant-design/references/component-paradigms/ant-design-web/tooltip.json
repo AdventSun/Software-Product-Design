@@ -1,0 +1,362 @@
+{
+  "schema_version": "14.0.0",
+  "id": "ant-design-web.tooltip",
+  "name": "Tooltip 文字提示",
+  "platform": "web",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "hover-focus",
+    "controlled-open",
+    "default-open",
+    "title",
+    "title-zero",
+    "empty-title",
+    "placement",
+    "arrow",
+    "point-at-center",
+    "auto-adjust-overflow",
+    "fresh",
+    "destroy-on-hidden",
+    "get-popup-container",
+    "custom-color",
+    "unique-provider",
+    "disabled-child-wrapper",
+    "semantic-dom",
+    "keyboard",
+    "escape",
+    "rtl",
+    "long-content",
+    "responsive",
+    "reduced-motion"
+  ],
+  "category": "data-display",
+  "preview": "./tooltip.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "profile": "web-d",
+    "family": "data-display",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "rule": "组件结构、状态和交互遵循 Ant Design Tooltip；字体、颜色、间距、圆角、层级与动效映射到唯一 Web D。"
+  },
+  "token_scope": {
+    "authority": "../../design-system-contract.json",
+    "rule": "页面、触发器、Tooltip 默认表面、语义色、焦点、圆角、阴影和层级只从唯一 Web D V3 派生，不保存 Ant 官方主题或第二套旧色卡。",
+    "color_prop_boundary": "color 是当前组件的用户输入数据，可在单个 Tooltip 内临时覆盖表面；必须动态选择可读前景，且不得反向写入页面主题。"
+  },
+  "official_contract": {
+    "trigger": "hover",
+    "placement": "top",
+    "auto_adjust_overflow": true,
+    "arrow": "show",
+    "empty_title": "不打开",
+    "title_zero": "展示 0",
+    "mouse_enter_delay_s": 0.1,
+    "mouse_leave_delay_s": 0.1,
+    "semantic_dom": [
+      "root",
+      "container",
+      "arrow"
+    ],
+    "aria_dom": "role=tooltip 与稳定 id 位于 container，触发器 aria-describedby 指向该 container。",
+    "deprecated_aliases": [
+      "overlayStyle",
+      "overlayInnerStyle",
+      "overlayClassName",
+      "destroyTooltipOnHide"
+    ]
+  },
+  "application_override": {
+    "trigger": {
+      "value": [
+        "hover",
+        "focus"
+      ],
+      "reason": "Web D 组件样本必须键盘可达；官方 hover 仍保留在 official_contract。"
+    },
+    "popup_safety_inset_px": {
+      "value": 8,
+      "reason": "组件样本在视口与局部边界内保持稳定安全间距。"
+    }
+  },
+  "selection_boundary": {
+    "use_tooltip": [
+      "解释图标、缩写或陌生字段",
+      "展示真实被截断的短文本",
+      "说明禁用操作的原因",
+      "内容是一句不含操作的纯文本"
+    ],
+    "use_popover_instead": [
+      "包含标题、分组、图片、链接、按钮或表单",
+      "用户需要在浮层内停留或交互",
+      "内容长度超过 250px 宽度下两至三行短说明"
+    ],
+    "use_popconfirm_instead": [
+      "危险轻操作需要用户二次确认"
+    ],
+    "never_only_in_tooltip": [
+      "错误、成功结果、必读政策、关键状态或完成任务所需信息"
+    ]
+  },
+  "anatomy": {
+    "trigger": {
+      "required": true,
+      "contract": "必须接受 ref、pointer、mouse、focus、click 与 contextmenu 事件；自定义组件要透传这些能力。"
+    },
+    "root": {
+      "required": true,
+      "semantic_slot": "root",
+      "contract": "绝对定位，承载实际 placement、z-index、transform origin 与隐藏状态；挂载到自定义容器时使用该容器坐标系。"
+    },
+    "container": {
+      "required": true,
+      "semantic_slot": "container",
+      "contract": "承载稳定 id、role=tooltip 与简短说明文本；允许自然换行，最大宽度 250px。"
+    },
+    "arrow": {
+      "required": false,
+      "semantic_slot": "arrow",
+      "contract": "颜色与容器一致，随实际 placement 换向，可指向触发器中心；arrow=false 时不渲染该 DOM。"
+    }
+  },
+  "dimensions": {
+    "max_width_px": 250,
+    "min_width_px": 32,
+    "min_height_px": 30,
+    "padding_px": [
+      4,
+      8
+    ],
+    "radius_px": 10,
+    "trigger_gap_px": 8,
+    "arrow_box_px": 8,
+    "content_font": "12px/22px 400",
+    "motion_ms": {
+      "enter": 120,
+      "unique_move": 180,
+      "hover_open_delay": 100,
+      "hover_close_delay": 100
+    },
+    "z_index_mapping": "../../design-system-contract.json#/platforms/web/z_index/floating"
+  },
+  "placements": {
+    "values": [
+      "topLeft",
+      "top",
+      "topRight",
+      "leftTop",
+      "left",
+      "leftBottom",
+      "rightTop",
+      "right",
+      "rightBottom",
+      "bottomLeft",
+      "bottom",
+      "bottomRight"
+    ],
+    "default": "top",
+    "priority": "优先 top；会遮挡上方关键内容时按空间选择其他方位。",
+    "centered_behavior": "top、bottom、left、right 在主方向不足时 flip；贴近交叉轴边界时允许 shift。",
+    "edge_aligned_behavior": "topLeft 等边缘对齐方位在主方向不足时 flip，不沿交叉轴 shift。",
+    "actual_placement": "箭头和 transform origin 必须跟随实际方位，而不是请求方位。"
+  },
+  "arrow": {
+    "default": "show",
+    "variants": {
+      "show": "显示并按方位对齐",
+      "hide": "不渲染可见箭头",
+      "point_at_center": "箭头指向触发元素中心"
+    },
+    "precedence": "组件自身 arrow 配置覆盖全局配置。"
+  },
+  "trigger_model": {
+    "supported": [
+      "hover",
+      "focus",
+      "click",
+      "contextMenu"
+    ],
+    "default_for_generation": [
+      "hover",
+      "focus"
+    ],
+    "hover": "鼠标进入后短延迟打开，离开后短延迟关闭。",
+    "focus": "键盘聚焦立即打开，失焦关闭；所有常规 Tooltip 必须补充此触发。",
+    "click": "再次点击、点击外部或 Escape 关闭。",
+    "contextMenu": "阻止浏览器默认右键菜单后打开；只在产品确有右键操作语义时使用。",
+    "controlled": "需要业务联动时由 open 状态控制，并处理 onOpenChange。",
+    "escape": "任一打开状态都可按 Escape 关闭。"
+  },
+  "container_model": {
+    "get_popup_container": "默认挂载到 body；需要局部裁剪或层级时，传入返回 HTMLElement 的函数。",
+    "positioning": "浮层使用 absolute 坐标；挂载到 body 时换算为文档坐标，挂载到局部容器时换算为容器坐标，并在滚动或尺寸变化后重新对齐。",
+    "unique_provider": "公开能力为 ConfigProvider 的 tooltip.unique；只在同一密集工具栏上下文复用一层浮层，不作为普通页面全局排他。unique=true 时 getPopupContainer 与 arrow 配置失效。"
+  },
+  "content_validity": {
+    "invalid": [
+      null,
+      "",
+      false
+    ],
+    "undefined_rule": "undefined 也视为无内容，不创建或打开浮层。",
+    "valid_zero": "数值 0 是有效内容，不得使用 Boolean(title) 作为唯一判断。",
+    "open_content_becomes_empty": "已打开时 title 变为空值必须立即关闭，并移除 aria-describedby。",
+    "text_limit": "保持一句短说明；复杂内容改用 Popover。"
+  },
+  "open_state": {
+    "uncontrolled": "普通说明使用默认开合逻辑。",
+    "controlled": "与页面状态联动时使用受控 open。",
+    "unique": "密集工具栏可共享唯一浮层，切换触发器时移动并更新内容；unique 模式忽略局部容器与独立箭头配置。",
+    "default_open": "仅用于引导或范式展示，业务页面谨慎使用。"
+  },
+  "content_lifecycle": {
+    "cached_default": "关闭期间保留最近一次已展示内容，避免关闭动画闪烁。",
+    "fresh": "隐藏状态也同步最新 title，适合频繁变化且下一次打开必须立即最新的内容。",
+    "destroy_on_hidden": "关闭后移除浮层 DOM，适合内容昂贵或必须清理内部状态的场景。",
+    "selection_rule": "优先默认缓存；有实时性证据才使用 fresh，有资源或状态清理证据才销毁。"
+  },
+  "disabled_control": {
+    "rule": "原生 disabled 控件不接收事件；使用可聚焦包装层承接 Tooltip，不改变控件自身 disabled 语义。",
+    "wrapper": "inline-flex，tabIndex=0，提供清晰原因文本。"
+  },
+  "color": {
+    "default_background": "#172033",
+    "default_text": "#FFFFFF",
+    "allowed_semantic_backgrounds": {
+      "info": "#376FE6",
+      "success": "#087F5B",
+      "warning": "#A15C00",
+      "danger": "#B42318"
+    },
+    "custom_rule": "只有业务语义要求时才定制；在 #FFFFFF 与 V3 text strong 中选择对比更高的前景并保持 4.5:1。若两者均不满足则拒绝该背景色，不自行创造第三套文字色。",
+    "forbidden": "不要把页面做成 Tooltip 色卡墙，也不要把装饰色当状态色。"
+  },
+  "semantic_contract": {
+    "slots": [
+      "root",
+      "container",
+      "arrow"
+    ],
+    "styling_rule": "classNames/styles 只定制对应语义槽位，不改变组件的选择边界、触发、尺寸和可访问性。"
+  },
+  "accessibility": {
+    "popup_role": "tooltip",
+    "relationship": "container 持有稳定 id 与 role=tooltip；打开时触发器设置 aria-describedby 指向该 container，关闭时移除。",
+    "keyboard": [
+      "Tab 顺序与视觉顺序一致",
+      "focus 可打开",
+      "Escape 可关闭",
+      "contextMenu 场景提供 Shift+F10 或 Menu 键路径",
+      "自定义触发器必须可聚焦"
+    ],
+    "contrast": "文字与背景至少满足 WCAG AA 4.5:1。",
+    "reduced_motion": "prefers-reduced-motion 下移除缩放和位移动画。",
+    "non_interactive_popup": "Tooltip 浮层内不放可聚焦元素；含操作内容改用 Popover。",
+    "focus_return": "Escape 关闭后焦点留在触发器。",
+    "disabled_child": "原生 disabled 元素由 tabindex=0 的非禁用包装层触发，保留 disabled 语义。"
+  },
+  "responsive": {
+    "reference_viewport": "1280x720",
+    "narrow_container_behavior": "组件范式在窄容器改为单列，placement 网格按容器宽度收缩，浮层最大宽度保持 250px。",
+    "rtl": "支持从右向左的浮层文本方向，不改变 placement 语义。",
+    "long_content": "内容自然换行且允许 overflow-wrap:anywhere；复杂或可交互内容改用 Popover。"
+  },
+  "custom_component_contract": {
+    "ref": "转发到原生触发元素。",
+    "events": [
+      "onMouseEnter",
+      "onMouseLeave",
+      "onPointerEnter",
+      "onPointerLeave",
+      "onFocus",
+      "onClick",
+      "onContextMenu"
+    ],
+    "failure_boundary": "未转发事件时保留可见警告边界，不静默隐藏 Tooltip。"
+  },
+  "preview_private_helpers": {
+    "rule": "以下名称只用于自包含 Preview 的行为模拟，不是 Ant Design Tooltip API，不得写入生成接口。",
+    "names": [
+      "uniqueKey",
+      "rootClass",
+      "boundary",
+      "onPosition",
+      "direction",
+      "toggle",
+      "update",
+      "isOpen"
+    ],
+    "official_replacements": [
+      "ConfigProvider tooltip.unique",
+      "classNames.root",
+      "styles.root",
+      "ConfigProvider direction",
+      "TooltipRef.forceAlign/nativeElement/popupElement"
+    ]
+  },
+  "generation_rules": [
+    "先判断 Tooltip、Popover、Popconfirm 的选型边界，再决定组件。",
+    "默认生成 hover + focus，不能只生成 hover。",
+    "只放一句简短说明，不放按钮、链接、表单、图片或长文。",
+    "默认 placement 使用 top，并启用边界自动调整。",
+    "必须根据实际方位同步箭头和 transform origin。",
+    "空 title 不打开，数值 0 必须正常展示。",
+    "禁用控件使用可聚焦包装层，不移除原生 disabled。",
+    "密集工具栏优先唯一浮层，普通页面不滥用 unique。",
+    "颜色、圆角、字体、层级与动效只从 Web D 派生。",
+    "生成后在 1280×720 验证键盘、浮层、边界、滚动与遮挡；另使用 375px 窄容器验证组件重排，不承担完整移动页面责任。"
+  ],
+  "forbidden": [
+    "只支持鼠标悬停而键盘不可达",
+    "把关键错误或任务信息只放在 Tooltip",
+    "在 Tooltip 内放交互控件或复杂结构",
+    "使用 title 的真假判断导致数值 0 丢失",
+    "禁用控件没有可触发包装层",
+    "方位只更换名称而实际坐标不变",
+    "自动调整后箭头仍指向请求方位",
+    "为每个页面自行创造新的 Tooltip 尺寸或圆角",
+    "引入外部运行时、在线字体或网络资源",
+    "在运行范式中加入与组件实物、适用状态和使用边界无关的开发过程信息"
+  ],
+  "preview_coverage": {
+    "modules": [
+      "常用入口",
+      "方位与箭头",
+      "触发与内容状态",
+      "边界与生命周期",
+      "颜色与语义结构"
+    ],
+    "real_interactions": [
+      "hover",
+      "focus",
+      "click",
+      "contextMenu",
+      "Shift+F10",
+      "controlled",
+      "Escape",
+      "outside-click",
+      "flip",
+      "shift",
+      "unique",
+      "visible-content-update",
+      "fresh",
+      "destroy"
+    ],
+    "states": [
+      "hidden",
+      "entering",
+      "open",
+      "empty",
+      "zero",
+      "disabled-wrapper",
+      "flipped",
+      "shifted",
+      "cached",
+      "fresh",
+      "destroyed"
+    ]
+  }
+}

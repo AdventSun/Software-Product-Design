@@ -1,0 +1,235 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.grid",
+  "name": "Grid 栅格",
+  "component": "Grid",
+  "platform": "web",
+  "family": "layout",
+  "presentation_archetype": "foundation-board",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "24-columns",
+    "gutter",
+    "offset",
+    "order",
+    "push-pull",
+    "flex",
+    "justify",
+    "align",
+    "wrap",
+    "responsive-breakpoints",
+    "useBreakpoint",
+    "container-width-composition",
+    "rtl"
+  ],
+  "official_component_version": "Ant Design Web 6.6.1",
+  "official_source": "https://ant.design/components/grid/",
+  "role": "用 Row 与 Col 建立 24 列响应式布局，负责页面区块的比例、间距、对齐与换行，不承载业务语义本身。",
+  "preview": "./grid.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "profile": "web-d",
+    "family": "layout",
+    "component_override": "web.grid -> foundation-board",
+    "rule": "Grid 栅格的视觉、尺寸、状态与交互边界从唯一 Web D 母规范及 layout 组件族规则派生；本组件使用 foundation-board 专属呈现顺序。"
+  },
+  "model": {
+    "columns": 24,
+    "required_structure": [
+      "Row",
+      "Col",
+      "Col 内的真实业务内容"
+    ],
+    "direct_child_rule": "Row 的直接业务子项必须是 Col；普通包装元素不能替代 Col 的 span 语义。",
+    "wrap_rule": "当前行已使用的 span 与新 Col 相加超过 24 时，新 Col 整体换到下一行。",
+    "hidden_rule": "当前断点 span=0 时隐藏该 Col，且不得在其中放置唯一关键操作。"
+  },
+  "row": {
+    "responsibilities": [
+      "创建横向 24 列坐标系",
+      "统一管理水平与垂直 gutter",
+      "控制换行、主轴分布与交叉轴对齐",
+      "向直接或嵌套 Col 提供 gutter 与 wrap 上下文"
+    ],
+    "justify": [
+      "start",
+      "center",
+      "end",
+      "space-between",
+      "space-around",
+      "space-evenly"
+    ],
+    "align": [
+      "top",
+      "middle",
+      "bottom",
+      "stretch"
+    ],
+    "responsive_alignment": "justify 与 align 可按断点配置；只应用当前已匹配断点中第一个明确值。",
+    "wrap": {
+      "default": true,
+      "false_boundary": "关闭换行时必须确认每个内容区的最小宽度；flex Col 需要 min-width:0。"
+    }
+  },
+  "column": {
+    "span": "使用 1 至 24 的整数表示占比，宽度为 span / 24；0 表示当前断点隐藏。",
+    "offset": "在逻辑起始侧留出指定栅格，只用于明确的布局留白，不替代普通 padding。",
+    "push_pull": "只改变视觉位置；避免用于业务流程、阅读顺序和焦点顺序。",
+    "order": "只改变 Flex 视觉顺序；默认保持 DOM、视觉、阅读和键盘顺序一致。",
+    "flex_values": {
+      "auto": "1 1 auto",
+      "zero": "0 0 auto",
+      "number": "n n auto",
+      "length_or_percent": "0 0 value",
+      "other_valid_shorthand": "按合法 CSS flex shorthand 使用"
+    }
+  },
+  "gutter": {
+    "recommended_steps": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48
+    ],
+    "default_for_dense_web": 16,
+    "horizontal_number": "Row 使用负半值 margin-inline，Col 使用正半值 padding-inline。",
+    "horizontal_css_length": "Row 使用 calc(value / -2)，Col 使用 calc(value / 2)。",
+    "vertical": "二元数组的第二项形成 row-gap；未设置或为 0 时不输出多余的 0px 样式。",
+    "responsive": "水平和垂直 gutter 可分别按断点取值，不要求两个方向相同。",
+    "visual_examples": [
+      {
+        "kind": "array",
+        "value": [
+          16,
+          24
+        ],
+        "meaning": "第一项控制水平列间距，第二项控制垂直行间距。"
+      },
+      {
+        "kind": "responsive-object",
+        "value": {
+          "xs": 8,
+          "sm": 16,
+          "md": 24
+        },
+        "meaning": "按当前视口断点选择 gutter，未命中更高断点时沿用最近明确值。"
+      }
+    ]
+  },
+  "breakpoints": {
+    "xs": "< 576px",
+    "sm": ">= 576px",
+    "md": ">= 768px",
+    "lg": ">= 992px",
+    "xl": ">= 1200px",
+    "xxl": ">= 1600px",
+    "xxxl": ">= 1920px",
+    "selection_rule": "根据内容最小可读宽度与容器空间选择 span 或 flex，不把断点仅理解为设备名称。",
+    "runtime_rule": "Grid.useBreakpoint 与 Grid 响应式属性依据视口断点返回匹配状态；组件卸载时移除监听器。",
+    "container_boundary": "业务模块可另行依据容器空间选择布局，但这是产品组合策略，不得表述为 Ant Grid 或 useBreakpoint 的官方容器查询 API。"
+  },
+  "recipes": [
+    {
+      "name": "指标区",
+      "layout": {
+        "xs": "每项 span 24",
+        "sm": "每项 span 12",
+        "md": "每项 span 8",
+        "lg_and_up": "每项 span 6"
+      },
+      "boundary": "指标名称、数值和趋势在最窄列内仍需完整可读。"
+    },
+    {
+      "name": "主次详情页",
+      "layout": {
+        "xs_sm": "主栏 span 24，侧栏 span 24",
+        "md_lg": "主栏 span 16，侧栏 span 8",
+        "xl_and_up": "主栏 span 18，侧栏 span 6"
+      },
+      "boundary": "主栏保持连续阅读；侧栏只放摘要，不复制主栏内容。"
+    },
+    {
+      "name": "内容驱动工具区",
+      "layout": "固定宽度操作区 + flex:auto 的剩余区",
+      "boundary": "自动列设置 min-width:0；长标题在列内省略而不是撑破页面。"
+    },
+    {
+      "name": "表单字段组",
+      "layout": "按字段最小宽度使用响应式 span，窄屏回到单列",
+      "boundary": "label 与控件的语义关联不依赖视觉邻接。"
+    }
+  ],
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json#/shared",
+    "body_typography": "#/shared/typography/web_d/roles/body",
+    "control_typography": "#/shared/typography/web_d/roles/control",
+    "page_title_typography": "#/shared/typography/web_d/roles/page_title",
+    "canvas": "#/shared/surfaces/canvas",
+    "surface": "#/shared/surfaces/module",
+    "subtle_surface": "#/shared/surfaces/module_subtle",
+    "border": "#/shared/surfaces/border",
+    "divider": "#/shared/surfaces/divider",
+    "selection_surface": "#/shared/interaction_roles/selection_surface",
+    "selection_border": "#/shared/interaction_roles/selection_border",
+    "primary_text": "#/shared/interaction_roles/link",
+    "radius": "#/shared/radius/medium",
+    "gradient_scope": "页面框架、工作区、模块表面与普通控件禁止大面积渐变；只有具体组件合同明确的局部功能区域允许受控渐变。Grid 本身不创建渐变。",
+    "module_rule": "页面画布浅灰，内容模块纯白；Grid 只控制布局，不替内容组件创造第二套视觉样式。"
+  },
+  "official_api_basis": {
+    "row": [
+      "align 支持 top、middle、bottom、stretch 及响应式对象",
+      "gutter 支持 number、CSS length、响应式对象及水平/垂直二元数组",
+      "justify 支持 start、end、center、space-around、space-between、space-evenly 及响应式对象",
+      "wrap 默认 true"
+    ],
+    "col": [
+      "span、offset、order、push、pull 使用 24 列坐标",
+      "flex 支持 number 与合法 CSS flex shorthand",
+      "xs、sm、md、lg、xl、xxl、xxxl 可使用 span 或完整 Col 配置对象"
+    ],
+    "version_notes": [
+      "CSS length gutter 自 5.28.0 支持",
+      "xxxl 断点自 6.3.0 支持",
+      "主题断点可通过 screenXS 至 screenXXXL 调整"
+    ]
+  },
+  "accessibility": [
+    "Grid 使用 div 组织布局时，内容自身仍使用正确的 section、article、aside、form、nav、table 或列表语义。",
+    "DOM、屏幕阅读、键盘焦点和视觉顺序默认保持一致。",
+    "RTL 使用 margin-inline、padding-inline、inset-inline 等逻辑方向，不硬编码 left/right。",
+    "200% 缩放和窄容器下允许重排，不制造页面级横向滚动。",
+    "span=0 前确认隐藏内容不是完成任务所需的唯一信息或入口。"
+  ],
+  "generation_checks": [
+    "每个 Row 的直接业务子项是否均由 Col 承载。",
+    "每个断点下 span 总和与换行结果是否符合预期。",
+    "gutter 是否由 Row 负半值与 Col 正半值共同形成。",
+    "未设置垂直 gutter 时是否避免输出 row-gap:0px。",
+    "nowrap 与 flex 组合是否为自动列设置 min-width:0。",
+    "order、push、pull 是否未改变业务阅读与焦点顺序。",
+    "xs、sm、md、lg、xl、xxl、xxxl 的布局是否均有明确回退规则。",
+    "布局是否在 1440x900、1366x768、1280x720 与 720px 窄容器中无异常横向滚动。"
+  ],
+  "avoid": [
+    "用 Grid 替代具有二维行列关系的数据 Table。",
+    "用 offset 模拟普通内容内边距。",
+    "每个断点复制一套业务 DOM。",
+    "为了视觉倒序而破坏阅读和键盘焦点顺序。",
+    "在没有最小宽度策略时强制 wrap=false。",
+    "把参数配置器、源码面板、API 清单或断点调试器作为最终范式主体。"
+  ],
+  "design_guidance": [
+    "窄宽与 200% 缩放时内容按阅读顺序重排，不裁切文字",
+    "栅格间距由 Row 统一管理，不给单个 Col 叠加无规则外边距",
+    "长标题使用 min-width:0 与明确省略策略，避免撑破容器",
+    "内容网格保持高密度与清晰层级，不采用营销式 Bento 大圆角和悬浮缩放",
+    "页面布局的高度链、唯一滚动和内距归属仍由外层页面合同负责",
+    "Grid 只负责业务内容区内部比例、间距、对齐、换行和响应式",
+    "完整页面骨架与单组件预览保持职责分离"
+  ]
+}

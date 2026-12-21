@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.text-area",
+  "canonical_id": "text-area",
+  "name": "TextArea 文本域",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./text-area.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["empty", "filled", "focused", "read_only", "disabled", "error_host", "limit", "composition"],
+  "purpose": "编辑需要折行的长文本，支持固定行数、自适应高度、Unicode字数统计、最大长度和原生输入状态。",
+  "choose_when": ["备注、说明、原因等内容可能跨行。", "需要显示字数、限制长度或按内容在行数范围内增高。"],
+  "avoid_when": ["单行值使用 Input。", "富文本格式、图片和结构化块不由 TextArea 承担。"],
+  "ownership": {
+    "text_area": "负责字符串值、rows、autoSize、maxLength、showCount、IME与Ref。",
+    "host": "可见标签、帮助、错误、必填和提交校验由Form或字段宿主负责。",
+    "count_boundary": "字数按Unicode grapheme统计，IME结束后再执行最终裁切。"
+  },
+  "anatomy": {
+    "root": "文本域局部根和状态边界。",
+    "native_textarea": "原生 textarea，承载值、行数和输入事件。",
+    "count": "可选字数统计，默认显示当前数或当前/上限。",
+    "hidden_measure": "autoSize内部测量层，不进入可访问树。",
+    "host_error": "宿主错误文案与aria-invalid/aria-describedby关系。"
+  },
+  "props": {
+    "value": {"type": "string", "default": "undefined"},
+    "defaultValue": {"type": "string", "default": ""},
+    "rows": {"type": "number", "default": 2},
+    "autoSize": {"type": "boolean | { minRows, maxRows }", "default": false},
+    "maxLength": {"type": "number", "default": null},
+    "showCount": {"type": "boolean | (length, maxLength) => ReactNode", "default": false},
+    "disabled": {"type": "boolean", "default": false},
+    "readOnly": {"type": "boolean", "default": false},
+    "onChange": {"type": "value => void", "default": null},
+    "onEnterPress": {"type": "event => void", "default": null},
+    "enterKeyHint": {"type": "enter | done | go | next | previous | search | send", "default": null}
+  },
+  "value_model": {
+    "controlled": "value由宿主回写，null按空字符串处理并视为不推荐输入。",
+    "uncontrolled": "defaultValue仅设初值。",
+    "unicode_count": "按grapheme而非UTF-16 code unit统计和裁切，组合字符与emoji算一个可见字符。",
+    "auto_size": "高度随内容更新，并受minRows/maxRows夹取。",
+    "ref_methods": ["clear()", "focus()", "blur()", "nativeElement"]
+  },
+  "states": {
+    "empty": "保留可见label，placeholder仅提示格式。",
+    "filled": "换行和值按原文显示。",
+    "focused": "宿主边界使用主色与2px柔和焦点环。",
+    "read_only": "内容可聚焦、选择和复制，表面与disabled不同。",
+    "disabled": "不可聚焦或编辑，使用禁用表面和文字。",
+    "error_host": "aria-invalid和就近错误文案同时存在，说明恢复方法。",
+    "limit": "达到maxLength后停止增加可见字符，计数槽不造成布局跳动。",
+    "composition": "IME中保留中间字符串，compositionend后按grapheme裁切。"
+  },
+  "interaction": {
+    "input": "输入发出完整字符串。",
+    "auto_size": "每次值变化测量scrollHeight并夹取到行数范围。",
+    "count": "值变化同步更新一个非竞争性计数文本。",
+    "enter": "onEnterPress收到Enter，同时textarea仍保留多行输入语义。",
+    "ref": "外部可以清空、聚焦、失焦并读取原生节点。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "editable_input_px": 16,
+    "layout": "文本域宽度不超过容器，长token在内部换行，计数固定在组件末端。",
+    "landscape": "展板可多列，但每个textarea维持可读宽度和至少两行高度。"
+  },
+  "accessibility": {
+    "label": "每个textarea由可见label的for/id关联。",
+    "error": "错误使用aria-invalid与aria-describedby，不只改变边框。",
+    "native_states": "readOnly和disabled使用原生属性。",
+    "count": "普通实时计数不作为每次输入都播报的aria-live区域，避免干扰。",
+    "focus": "聚焦状态完整可见，固定预览不接受真实交互。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {"canvas": "#F6F8FB", "surface": "#FFFFFF", "text": "#2B3447", "secondary": "#5F697C", "placeholder": "#667085", "border": "#C9D2DE", "focus": "#376FE6", "danger": "#F04455", "danger_text": "#B42318"},
+    "font_px": {"body": 14, "editable_input": 16, "helper": 12},
+    "radius_px": 4,
+    "motion": "高度变化不做布局阻塞动画；reduced-motion下保持最终可读。"
+  },
+  "specimen_groups": [
+    {"id": "values", "purpose": "空值、默认值、固定行数和长内容"},
+    {"id": "sizing", "purpose": "autoSize、字数和最大长度"},
+    {"id": "states", "purpose": "Focus、ReadOnly、Disabled和Error"},
+    {"id": "events", "purpose": "Enter、IME和Ref"}
+  ],
+  "required_variants": ["default", "rows", "auto-size", "show-count", "custom-count"],
+  "required_states": ["empty", "filled", "focus-visible", "read-only", "disabled", "error-host", "max-length", "ime-composition"],
+  "interaction_entry_points": [
+    {"id": "autosize", "selector": "textarea[data-interaction=textarea-autosize]", "result": "高度在3-5行内变化"},
+    {"id": "limit", "selector": "textarea[data-interaction=textarea-limit]", "result": "Unicode长度限制与计数同步"},
+    {"id": "enter", "selector": "textarea[data-interaction=textarea-enter]", "result": "记录onEnterPress"},
+    {"id": "ime", "selector": "textarea[data-interaction=textarea-ime]", "result": "composition结束后裁切"},
+    {"id": "ref", "selector": "button[data-interaction=textarea-focus]", "result": "Ref聚焦与清空"}
+  ],
+  "boundary_cases": ["autoSize最小与最大行", "emoji按grapheme计数", "IME期间不提前裁切", "长token不撑宽页面", "readOnly与disabled区分"],
+  "json_to_html_coverage": [
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty", "dom_selector": "[data-specimen-id=empty]", "browser_assertion": "label常驻且placeholder可见"},
+    {"capability_id": "filled", "json_path": "$.states.filled", "specimen_id": "filled", "dom_selector": "[data-specimen-id=filled]", "browser_assertion": "换行值完整可读"},
+    {"capability_id": "rows", "json_path": "$.props.rows", "specimen_id": "rows", "dom_selector": "textarea[rows='5']", "browser_assertion": "固定五行"},
+    {"capability_id": "autosize", "json_path": "$.value_model.auto_size", "specimen_id": "auto-size", "dom_selector": "textarea[data-interaction=textarea-autosize]", "browser_assertion": "输入后高度受3-5行夹取"},
+    {"capability_id": "count", "json_path": "$.props.showCount", "specimen_id": "show-count", "dom_selector": "[data-component-anatomy=count]", "browser_assertion": "可见Unicode字数"},
+    {"capability_id": "custom-count", "json_path": "$.props.showCount", "specimen_id": "custom-count", "dom_selector": "[data-specimen-id=custom-count]", "browser_assertion": "自定义计数文案"},
+    {"capability_id": "limit", "json_path": "$.states.limit", "specimen_id": "max-length", "dom_selector": "textarea[data-interaction=textarea-limit]", "browser_assertion": "最多12个grapheme"},
+    {"capability_id": "readonly", "json_path": "$.states.read_only", "specimen_id": "readonly", "dom_selector": "textarea[readonly]", "browser_assertion": "可聚焦复制且不可编辑"},
+    {"capability_id": "disabled", "json_path": "$.states.disabled", "specimen_id": "disabled", "dom_selector": "textarea[disabled]", "browser_assertion": "不可聚焦编辑"},
+    {"capability_id": "error", "json_path": "$.states.error_host", "specimen_id": "error", "dom_selector": "[data-component-anatomy=error-host]", "browser_assertion": "错误关系与恢复文案完整"},
+    {"capability_id": "ime", "json_path": "$.states.composition", "specimen_id": "ime", "dom_selector": "textarea[data-interaction=textarea-ime]", "browser_assertion": "composition结束后更新最终值"},
+    {"capability_id": "ref", "json_path": "$.value_model.ref_methods", "specimen_id": "ref", "dom_selector": "button[data-interaction=textarea-focus]", "browser_assertion": "外部按钮可聚焦和清空"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=text-area]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=textarea-root]", "textarea[data-component-anatomy=native-textarea]", "[data-component-anatomy=count]", "[data-component-anatomy=error-host]"],
+    "state_selectors": ["[data-state=empty]", "[data-state=filled]", "[data-state=focus-visible]", "[data-state=read-only]", "[data-state=disabled]", "[data-state=error]"],
+    "interaction_selectors": ["textarea[data-interaction=textarea-autosize]", "textarea[data-interaction=textarea-limit]", "textarea[data-interaction=textarea-enter]", "textarea[data-interaction=textarea-ime]", "button[data-interaction=textarea-focus]"],
+    "focus_contract": {"input_root_selectors": ["[data-component-anatomy=textarea-root]"], "other_control_selectors": ["button.ref-action"], "static_state_selectors": ["[data-static-state]"]},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 13,
+    "first_view_min_specimens": 5,
+    "first_view_min_specimens_by_viewport": {"390x844": 5, "844x390": 4}
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.text-area"],
+  "audit_components": ["text-area"],
+  "acceptance": [
+    "rows、autoSize、showCount、maxLength、IME、ReadOnly、Disabled、Error和Ref均有实物或交互。",
+    "可编辑textarea使用16px，文字与计数不低于12px，焦点边界与环只出现一组。",
+    "Unicode字数与裁切不拆分可见字符，IME期间不提前提交中间值。",
+    "横竖屏无页面横向滚动、外部请求或Console错误。"
+  ]
+}

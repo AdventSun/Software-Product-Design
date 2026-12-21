@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Popup 弹出层实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-pressed: #2859C5;
+      --primary-soft: #F3F7FF;
+      --primary-soft-pressed: #E7EFFF;
+      --success: #12A06A;
+      --success-text: #087F5B;
+      --success-surface: #F0FBF6;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-surface: #FFF2F3;
+      --scrim: rgba(16, 24, 40, 0.42);
+      --overlay-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+      --radius: 6px;
+      --overlay-radius: 10px;
+      --enter: 220ms;
+      --exit: 160ms;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button { font: inherit; }
+    .board { width: min(100%, 920px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-of-type { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 10px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .specimen-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+    .specimen { min-width: 0; min-height: 76px; display: grid; gap: 5px; align-content: center; padding: 8px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+    .specimen-label { color: var(--secondary); font-size: 12px; line-height: 18px; text-align: center; }
+    .popup-mini { position: relative; height: 104px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
+    .popup-mini-mask { position: absolute; inset: 0; background: var(--scrim); }
+    .popup-mini[data-variant="no-mask"] .popup-mini-mask { display: none; }
+    .popup-mini-body { position: absolute; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); box-shadow: 0 4px 12px rgba(16, 24, 40, 0.10); }
+    .popup-mini[data-position="bottom"] .popup-mini-body { right: 0; bottom: 0; left: 0; height: 70%; border-radius: var(--overlay-radius) var(--overlay-radius) 0 0; }
+    .popup-mini[data-position="top"] .popup-mini-body { top: 0; right: 0; left: 0; height: 70%; border-radius: 0 0 var(--overlay-radius) var(--overlay-radius); }
+    .popup-mini[data-position="left"] .popup-mini-body { top: 0; bottom: 0; left: 0; width: 68%; border-radius: 0 var(--overlay-radius) var(--overlay-radius) 0; }
+    .popup-mini[data-position="right"] .popup-mini-body { top: 0; right: 0; bottom: 0; width: 68%; border-radius: var(--overlay-radius) 0 0 var(--overlay-radius); }
+    .popup-mini-title { min-height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; border-bottom: 1px solid var(--divider); color: var(--text-strong); font-size: 12px; font-weight: 600; }
+    .popup-mini-content { min-height: 0; flex: 1; overflow: hidden; padding: 7px 8px; color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .popup-mini-content.scrollable { overflow-y: auto; }
+    .popup-mini-row { min-height: 30px; display: flex; align-items: center; border-bottom: 1px solid var(--divider); }
+    .popup-mini-row:last-child { border-bottom: 0; }
+    .popup-mini-close { width: 44px; height: 44px; display: grid; place-items: center; margin: -8px -8px -8px 0; border: 0; background: transparent; color: var(--secondary); }
+    .popup-mini-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .popup-mini-state { display: grid; place-items: center; height: 100%; padding: 8px; color: var(--secondary); font-size: 12px; text-align: center; }
+    .launcher { min-height: 44px; width: 100%; padding: 8px 10px; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--surface); color: var(--primary); cursor: pointer; }
+    .launcher:hover { background: var(--primary-soft); border-color: var(--primary-hover); color: var(--primary-hover); }
+    .launcher:active { background: var(--primary-soft-pressed); color: var(--primary-pressed); }
+    .launcher:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .status-line { min-height: 40px; margin-top: 10px; padding: 9px 12px; border-left: 3px solid var(--primary); background: var(--primary-soft); color: var(--secondary); }
+    .status-line[data-kind="success"] { border-left-color: var(--success); background: var(--success-surface); color: var(--success-text); }
+    .status-line[data-kind="error"] { border-left-color: var(--danger); background: var(--danger-surface); color: var(--danger-text); }
+
+    .popup-layer { position: fixed; inset: 0; z-index: 1000; visibility: hidden; pointer-events: none; }
+    .popup-layer[data-state="entering"], .popup-layer[data-state="shown"], .popup-layer[data-state="leaving"] { visibility: visible; }
+    .popup-layer[data-state="entering"], .popup-layer[data-state="shown"] { pointer-events: auto; }
+    .popup-mask { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: var(--scrim); opacity: 0; cursor: default; transition: opacity var(--exit) cubic-bezier(0.4, 0, 1, 1); }
+    .popup-layer[data-state="entering"] .popup-mask, .popup-layer[data-state="shown"] .popup-mask { opacity: 1; transition-duration: var(--enter); }
+    .popup-body {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+      max-height: min(78dvh, 620px);
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--overlay-shadow);
+      pointer-events: none;
+      transition: transform var(--exit) cubic-bezier(0.4, 0, 1, 1);
+    }
+    .popup-layer[data-state="shown"] .popup-body { pointer-events: auto; transition-duration: var(--enter); transform: translate3d(0, 0, 0); }
+    .popup-layer[data-state="entering"] .popup-body, .popup-layer[data-state="leaving"] .popup-body { pointer-events: none; }
+    .popup-layer[data-position="bottom"] .popup-body { right: 0; bottom: 0; left: 0; border-radius: var(--overlay-radius) var(--overlay-radius) 0 0; transform: translateY(100%); padding-bottom: env(safe-area-inset-bottom); }
+    .popup-layer[data-position="top"] .popup-body { top: 0; right: 0; left: 0; border-radius: 0 0 var(--overlay-radius) var(--overlay-radius); transform: translateY(-100%); padding-top: env(safe-area-inset-top); }
+    .popup-layer[data-position="bottom"] .popup-body, .popup-layer[data-position="top"] .popup-body { height: min(72dvh, 520px); }
+    .popup-layer[data-position="left"] .popup-body { top: 0; bottom: 0; left: 0; width: min(86vw, 380px); border-radius: 0 var(--overlay-radius) var(--overlay-radius) 0; transform: translateX(-100%); }
+    .popup-layer[data-position="right"] .popup-body { top: 0; right: 0; bottom: 0; width: min(86vw, 380px); border-radius: var(--overlay-radius) 0 0 var(--overlay-radius); transform: translateX(100%); }
+    .popup-layer[data-state="entering"] .popup-body, .popup-layer[data-state="shown"] .popup-body { transform: translate3d(0, 0, 0); }
+    .popup-header { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--divider); }
+    .popup-header h2 { min-width: 0; margin: 0; color: var(--text-strong); font-size: 16px; line-height: 24px; }
+    .close-control { width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 6px; background: transparent; color: var(--secondary); font-size: 24px; line-height: 24px; cursor: pointer; }
+    .close-control svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .close-control:hover { background: var(--primary-soft); }
+    .close-control:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .content-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px; }
+    .popup-row { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--divider); }
+    .popup-row:last-child { border-bottom: 0; }
+    .popup-row span { color: var(--secondary); }
+    .popup-row strong { color: var(--text-strong); font-weight: 500; }
+    .popup-footer { display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--divider); }
+    .popup-action { min-height: 44px; flex: 1 1 0; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--surface); color: var(--primary); cursor: pointer; }
+    .popup-action.primary { background: var(--primary); color: #FFFFFF; }
+    .popup-action:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    body.popup-locked { overflow: hidden; }
+    @media (max-width: 640px) { .specimen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (orientation: landscape) and (max-height: 500px) { .specimen-group { padding: 12px 0; } .specimen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .popup-body { max-height: 94dvh; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="popup">
+    <header class="board-head"><h1>Popup 弹出层</h1><span>方向 · 遮罩 · 挂载 · 生命周期</span></header>
+
+    <section class="specimen-group" data-specimen-group="directions">
+      <h2>四个方向</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="direction-bottom" data-first-view-specimen>
+          <span class="specimen-label">bottom</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="shown"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-title">底部面板</div><div class="popup-mini-content" data-component-anatomy="content-scroll">沿Y轴进入</div></div></div>
+          <button class="launcher" type="button" data-interaction="open-bottom">底部打开</button>
+        </div>
+        <div class="specimen" data-specimen-id="direction-top" data-first-view-specimen>
+          <span class="specimen-label">top</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="top" data-state="entering"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-title">顶部面板</div><div class="popup-mini-content" data-component-anatomy="content-scroll">向上滑动关闭</div></div></div>
+          <button class="launcher" type="button" data-interaction="open-top">顶部打开</button>
+        </div>
+        <div class="specimen" data-specimen-id="direction-left" data-first-view-specimen>
+          <span class="specimen-label">left</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="left" data-state="shown"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-title">左侧</div><div class="popup-mini-content" data-component-anatomy="content-scroll">按钮关闭</div></div></div>
+          <button class="launcher" type="button" data-interaction="open-left">左侧打开</button>
+        </div>
+        <div class="specimen" data-specimen-id="direction-right" data-first-view-specimen>
+          <span class="specimen-label">right</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="right" data-state="shown"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-title">右侧</div><div class="popup-mini-content" data-component-anatomy="content-scroll">按钮关闭</div></div></div>
+          <button class="launcher" type="button" data-interaction="open-right">右侧打开</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="mask">
+      <h2>遮罩</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="mask-default" data-first-view-specimen>
+          <span class="specimen-label">默认不关闭</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="shown" data-variant="mask"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-content" data-component-anatomy="content-scroll">Mask只通知点击</div></div></div>
+          <button class="launcher" type="button" data-interaction="mask-default">Mask默认</button>
+        </div>
+        <div class="specimen" data-specimen-id="mask-close" data-first-view-specimen>
+          <span class="specimen-label">可配置关闭</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="leaving" data-variant="mask"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-content" data-component-anatomy="content-scroll">点击后请求关闭</div></div></div>
+          <button class="launcher" type="button" data-interaction="mask-close">Mask关闭</button>
+        </div>
+        <div class="specimen" data-specimen-id="no-mask">
+          <span class="specimen-label">mask=false</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="top" data-state="shown" data-variant="no-mask"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-content" data-component-anatomy="content-scroll">背景保持可见</div></div></div>
+          <button class="launcher" type="button" data-interaction="no-mask">无遮罩</button>
+        </div>
+        <div class="specimen" data-specimen-id="close-button">
+          <span class="specimen-label">showCloseButton</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="shown"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-title">明确关闭<button class="popup-mini-close" type="button" tabindex="-1" inert data-static-state data-component-anatomy="close-control" aria-label="关闭弹出层"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="popup-mini-content" data-component-anatomy="content-scroll">44px触控区</div></div></div>
+          <button class="launcher" type="button" data-interaction="open-close">关闭按钮</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="rendering">
+      <h2>挂载策略</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="destroy">
+          <span class="specimen-label">destroyOnClose</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="destroyed" data-variant="destroyOnClose"><div class="popup-mini-state">关闭完成后内容节点移除</div></div>
+          <button class="launcher" type="button" data-interaction="destroy">关闭后销毁</button>
+        </div>
+        <div class="specimen" data-specimen-id="force-render">
+          <span class="specimen-label">forceRender</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="retained" data-variant="forceRender"><div class="popup-mini-state">隐藏保留且不可操作</div></div>
+          <button class="launcher" type="button" data-interaction="force-render">隐藏时保留</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="lifecycle">
+      <h2>生命周期与边界</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="long-content">
+          <span class="specimen-label">长内容滚动</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="long-content"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-title">固定标题</div><div class="popup-mini-content scrollable" data-component-anatomy="content-scroll"><div class="popup-mini-row">内容一</div><div class="popup-mini-row">内容二</div><div class="popup-mini-row">内容三</div><div class="popup-mini-row">内容四</div></div></div></div>
+          <button class="launcher" type="button" data-interaction="long-content">打开长内容</button>
+        </div>
+        <div class="specimen" data-specimen-id="escape">
+          <span class="specimen-label">Escape + 回焦</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="hidden"><div class="popup-mini-state">关闭后回到触发入口</div></div>
+          <button class="launcher" type="button" data-state="focus-returned" data-interaction="escape">键盘关闭</button>
+          <div class="popup-layer" id="popup-layer" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-state="hidden" data-position="bottom" aria-hidden="true">
+            <button class="popup-mask" type="button" tabindex="-1" data-component-anatomy="mask" aria-label="弹出层背景"></button>
+            <section class="popup-body" data-component-anatomy="popup-body" role="dialog" aria-modal="true" aria-labelledby="popup-title" tabindex="-1">
+              <header class="popup-header"><h2 id="popup-title">Popup 实物</h2><button class="close-control" type="button" data-component-anatomy="close-control" aria-label="关闭弹出层"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+              <div class="content-scroll" data-component-anatomy="content-scroll" tabindex="0">
+                <div class="popup-row"><span>状态</span><strong>待确认</strong></div><div class="popup-row"><span>负责人</span><strong>林然</strong></div><div class="popup-row"><span>更新时间</span><strong>今天 10:20</strong></div><div class="popup-row"><span>事项 01</span><strong>内容已核对</strong></div><div class="popup-row"><span>事项 02</span><strong>附件已补充</strong></div><div class="popup-row"><span>事项 03</span><strong>等待确认</strong></div><div class="popup-row"><span>事项 04</span><strong>进度正常</strong></div><div class="popup-row"><span>事项 05</span><strong>无异常</strong></div><div class="popup-row"><span>事项 06</span><strong>已记录</strong></div>
+              </div>
+              <footer class="popup-footer"><button class="popup-action" type="button" data-close-action>取消</button><button class="popup-action primary" type="button" data-close-action>完成</button></footer>
+            </section>
+          </div>
+        </div>
+        <div class="specimen" data-specimen-id="swipe">
+          <span class="specimen-label">上下滑动边界</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="shown"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-title">仅上下方向</div><div class="popup-mini-content" data-component-anatomy="content-scroll">同时保留按钮关闭</div></div></div>
+          <button class="launcher" type="button" data-interaction="swipe">滑动关闭</button>
+        </div>
+        <div class="specimen" data-specimen-id="scroll-lock">
+          <span class="specimen-label">背景滚动锁</span>
+          <div class="popup-mini" data-ant-mobile-component="popup" data-component-anatomy="popup-root" data-position="bottom" data-state="body-locked"><div class="popup-mini-mask" data-component-anatomy="mask"></div><div class="popup-mini-body" data-component-anatomy="popup-body"><div class="popup-mini-content" data-component-anatomy="content-scroll">退出结束前持续锁定</div></div></div>
+          <button class="launcher" type="button" data-interaction="scroll-lock">锁定背景</button>
+        </div>
+      </div>
+      <div class="status-line" id="popup-status" role="status" aria-live="polite">hidden · body mounted · background unlocked</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const layer = document.getElementById('popup-layer');
+      const status = document.getElementById('popup-status');
+      const bodyTemplate = layer.querySelector('.popup-body').cloneNode(true);
+      let config = {};
+      let trigger = null;
+      let closeTimer = 0;
+      let scrollY = 0;
+      let gesture = null;
+
+      const body = () => layer.querySelector('.popup-body');
+      const mask = () => layer.querySelector('.popup-mask');
+      const isolatedNodes = [];
+      const setStatus = (message, kind = '') => { status.textContent = message; status.dataset.kind = kind; };
+      const focusables = () => [...body().querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')].filter(element => !element.hidden && getComputedStyle(element).display !== 'none');
+      const isolateBackground = () => {
+        if (!config.mask) return;
+        for (let current = layer; current?.parentElement; current = current.parentElement) {
+          for (const sibling of current.parentElement.children) {
+            if (sibling === current || isolatedNodes.includes(sibling)) continue;
+            sibling.inert = true;
+            sibling.setAttribute('aria-hidden', 'true');
+            isolatedNodes.push(sibling);
+          }
+        }
+      };
+      const releaseBackground = () => {
+        isolatedNodes.splice(0).forEach(node => {
+          node.inert = false;
+          node.removeAttribute('aria-hidden');
+        });
+      };
+      const lockBackground = () => {
+        if (!config.disableBodyScroll) return;
+        scrollY = window.scrollY;
+        document.body.classList.add('popup-locked');
+        document.body.style.position = 'fixed';
+        document.body.style.top = `${-scrollY}px`;
+        document.body.style.width = '100%';
+      };
+      const unlockBackground = () => {
+        document.body.classList.remove('popup-locked');
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        window.scrollTo(0, scrollY);
+      };
+      const ensureBody = () => {
+        if (body()) return body();
+        layer.append(bodyTemplate.cloneNode(true));
+        bindBody();
+        return body();
+      };
+      const bindBody = () => {
+        const current = body();
+        if (!current) return;
+        current.querySelector('.close-control').addEventListener('click', () => closePopup('close-button'));
+        current.querySelectorAll('[data-close-action]').forEach(button => button.addEventListener('click', () => closePopup(button.textContent)));
+        current.addEventListener('pointerdown', event => { gesture = { x: event.clientX, y: event.clientY }; });
+        current.addEventListener('pointerup', event => {
+          if (!gesture || !config.closeOnSwipe) { gesture = null; return; }
+          const dx = event.clientX - gesture.x;
+          const dy = event.clientY - gesture.y;
+          gesture = null;
+          if (Math.abs(dy) < 72 || Math.abs(dy) <= Math.abs(dx)) return;
+          if ((config.position === 'bottom' && dy > 0) || (config.position === 'top' && dy < 0)) closePopup('swipe');
+        });
+      };
+      const openPopup = (next, source) => {
+        window.clearTimeout(closeTimer);
+        config = { position: 'bottom', mask: true, closeOnMaskClick: false, closeOnSwipe: false, destroyOnClose: false, forceRender: false, disableBodyScroll: true, ...next };
+        trigger = source;
+        ensureBody();
+        layer.dataset.position = config.position;
+        layer.dataset.state = 'entering';
+        layer.dataset.renderMode = config.destroyOnClose ? 'destroy' : config.forceRender ? 'force-render' : 'retained';
+        layer.setAttribute('aria-hidden', 'false');
+        mask().hidden = !config.mask;
+        body().setAttribute('aria-modal', String(config.mask));
+        isolateBackground();
+        lockBackground();
+        setStatus(`entering · ${config.position} · ${config.mask ? 'mask' : 'no mask'} · background ${config.disableBodyScroll ? 'locked' : 'unlocked'}`);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          layer.dataset.state = 'shown';
+          body()?.querySelector('.close-control')?.focus({ preventScroll: true });
+          setStatus(`shown · ${config.position} · body mounted · afterShow`, 'success');
+        }));
+      };
+      const closePopup = reason => {
+        if (!['shown', 'entering'].includes(layer.dataset.state)) return;
+        layer.dataset.state = 'leaving';
+        setStatus(`leaving · ${reason} · background locked`);
+        closeTimer = window.setTimeout(() => {
+          layer.dataset.state = 'hidden';
+          layer.setAttribute('aria-hidden', 'true');
+          releaseBackground();
+          unlockBackground();
+          if (config.destroyOnClose && !config.forceRender) body()?.remove();
+          setStatus(`hidden · ${body() ? 'body mounted' : 'body destroyed'} · afterClose · background unlocked`, 'success');
+          trigger?.focus();
+        }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 170);
+      };
+      const presets = {
+        'open-bottom': { position: 'bottom' },
+        'open-top': { position: 'top', closeOnSwipe: true },
+        'open-left': { position: 'left', closeOnSwipe: true },
+        'open-right': { position: 'right', closeOnSwipe: true },
+        'mask-default': { position: 'bottom', closeOnMaskClick: false },
+        'mask-close': { position: 'bottom', closeOnMaskClick: true },
+        'no-mask': { position: 'top', mask: false, disableBodyScroll: false },
+        'open-close': { position: 'bottom' },
+        'destroy': { position: 'bottom', destroyOnClose: true },
+        'force-render': { position: 'bottom', forceRender: true },
+        'long-content': { position: 'bottom' },
+        'escape': { position: 'bottom' },
+        'swipe': { position: 'bottom', closeOnSwipe: true },
+        'scroll-lock': { position: 'bottom', disableBodyScroll: true }
+      };
+      document.querySelectorAll('[data-interaction]').forEach(button => button.addEventListener('click', () => openPopup(presets[button.dataset.interaction], button)));
+      layer.querySelector('.popup-mask').addEventListener('click', () => {
+        setStatus(`onMaskClick · ${config.closeOnMaskClick ? 'request close' : 'default stays shown'}`);
+        if (config.closeOnMaskClick) closePopup('mask');
+      });
+      document.addEventListener('keydown', event => {
+        if (layer.dataset.state !== 'shown') return;
+        if (event.key === 'Escape') { event.preventDefault(); closePopup('Escape'); return; }
+        if (event.key !== 'Tab' || !config.mask) return;
+        const items = focusables();
+        if (!items.length) { event.preventDefault(); body().focus(); return; }
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      });
+      document.addEventListener('focusin', event => {
+        if (layer.dataset.state === 'shown' && config.mask && !body()?.contains(event.target)) body()?.querySelector('.close-control')?.focus({ preventScroll: true });
+      });
+      bindBody();
+    })();
+  </script>
+</body>
+</html>

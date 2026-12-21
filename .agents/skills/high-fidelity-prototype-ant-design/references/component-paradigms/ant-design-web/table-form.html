@@ -1,0 +1,2811 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Ant Design Web - 表格表单</title>
+    <style>
+      :root {
+        --canvas: #f6f8fb;
+        --surface: #ffffff;
+        --subtle: #fcfdfe;
+        --text: #2b3447;
+        --secondary: #5f697c;
+        --border: #e3e8ef;
+        --divider: #e9edf3;
+        --control: #c9d2de;
+        --control-hover: #aab5c4;
+        --focus: #376fe6;
+        --ring: rgba(55, 111, 230, 0.14);
+        --primary-action: #376fe6;
+        --primary-hover: #2f64d8;
+        --primary-active: #2859c5;
+        --soft: #f3f7ff;
+        --danger: #f04455;
+        --danger-text: #b42318;
+        --danger-bg: #fff2f3;
+        --danger-border: #f5c2c9;
+        --success: #12a06a;
+        --success-text: #087f5b;
+        --success-bg: #f0fbf6;
+        --success-border: #b8ecd6;
+        --disabled: #f2f4f7;
+        --disabled-text: #9aa7b8;
+        --shadow-overlay: 0 12px 32px rgba(16, 24, 40, 0.14);
+        --shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+        color: var(--text);
+        letter-spacing: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        font-size: 14px;
+        line-height: 22px;
+        overflow-x: hidden;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        color: var(--disabled-text);
+      }
+      button:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--ring);
+      }
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 0;
+        border-color: var(--focus) !important;
+        box-shadow: 0 0 0 2px var(--ring);
+      }
+      .page {
+        width: min(1360px, calc(100% - 40px));
+        margin: auto;
+        padding: 20px 0 40px;
+      }
+      .page-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        align-items: flex-end;
+        margin-bottom: 16px;
+      }
+      .eyebrow {
+        color: var(--primary-action);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .page-head h1 {
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 600;
+        margin: 4px 0 0;
+      }
+      .page-note {
+        color: var(--secondary);
+        margin: 4px 0 0;
+      }
+      .token-strip {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .token {
+        font-size: 12px;
+        line-height: 18px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 2px 8px;
+        background: var(--surface);
+        color: var(--secondary);
+        white-space: nowrap;
+      }
+      .surface {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        margin-bottom: 16px;
+        overflow: hidden;
+      }
+      .section-head {
+        min-height: 44px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .section-head h2 {
+        font-size: 14px;
+        line-height: 22px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .section-head p {
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--secondary);
+        margin: 2px 0 0;
+      }
+      .section-body {
+        padding: 16px;
+      }
+      .toolbar,
+      .submit-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .submit-bar {
+        margin-bottom: 0;
+      }
+      .status {
+        color: var(--secondary);
+        margin-left: auto;
+      }
+      .button,
+      .icon-button {
+        min-height: 32px;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 12px;
+      }
+      .button:hover,
+      .icon-button:hover {
+        border-color: var(--control-hover);
+      }
+      .button.primary {
+        background: var(--primary-action);
+        border-color: var(--primary-action);
+        color: var(--surface);
+      }
+      .button.primary:hover {
+        background: var(--primary-hover);
+      }
+      .button.dashed {
+        border-style: dashed;
+        color: var(--primary-action);
+      }
+      .button.danger-text {
+        border-color: transparent;
+        color: var(--danger-text);
+        background: transparent;
+      }
+      .button svg,
+      .icon-button svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .icon-button {
+        width: 32px;
+        padding: 0;
+      }
+      .table-scroll {
+        width: 100%;
+        overflow: auto;
+        border: 1px solid var(--divider);
+        border-radius: 4px;
+      }
+      .data-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        min-width: 1120px;
+        table-layout: fixed;
+      }
+      .data-table.selection {
+        min-width: 840px;
+      }
+      .data-table.upload-table {
+        min-width: 980px;
+      }
+      .data-table caption {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+      th,
+      td {
+        padding: 8px;
+        border-bottom: 1px solid var(--divider);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        height: 40px;
+        background: var(--subtle);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr:hover td {
+        background: var(--subtle);
+      }
+      .index-cell {
+        width: 56px;
+        color: var(--secondary);
+        font-variant-numeric: tabular-nums;
+      }
+      .action-cell {
+        width: 154px;
+        white-space: nowrap;
+      }
+      .row-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .required:before {
+        content: "*";
+        color: var(--danger-text);
+        margin-right: 4px;
+      }
+      .optional {
+        font-size: 12px;
+        color: var(--secondary);
+        font-weight: 400;
+        margin-left: 4px;
+      }
+      .field {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+      }
+      .input,
+      .select,
+      .textarea,
+      .stepper,
+      .multi-trigger,
+      .lookup {
+        width: 100%;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--text);
+      }
+      .input,
+      .select {
+        height: 32px;
+        padding: 0 10px;
+      }
+      .textarea {
+        height: 52px;
+        resize: vertical;
+        padding: 6px 10px;
+      }
+      .input:hover,
+      .select:hover,
+      .textarea:hover,
+      .stepper:hover,
+      .multi-trigger:hover,
+      .lookup:hover {
+        border-color: var(--control-hover);
+      }
+      [aria-invalid="true"] {
+        border-color: var(--danger) !important;
+      }
+      .error {
+        min-height: 18px;
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--danger-text);
+      }
+      .error:empty {
+        visibility: hidden;
+      }
+      .radio-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 32px;
+      }
+      .radio-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 24px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .radio-icon {
+        position: relative;
+        width: 16px;
+        height: 16px;
+        border: 1px solid var(--control);
+        border-radius: 50%;
+        background: var(--surface);
+      }
+      .radio-option[aria-checked="true"] .radio-icon {
+        border: 5px solid var(--primary-action);
+      }
+      .radio-option:hover .radio-icon {
+        border-color: var(--primary-hover);
+      }
+      .stepper {
+        height: 32px;
+        display: grid;
+        grid-template-columns: 32px minmax(50px, 1fr) 32px;
+        overflow: hidden;
+      }
+      .stepper button {
+        border: 0;
+        background: var(--subtle);
+        color: var(--secondary);
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .stepper input {
+        min-width: 0;
+        width: 100%;
+        height: 30px;
+        border: 0;
+        border-left: 1px solid var(--divider);
+        border-right: 1px solid var(--divider);
+        padding: 0 8px;
+      }
+      .switch {
+        width: 44px;
+        height: 24px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--control);
+        padding: 2px;
+        transition: background 120ms ease;
+      }
+      .switch:before {
+        content: "";
+        display: block;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--surface);
+        box-shadow: 0 1px 3px rgba(16, 24, 40, 0.14);
+        transition: transform 120ms ease;
+      }
+      .switch[aria-checked="true"] {
+        background: var(--primary-action);
+      }
+      .switch[aria-checked="true"]:before {
+        transform: translateX(20px);
+      }
+      .multi {
+        position: relative;
+      }
+      .select-shell,
+      .time-shell {
+        position: relative;
+        min-width: 0;
+      }
+      .select-trigger,
+      .time-trigger {
+        position: relative;
+        display: flex;
+        width: 100%;
+        height: 32px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 8px 0 10px;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--text);
+        text-align: left;
+      }
+      .select-trigger:hover,
+      .time-trigger:hover {
+        border-color: var(--control-hover);
+      }
+      .select-trigger svg,
+      .time-trigger svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        color: var(--secondary);
+      }
+      .select-menu,
+      .time-menu,
+      .multi-menu {
+        position: absolute;
+        z-index: 60;
+        top: 36px;
+        left: 0;
+        width: max(100%, 180px);
+        padding: 4px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--shadow-overlay);
+      }
+      .select-menu[hidden],
+      .time-menu[hidden] {
+        display: none;
+      }
+      .select-menu button,
+      .time-menu button {
+        display: flex;
+        width: 100%;
+        min-height: 40px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+      }
+      .select-menu button:hover,
+      .select-menu button:focus-visible,
+      .time-menu button:hover,
+      .time-menu button:focus-visible,
+      .select-menu button[aria-selected="true"],
+      .time-menu button[aria-selected="true"] {
+        outline: 0;
+        background: var(--soft);
+        color: var(--primary-active);
+      }
+      .multi-trigger {
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 28px 3px 6px;
+        position: relative;
+        text-align: left;
+      }
+      .multi-chevron {
+        position: absolute;
+        right: 7px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        color: var(--secondary);
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 4px;
+        background: var(--soft);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .placeholder {
+        color: var(--secondary);
+      }
+      .multi-menu {
+        width: 220px;
+      }
+      .multi-menu[hidden],
+      .modal-backdrop[hidden] {
+        display: none;
+      }
+      .multi-menu button {
+        width: 100%;
+        min-height: 40px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        padding: 0 8px;
+      }
+      .multi-menu button:hover,
+      .multi-menu button:focus-visible {
+        background: var(--soft);
+        outline: 0;
+      }
+      .lookup {
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+      }
+      .lookup-value {
+        flex: 1;
+        min-width: 0;
+        padding: 0 9px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .lookup-actions {
+        display: flex;
+        align-items: center;
+        border-left: 1px solid var(--divider);
+      }
+      .lookup-actions button {
+        height: 30px;
+        min-width: 32px;
+        border: 0;
+        background: transparent;
+        color: var(--primary-action);
+        padding: 0 7px;
+      }
+      .upload-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 68px;
+        overflow-x: auto;
+      }
+      .upload-add,
+      .upload-item,
+      .file-item {
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+        border: 1px solid var(--control);
+        border-radius: 4px;
+        background: var(--subtle);
+        position: relative;
+      }
+      .upload-add {
+        display: grid;
+        place-items: center;
+        color: var(--secondary);
+        padding: 0;
+      }
+      .upload-item {
+        overflow: hidden;
+      }
+      .upload-item > button:first-child {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+      .upload-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .item-remove {
+        position: absolute;
+        right: 2px;
+        top: 2px;
+        width: 22px;
+        height: 22px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(16, 24, 40, 0.76);
+        color: var(--surface);
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .file-item {
+        height: 60px;
+        min-width: 190px;
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) 28px;
+        align-items: center;
+        gap: 7px;
+        padding: 0 7px;
+      }
+      .file-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 4px;
+        background: var(--primary-action);
+        color: var(--surface);
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .file-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .file-item button {
+        width: 28px;
+        height: 28px;
+        border: 0;
+        background: transparent;
+        color: var(--secondary);
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .upload-error {
+        margin-top: 4px;
+        color: var(--danger-text);
+        font-size: 12px;
+      }
+      .list-error {
+        margin-top: 12px;
+        padding: 9px 11px;
+        border: 1px solid var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border-radius: 4px;
+        scroll-margin-top: 16px;
+      }
+      .list-error[hidden] {
+        display: none;
+      }
+      .list-error strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .list-error ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .list-error button {
+        min-height: 28px;
+        border: 0;
+        background: transparent;
+        color: var(--danger-text);
+        padding: 0;
+        text-align: left;
+        text-decoration: underline;
+      }
+      .submit-output {
+        max-height: 220px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        background: rgba(16, 24, 40, 0.42);
+        display: grid;
+        place-items: center;
+        padding: 16px;
+      }
+      .modal {
+        width: min(520px, 100%);
+        max-height: calc(100dvh - 32px);
+        overflow: auto;
+        background: var(--surface);
+        border-radius: 10px;
+        box-shadow: var(--shadow-overlay);
+      }
+      .modal.compact {
+        width: min(420px, 100%);
+      }
+      .modal-head,
+      .modal-foot {
+        min-height: 52px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .modal-head {
+        border-bottom: 1px solid var(--divider);
+      }
+      .modal-head h2 {
+        font-size: 16px;
+        line-height: 24px;
+        margin: 0;
+      }
+      .modal-body {
+        padding: 16px;
+      }
+      .modal-foot {
+        border-top: 1px solid var(--divider);
+        justify-content: flex-end;
+      }
+      .lookup-options {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .lookup-radio {
+        display: flex;
+        width: 100%;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 10px;
+        border: 1px solid var(--divider);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--text);
+        text-align: left;
+      }
+      .lookup-radio[aria-checked="true"] {
+        border-color: var(--primary-action);
+        background: var(--soft);
+      }
+      .preview-image {
+        display: block;
+        width: min(360px, 100%);
+        aspect-ratio: 1;
+        object-fit: contain;
+        margin: auto;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      @media (max-width: 760px) {
+        .page-head {
+          display: block;
+        }
+        .token-strip {
+          justify-content: flex-start;
+          margin-top: 12px;
+        }
+        .status {
+          width: 100%;
+          margin-left: 0;
+        }
+        .module-body {
+          padding: 12px;
+        }
+      }
+      @media (max-width: 520px) {
+        .page {
+          width: 100%;
+          padding: 12px 0 28px;
+        }
+        .page-head {
+          padding: 12px 16px;
+        }
+        .module {
+          border-left: 0;
+          border-right: 0;
+          border-radius: 0;
+          margin-bottom: 12px;
+        }
+        .module-head,
+        .module-body {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+        .toolbar .button {
+          flex: 1;
+        }
+        .modal-backdrop {
+          padding: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation-duration: 0.001ms !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+        .switch,
+        .switch:before {
+          transition: none !important;
+        }
+      }
+      .status.success {
+        color: var(--success-text);
+      }
+      .status.error-state {
+        color: var(--danger-text);
+      }
+      .stepper svg,
+      .lookup-actions svg,
+      .upload-add svg,
+      .item-remove svg,
+      .file-item button svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .submit-output {
+        margin: 12px 0 0;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--subtle);
+        color: var(--text);
+      }
+      .toast {
+        position: fixed;
+        z-index: 160;
+        top: 20px;
+        left: 50%;
+        min-width: 220px;
+        max-width: calc(100vw - 32px);
+        padding: 8px 14px;
+        border: 1px solid var(--divider);
+        border-radius: 4px;
+        background: var(--surface);
+        box-shadow: var(--shadow-floating);
+        color: var(--text);
+        text-align: center;
+        transform: translateX(-50%);
+      }
+      .toast[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <form
+      class="page"
+      data-ant-component="Form"
+      data-component="table-form"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-presentation-archetype="form-state-matrix"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+      data-paradigm-root
+    >
+      <header class="page-head">
+        <div>
+          <span class="eyebrow">DATA ENTRY · TABLE FORM</span>
+          <h1>表格表单</h1>
+          <p class="page-note">
+            在表格中批量录入同构数据，字段编辑、行操作与整表校验保持在同一上下文。
+          </p>
+        </div>
+        <div class="token-strip" aria-label="核心规格">
+          <span class="token">正文 14px</span
+          ><span class="token">控件 32px</span
+          ><span class="token">行高自适应</span
+          ><span class="token">圆角 4px</span>
+        </div>
+      </header>
+
+      <section class="surface" data-ant-component="Form.List" data-common-section>
+        <div class="section-head">
+          <div>
+            <h2>常规字段</h2>
+            <p>文本、单选、下拉、数字、开关与备注</p>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="toolbar">
+            <button data-ant-component="Button" type="button" class="button dashed" data-common-add>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 3v10M3 8h10" /></svg
+              >新增一行</button
+            ><button data-ant-component="Button" type="button" class="button" data-common-validate>
+              校验本表</button
+            ><span class="status" data-common-status>2 行 · 尚未校验</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" data-ant-component="Table" data-common-table>
+              <caption>
+                常规批量录入表格
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">序号</th>
+                  <th scope="col" class="required">商品名称</th>
+                  <th scope="col" class="required">类型</th>
+                  <th scope="col" class="required">分类</th>
+                  <th scope="col" class="required">库存</th>
+                  <th scope="col">启用</th>
+                  <th scope="col">备注<span class="optional">选填</span></th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody data-common-body=""><tr data-common-row="common-1"><td class="index-cell">1</td><td><div class="field"><input class="input" data-ant-component="Input" data-form-list="common" data-field-name="商品名称" data-field-key="common-1" data-group="common" data-row-key="common-1" data-field="name" aria-label="商品名称" aria-invalid="false" value="轻食套餐" placeholder="请输入商品名称"><span class="error" id="error-common-common-1-name"></span></div></td><td><div class="field"><div class="radio-group" data-ant-component="Radio.Group" role="radiogroup" aria-label="类型"><button type="button" class="radio-option" data-ant-component="Radio" role="radio" data-common-radio="common-1" data-radio-value="standard" aria-checked="true"><span class="radio-icon" aria-hidden="true"></span>标准</button><button type="button" class="radio-option" data-ant-component="Radio" role="radio" data-common-radio="common-1" data-radio-value="custom" aria-checked="false"><span class="radio-icon" aria-hidden="true"></span>定制</button></div><span class="error" id="error-common-common-1-gender"></span></div></td><td><div class="field"><div class="select-shell" data-ant-component="Select"><button type="button" class="select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="category-list-common-1" aria-expanded="false" data-category-trigger="common-1" data-form-list="common" data-field-name="分类" data-field-key="common-1" data-group="common" data-row-key="common-1" data-field="category" aria-label="分类" aria-invalid="false"><span class="">食品</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"></path></svg></button><div class="select-menu" id="category-list-common-1" role="listbox" hidden=""><button type="button" role="option" data-category-row="common-1" data-category-value="food" aria-selected="true"><span>食品</span></button><button type="button" role="option" data-category-row="common-1" data-category-value="supply" aria-selected="false"><span>物料</span></button><button type="button" role="option" data-category-row="common-1" data-category-value="service" aria-selected="false"><span>服务</span></button></div></div><span class="error" id="error-common-common-1-category"></span></div></td><td><div class="field"><div class="stepper" data-ant-component="InputNumber"><button type="button" data-ant-component="Button" data-step="common-1" data-delta="-1" aria-label="减少库存"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"></path></svg></button><input type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0" aria-valuemax="100" data-form-list="common" data-field-name="库存" data-field-key="common-1" data-group="common" data-row-key="common-1" data-field="quantity" aria-label="库存" aria-invalid="false" aria-valuenow="36" data-ant-component="InputNumber" value="36"><button type="button" data-ant-component="Button" data-step="common-1" data-delta="1" aria-label="增加库存"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></button></div><span class="error" id="error-common-common-1-quantity"></span></div></td><td><button type="button" class="switch" data-ant-component="Switch" role="switch" data-switch="common-1" aria-label="是否启用" aria-checked="true"></button></td><td><textarea class="textarea" data-ant-component="Input.TextArea" data-form-list="common" data-field-name="备注" data-field-key="common-1" data-group="common" data-row-key="common-1" data-field="note" aria-label="备注" aria-invalid="false" placeholder="选填">工作日供应</textarea></td><td class="action-cell"><div class="row-actions"><button type="button" class="icon-button" data-ant-component="Button" data-move-group="common" data-move-key="common-1" data-move-delta="-1" aria-label="上移第 1 行" disabled=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"></path></svg></button><button type="button" class="icon-button" data-ant-component="Button" data-move-group="common" data-move-key="common-1" data-move-delta="1" aria-label="下移第 1 行"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button><button type="button" class="button danger-text" data-ant-component="Button" data-delete-group="common" data-delete-key="common-1">删除</button></div></td></tr><tr data-common-row="common-2"><td class="index-cell">2</td><td><div class="field"><input class="input" data-ant-component="Input" data-form-list="common" data-field-name="商品名称" data-field-key="common-2" data-group="common" data-row-key="common-2" data-field="name" aria-label="商品名称" aria-invalid="false" value="保温配送箱" placeholder="请输入商品名称"><span class="error" id="error-common-common-2-name"></span></div></td><td><div class="field"><div class="radio-group" data-ant-component="Radio.Group" role="radiogroup" aria-label="类型"><button type="button" class="radio-option" data-ant-component="Radio" role="radio" data-common-radio="common-2" data-radio-value="standard" aria-checked="false"><span class="radio-icon" aria-hidden="true"></span>标准</button><button type="button" class="radio-option" data-ant-component="Radio" role="radio" data-common-radio="common-2" data-radio-value="custom" aria-checked="true"><span class="radio-icon" aria-hidden="true"></span>定制</button></div><span class="error" id="error-common-common-2-gender"></span></div></td><td><div class="field"><div class="select-shell" data-ant-component="Select"><button type="button" class="select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="category-list-common-2" aria-expanded="false" data-category-trigger="common-2" data-form-list="common" data-field-name="分类" data-field-key="common-2" data-group="common" data-row-key="common-2" data-field="category" aria-label="分类" aria-invalid="false"><span class="">物料</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"></path></svg></button><div class="select-menu" id="category-list-common-2" role="listbox" hidden=""><button type="button" role="option" data-category-row="common-2" data-category-value="food" aria-selected="false"><span>食品</span></button><button type="button" role="option" data-category-row="common-2" data-category-value="supply" aria-selected="true"><span>物料</span></button><button type="button" role="option" data-category-row="common-2" data-category-value="service" aria-selected="false"><span>服务</span></button></div></div><span class="error" id="error-common-common-2-category"></span></div></td><td><div class="field"><div class="stepper" data-ant-component="InputNumber"><button type="button" data-ant-component="Button" data-step="common-2" data-delta="-1" aria-label="减少库存"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"></path></svg></button><input type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0" aria-valuemax="100" data-form-list="common" data-field-name="库存" data-field-key="common-2" data-group="common" data-row-key="common-2" data-field="quantity" aria-label="库存" aria-invalid="false" aria-valuenow="12" data-ant-component="InputNumber" value="12"><button type="button" data-ant-component="Button" data-step="common-2" data-delta="1" aria-label="增加库存"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></button></div><span class="error" id="error-common-common-2-quantity"></span></div></td><td><button type="button" class="switch" data-ant-component="Switch" role="switch" data-switch="common-2" aria-label="是否启用" aria-checked="false"></button></td><td><textarea class="textarea" data-ant-component="Input.TextArea" data-form-list="common" data-field-name="备注" data-field-key="common-2" data-group="common" data-row-key="common-2" data-field="note" aria-label="备注" aria-invalid="false" placeholder="选填"></textarea></td><td class="action-cell"><div class="row-actions"><button type="button" class="icon-button" data-ant-component="Button" data-move-group="common" data-move-key="common-2" data-move-delta="-1" aria-label="上移第 2 行"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"></path></svg></button><button type="button" class="icon-button" data-ant-component="Button" data-move-group="common" data-move-key="common-2" data-move-delta="1" aria-label="下移第 2 行" disabled=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button><button type="button" class="button danger-text" data-ant-component="Button" data-delete-group="common" data-delete-key="common-2">删除</button></div></td></tr></tbody>
+            </table>
+          </div>
+          <div
+            class="list-error"
+            data-ant-component="Form.ErrorList"
+            data-common-errors
+            role="alert"
+            tabindex="-1"
+            hidden
+          ></div>
+        </div>
+      </section>
+
+      <section class="surface" data-ant-component="Form.List" data-selection-section>
+        <div class="section-head">
+          <div>
+            <h2>选择与查找带回</h2>
+            <p>时间、多选标签与关联对象</p>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="toolbar">
+            <button data-ant-component="Button" type="button" class="button dashed" data-selection-add>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 3v10M3 8h10" /></svg
+              >新增一行</button
+            ><button data-ant-component="Button" type="button" class="button" data-selection-validate>
+              校验本表</button
+            ><span class="status" data-selection-status>2 行 · 尚未校验</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table selection" data-ant-component="Table">
+              <caption>
+                时间、标签和关联对象表格
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">序号</th>
+                  <th scope="col" class="required">配送时间</th>
+                  <th scope="col" class="required">业务标签</th>
+                  <th scope="col">
+                    关联客户<span class="optional">选填</span>
+                  </th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody data-selection-body=""><tr data-selection-row="selection-1"><td class="index-cell">1</td><td><div class="field"><div class="time-shell" data-ant-component="TimePicker"><button type="button" class="time-trigger" role="combobox" aria-haspopup="dialog" aria-controls="time-dialog-selection-1" aria-expanded="false" data-time-trigger="selection-1" data-form-list="selection" data-field-name="配送时间" data-field-key="selection-1" data-group="selection" data-row-key="selection-1" data-field="time" aria-label="配送时间" aria-invalid="false"><span class="">14:30</span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M8 5v3.5l2 1.5"></path></svg></button><div class="time-menu" id="time-dialog-selection-1" role="dialog" aria-label="选择配送时间" hidden=""><div role="listbox" id="time-list-selection-1"><button type="button" role="option" data-time-row="selection-1" data-time-value="09:00" aria-selected="false">09:00</button><button type="button" role="option" data-time-row="selection-1" data-time-value="12:00" aria-selected="false">12:00</button><button type="button" role="option" data-time-row="selection-1" data-time-value="14:30" aria-selected="true">14:30</button><button type="button" role="option" data-time-row="selection-1" data-time-value="18:00" aria-selected="false">18:00</button></div></div></div><span class="error" id="error-selection-selection-1-time"></span></div></td><td><div class="field"><div class="multi" data-ant-component="Select"><button type="button" class="multi-trigger" role="combobox" data-multi-trigger="selection-1" aria-haspopup="listbox" aria-controls="multi-list-selection-1" aria-expanded="false" aria-invalid="false"><span class="tag">加急</span><span class="tag">大客户</span><span class="tag">+1</span><span class="multi-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button><div class="multi-menu" role="listbox" id="multi-list-selection-1" data-multi-menu="selection-1" hidden=""><button type="button" role="option" data-tag-row="selection-1" data-tag-value="加急" aria-selected="true"><span>加急</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"></path></svg></span></button><button type="button" role="option" data-tag-row="selection-1" data-tag-value="大客户" aria-selected="true"><span>大客户</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"></path></svg></span></button><button type="button" role="option" data-tag-row="selection-1" data-tag-value="需冷链" aria-selected="true"><span>需冷链</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"></path></svg></span></button><button type="button" role="option" data-tag-row="selection-1" data-tag-value="预约配送" aria-selected="false"><span>预约配送</span><span></span></button></div></div><span class="error" id="error-selection-selection-1-tags"></span></div></td><td><div class="lookup" data-ant-component="Input"><span class="lookup-value">星河商贸</span><span class="lookup-actions"><button type="button" data-ant-component="Button" data-lookup-clear="selection-1" aria-label="清除关联客户"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"></path></svg></button><button type="button" data-ant-component="Button" data-lookup-refresh="selection-1" aria-label="刷新关联客户"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-2-4M13 3v4H9"></path></svg></button><button type="button" data-ant-component="Button" data-lookup-open="selection-1">选择</button></span></div></td><td class="action-cell"><div class="row-actions"><button type="button" class="icon-button" data-ant-component="Button" data-move-group="selection" data-move-key="selection-1" data-move-delta="-1" aria-label="上移第 1 行" disabled=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"></path></svg></button><button type="button" class="icon-button" data-ant-component="Button" data-move-group="selection" data-move-key="selection-1" data-move-delta="1" aria-label="下移第 1 行"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button><button type="button" class="button danger-text" data-ant-component="Button" data-delete-group="selection" data-delete-key="selection-1">删除</button></div></td></tr><tr data-selection-row="selection-2"><td class="index-cell">2</td><td><div class="field"><div class="time-shell" data-ant-component="TimePicker"><button type="button" class="time-trigger" role="combobox" aria-haspopup="dialog" aria-controls="time-dialog-selection-2" aria-expanded="false" data-time-trigger="selection-2" data-form-list="selection" data-field-name="配送时间" data-field-key="selection-2" data-group="selection" data-row-key="selection-2" data-field="time" aria-label="配送时间" aria-invalid="false"><span class="">09:00</span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="M8 5v3.5l2 1.5"></path></svg></button><div class="time-menu" id="time-dialog-selection-2" role="dialog" aria-label="选择配送时间" hidden=""><div role="listbox" id="time-list-selection-2"><button type="button" role="option" data-time-row="selection-2" data-time-value="09:00" aria-selected="true">09:00</button><button type="button" role="option" data-time-row="selection-2" data-time-value="12:00" aria-selected="false">12:00</button><button type="button" role="option" data-time-row="selection-2" data-time-value="14:30" aria-selected="false">14:30</button><button type="button" role="option" data-time-row="selection-2" data-time-value="18:00" aria-selected="false">18:00</button></div></div></div><span class="error" id="error-selection-selection-2-time"></span></div></td><td><div class="field"><div class="multi" data-ant-component="Select"><button type="button" class="multi-trigger" role="combobox" data-multi-trigger="selection-2" aria-haspopup="listbox" aria-controls="multi-list-selection-2" aria-expanded="false" aria-invalid="false"><span class="tag">预约配送</span><span class="multi-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button><div class="multi-menu" role="listbox" id="multi-list-selection-2" data-multi-menu="selection-2" hidden=""><button type="button" role="option" data-tag-row="selection-2" data-tag-value="加急" aria-selected="false"><span>加急</span><span></span></button><button type="button" role="option" data-tag-row="selection-2" data-tag-value="大客户" aria-selected="false"><span>大客户</span><span></span></button><button type="button" role="option" data-tag-row="selection-2" data-tag-value="需冷链" aria-selected="false"><span>需冷链</span><span></span></button><button type="button" role="option" data-tag-row="selection-2" data-tag-value="预约配送" aria-selected="true"><span>预约配送</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"></path></svg></span></button></div></div><span class="error" id="error-selection-selection-2-tags"></span></div></td><td><div class="lookup" data-ant-component="Input"><span class="lookup-value"><span class="placeholder">请选择客户</span></span><span class="lookup-actions"><button type="button" data-ant-component="Button" data-lookup-open="selection-2">选择</button></span></div></td><td class="action-cell"><div class="row-actions"><button type="button" class="icon-button" data-ant-component="Button" data-move-group="selection" data-move-key="selection-2" data-move-delta="-1" aria-label="上移第 2 行"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"></path></svg></button><button type="button" class="icon-button" data-ant-component="Button" data-move-group="selection" data-move-key="selection-2" data-move-delta="1" aria-label="下移第 2 行" disabled=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button><button type="button" class="button danger-text" data-ant-component="Button" data-delete-group="selection" data-delete-key="selection-2">删除</button></div></td></tr></tbody>
+            </table>
+          </div>
+          <div
+            class="list-error"
+            data-ant-component="Form.ErrorList"
+            data-selection-errors
+            role="alert"
+            tabindex="-1"
+            hidden
+          ></div>
+        </div>
+      </section>
+
+      <section class="surface" data-ant-component="Form.List" data-upload-section>
+        <div class="section-head">
+          <div>
+            <h2>图片与附件</h2>
+            <p>图片预览、数量上限与本地附件列表</p>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="toolbar">
+            <button data-ant-component="Button" type="button" class="button dashed" data-upload-add>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 3v10M3 8h10" /></svg
+              >新增材料项</button
+            ><span class="status" data-upload-status>2 项材料</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table upload-table" data-ant-component="Table">
+              <caption>
+                图片和附件上传表格
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">序号</th>
+                  <th scope="col">材料名称</th>
+                  <th scope="col">
+                    图片<span class="optional">最多 3 张</span>
+                  </th>
+                  <th scope="col">
+                    附件<span class="optional">本地待上传</span>
+                  </th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody data-upload-body=""><tr data-upload-row="upload-1"><td class="index-cell">1</td><td><input class="input" data-ant-component="Input" data-upload-name="upload-1" aria-label="材料名称" value="门店资质"></td><td><div class="upload-cell"><button type="button" class="upload-add" data-ant-component="Upload" data-image-add="upload-1" aria-label="添加图片"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></button><input type="file" data-ant-component="Upload" accept="image/*" data-image-input="upload-1" aria-label="选择图片" hidden=""><div class="upload-item" data-ant-component="Upload"><button type="button" data-ant-component="Button" data-preview-row="upload-1" data-preview-index="0" aria-label="预览 门店照片.svg"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22%23F3F7FF%22%2F%3E%3Cpath%20d%3D%22M14%2092%2045%2055l21%2022%2014-16%2026%2031%22%20fill%3D%22none%22%20stroke%3D%22%23376FE6%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2283%22%20cy%3D%2234%22%20r%3D%2212%22%20fill%3D%22%232F64D8%22%2F%3E%3C%2Fsvg%3E" alt=""></button><button type="button" class="item-remove" data-ant-component="Button" data-image-remove-row="upload-1" data-image-remove-index="0" aria-label="移除 门店照片.svg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"></path></svg></button></div><div class="upload-item" data-ant-component="Upload"><button type="button" data-ant-component="Button" data-preview-row="upload-1" data-preview-index="1" aria-label="预览 门头照片.svg"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22%23F0FBF6%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2230%22%20width%3D%2276%22%20height%3D%2262%22%20rx%3D%226%22%20fill%3D%22%2312A06A%22%2F%3E%3Cpath%20d%3D%22M35%2076%2051%2058l13%2013%2010-12%2013%2017%22%20fill%3D%22none%22%20stroke%3D%22%23087F5B%22%20stroke-width%3D%225%22%2F%3E%3C%2Fsvg%3E" alt=""></button><button type="button" class="item-remove" data-ant-component="Button" data-image-remove-row="upload-1" data-image-remove-index="1" aria-label="移除 门头照片.svg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"></path></svg></button></div></div></td><td><div class="upload-cell"><button type="button" class="upload-add" data-ant-component="Upload" data-file-add="upload-1" aria-label="添加附件"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></button><input type="file" data-ant-component="Upload" data-file-input="upload-1" aria-label="选择附件" hidden="" multiple=""><div class="file-item" data-ant-component="Upload"><span class="file-icon">PDF</span><span class="file-name" title="营业执照.pdf">营业执照.pdf</span><button type="button" data-ant-component="Button" data-file-remove-row="upload-1" data-file-remove-index="0" aria-label="移除 营业执照.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2h4v2m-5 0 .5 10h5L11 4M7 7v4m2-4v4"></path></svg></button></div><div class="file-item" data-ant-component="Upload"><span class="file-icon">DOCX</span><span class="file-name" title="食品许可.docx">食品许可.docx</span><button type="button" data-ant-component="Button" data-file-remove-row="upload-1" data-file-remove-index="1" aria-label="移除 食品许可.docx"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2h4v2m-5 0 .5 10h5L11 4M7 7v4m2-4v4"></path></svg></button></div></div><p class="upload-error" role="alert" tabindex="-1"></p></td><td class="action-cell"><div class="row-actions"><button type="button" class="icon-button" data-ant-component="Button" data-move-group="upload" data-move-key="upload-1" data-move-delta="-1" aria-label="上移第 1 行" disabled=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"></path></svg></button><button type="button" class="icon-button" data-ant-component="Button" data-move-group="upload" data-move-key="upload-1" data-move-delta="1" aria-label="下移第 1 行"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button><button type="button" class="button danger-text" data-ant-component="Button" data-delete-group="upload" data-delete-key="upload-1">删除</button></div></td></tr><tr data-upload-row="upload-2"><td class="index-cell">2</td><td><input class="input" data-ant-component="Input" data-upload-name="upload-2" aria-label="材料名称" value="补充材料"></td><td><div class="upload-cell"><button type="button" class="upload-add" data-ant-component="Upload" data-image-add="upload-2" aria-label="添加图片"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></button><input type="file" data-ant-component="Upload" accept="image/*" data-image-input="upload-2" aria-label="选择图片" hidden=""></div></td><td><div class="upload-cell"><button type="button" class="upload-add" data-ant-component="Upload" data-file-add="upload-2" aria-label="添加附件"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg></button><input type="file" data-ant-component="Upload" data-file-input="upload-2" aria-label="选择附件" hidden="" multiple=""></div><p class="upload-error" role="alert" tabindex="-1"></p></td><td class="action-cell"><div class="row-actions"><button type="button" class="icon-button" data-ant-component="Button" data-move-group="upload" data-move-key="upload-2" data-move-delta="-1" aria-label="上移第 2 行"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"></path></svg></button><button type="button" class="icon-button" data-ant-component="Button" data-move-group="upload" data-move-key="upload-2" data-move-delta="1" aria-label="下移第 2 行" disabled=""><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button><button type="button" class="button danger-text" data-ant-component="Button" data-delete-group="upload" data-delete-key="upload-2">删除</button></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="surface" aria-label="表格表单操作">
+        <div class="section-body">
+          <div class="submit-bar">
+            <button data-ant-component="Button" type="button" class="button primary" data-submit>
+              提交全部</button
+            ><button data-ant-component="Button" type="button" class="button" data-reset>重置</button
+            ><span
+              class="status"
+              data-submit-status
+              role="status"
+              aria-live="polite"
+              >尚未提交</span
+            >
+          </div>
+          <pre class="submit-output" data-submit-output hidden></pre>
+        </div>
+      </section>
+    </form>
+
+    <div class="modal-backdrop" data-delete-modal hidden>
+      <section
+        class="modal compact"
+        data-ant-component="Modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-title"
+      >
+        <div class="modal-head" data-ant-semantic="header"><h2 id="delete-title">删除这一行？</h2></div>
+        <div class="modal-body" data-ant-semantic="body">
+          <p>删除后该行已填写的数据会从当前表单中移除。</p>
+        </div>
+        <div class="modal-foot" data-ant-semantic="footer">
+          <button data-ant-component="Button" type="button" class="button" data-delete-cancel>取消</button
+          ><button data-ant-component="Button" type="button" class="button primary" data-delete-confirm>
+            确认删除
+          </button>
+        </div>
+      </section>
+    </div>
+    <div class="modal-backdrop" data-lookup-modal hidden>
+      <section
+        class="modal"
+        data-ant-component="Modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="lookup-title"
+      >
+        <div class="modal-head" data-ant-semantic="header">
+          <h2 id="lookup-title">选择关联客户</h2>
+          <button data-ant-component="Button"
+            type="button"
+            class="icon-button"
+            data-lookup-close
+            aria-label="关闭选择窗口"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 4l8 8M12 4 4 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" data-ant-semantic="body">
+          <input
+            class="input"
+            data-ant-component="Input"
+            data-lookup-search
+            aria-label="搜索客户"
+            placeholder="搜索客户名称"
+          />
+          <div class="lookup-options" data-lookup-options="" role="radiogroup" data-ant-component="Radio.Group" aria-label="关联客户"><button type="button" class="lookup-radio" data-ant-component="Radio" role="radio" data-lookup-choice="C-1001" aria-checked="true"><span class="radio-icon" aria-hidden="true"></span><span><strong>星河商贸</strong><br><small>C-1001</small></span></button><button type="button" class="lookup-radio" data-ant-component="Radio" role="radio" data-lookup-choice="C-1002" aria-checked="false"><span class="radio-icon" aria-hidden="true"></span><span><strong>远山零售</strong><br><small>C-1002</small></span></button><button type="button" class="lookup-radio" data-ant-component="Radio" role="radio" data-lookup-choice="C-1003" aria-checked="false"><span class="radio-icon" aria-hidden="true"></span><span><strong>晴川餐饮</strong><br><small>C-1003</small></span></button></div>
+        </div>
+        <div class="modal-foot" data-ant-semantic="footer">
+          <button data-ant-component="Button" type="button" class="button" data-lookup-cancel>取消</button
+          ><button data-ant-component="Button" type="button" class="button primary" data-lookup-confirm>
+            确定
+          </button>
+        </div>
+      </section>
+    </div>
+    <div class="modal-backdrop" data-preview-modal hidden>
+      <section
+        class="modal"
+        data-ant-component="Modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="preview-title"
+      >
+        <div class="modal-head" data-ant-semantic="header">
+          <h2 id="preview-title">图片预览</h2>
+          <button data-ant-component="Button"
+            type="button"
+            class="icon-button"
+            data-preview-close
+            aria-label="关闭图片预览"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 4l8 8M12 4 4 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" data-ant-semantic="body">
+          <img
+            class="preview-image"
+            data-preview-image
+            src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22%23F3F7FF%22%2F%3E%3Cpath%20d%3D%22M14%2092%2045%2055l21%2022%2014-16%2026%2031%22%20fill%3D%22none%22%20stroke%3D%22%23376FE6%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2283%22%20cy%3D%2234%22%20r%3D%2212%22%20fill%3D%22%232F64D8%22%2F%3E%3C%2Fsvg%3E"
+            alt="上传图片预览"
+          />
+        </div>
+        <div class="modal-foot" data-ant-semantic="footer">
+          <button type="button" class="button" data-ant-component="Button" data-preview-close>关闭</button>
+        </div>
+      </section>
+    </div>
+    <div class="toast" data-ant-component="Message" data-toast role="status" hidden></div>
+
+    <script>
+      (function () {
+        const thumbs = {
+          one: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22%23F3F7FF%22%2F%3E%3Cpath%20d%3D%22M14%2092%2045%2055l21%2022%2014-16%2026%2031%22%20fill%3D%22none%22%20stroke%3D%22%23376FE6%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2283%22%20cy%3D%2234%22%20r%3D%2212%22%20fill%3D%22%232F64D8%22%2F%3E%3C%2Fsvg%3E",
+          two: "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22%23F0FBF6%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2230%22%20width%3D%2276%22%20height%3D%2262%22%20rx%3D%226%22%20fill%3D%22%2312A06A%22%2F%3E%3Cpath%20d%3D%22M35%2076%2051%2058l13%2013%2010-12%2013%2017%22%20fill%3D%22none%22%20stroke%3D%22%23087F5B%22%20stroke-width%3D%225%22%2F%3E%3C%2Fsvg%3E",
+        };
+        const tagOptions = ["加急", "大客户", "需冷链", "预约配送"];
+        const categoryOptions = [
+          { value: "food", label: "食品" },
+          { value: "supply", label: "物料" },
+          { value: "service", label: "服务" },
+        ];
+        const timeOptions = ["09:00", "12:00", "14:30", "18:00"];
+        const customerOptions = [
+          { id: "C-1001", label: "星河商贸" },
+          { id: "C-1002", label: "远山零售" },
+          { id: "C-1003", label: "晴川餐饮" },
+        ];
+        const commonSeed = [
+          {
+            key: "common-1",
+            name: "轻食套餐",
+            gender: "standard",
+            category: "food",
+            quantity: 36,
+            enabled: true,
+            note: "工作日供应",
+          },
+          {
+            key: "common-2",
+            name: "保温配送箱",
+            gender: "custom",
+            category: "supply",
+            quantity: 12,
+            enabled: false,
+            note: "",
+          },
+        ];
+        const selectionSeed = [
+          {
+            key: "selection-1",
+            time: "14:30",
+            tags: ["加急", "大客户", "需冷链"],
+            related: { id: "C-1001", label: "星河商贸" },
+          },
+          {
+            key: "selection-2",
+            time: "09:00",
+            tags: ["预约配送"],
+            related: null,
+          },
+        ];
+        const uploadSeed = [
+          {
+            key: "upload-1",
+            name: "门店资质",
+            images: [
+              {
+                uid: "img-1",
+                name: "门店照片.svg",
+                status: "done",
+                url: thumbs.one,
+              },
+              {
+                uid: "img-2",
+                name: "门头照片.svg",
+                status: "done",
+                url: thumbs.two,
+              },
+            ],
+            attachments: [
+              { uid: "file-1", name: "营业执照.pdf", status: "done" },
+              { uid: "file-2", name: "食品许可.docx", status: "done" },
+            ],
+          },
+          { key: "upload-2", name: "补充材料", images: [], attachments: [] },
+        ];
+        let commonRows = [];
+        let selectionRows = [];
+        let uploadRows = [];
+        let commonCounter = 1;
+        let selectionCounter = 1;
+        let uploadCounter = 1;
+        let errors = { common: {}, selection: {} };
+        let pendingDelete = null;
+        let deleteTrigger = null;
+        let openMulti = null;
+        let multiTrigger = null;
+        let openCategory = null;
+        let categoryTrigger = null;
+        let openTime = null;
+        let timeTrigger = null;
+        let lookupRow = null;
+        let lookupTrigger = null;
+        let lookupChoice = null;
+        let previewTrigger = null;
+        let submitTimer = null;
+        const fieldLabels = {
+          name: "商品名称",
+          gender: "类型",
+          category: "分类",
+          quantity: "库存",
+          note: "备注",
+          time: "配送时间",
+          tags: "业务标签",
+        };
+        const commonBody = document.querySelector("[data-common-body]");
+        const selectionBody = document.querySelector("[data-selection-body]");
+        const uploadBody = document.querySelector("[data-upload-body]");
+        function clone(value) {
+          return JSON.parse(JSON.stringify(value));
+        }
+        function add(fields, defaultValue, insertIndex) {
+          fields.splice(insertIndex, 0, defaultValue);
+        }
+        function remove(fields, index) {
+          fields.splice(index, 1);
+        }
+        function move(fields, from, to) {
+          if (
+            from < 0 ||
+            to < 0 ||
+            from >= fields.length ||
+            to >= fields.length
+          )
+            return;
+          const field = fields.splice(from, 1)[0];
+          fields.splice(to, 0, field);
+        }
+        function actionMarkup(group, key, index, total) {
+          return (
+            '<div class="row-actions"><button type="button" class="icon-button" data-ant-component="Button" data-move-group="' +
+            group +
+            '" data-move-key="' +
+            esc(key) +
+            '" data-move-delta="-1" aria-label="上移第 ' +
+            (index + 1) +
+            ' 行"' +
+            (index === 0 ? " disabled" : "") +
+            '><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button><button type="button" class="icon-button" data-ant-component="Button" data-move-group="' +
+            group +
+            '" data-move-key="' +
+            esc(key) +
+            '" data-move-delta="1" aria-label="下移第 ' +
+            (index + 1) +
+            ' 行"' +
+            (index === total - 1 ? " disabled" : "") +
+            '><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><button type="button" class="button danger-text" data-ant-component="Button" data-delete-group="' +
+            group +
+            '" data-delete-key="' +
+            esc(key) +
+            '">删除</button></div>'
+          );
+        }
+        function esc(value) {
+          return String(value == null ? "" : value).replace(
+            /[&<>"']/g,
+            function (char) {
+              return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              }[char];
+            },
+          );
+        }
+        function errorFor(group, key, field) {
+          return errors[group][key] && errors[group][key][field]
+            ? errors[group][key][field]
+            : "";
+        }
+        function fieldAttrs(group, key, field, error) {
+          return (
+            ' data-form-list="' +
+            group +
+            '" data-field-name="' +
+            (fieldLabels[field] || field) +
+            '" data-field-key="' +
+            esc(key) +
+            '" data-group="' +
+            group +
+            '" data-row-key="' +
+            esc(key) +
+            '" data-field="' +
+            field +
+            '" aria-label="' +
+            (fieldLabels[field] || field) +
+            '" aria-invalid="' +
+            String(Boolean(error)) +
+            '"' +
+            (error
+              ? ' aria-describedby="error-' +
+                group +
+                "-" +
+                esc(key) +
+                "-" +
+                field +
+                '"'
+              : "")
+          );
+        }
+        function errorMarkup(group, key, field) {
+          const message = errorFor(group, key, field);
+          return (
+            '<span class="error" id="error-' +
+            group +
+            "-" +
+            esc(key) +
+            "-" +
+            field +
+            '">' +
+            esc(message) +
+            "</span>"
+          );
+        }
+        function categoryMarkup(row, error) {
+          const selected = categoryOptions.find(function (item) {
+            return item.value === row.category;
+          });
+          const options = categoryOptions
+            .map(function (item) {
+              return (
+                '<button type="button" role="option" data-category-row="' +
+                esc(row.key) +
+                '" data-category-value="' +
+                item.value +
+                '" aria-selected="' +
+                String(item.value === row.category) +
+                '"><span>' +
+                item.label +
+                "</span></button>"
+              );
+            })
+            .join("");
+          return (
+            '<div class="select-shell" data-ant-component="Select"><button type="button" class="select-trigger" role="combobox" aria-haspopup="listbox" aria-controls="category-list-' +
+            esc(row.key) +
+            '" aria-expanded="' +
+            String(openCategory === row.key) +
+            '" data-category-trigger="' +
+            esc(row.key) +
+            '"' +
+            fieldAttrs("common", row.key, "category", error) +
+            '><span class="' +
+            (selected ? "" : "placeholder") +
+            '">' +
+            (selected ? selected.label : "请选择") +
+            '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><div class="select-menu" id="category-list-' +
+            esc(row.key) +
+            '" role="listbox"' +
+            (openCategory === row.key ? "" : " hidden") +
+            ">" +
+            options +
+            "</div></div>"
+          );
+        }
+        function timeMarkup(row, error) {
+          const options = timeOptions
+            .map(function (value) {
+              return (
+                '<button type="button" role="option" data-time-row="' +
+                esc(row.key) +
+                '" data-time-value="' +
+                value +
+                '" aria-selected="' +
+                String(value === row.time) +
+                '">' +
+                value +
+                "</button>"
+              );
+            })
+            .join("");
+          return (
+            '<div class="time-shell" data-ant-component="TimePicker"><button type="button" class="time-trigger" role="combobox" aria-haspopup="dialog" aria-controls="time-dialog-' +
+            esc(row.key) +
+            '" aria-expanded="' +
+            String(openTime === row.key) +
+            '" data-time-trigger="' +
+            esc(row.key) +
+            '"' +
+            fieldAttrs("selection", row.key, "time", error) +
+            '><span class="' +
+            (row.time ? "" : "placeholder") +
+            '">' +
+            (row.time || "请选择时间") +
+            '</span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5l2 1.5"/></svg></button><div class="time-menu" id="time-dialog-' +
+            esc(row.key) +
+            '" role="dialog" aria-label="选择配送时间"' +
+            (openTime === row.key ? "" : " hidden") +
+            '><div role="listbox" id="time-list-' +
+            esc(row.key) +
+            '">' +
+            options +
+            "</div></div></div>"
+          );
+        }
+        function commonRow(row, index) {
+          const nameError = errorFor("common", row.key, "name");
+          const genderError = errorFor("common", row.key, "gender");
+          const categoryError = errorFor("common", row.key, "category");
+          const quantityError = errorFor("common", row.key, "quantity");
+          return (
+            '<tr data-common-row="' +
+            esc(row.key) +
+            '"><td class="index-cell">' +
+            (index + 1) +
+            "</td>" +
+            '<td><div class="field"><input class="input" data-ant-component="Input"' +
+            fieldAttrs("common", row.key, "name", nameError) +
+            ' value="' +
+            esc(row.name) +
+            '" placeholder="请输入商品名称">' +
+            errorMarkup("common", row.key, "name") +
+            "</div></td>" +
+            '<td><div class="field"><div class="radio-group" data-ant-component="Radio.Group" role="radiogroup" aria-label="类型"' +
+            (genderError ? ' aria-invalid="true"' : "") +
+            '><button type="button" class="radio-option" data-ant-component="Radio" role="radio" data-common-radio="' +
+            esc(row.key) +
+            '" data-radio-value="standard" aria-checked="' +
+            String(row.gender === "standard") +
+            '"><span class="radio-icon" aria-hidden="true"></span>标准</button><button type="button" class="radio-option" data-ant-component="Radio" role="radio" data-common-radio="' +
+            esc(row.key) +
+            '" data-radio-value="custom" aria-checked="' +
+            String(row.gender === "custom") +
+            '"><span class="radio-icon" aria-hidden="true"></span>定制</button></div>' +
+            errorMarkup("common", row.key, "gender") +
+            "</div></td>" +
+            '<td><div class="field">' +
+            categoryMarkup(row, categoryError) +
+            errorMarkup("common", row.key, "category") +
+            "</div></td>" +
+            '<td><div class="field"><div class="stepper" data-ant-component="InputNumber"' +
+            (quantityError ? ' aria-invalid="true"' : "") +
+            '><button type="button" data-ant-component="Button" data-step="' +
+            esc(row.key) +
+            '" data-delta="-1" aria-label="减少库存"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button><input type="text" inputmode="decimal" role="spinbutton" aria-valuemin="0" aria-valuemax="100"' +
+            fieldAttrs("common", row.key, "quantity", quantityError) +
+            ' aria-valuenow="' +
+            esc(row.quantity) +
+            '"' +
+            ' data-ant-component="InputNumber" value="' +
+            esc(row.quantity) +
+            '"><button type="button" data-ant-component="Button" data-step="' +
+            esc(row.key) +
+            '" data-delta="1" aria-label="增加库存"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button></div>' +
+            errorMarkup("common", row.key, "quantity") +
+            "</div></td>" +
+            '<td><button type="button" class="switch" data-ant-component="Switch" role="switch" data-switch="' +
+            esc(row.key) +
+            '" aria-label="是否启用" aria-checked="' +
+            String(row.enabled) +
+            '"></button></td>' +
+            '<td><textarea class="textarea" data-ant-component="Input.TextArea"' +
+            fieldAttrs("common", row.key, "note", "") +
+            ' placeholder="选填">' +
+            esc(row.note) +
+            "</textarea></td>" +
+            '<td class="action-cell">' +
+            actionMarkup("common", row.key, index, commonRows.length) +
+            "</td></tr>"
+          );
+        }
+        function renderCommon() {
+          commonBody.innerHTML = commonRows.map(commonRow).join("");
+          document.querySelector("[data-common-status]").textContent =
+            commonRows.length +
+            " 行 · " +
+            (Object.keys(errors.common).length ? "存在校验结果" : "尚未校验");
+        }
+        function multiMarkup(row) {
+          const visible = row.tags
+            .slice(0, 2)
+            .map(function (tag) {
+              return '<span class="tag">' + esc(tag) + "</span>";
+            })
+            .join("");
+          const rest =
+            row.tags.length > 2
+              ? '<span class="tag">+' + (row.tags.length - 2) + "</span>"
+              : "";
+          const content = row.tags.length
+            ? visible + rest
+            : '<span class="placeholder">请选择标签</span>';
+          const options = tagOptions
+            .map(function (tag) {
+              const selected = row.tags.includes(tag);
+              return (
+                '<button type="button" role="option" data-tag-row="' +
+                esc(row.key) +
+                '" data-tag-value="' +
+                esc(tag) +
+                '" aria-selected="' +
+                String(selected) +
+                '"><span>' +
+                esc(tag) +
+                "</span><span>" +
+                (selected
+                  ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l3 3 7-7"/></svg>'
+                  : "") +
+                "</span></button>"
+              );
+            })
+            .join("");
+          const invalid = Boolean(errorFor("selection", row.key, "tags"));
+          return (
+            '<div class="multi" data-ant-component="Select"><button type="button" class="multi-trigger" role="combobox" data-multi-trigger="' +
+            esc(row.key) +
+            '" aria-haspopup="listbox" aria-controls="multi-list-' +
+            esc(row.key) +
+            '" aria-expanded="' +
+            String(openMulti === row.key) +
+            '" aria-invalid="' +
+            String(invalid) +
+            '"' +
+            (invalid
+              ? ' aria-describedby="error-selection-' + esc(row.key) + '-tags"'
+              : "") +
+            ">" +
+            content +
+            '<span class="multi-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="multi-menu" role="listbox" id="multi-list-' +
+            esc(row.key) +
+            '" data-multi-menu="' +
+            esc(row.key) +
+            '"' +
+            (openMulti === row.key ? "" : " hidden") +
+            ">" +
+            options +
+            "</div></div>"
+          );
+        }
+        function selectionRow(row, index) {
+          const timeError = errorFor("selection", row.key, "time");
+          const tagsError = errorFor("selection", row.key, "tags");
+          const related = row.related
+            ? esc(row.related.label)
+            : '<span class="placeholder">请选择客户</span>';
+          return (
+            '<tr data-selection-row="' +
+            esc(row.key) +
+            '"><td class="index-cell">' +
+            (index + 1) +
+            "</td>" +
+            '<td><div class="field">' +
+            timeMarkup(row, timeError) +
+            errorMarkup("selection", row.key, "time") +
+            "</div></td>" +
+            '<td><div class="field">' +
+            multiMarkup(row) +
+            errorMarkup("selection", row.key, "tags") +
+            "</div></td>" +
+            '<td><div class="lookup" data-ant-component="Input"><span class="lookup-value">' +
+            related +
+            '</span><span class="lookup-actions">' +
+            (row.related
+              ? '<button type="button" data-ant-component="Button" data-lookup-clear="' +
+                esc(row.key) +
+                '" aria-label="清除关联客户"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"/></svg></button><button type="button" data-ant-component="Button" data-lookup-refresh="' +
+                esc(row.key) +
+                '" aria-label="刷新关联客户"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-2-4M13 3v4H9"/></svg></button>'
+              : "") +
+            '<button type="button" data-ant-component="Button" data-lookup-open="' +
+            esc(row.key) +
+            '">选择</button></span></div></td>' +
+            '<td class="action-cell">' +
+            actionMarkup("selection", row.key, index, selectionRows.length) +
+            "</td></tr>"
+          );
+        }
+        function renderSelection() {
+          selectionBody.innerHTML = selectionRows.map(selectionRow).join("");
+          document.querySelector("[data-selection-status]").textContent =
+            selectionRows.length +
+            " 行 · " +
+            (Object.keys(errors.selection).length
+              ? "存在校验结果"
+              : "尚未校验");
+        }
+        function fileType(name) {
+          const ext = (name.split(".").pop() || "FILE").toUpperCase();
+          return ext.slice(0, 4);
+        }
+        function imageMarkup(row, item, index) {
+          return (
+            '<div class="upload-item" data-ant-component="Upload"><button type="button" data-ant-component="Button" data-preview-row="' +
+            esc(row.key) +
+            '" data-preview-index="' +
+            index +
+            '" aria-label="预览 ' +
+            esc(item.name) +
+            '"><img src="' +
+            esc(item.url) +
+            '" alt=""></button><button type="button" class="item-remove" data-ant-component="Button" data-image-remove-row="' +
+            esc(row.key) +
+            '" data-image-remove-index="' +
+            index +
+            '" aria-label="移除 ' +
+            esc(item.name) +
+            '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"/></svg></button></div>'
+          );
+        }
+        function attachmentMarkup(row, item, index) {
+          return (
+            '<div class="file-item" data-ant-component="Upload"><span class="file-icon">' +
+            esc(fileType(item.name)) +
+            '</span><span class="file-name" title="' +
+            esc(item.name) +
+            '">' +
+            esc(item.name) +
+            '</span><button type="button" data-ant-component="Button" data-file-remove-row="' +
+            esc(row.key) +
+            '" data-file-remove-index="' +
+            index +
+            '" aria-label="移除 ' +
+            esc(item.name) +
+            '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 4V2h4v2m-5 0 .5 10h5L11 4M7 7v4m2-4v4"/></svg></button></div>'
+          );
+        }
+        function uploadRow(row, index) {
+          const imageAdd =
+            row.images.length < 3
+              ? '<button type="button" class="upload-add" data-ant-component="Upload" data-image-add="' +
+                esc(row.key) +
+                '" aria-label="添加图片"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><input type="file" data-ant-component="Upload" accept="image/*" data-image-input="' +
+                esc(row.key) +
+                '" aria-label="选择图片" hidden>'
+              : "";
+          return (
+            '<tr data-upload-row="' +
+            esc(row.key) +
+            '"><td class="index-cell">' +
+            (index + 1) +
+            '</td><td><input class="input" data-ant-component="Input" data-upload-name="' +
+            esc(row.key) +
+            '" aria-label="材料名称" value="' +
+            esc(row.name) +
+            '"></td><td><div class="upload-cell">' +
+            imageAdd +
+            row.images
+              .map(function (item, i) {
+                return imageMarkup(row, item, i);
+              })
+              .join("") +
+            '</div></td><td><div class="upload-cell"><button type="button" class="upload-add" data-ant-component="Upload" data-file-add="' +
+            esc(row.key) +
+            '" aria-label="添加附件"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><input type="file" data-ant-component="Upload" data-file-input="' +
+            esc(row.key) +
+            '" aria-label="选择附件" hidden multiple>' +
+            row.attachments
+              .map(function (item, i) {
+                return attachmentMarkup(row, item, i);
+              })
+              .join("") +
+            '</div><p class="upload-error" role="alert" tabindex="-1">' +
+            esc(row.uploadError || "") +
+            '</p></td><td class="action-cell">' +
+            actionMarkup("upload", row.key, index, uploadRows.length) +
+            "</td></tr>"
+          );
+        }
+        function renderUpload() {
+          uploadBody.innerHTML = uploadRows.map(uploadRow).join("");
+          document.querySelector("[data-upload-status]").textContent =
+            uploadRows.length + " 项材料";
+        }
+        function commonByKey(key) {
+          return commonRows.find(function (row) {
+            return row.key === key;
+          });
+        }
+        function selectionByKey(key) {
+          return selectionRows.find(function (row) {
+            return row.key === key;
+          });
+        }
+        function uploadByKey(key) {
+          return uploadRows.find(function (row) {
+            return row.key === key;
+          });
+        }
+        function invalidControls(scope) {
+          const seen = new Set();
+          return Array.from(scope.querySelectorAll('[aria-invalid="true"]'))
+            .map(function (node) {
+              return node.matches("input,select,textarea,button,[tabindex]")
+                ? node
+                : node.querySelector("input,select,textarea,button,[tabindex]");
+            })
+            .filter(function (node) {
+              if (!node || seen.has(node)) return false;
+              seen.add(node);
+              return true;
+            });
+        }
+        function renderListErrors(box, message, scope) {
+          const targets = invalidControls(scope);
+          box.replaceChildren();
+          box.hidden = !message;
+          if (!message) return;
+          const title = document.createElement("strong");
+          title.textContent = message;
+          box.append(title);
+          if (targets.length) {
+            const list = document.createElement("ul");
+            targets.forEach(function (target, index) {
+              const item = document.createElement("li");
+              const button = document.createElement("button");
+              const described = (target.getAttribute("aria-describedby") || "")
+                .split(/\s+/)
+                .map(function (id) {
+                  return document.getElementById(id)?.textContent;
+                })
+                .find(Boolean);
+              button.type = "button";
+              button.textContent =
+                described ||
+                target.getAttribute("aria-label") ||
+                "第 " + (index + 1) + " 个错误字段";
+              button.addEventListener("click", function () {
+                target.scrollIntoView({ block: "center", behavior: "smooth" });
+                target.focus();
+              });
+              item.append(button);
+              list.append(item);
+            });
+            box.append(list);
+          }
+        }
+        function focusErrorSummary(box) {
+          if (box.hidden) return;
+          box.focus({ preventScroll: true });
+          box.scrollIntoView({ block: "nearest" });
+        }
+        function validateCommon() {
+          const next = {};
+          const names = new Map();
+          commonRows.forEach(function (row) {
+            const rowErrors = {};
+            if (!row.name.trim()) rowErrors.name = "请输入商品名称";
+            if (!row.gender) rowErrors.gender = "请选择类型";
+            if (!row.category) rowErrors.category = "请选择分类";
+            if (
+              !Number.isFinite(Number(row.quantity)) ||
+              Number(row.quantity) < 0 ||
+              Number(row.quantity) > 100
+            )
+              rowErrors.quantity = "库存应为 0–100";
+            const normalized = row.name.trim().toLowerCase();
+            if (normalized) {
+              if (names.has(normalized)) {
+                rowErrors.name = "商品名称不能重复";
+                const firstKey = names.get(normalized);
+                if (!next[firstKey]) next[firstKey] = {};
+                next[firstKey].name = "商品名称不能重复";
+              } else names.set(normalized, row.key);
+            }
+            if (Object.keys(rowErrors).length) next[row.key] = rowErrors;
+          });
+          errors.common = next;
+          renderCommon();
+          const fieldCount = Object.values(next).reduce(function (sum, row) {
+            return sum + Object.keys(row).length;
+          }, 0);
+          const listError = commonRows.length === 0 ? "至少保留一行商品。" : "";
+          const count = fieldCount + (listError ? 1 : 0);
+          const box = document.querySelector("[data-common-errors]");
+          renderListErrors(
+            box,
+            count ? listError || fieldCount + " 个错误，请逐项修正。" : "",
+            document.querySelector("[data-common-section]"),
+          );
+          return count === 0;
+        }
+        function validateSelection() {
+          const next = {};
+          selectionRows.forEach(function (row) {
+            const rowErrors = {};
+            if (!row.time) rowErrors.time = "请选择配送时间";
+            if (!row.tags.length) rowErrors.tags = "至少选择一个标签";
+            if (Object.keys(rowErrors).length) next[row.key] = rowErrors;
+          });
+          errors.selection = next;
+          renderSelection();
+          const fieldCount = Object.values(next).reduce(function (sum, row) {
+            return sum + Object.keys(row).length;
+          }, 0);
+          const listError =
+            selectionRows.length === 0 ? "至少保留一行配送设置。" : "";
+          const count = fieldCount + (listError ? 1 : 0);
+          const box = document.querySelector("[data-selection-errors]");
+          renderListErrors(
+            box,
+            count ? listError || fieldCount + " 个错误，请逐项修正。" : "",
+            document.querySelector("[data-selection-section]"),
+          );
+          return count === 0;
+        }
+        function addCommon() {
+          add(
+            commonRows,
+            {
+              key: "common-new-" + commonCounter++,
+              name: "",
+              gender: null,
+              category: "",
+              quantity: 0,
+              enabled: false,
+              note: "",
+            },
+            0,
+          );
+          renderCommon();
+          requestAnimationFrame(function () {
+            document.querySelector("[data-common-row] input").focus();
+          });
+        }
+        function addSelection() {
+          add(
+            selectionRows,
+            {
+              key: "selection-new-" + selectionCounter++,
+              time: "",
+              tags: [],
+              related: null,
+            },
+            0,
+          );
+          renderSelection();
+          requestAnimationFrame(function () {
+            document.querySelector("[data-selection-row] [data-time-trigger]")?.focus();
+          });
+        }
+        function addUpload() {
+          add(
+            uploadRows,
+            {
+              key: "upload-new-" + uploadCounter++,
+              name: "新材料",
+              images: [],
+              attachments: [],
+              uploadError: "",
+            },
+            0,
+          );
+          renderUpload();
+          requestAnimationFrame(function () {
+            document.querySelector("[data-upload-row] input").focus();
+          });
+        }
+        function moveRow(group, key, delta) {
+          const models = {
+            common: [commonRows, renderCommon, commonBody],
+            selection: [selectionRows, renderSelection, selectionBody],
+            upload: [uploadRows, renderUpload, uploadBody],
+          };
+          const [rows, render, body] = models[group] || [];
+          if (!rows) return;
+          const from = rows.findIndex(function (row) {
+            return row.key === key;
+          });
+          const to = from + delta;
+          if (from < 0 || to < 0 || to >= rows.length) return;
+          move(rows, from, to);
+          render();
+          requestAnimationFrame(function () {
+            body
+              .querySelector(
+                `[data-${group}-row="${key}"] [data-move-key="${key}"]:not(:disabled)`,
+              )
+              ?.focus();
+          });
+        }
+        function modalOpen(modal, trigger) {
+          modal.hidden = false;
+          document.querySelector('[data-component="table-form"]').inert = true;
+          document.body.style.overflow = "hidden";
+          modal.dataset.triggerId = (trigger && trigger.id) || "";
+          const focusable = modal.querySelector(
+            "button:not(:disabled),input,select,textarea",
+          );
+          if (focusable) focusable.focus();
+        }
+        function modalClose(modal, restore) {
+          modal.hidden = true;
+          if (!document.querySelector(".modal-backdrop:not([hidden])")) {
+            document.querySelector('[data-component="table-form"]').inert = false;
+            document.body.style.overflow = "";
+          }
+          if (restore) restore.focus();
+        }
+        document
+          .querySelectorAll(".modal-backdrop")
+          .forEach(function (backdrop) {
+            backdrop.addEventListener("click", function (event) {
+              if (event.target !== backdrop) return;
+              if (backdrop === document.querySelector("[data-delete-modal]"))
+                closeDelete();
+              else if (
+                backdrop === document.querySelector("[data-lookup-modal]")
+              )
+                closeLookup();
+              else closePreview();
+            });
+          });
+        function askDelete(group, key, trigger) {
+          pendingDelete = { group: group, key: key };
+          deleteTrigger = trigger;
+          modalOpen(document.querySelector("[data-delete-modal]"), trigger);
+        }
+        function closeDelete() {
+          const trigger = deleteTrigger;
+          pendingDelete = null;
+          deleteTrigger = null;
+          modalClose(document.querySelector("[data-delete-modal]"), trigger);
+        }
+        function confirmDelete() {
+          if (!pendingDelete) return;
+          const group = pendingDelete.group;
+          const key = pendingDelete.key;
+          const modal = document.querySelector("[data-delete-modal]");
+          if (group === "common") {
+            remove(
+              commonRows,
+              commonRows.findIndex(function (row) {
+                return row.key === key;
+              }),
+            );
+            delete errors.common[key];
+            renderCommon();
+          } else if (group === "selection") {
+            remove(
+              selectionRows,
+              selectionRows.findIndex(function (row) {
+                return row.key === key;
+              }),
+            );
+            delete errors.selection[key];
+            renderSelection();
+          } else {
+            remove(
+              uploadRows,
+              uploadRows.findIndex(function (row) {
+                return row.key === key;
+              }),
+            );
+            renderUpload();
+          }
+          pendingDelete = null;
+          deleteTrigger = null;
+          modalClose(modal, null);
+          requestAnimationFrame(function () {
+            document.querySelector(`[data-${group}-add]`)?.focus();
+          });
+        }
+        function showToast(message) {
+          const toast = document.querySelector("[data-toast]");
+          toast.textContent = message;
+          toast.hidden = false;
+          clearTimeout(showToast.timer);
+          showToast.timer = setTimeout(function () {
+            toast.hidden = true;
+          }, 2400);
+        }
+        function openLookup(key, trigger) {
+          lookupRow = key;
+          lookupTrigger = trigger;
+          lookupChoice = selectionByKey(key).related
+            ? selectionByKey(key).related.id
+            : null;
+          document.querySelector("[data-lookup-search]").value = "";
+          renderLookupOptions("");
+          modalOpen(document.querySelector("[data-lookup-modal]"), trigger);
+        }
+        function renderLookupOptions(query) {
+          const host = document.querySelector("[data-lookup-options]");
+          host.setAttribute("role", "radiogroup");
+          host.setAttribute("data-ant-component", "Radio.Group");
+          host.setAttribute("aria-label", "关联客户");
+          const matches = customerOptions.filter(function (item) {
+            return item.label.includes(query.trim());
+          });
+          host.innerHTML =
+            matches
+              .map(function (item) {
+                return (
+                  '<button type="button" class="lookup-radio" data-ant-component="Radio" role="radio" data-lookup-choice="' +
+                  item.id +
+                  '" aria-checked="' +
+                  String(lookupChoice === item.id) +
+                  '"><span class="radio-icon" aria-hidden="true"></span><span><strong>' +
+                  esc(item.label) +
+                  "</strong><br><small>" +
+                  item.id +
+                  "</small></span></button>"
+                );
+              })
+              .join("") || '<span class="placeholder">没有匹配客户</span>';
+        }
+        function closeLookup() {
+          const trigger = lookupTrigger;
+          lookupRow = null;
+          lookupChoice = null;
+          lookupTrigger = null;
+          modalClose(document.querySelector("[data-lookup-modal]"), trigger);
+        }
+        function confirmLookup() {
+          const selected = customerOptions.find(function (item) {
+            return item.id === lookupChoice;
+          });
+          if (!selected) {
+            showToast("请先选择客户");
+            return;
+          }
+          const key = lookupRow;
+          const modal = document.querySelector("[data-lookup-modal]");
+          selectionByKey(key).related = clone(selected);
+          lookupRow = null;
+          lookupChoice = null;
+          lookupTrigger = null;
+          renderSelection();
+          modalClose(modal, null);
+          requestAnimationFrame(function () {
+            const next = document.querySelector(
+              '[data-lookup-open="' + key + '"]',
+            );
+            if (next) next.focus();
+          });
+        }
+        function closePreview() {
+          const trigger = previewTrigger;
+          previewTrigger = null;
+          modalClose(document.querySelector("[data-preview-modal]"), trigger);
+        }
+        function openPreview(rowKey, index, trigger) {
+          const row = uploadByKey(rowKey);
+          const item = row && row.images[index];
+          if (!item) return;
+          previewTrigger = trigger;
+          document.querySelector("[data-preview-image]").src = item.url;
+          modalOpen(document.querySelector("[data-preview-modal]"), trigger);
+        }
+        document
+          .querySelector("[data-common-add]")
+          .addEventListener("click", addCommon);
+        document
+          .querySelector("[data-selection-add]")
+          .addEventListener("click", addSelection);
+        document
+          .querySelector("[data-upload-add]")
+          .addEventListener("click", addUpload);
+        document
+          .querySelector("[data-common-validate]")
+          .addEventListener("click", function () {
+            if (!validateCommon())
+              focusErrorSummary(document.querySelector("[data-common-errors]"));
+          });
+        document
+          .querySelector("[data-selection-validate]")
+          .addEventListener("click", function () {
+            if (!validateSelection())
+              focusErrorSummary(
+                document.querySelector("[data-selection-errors]"),
+              );
+          });
+        commonBody.addEventListener("input", function (event) {
+          const node = event.target.closest('[data-group="common"]');
+          if (!node) return;
+          const row = commonByKey(node.dataset.rowKey);
+          if (!row) return;
+          row[node.dataset.field] =
+            node.dataset.field === "quantity" ? Number(node.value) : node.value;
+          if (node.dataset.field === "quantity")
+            node.setAttribute("aria-valuenow", String(row.quantity));
+        });
+        commonBody.addEventListener("keydown", function (event) {
+          const categoryOption = event.target.closest("[data-category-row]");
+          if (categoryOption) {
+            const items = [
+              ...categoryOption
+                .closest('[role="listbox"]')
+                .querySelectorAll("[data-category-row]"),
+            ];
+            const index = items.indexOf(categoryOption);
+            if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+              event.preventDefault();
+              const next =
+                event.key === "Home"
+                  ? items[0]
+                  : event.key === "End"
+                    ? items.at(-1)
+                    : items[
+                        (index + (event.key === "ArrowDown" ? 1 : -1) +
+                          items.length) %
+                          items.length
+                      ];
+              next?.focus();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              const key = categoryOption.dataset.categoryRow;
+              openCategory = null;
+              renderCommon();
+              requestAnimationFrame(function () {
+                commonBody
+                  .querySelector(`[data-category-trigger="${key}"]`)
+                  ?.focus();
+              });
+            }
+            return;
+          }
+          const node = event.target.closest('[data-field="quantity"]');
+          if (!node || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+          event.preventDefault();
+          const row = commonByKey(node.dataset.rowKey);
+          row.quantity = Math.max(
+            0,
+            Math.min(
+              100,
+              Number(row.quantity || 0) + (event.key === "ArrowUp" ? 1 : -1),
+            ),
+          );
+          const key = row.key;
+          renderCommon();
+          requestAnimationFrame(function () {
+            commonBody
+              .querySelector(`[data-row-key="${key}"][data-field="quantity"]`)
+              ?.focus();
+          });
+        });
+        commonBody.addEventListener("change", function (event) {
+          const radio = event.target.closest("[data-common-radio]");
+          if (radio) {
+            commonByKey(radio.dataset.commonRadio).gender = radio.value;
+            return;
+          }
+          const node = event.target.closest('[data-group="common"]');
+          if (node) {
+            const row = commonByKey(node.dataset.rowKey);
+            row[node.dataset.field] =
+              node.dataset.field === "quantity"
+                ? Number(node.value)
+                : node.value;
+          }
+        });
+        commonBody.addEventListener("click", function (event) {
+          const mover = event.target.closest("[data-move-group]");
+          if (mover) {
+            moveRow(
+              mover.dataset.moveGroup,
+              mover.dataset.moveKey,
+              Number(mover.dataset.moveDelta),
+            );
+            return;
+          }
+          const radio = event.target.closest("[data-common-radio]");
+          if (radio) {
+            const row = commonByKey(radio.dataset.commonRadio);
+            row.gender = radio.dataset.radioValue;
+            const key = row.key;
+            renderCommon();
+            requestAnimationFrame(function () {
+              commonBody
+                .querySelector(
+                  `[data-common-radio="${key}"][data-radio-value="${row.gender}"]`,
+                )
+                ?.focus();
+            });
+            return;
+          }
+          const categoryTriggerNode = event.target.closest(
+            "[data-category-trigger]",
+          );
+          if (categoryTriggerNode) {
+            openCategory =
+              openCategory === categoryTriggerNode.dataset.categoryTrigger
+                ? null
+                : categoryTriggerNode.dataset.categoryTrigger;
+            categoryTrigger = categoryTriggerNode;
+            renderCommon();
+            if (openCategory)
+              requestAnimationFrame(function () {
+                commonBody
+                  .querySelector(
+                    `[data-category-row="${openCategory}"][role="option"]`,
+                  )
+                  ?.focus();
+              });
+            return;
+          }
+          const categoryOption = event.target.closest("[data-category-row]");
+          if (categoryOption) {
+            const key = categoryOption.dataset.categoryRow;
+            commonByKey(key).category = categoryOption.dataset.categoryValue;
+            openCategory = null;
+            renderCommon();
+            requestAnimationFrame(function () {
+              commonBody
+                .querySelector(`[data-category-trigger="${key}"]`)
+                ?.focus();
+            });
+            return;
+          }
+          const step = event.target.closest("[data-step]");
+          if (step) {
+            const row = commonByKey(step.dataset.step);
+            row.quantity = Math.max(
+              0,
+              Math.min(
+                100,
+                Number(row.quantity || 0) + Number(step.dataset.delta),
+              ),
+            );
+            renderCommon();
+            return;
+          }
+          const toggle = event.target.closest("[data-switch]");
+          if (toggle) {
+            const row = commonByKey(toggle.dataset.switch);
+            row.enabled = !row.enabled;
+            renderCommon();
+            return;
+          }
+          const del = event.target.closest("[data-delete-group]");
+          if (del)
+            askDelete(del.dataset.deleteGroup, del.dataset.deleteKey, del);
+        });
+        selectionBody.addEventListener("input", function (event) {
+          const node = event.target.closest('[data-group="selection"]');
+          if (!node) return;
+          selectionByKey(node.dataset.rowKey)[node.dataset.field] = node.value;
+        });
+        selectionBody.addEventListener("click", function (event) {
+          const mover = event.target.closest("[data-move-group]");
+          if (mover) {
+            moveRow(
+              mover.dataset.moveGroup,
+              mover.dataset.moveKey,
+              Number(mover.dataset.moveDelta),
+            );
+            return;
+          }
+          const timeTriggerNode = event.target.closest("[data-time-trigger]");
+          if (timeTriggerNode) {
+            openTime =
+              openTime === timeTriggerNode.dataset.timeTrigger
+                ? null
+                : timeTriggerNode.dataset.timeTrigger;
+            timeTrigger = timeTriggerNode;
+            renderSelection();
+            if (openTime)
+              requestAnimationFrame(function () {
+                selectionBody
+                  .querySelector(
+                    `[data-time-row="${openTime}"][role="option"]`,
+                  )
+                  ?.focus();
+              });
+            return;
+          }
+          const timeOption = event.target.closest("[data-time-row]");
+          if (timeOption) {
+            const key = timeOption.dataset.timeRow;
+            selectionByKey(key).time = timeOption.dataset.timeValue;
+            openTime = null;
+            renderSelection();
+            requestAnimationFrame(function () {
+              selectionBody
+                .querySelector(`[data-time-trigger="${key}"]`)
+                ?.focus();
+            });
+            return;
+          }
+          const trigger = event.target.closest("[data-multi-trigger]");
+          if (trigger) {
+            openMulti =
+              openMulti === trigger.dataset.multiTrigger
+                ? null
+                : trigger.dataset.multiTrigger;
+            multiTrigger = trigger;
+            renderSelection();
+            requestAnimationFrame(function () {
+              const first = document.querySelector(
+                '[data-multi-menu]:not([hidden]) [role="option"]',
+              );
+              if (first) first.focus();
+            });
+            return;
+          }
+          const option = event.target.closest("[data-tag-row]");
+          if (option) {
+            const row = selectionByKey(option.dataset.tagRow);
+            const tag = option.dataset.tagValue;
+            row.tags = row.tags.includes(tag)
+              ? row.tags.filter(function (item) {
+                  return item !== tag;
+                })
+              : row.tags.concat(tag);
+            openMulti = row.key;
+            renderSelection();
+            requestAnimationFrame(function () {
+              [...selectionBody.querySelectorAll("[data-tag-row]")]
+                .find(function (item) {
+                  return (
+                    item.dataset.tagRow === row.key &&
+                    item.dataset.tagValue === tag
+                  );
+                })
+                ?.focus();
+            });
+            return;
+          }
+          const open = event.target.closest("[data-lookup-open]");
+          if (open) {
+            openLookup(open.dataset.lookupOpen, open);
+            return;
+          }
+          const clear = event.target.closest("[data-lookup-clear]");
+          if (clear) {
+            selectionByKey(clear.dataset.lookupClear).related = null;
+            renderSelection();
+            return;
+          }
+          const refresh = event.target.closest("[data-lookup-refresh]");
+          if (refresh) {
+            showToast("关联客户已刷新");
+            return;
+          }
+          const del = event.target.closest("[data-delete-group]");
+          if (del)
+            askDelete(del.dataset.deleteGroup, del.dataset.deleteKey, del);
+        });
+        selectionBody.addEventListener("keydown", function (event) {
+          const timeOption = event.target.closest("[data-time-row]");
+          if (timeOption) {
+            const items = [
+              ...timeOption
+                .closest('[role="listbox"]')
+                .querySelectorAll("[data-time-row]"),
+            ];
+            const index = items.indexOf(timeOption);
+            if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+              event.preventDefault();
+              const next =
+                event.key === "Home"
+                  ? items[0]
+                  : event.key === "End"
+                    ? items.at(-1)
+                    : items[
+                        (index + (event.key === "ArrowDown" ? 1 : -1) +
+                          items.length) %
+                          items.length
+                      ];
+              next?.focus();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              const key = timeOption.dataset.timeRow;
+              openTime = null;
+              renderSelection();
+              requestAnimationFrame(function () {
+                selectionBody
+                  .querySelector(`[data-time-trigger="${key}"]`)
+                  ?.focus();
+              });
+            }
+            return;
+          }
+          const option = event.target.closest("[data-tag-row]");
+          if (!option) return;
+          const items = [
+            ...option
+              .closest('[role="listbox"]')
+              .querySelectorAll("[data-tag-row]"),
+          ];
+          const index = items.indexOf(option);
+          let next = null;
+          if (event.key === "ArrowDown")
+            next = items[(index + 1) % items.length];
+          if (event.key === "ArrowUp")
+            next = items[(index - 1 + items.length) % items.length];
+          if (event.key === "Home") next = items[0];
+          if (event.key === "End") next = items.at(-1);
+          if (next) {
+            event.preventDefault();
+            next.focus();
+          } else if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            option.click();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            const key = option.dataset.tagRow;
+            openMulti = null;
+            renderSelection();
+            requestAnimationFrame(function () {
+              selectionBody
+                .querySelector(`[data-multi-trigger="${key}"]`)
+                ?.focus();
+            });
+          }
+        });
+        uploadBody.addEventListener("input", function (event) {
+          const node = event.target.closest("[data-upload-name]");
+          if (node) uploadByKey(node.dataset.uploadName).name = node.value;
+        });
+        uploadBody.addEventListener("click", function (event) {
+          const mover = event.target.closest("[data-move-group]");
+          if (mover) {
+            moveRow(
+              mover.dataset.moveGroup,
+              mover.dataset.moveKey,
+              Number(mover.dataset.moveDelta),
+            );
+            return;
+          }
+          const imageAdd = event.target.closest("[data-image-add]");
+          if (imageAdd) {
+            uploadBody
+              .querySelector(
+                '[data-image-input="' + imageAdd.dataset.imageAdd + '"]',
+              )
+              .click();
+            return;
+          }
+          const fileAdd = event.target.closest("[data-file-add]");
+          if (fileAdd) {
+            uploadBody
+              .querySelector(
+                '[data-file-input="' + fileAdd.dataset.fileAdd + '"]',
+              )
+              .click();
+            return;
+          }
+          const imageRemove = event.target.closest("[data-image-remove-row]");
+          if (imageRemove) {
+            uploadByKey(imageRemove.dataset.imageRemoveRow).images.splice(
+              Number(imageRemove.dataset.imageRemoveIndex),
+              1,
+            );
+            renderUpload();
+            return;
+          }
+          const fileRemove = event.target.closest("[data-file-remove-row]");
+          if (fileRemove) {
+            uploadByKey(fileRemove.dataset.fileRemoveRow).attachments.splice(
+              Number(fileRemove.dataset.fileRemoveIndex),
+              1,
+            );
+            renderUpload();
+            return;
+          }
+          const preview = event.target.closest("[data-preview-row]");
+          if (preview) {
+            openPreview(
+              preview.dataset.previewRow,
+              Number(preview.dataset.previewIndex),
+              preview,
+            );
+            return;
+          }
+          const del = event.target.closest("[data-delete-group]");
+          if (del)
+            askDelete(del.dataset.deleteGroup, del.dataset.deleteKey, del);
+        });
+        uploadBody.addEventListener("change", function (event) {
+          const imageInput = event.target.closest("[data-image-input]");
+          if (imageInput && imageInput.files[0]) {
+            const file = imageInput.files[0];
+            const row = uploadByKey(imageInput.dataset.imageInput);
+            if (
+              !file.type.startsWith("image/") ||
+              file.size > 5 * 1024 * 1024
+            ) {
+              row.uploadError = "图片必须为有效图片格式且不超过 5MB";
+              renderUpload();
+              return;
+            }
+            if (row.images.length >= 3) {
+              row.uploadError = "每项最多上传 3 张图片";
+              renderUpload();
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = function () {
+              row.images.push({
+                uid: "image-" + Date.now(),
+                name: file.name,
+                status: "done",
+                url: String(reader.result),
+              });
+              row.uploadError = "";
+              renderUpload();
+            };
+            reader.readAsDataURL(file);
+            return;
+          }
+          const fileInput = event.target.closest("[data-file-input]");
+          if (fileInput && fileInput.files.length) {
+            const row = uploadByKey(fileInput.dataset.fileInput);
+            const files = Array.from(fileInput.files);
+            if (
+              files.some(function (file) {
+                return !file.type || file.size > 5 * 1024 * 1024;
+              })
+            ) {
+              row.uploadError = "附件必须有有效 MIME 类型且不超过 5MB";
+              renderUpload();
+              return;
+            }
+            for (const file of files) {
+              row.attachments.push({
+                uid: "file-" + Date.now() + "-" + file.name,
+                name: file.name,
+                status: "done",
+              });
+            }
+            row.uploadError = "";
+            renderUpload();
+          }
+        });
+        document.addEventListener("click", function (event) {
+          if (openCategory && !event.target.closest(".select-shell")) {
+            openCategory = null;
+            renderCommon();
+          }
+          if (openTime && !event.target.closest(".time-shell")) {
+            openTime = null;
+            renderSelection();
+          }
+          if (openMulti && !event.target.closest(".multi")) {
+            openMulti = null;
+            renderSelection();
+          }
+        });
+        document
+          .querySelector("[data-delete-cancel]")
+          .addEventListener("click", closeDelete);
+        document
+          .querySelector("[data-delete-confirm]")
+          .addEventListener("click", confirmDelete);
+        document
+          .querySelector("[data-lookup-search]")
+          .addEventListener("input", function (event) {
+            renderLookupOptions(event.target.value);
+          });
+        document
+          .querySelector("[data-lookup-options]")
+          .addEventListener("click", function (event) {
+            const option = event.target.closest("[data-lookup-choice]");
+            if (!option) return;
+            lookupChoice = option.dataset.lookupChoice;
+            renderLookupOptions(
+              document.querySelector("[data-lookup-search]").value,
+            );
+            requestAnimationFrame(function () {
+              document
+                .querySelector(
+                  `[data-lookup-choice="${lookupChoice}"]`,
+                )
+                ?.focus();
+            });
+          });
+        document
+          .querySelector("[data-lookup-close]")
+          .addEventListener("click", closeLookup);
+        document
+          .querySelector("[data-lookup-cancel]")
+          .addEventListener("click", closeLookup);
+        document
+          .querySelector("[data-lookup-confirm]")
+          .addEventListener("click", confirmLookup);
+        document
+          .querySelector("[data-preview-close]")
+          .addEventListener("click", closePreview);
+        document.addEventListener("keydown", function (event) {
+          const modal = document.querySelector(".modal-backdrop:not([hidden])");
+          if (modal && event.key === "Tab") {
+            const focusable = Array.from(
+              modal.querySelectorAll(
+                'button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])',
+              ),
+            ).filter(function (node) {
+              return node.offsetParent !== null;
+            });
+            if (focusable.length) {
+              const first = focusable[0],
+                last = focusable[focusable.length - 1];
+              if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+              } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+              }
+            }
+          }
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key !== "Escape") return;
+          if (!document.querySelector("[data-preview-modal]").hidden) {
+            closePreview();
+            return;
+          }
+          if (!document.querySelector("[data-lookup-modal]").hidden) {
+            closeLookup();
+            return;
+          }
+          if (!document.querySelector("[data-delete-modal]").hidden) {
+            closeDelete();
+            return;
+          }
+          if (openCategory) {
+            const key = openCategory;
+            openCategory = null;
+            renderCommon();
+            requestAnimationFrame(function () {
+              commonBody
+                .querySelector(`[data-category-trigger="${key}"]`)
+                ?.focus();
+            });
+            return;
+          }
+          if (openTime) {
+            const key = openTime;
+            openTime = null;
+            renderSelection();
+            requestAnimationFrame(function () {
+              selectionBody
+                .querySelector(`[data-time-trigger="${key}"]`)
+                ?.focus();
+            });
+            return;
+          }
+          if (openMulti) {
+            const key = openMulti;
+            openMulti = null;
+            renderSelection();
+            requestAnimationFrame(function () {
+              const next = document.querySelector(
+                '[data-multi-trigger="' + key + '"]',
+              );
+              if (next) next.focus();
+            });
+          }
+        });
+        function reset() {
+          clearTimeout(submitTimer);
+          submitTimer = null;
+          commonRows = clone(commonSeed);
+          selectionRows = clone(selectionSeed);
+          uploadRows = clone(uploadSeed);
+          commonCounter = 1;
+          selectionCounter = 1;
+          uploadCounter = 1;
+          errors = { common: {}, selection: {} };
+          openMulti = null;
+          openCategory = null;
+          openTime = null;
+          pendingDelete = null;
+          lookupRow = null;
+          lookupChoice = null;
+          document.querySelector("[data-delete-modal]").hidden = true;
+          document.querySelector("[data-lookup-modal]").hidden = true;
+          document.querySelector("[data-preview-modal]").hidden = true;
+          document.querySelector("[data-toast]").hidden = true;
+          document.querySelector('[data-component="table-form"]').inert = false;
+          document.body.style.overflow = "";
+          renderCommon();
+          renderSelection();
+          renderUpload();
+          document.querySelector("[data-common-errors]").hidden = true;
+          document.querySelector("[data-selection-errors]").hidden = true;
+          document.querySelector("[data-submit-output]").hidden = true;
+          const submitButton = document.querySelector("[data-submit]");
+          const submitStatus = document.querySelector("[data-submit-status]");
+          submitButton.disabled = false;
+          submitButton.removeAttribute("aria-busy");
+          submitStatus.classList.remove("success", "error-state");
+          submitStatus.textContent = "尚未提交";
+        }
+        function submit() {
+          const commonOk = validateCommon();
+          const selectionOk = validateSelection();
+          const uploadOk = !uploadRows.some(function (row) {
+            return row.uploadError;
+          });
+          const submitButton = document.querySelector("[data-submit]");
+          const submitStatus = document.querySelector("[data-submit-status]");
+          if (!commonOk || !selectionOk || !uploadOk) {
+            submitStatus.classList.remove("success");
+            submitStatus.classList.add("error-state");
+            submitStatus.textContent = "提交失败：请修正错误";
+            focusErrorSummary(
+              !commonOk
+                ? document.querySelector("[data-common-errors]")
+                : !selectionOk
+                  ? document.querySelector("[data-selection-errors]")
+                  : document.querySelector(".upload-error:not(:empty)"),
+            );
+            return false;
+          }
+          const payload = {
+            items: clone(commonRows),
+            selectionRows: clone(selectionRows),
+            uploadRows: uploadRows.map(function (row) {
+              return {
+                key: row.key,
+                name: row.name,
+                images: row.images.map(function (file) {
+                  return {
+                    uid: file.uid,
+                    name: file.name,
+                    status: file.status,
+                  };
+                }),
+                attachments: row.attachments.map(function (file) {
+                  return {
+                    uid: file.uid,
+                    name: file.name,
+                    status: file.status,
+                  };
+                }),
+              };
+            }),
+          };
+          const output = document.querySelector("[data-submit-output]");
+          output.hidden = true;
+          submitStatus.classList.remove("success", "error-state");
+          submitStatus.textContent = "正在提交";
+          submitButton.disabled = true;
+          submitButton.setAttribute("aria-busy", "true");
+          clearTimeout(submitTimer);
+          submitTimer = setTimeout(function () {
+            output.hidden = false;
+            output.textContent = JSON.stringify(payload, null, 2);
+            submitStatus.classList.add("success");
+            submitStatus.textContent = "提交成功，数据已生成";
+            submitButton.disabled = false;
+            submitButton.removeAttribute("aria-busy");
+            submitButton.focus();
+          }, 220);
+          return true;
+        }
+        document.querySelector("[data-reset]").addEventListener("click", reset);
+        document
+          .querySelector("[data-submit]")
+          .addEventListener("click", submit);
+        reset();
+      })();
+    </script>
+  </body>
+</html>

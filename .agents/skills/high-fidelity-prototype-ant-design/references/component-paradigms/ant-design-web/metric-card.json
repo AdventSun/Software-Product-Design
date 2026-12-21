@@ -1,0 +1,228 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.metric-card",
+  "name": "Card + Statistic 指标卡",
+  "version": "6.6.1",
+  "library": "Ant Design",
+  "component": "Metric Card composition",
+  "platform": "web",
+  "presentation_archetype": "data-visualization-content",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "integer",
+    "currency",
+    "ratio",
+    "percentage-point",
+    "duration",
+    "large-number",
+    "zero",
+    "missing",
+    "masked",
+    "comparison-up",
+    "comparison-down",
+    "comparison-flat",
+    "inverse-metric",
+    "goal-progress",
+    "default",
+    "hoverable",
+    "selected",
+    "loading",
+    "empty",
+    "error",
+    "warning",
+    "period-switch",
+    "refresh",
+    "retry",
+    "mask-toggle",
+    "drilldown",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "category": "数据展示组合",
+  "preview": "./metric-card.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-visualization",
+    "family": "data-visualization",
+    "profile": "web-d",
+    "rule": "Card + Statistic 指标卡 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-visualization 组件族规则派生。"
+  },
+  "purpose": "用稳定的 Card、Statistic、Progress、Segmented、Skeleton 和 Button 组合关键指标，覆盖数值格式、比较趋势、目标进度、周期切换、加载、缺失、异常与脱敏。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "official_components": [
+      "Card",
+      "Statistic",
+      "Progress",
+      "Segmented",
+      "Skeleton",
+      "Button",
+      "Tooltip"
+    ],
+    "relationship": "Card、Statistic、Progress、Segmented、Skeleton、Button 与 Tooltip 的原子行为以各自权威合同为准；本文件只定义指标卡应用组合。",
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/data-visualization",
+      "./card.json",
+      "./statistic.json",
+      "./progress.json",
+      "./segmented.json",
+      "./skeleton.json",
+      "./button.json",
+      "./tooltip.json"
+    ]
+  },
+  "anatomy": {
+    "panel": "同一主题和同一周期的指标组，可选 48px 模块 Header。",
+    "panel_header": "标题、数据性质、周期、更新时间与整组操作；不放单卡操作。",
+    "metric_card": "每张 Card 只表达一个主指标；只有可下钻时才使用 button/hoverable。",
+    "title": "可扫描的业务指标名称；复杂口径通过 Tooltip 提供。",
+    "value": "Statistic value，可组合 prefix、suffix、precision 与 groupSeparator。",
+    "comparison": "比较基准、方向、变化量和业务正负含义。",
+    "progress": "存在目标值时显示当前值、目标值、差额与 Progress。",
+    "detail": "选中可下钻卡后补充口径或下一步动作，不复制整张卡。"
+  },
+  "visual_contract": {
+    "body_font_px": 14,
+    "helper_font_px": 12,
+    "value_font_px": 24,
+    "card_radius_px": 6,
+    "card_min_height_px": 126,
+    "module_header_px": 44,
+    "grid_gap_px": 10,
+    "canvas": "#F6F8FB",
+    "surface": "#ffffff",
+    "primary": "#376FE6",
+    "gradient": "forbidden",
+    "color_rule": "同组指标卡默认统一纯白；主色只表达选中与进度，success/warning/danger 只表达业务语义，不为每张卡随机分配装饰色。"
+  },
+  "value_contract": {
+    "integer": "使用千分位，例如 18,420。",
+    "currency": "prefix 显示币种，按业务口径设置 precision，例如 ¥286,540.00。",
+    "ratio": "suffix 使用 %；比例值和变化量精度在同组内一致。",
+    "percentage_point": "百分比之差写作 pp，不写成 %。",
+    "duration": "数值与可读单位并列，例如 2.4 分钟。",
+    "large_number": "可使用万/亿缩写，但 Tooltip 或详情提供完整值。",
+    "zero": "真实 0 显示 0。",
+    "missing": "缺失显示 -- 并说明原因，不用 0 冒充。",
+    "masked": "只替换 value，标题、单位与卡片尺寸保持稳定。"
+  },
+  "comparison_contract": {
+    "required_parts": [
+      "比较基准",
+      "上升/下降/持平文字",
+      "变化量",
+      "正向/负向/持平含义"
+    ],
+    "basis_examples": [
+      "较昨日",
+      "较上周同期",
+      "较目标"
+    ],
+    "semantic_rule": "颜色由业务含义决定；退款率下降可为 success，退款率上升可为 danger。",
+    "forbidden": "没有真实比较基准时不得显示趋势箭头或百分比。"
+  },
+  "goal_contract": {
+    "use_when": "同时存在当前值与明确目标值。",
+    "visible_content": [
+      "当前值",
+      "目标值",
+      "完成率",
+      "剩余差额"
+    ],
+    "progress": "使用 Progress 表达 0 至 100 的完成率，并提供 aria-valuenow/min/max。",
+    "boundary": "趋势变化不能代替目标完成度；超过目标时按业务决定是否允许超过 100%。"
+  },
+  "interaction_contract": {
+    "drilldown": "只有存在详情或路由的卡片使用 button 和 hoverable；选中后同步 aria-pressed、边框和详情。",
+    "period": "Segmented 切换整组周期，同时更新所有数值、比较基准、详情和时间标签。",
+    "refresh": "刷新期间 aria-busy=true，禁用重复触发，以等尺寸 Skeleton 或隐藏占位保持布局，完成后更新时间并播报。",
+    "mask": "切换敏感值时同步 aria-pressed、按钮名称和所有受控数值。",
+    "retry": "异常卡提供明确重试动作和加载反馈；不让失败状态永久无出口。"
+  },
+  "state_contract": {
+    "default": "标题、主数值、单位和可选比较信息完整。",
+    "hoverable": "仅可下钻卡片显示边框反馈，尺寸不变。",
+    "selected": "主色边框和 aria-pressed=true，详情同步。",
+    "loading": "保留卡片尺寸，显示 Skeleton、aria-busy 和禁止重复操作。",
+    "empty": "显示 --、缺失原因和必要的下一步。",
+    "error": "说明当前失败、原因与重试动作。",
+    "masked": "显示等宽掩码，不引发网格跳动。",
+    "warning": "用图标、文字与语义色共同表达，不只显示感叹号。"
+  },
+  "responsive_contract": {
+    "formal_viewports": [
+      "1280x720",
+      "900x720",
+      "375x812"
+    ],
+    "desktop": "正式 Web 视口默认四列，使用 minmax(0,1fr) 和 10px gap。",
+    "medium": "容器小于 1100px 时改为两列，不缩小 14px 正文和 24px 数值。",
+    "narrow": "容器小于 700px 时改为单列，Header 操作分行。",
+    "overflow": "长标题省略并提供完整 Tooltip；大数值缩写或省略，不撑出卡片和页面。"
+  },
+  "accessibility": [
+    "指标组动态更新使用 aria-live=polite，刷新期间使用 aria-busy=true。",
+    "可下钻卡片使用真实 button，Enter/Space 与点击一致，并同步 aria-pressed。",
+    "趋势同时提供箭头、数值、方向文字和正负含义，不只依赖颜色。",
+    "Progress 提供可读名称和 aria-valuenow、aria-valuemin、aria-valuemax。",
+    "Tooltip 不是指标名称的唯一来源；按钮保留清晰 focus-visible。",
+    "加载、缺失、异常与脱敏都有可被读屏读取的明确文本。"
+  ],
+  "generation_rules": [
+    "先确认指标组主题、周期和口径，再决定卡片数量；首屏通常 3 至 6 个关键指标。",
+    "每张卡只表达一个主数值，标题使用真实业务名词，不写‘指标 A’。",
+    "固定使用纯白 Card、6px 圆角、14px 正文、24px 主数值和无渐变视觉。",
+    "按 currency/integer/ratio/duration/goal 合同格式化数值，同组精度和单位一致。",
+    "比较信息必须包含基准，颜色根据业务好坏而不是机械涨跌。",
+    "可下钻才生成 button、hover 和详情；不可操作卡片使用 article。",
+    "加载、缺失、错误、脱敏至少按需求覆盖，不用静态默认态冒充全部状态。",
+    "最终单 HTML 自包含，并验证三个正式 Web 视口无页面横向溢出。"
+  ],
+  "pitfalls": [
+    "为每张卡使用不同背景色、渐变或插画，制造无业务含义的彩色卡片墙。",
+    "所有卡片都 hoverable，但点击没有详情、路由或动作。",
+    "只显示 +8.6%，不写较昨日还是较上周。",
+    "机械地涨绿跌红，忽略退款率、故障率等反向指标。",
+    "把缺失数据显示为 0，或把真实 0 写成 --。",
+    "刷新时清空卡片导致网格高度跳动，且允许用户重复刷新。",
+    "目标完成度只有 Progress，没有当前值、目标值和剩余差额。",
+    "窄容器继续固定四列或缩小正文，导致文字和数值溢出。",
+    "在 HTML 塞入完整 API、源码链接和测试矩阵，降低人和 AI 的可读性。"
+  ],
+  "acceptance_contract": {
+    "static": [
+      "JSON 可解析",
+      "所有引用相对",
+      "无外部资源",
+      "无组织专属标识、业务或路径",
+      "无渐变",
+      "组件合同存在"
+    ],
+    "visual": [
+      "纯白卡片",
+      "6px 圆角",
+      "14px 正文",
+      "24px 主数值",
+      "正式桌面四列",
+      "无页面横向滚动"
+    ],
+    "interaction": [
+      "周期整组切换",
+      "单卡选中与详情",
+      "刷新防重复",
+      "脱敏切换",
+      "异常重试",
+      "键盘与焦点"
+    ],
+    "content": [
+      "格式正确",
+      "比较基准明确",
+      "业务语义色正确",
+      "0 与 -- 区分",
+      "目标信息完整"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "required_component_ids": [
+    "mobile.app-shell",
+    "mobile.nav-bar",
+    "mobile.tab-bar",
+    "mobile.safe-area",
+    "mobile.dialog",
+    "mobile.list",
+    "mobile.toast",
+    "mobile.auto-center",
+    "mobile.button",
+    "mobile.center-popup",
+    "mobile.mask",
+    "mobile.calendar-picker",
+    "mobile.empty",
+    "mobile.image",
+    "mobile.calendar-picker-view",
+    "mobile.divider",
+    "mobile.popup"
+  ],
+  "audit_components": [
+    "app-shell",
+    "nav-bar",
+    "tab-bar",
+    "safe-area",
+    "dialog",
+    "list",
+    "toast",
+    "auto-center",
+    "button",
+    "center-popup",
+    "mask",
+    "calendar-picker",
+    "empty",
+    "image",
+    "calendar-picker-view",
+    "divider",
+    "popup"
+  ],
+  "required_screens": [
+    "home"
+  ],
+  "required_flows": [
+    "search-stay"
+  ]
+}

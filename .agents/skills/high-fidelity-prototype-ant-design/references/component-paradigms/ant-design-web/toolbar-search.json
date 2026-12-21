@@ -1,0 +1,367 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.toolbar-search",
+  "name": "工具栏搜索",
+  "version": "6.6.1",
+  "library": "Ant Design",
+  "component": "Toolbar Search composition",
+  "design_system": "Ant Design",
+  "platform": "web",
+  "category": "业务组合 / 查询筛选",
+  "description": "面向数据列表的完整查询组合，覆盖内联实时筛选、显式查询、高级抽屉、已选条件标签和平铺展开筛选。",
+  "preview": "./toolbar-search.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "family": "data-entry",
+    "profile": "web-d",
+    "rule": "这是列表查询组合；Input、Form、Drawer、Tag 与 Button 的语义和视觉只从已验证合同与 Web D 派生。"
+  },
+  "related_profile": "./README.md",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "inline-live",
+    "inline-submit",
+    "drawer",
+    "flat",
+    "draft",
+    "applied",
+    "loading",
+    "disabled",
+    "drawer-open",
+    "drawer-cancel",
+    "drawer-reset-draft",
+    "drawer-confirm",
+    "condition-tag-remove",
+    "clear-all",
+    "flat-collapsed",
+    "flat-expanded",
+    "input-search-enter",
+    "input-search-button",
+    "input-search-clear",
+    "ime-composition",
+    "empty-result",
+    "result-count",
+    "table-local-scroll",
+    "focus-trap",
+    "escape",
+    "focus-return",
+    "responsive",
+    "semantic-dom"
+  ],
+  "official_contract": {
+    "version": "Ant Design Web 6.6.1",
+    "components": [
+      "Input.Search",
+      "Form",
+      "Select",
+      "DatePicker",
+      "DatePicker.RangePicker",
+      "Drawer",
+      "Tag",
+      "Table",
+      "Button",
+      "Space.Compact"
+    ],
+    "input_search_sources": {
+      "input": "按钮或Enter提交",
+      "clear": "allowClear清除"
+    },
+    "drawer": {
+      "width": 640,
+      "header_height": 52,
+      "footer_min_height": 52,
+      "body": "唯一纵向滚动区",
+      "mask_closable": false,
+      "zIndex": 100,
+      "radius": 10,
+      "focus": "进入首字段并恢复触发器"
+    }
+  },
+  "application_override": {
+    "control_height": 32,
+    "control_font_size": 14,
+    "radius": 4,
+    "basis": "唯一Design System应用层覆盖官方默认尺寸；不引入第二Token源"
+  },
+  "source": {
+    "design_system": "Ant Design",
+    "version": "6.6.1",
+    "component": "toolbar-search",
+    "components": [
+      "Input.Search",
+      "Form",
+      "Select",
+      "DatePicker.RangePicker",
+      "Drawer",
+      "Tag",
+      "Table",
+      "Button",
+      "Space.Compact"
+    ]
+  },
+  "composition_components": [
+    {
+      "component": "Input.Search",
+      "responsibility": "关键词录入、清除、按钮或 Enter 提交。",
+      "paradigm": "./input.json"
+    },
+    {
+      "component": "Form",
+      "responsibility": "组织查询字段、草稿值、校验和提交。",
+      "paradigm": "./form.json"
+    },
+    {
+      "component": "Select",
+      "responsibility": "状态、渠道、品类等枚举条件。",
+      "paradigm": "./select.json"
+    },
+    {
+      "component": "DatePicker.RangePicker",
+      "responsibility": "日期范围条件。",
+      "paradigm": "./date-picker.json"
+    },
+    {
+      "component": "Drawer",
+      "responsibility": "承载多条件高级查询，并管理遮罩、焦点和关闭。",
+      "paradigm": "./drawer.json"
+    },
+    {
+      "component": "Tag",
+      "responsibility": "展示、删除已应用条件。",
+      "paradigm": "./tag.json"
+    },
+    {
+      "component": "Table",
+      "responsibility": "呈现查询结果、空结果和横向滚动边界。",
+      "paradigm": "./table.json"
+    },
+    {
+      "component": "Button",
+      "responsibility": "查询、重置、新增、导出等命令。",
+      "paradigm": "./button.json"
+    },
+    {
+      "component": "Space.Compact",
+      "responsibility": "组合搜索输入框与搜索按钮。",
+      "paradigm": "./space.json"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "toolbar",
+      "role": "Search Area只承载高频条件与查询动作；空间不足时上下堆叠，不混入新增、导出或批量操作。"
+    },
+    {
+      "part": "search.root",
+      "role": "Space.Compact 组合的 Input.Search 根节点。"
+    },
+    {
+      "part": "filter-group",
+      "role": "承载最多两个内联高频条件，或平铺多条件网格。"
+    },
+    {
+      "part": "query-actions",
+      "role": "显式查询场景中的重置、查询和展开操作；不得放新增、导出、批量或结果数量。"
+    },
+    {
+      "part": "list-toolbar",
+      "role": "承载结果数量与新增、导出、批量等列表级动作，并与结果Table直接相邻。"
+    },
+    {
+      "part": "drawer",
+      "role": "承载低频或复杂条件，内部维护草稿值。"
+    },
+    {
+      "part": "condition-bar",
+      "role": "只展示已应用条件，不展示未确认草稿。"
+    },
+    {
+      "part": "result-table",
+      "role": "展示当前筛选结果、结果数量和空状态。"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "inline-live",
+      "use_when": "条件不超过 2 个且均为枚举选择。",
+      "query_timing": "选择或清除后立即刷新结果。",
+      "actions": "Search Area不显示查询、重置；允许逐个清除条件。新增、导出等列表动作进入独立List Toolbar。"
+    },
+    {
+      "id": "inline-submit",
+      "use_when": "包含关键词等文本输入，或查询成本较高。",
+      "query_timing": "点击查询或在输入框按 Enter 后提交。",
+      "actions": "查询与重置位于Search Actions；新增、导出等进入独立List Toolbar，重置同时恢复完整结果。"
+    },
+    {
+      "id": "drawer",
+      "use_when": "低频条件较多、需要日期范围或组合条件。",
+      "query_timing": "抽屉内编辑草稿，确定才替换已应用条件；取消不提交。",
+      "actions": "取消、重置草稿、确定；外部标签支持逐项删除和全部清空。"
+    },
+    {
+      "id": "flat",
+      "use_when": "中后台需要持续看见全部高频条件。",
+      "query_timing": "点击查询或按 Enter 提交；折叠不清除隐藏条件。",
+      "actions": "第六项起折叠；展开、重置和查询始终可见。"
+    }
+  ],
+  "input_search_contract": {
+    "exclusive_props": [
+      {
+        "name": "classNames",
+        "type": "object | function",
+        "default": "-",
+        "purpose": "按 Semantic DOM 设置类名。"
+      },
+      {
+        "name": "enterButton",
+        "type": "ReactNode",
+        "default": "false",
+        "purpose": "显示图标按钮、文字按钮或自定义按钮；与 addonAfter 冲突。"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": "false",
+        "purpose": "显示加载态并阻止按钮或 Enter 重复提交。"
+      },
+      {
+        "name": "onSearch",
+        "type": "(value, event, { source }) => void",
+        "default": "-",
+        "purpose": "按钮、Enter 使用 source=input，清除使用 source=clear。"
+      },
+      {
+        "name": "styles",
+        "type": "object | function",
+        "default": "-",
+        "purpose": "按 Semantic DOM 设置行内样式。"
+      },
+      {
+        "name": "searchIcon",
+        "type": "ReactNode",
+        "default": "SearchOutlined",
+        "purpose": "自定义搜索图标。"
+      }
+    ],
+    "input_contract": "./input.json",
+    "search_interaction": "./input.json#/interactionContracts/search",
+    "semantic_dom": [
+      "root",
+      "prefix",
+      "input",
+      "suffix",
+      "clear",
+      "count",
+      "button.root",
+      "button.icon",
+      "button.content"
+    ],
+    "states": [
+      "default",
+      "hover",
+      "focus",
+      "filled",
+      "loading",
+      "disabled"
+    ],
+    "sizes": [
+      {
+        "id": "small",
+        "height": 24
+      },
+      {
+        "id": "middle",
+        "height": 32
+      },
+      {
+        "id": "large",
+        "height": 40
+      }
+    ],
+    "event_sources": [
+      {
+        "trigger": "搜索按钮或 Enter",
+        "source": "input"
+      },
+      {
+        "trigger": "allowClear 清除按钮",
+        "source": "clear"
+      }
+    ]
+  },
+  "api": {
+    "input_search": "读取 input_search_contract 与 input_contract；覆盖专属 Props、Input 基础能力、搜索交互、语义节点和 onSearch 来源。",
+    "form_controls": "读取 composition_components 中 Form、Select 与 DatePicker.RangePicker 的独立范式。",
+    "advanced_filter": "Drawer 只管理筛选草稿；Tag 展示已应用条件；Table 展示由已应用条件计算的结果。",
+    "commands": "Button 与 Space.Compact 负责查询、重置、展开和组合搜索入口，不额外虚构 ToolbarSearch 组件 API。"
+  },
+  "states": [
+    "default",
+    "draft-edited",
+    "applied-filter",
+    "loading",
+    "disabled",
+    "drawer-open",
+    "flat-expanded",
+    "empty-result"
+  ],
+  "state_model": {
+    "draft": "用户正在输入或在抽屉中编辑、尚未提交的条件。",
+    "applied": "已用于过滤列表并呈现在条件标签栏中的条件。",
+    "result": "由原始数据和 applied 条件计算，不直接复制 draft。",
+    "reset": "内联/平铺重置立即清空并刷新；抽屉重置只清空草稿，确定后才生效。"
+  },
+  "interaction_rules": [
+    "Input.Search 点击按钮或按 Enter 触发 source=input；allowClear 触发 source=clear。",
+    "中文输入法 composition 期间的 Enter 不提交；loading 和 disabled 不提交。",
+    "按搜索按钮鼠标按下时保持输入框焦点，避免光标丢失。",
+    "高级抽屉打开后聚焦首个字段；高级筛选属于表单型Drawer，遮罩只提示使用明确退出路径，不直接关闭并丢弃草稿；取消、关闭或Escape明确放弃草稿后回焦触发器。",
+    "删除条件标签立即移除对应 applied 条件并刷新结果；清空条件恢复完整结果。",
+    "平铺区收起只改变可见性，不应静默清除第六项之后的已填条件。",
+    "任一查询无结果时显示明确空状态和 0 条结果。"
+  ],
+  "responsive_rules": [
+    "桌面端操作与高频筛选可同行；工具栏允许换行但主要操作不被挤压。",
+    "低于 920px 时工具栏左右分组改为上下排列，筛选控件按可用宽度换行。",
+    "低于 640px 时条件改为单列、按钮组占满一行，抽屉宽度为 100vw。",
+    "表格只在自身 scroll region 横向滚动，不得撑宽整个页面。"
+  ],
+  "accessibility": [
+    "搜索区域使用 role=search，输入框具有可读 label，图标按钮提供 aria-label。",
+    "抽屉使用 role=dialog、aria-modal、标题关联、焦点进入/循环/恢复。",
+    "条件标签删除按钮包含条件名称，不能只读作“关闭”。",
+    "展开按钮同步 aria-expanded；动态结果数量使用 aria-live=polite。",
+    "表格保留 caption 或 aria-label，并让空状态位于 tbody 可读结构内。"
+  ],
+  "application_scenarios": [
+    {
+      "scenario": "订单列表高频状态筛选",
+      "recommendation": "inline-live"
+    },
+    {
+      "scenario": "客户或订单号查询",
+      "recommendation": "inline-submit + Input.Search"
+    },
+    {
+      "scenario": "含日期、渠道、品类的复合查询",
+      "recommendation": "drawer"
+    },
+    {
+      "scenario": "运营后台固定多条件检索",
+      "recommendation": "flat"
+    }
+  ],
+  "known_pitfalls": [
+    "不要为纯枚举实时筛选额外增加查询按钮。",
+    "不要在用户取消抽屉时提交草稿，也不要让条件标签显示草稿。",
+    "不要同时使用 Input.Search enterButton 与 addonAfter。",
+    "不要在 loading 或输入法组合阶段响应 Enter。",
+    "不要把所有字段挤在单行并隐藏查询操作。",
+    "不要让横向表格撑宽 body。"
+  ]
+}

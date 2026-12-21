@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.picker",
+  "canonical_id": "picker",
+  "name": "Picker 选择器",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./picker.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["hidden", "shown", "selecting", "loading", "confirmed", "cancelled", "retained", "destroyed"],
+  "purpose": "在底部Popup中通过一个或多个轮盘临时选择值，确认后提交、取消后回滚，并返回匹配的items。",
+  "choose_when": ["选项多于少量平铺项，且需要底部轮盘选择。", "多列选择需要确认/取消事务或动态依赖列。"],
+  "avoid_when": ["少于5个选项优先Radio或Selector。", "需要即时内嵌选择时使用PickerView。", "树形路径用CascadePicker或Cascader，不用函数columns伪造难维护树。"],
+  "ownership": {
+    "picker": "负责可见性、Header、临时值、确认/取消、Mask关闭、Popup生命周期、actions/ref和prompt。",
+    "picker_view": "轮盘列、吸附、loading显示和onSelect由内置PickerView承担。",
+    "host": "业务字段label、错误、提交和结果展示由宿主负责。"
+  },
+  "anatomy": {
+    "trigger": "children渲染函数或外部按钮显示当前已提交items并调用actions。",
+    "popup": "底部浮层、Mask与安全区。",
+    "header": "取消、标题、确定三段。",
+    "body": "PickerView轮盘内容。",
+    "loading": "PickerView加载内容，同时禁用确认。",
+    "safe_area": "底部设备安全区。"
+  },
+  "props": {
+    "columns": {"type": "PickerColumn[] | value => PickerColumn[]", "default": null},
+    "value": {"type": "PickerValue[]", "default": "undefined"},
+    "defaultValue": {"type": "PickerValue[]", "default": []},
+    "visible": {"type": "boolean", "default": false},
+    "title": {"type": "ReactNode", "default": null},
+    "confirmText": {"type": "ReactNode", "default": "确定"},
+    "cancelText": {"type": "ReactNode", "default": "取消"},
+    "closeOnMaskClick": {"type": "boolean", "default": true},
+    "loading": {"type": "boolean", "default": false},
+    "loadingContent": {"type": "ReactNode", "default": "SpinLoading"},
+    "destroyOnClose": {"type": "boolean", "default": false},
+    "forceRender": {"type": "boolean", "default": false},
+    "mouseWheel": {"type": "boolean", "default": false},
+    "children": {"type": "(items, actions) => ReactNode", "default": null},
+    "onSelect": {"type": "(value, extend) => void", "default": null},
+    "onConfirm": {"type": "(value, extend) => void", "default": null},
+    "onCancel": {"type": "() => void", "default": null},
+    "onClose": {"type": "() => void", "default": null}
+  },
+  "value_model": {
+    "committed": "value是已提交值。",
+    "inner": "打开时innerValue复制value；轮盘变化只更新innerValue并触发onSelect。",
+    "confirm": "确定把innerValue写入value，调用onConfirm(value,extend)并关闭。",
+    "cancel": "取消或可关闭Mask不写value，调用onCancel并关闭；下次打开恢复value。",
+    "extend": "items与每列当前值匹配，未匹配项为null。",
+    "prompt": "确定解析PickerValue[]，取消/关闭解析null。",
+    "actions": ["open()", "close()", "toggle()"]
+  },
+  "states": {
+    "hidden": "默认不可见。",
+    "shown": "底部Popup显示并锁定背景，焦点进入取消或轮盘。",
+    "selecting": "innerValue变化但已提交值不变。",
+    "loading": "轮盘显示loadingContent，确定按钮aria-disabled且不提交。",
+    "confirmed": "提交innerValue并关闭，焦点返回触发器。",
+    "cancelled": "回滚临时值并关闭，焦点返回触发器。",
+    "retained": "forceRender或默认保留策略下关闭后DOM保留但不可操作。",
+    "destroyed": "destroyOnClose=true时关闭后移除面板DOM。"
+  },
+  "interaction": {
+    "open": "visible或actions.open显示并以已提交值初始化临时值。",
+    "select": "轮盘变化触发onSelect(innerValue,extend)，不关闭。",
+    "confirm": "loading=false时提交、关闭并回焦。",
+    "cancel": "取消、Escape或closeOnMaskClick=true的Mask点击回滚、关闭并回焦。",
+    "mask": "默认closeOnMaskClick=true；false时Mask点击不关闭。",
+    "prompt": "指令式调用只解析一次并在afterClose后卸载。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "panel_height_px": 300,
+    "layout": "底部面板全宽，Header固定，轮盘正文占余高，安全区在最底部。",
+    "landscape": "面板限制为视口高度并可收窄到520px右对齐，触发器保持可见。"
+  },
+  "accessibility": {
+    "dialog": "Popup具有dialog名称、焦点进入、Escape关闭与回焦。",
+    "header": "取消和确定为44px按钮；loading时确定真实不可操作并声明aria-disabled。",
+    "selection": "继承PickerView的当前项、上一项/下一项与方向键替代。",
+    "transaction": "onSelect只预览，确认和取消结果通过可读状态反馈。",
+    "mask": "Mask关闭不是唯一关闭路径。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {"surface": "#FFFFFF", "text": "#2B3447", "secondary": "#5F697C", "divider": "#E9EDF3", "primary": "#376FE6", "scrim": "rgba(16, 24, 40, 0.42)", "selection": "#F3F7FF"},
+    "overlay_radius_px": 10,
+    "overlay_shadow": "0 12px 32px rgba(16, 24, 40, 0.14)",
+    "touch_target_min_px": 44,
+    "motion": "220ms进入、160ms退出，仅transform/opacity。"
+  },
+  "specimen_groups": [
+    {"id": "triggers", "purpose": "未选择、已选择、children actions和prompt"},
+    {"id": "panels", "purpose": "单列、多列、动态列和自定义Label"},
+    {"id": "transaction", "purpose": "临时值、确认、取消、Mask与回焦"},
+    {"id": "states", "purpose": "Loading、retained、destroyed和安全区"}
+  ],
+  "required_variants": ["single-column", "multi-column", "dynamic-columns", "children-actions", "prompt", "mask-lock"],
+  "required_states": ["hidden", "shown", "selecting", "loading", "confirmed", "cancelled", "retained", "destroyed"],
+  "interaction_entry_points": [
+    {"id": "open", "selector": "button[data-interaction=picker-open]", "result": "打开并复制已提交值"},
+    {"id": "open-lock", "selector": "button[data-interaction=picker-open-lock]", "result": "以closeOnMaskClick=false打开"},
+    {"id": "select", "selector": "button[data-interaction=picker-option]", "result": "更新临时值但不提交"},
+    {"id": "confirm", "selector": "button[data-interaction=picker-confirm]", "result": "提交并关闭回焦"},
+    {"id": "cancel", "selector": "button[data-interaction=picker-cancel]", "result": "回滚并关闭回焦"},
+    {"id": "mask", "selector": "[data-interaction=picker-mask]", "result": "按配置取消或保持"},
+    {"id": "prompt", "selector": "button[data-interaction=picker-prompt]", "result": "确认解析值，取消解析null"}
+  ],
+  "boundary_cases": ["columns必须二级数组", "loading禁用确认", "取消恢复提交值", "Mask关闭配置", "forceRender与destroyOnClose", "prompt只解析一次", "长标题和安全区"],
+  "json_to_html_coverage": [
+    {"capability_id": "trigger", "json_path": "$.anatomy.trigger", "specimen_id": "selected-trigger", "dom_selector": "[data-specimen-id=selected-trigger]", "browser_assertion": "显示已提交items"},
+    {"capability_id": "actions", "json_path": "$.value_model.actions", "specimen_id": "children-actions", "dom_selector": "[data-variant=children-actions]", "browser_assertion": "actions open/close/toggle可用"},
+    {"capability_id": "prompt", "json_path": "$.value_model.prompt", "specimen_id": "prompt", "dom_selector": "button[data-interaction=picker-prompt]", "browser_assertion": "确认值与取消null"},
+    {"capability_id": "single", "json_path": "$.props.columns", "specimen_id": "single-column", "dom_selector": "[data-variant=single-column]", "browser_assertion": "单列轮盘"},
+    {"capability_id": "multiple", "json_path": "$.props.columns", "specimen_id": "multi-column", "dom_selector": "[data-variant=multi-column]", "browser_assertion": "两列轮盘"},
+    {"capability_id": "dynamic", "json_path": "$.props.columns", "specimen_id": "dynamic-columns", "dom_selector": "[data-variant=dynamic-columns]", "browser_assertion": "前列改变更新后列"},
+    {"capability_id": "shown", "json_path": "$.states.shown", "specimen_id": "transaction", "dom_selector": "button[data-interaction=picker-open]", "browser_assertion": "打开后Portal面板显示", "verified": true},
+    {"capability_id": "selecting", "json_path": "$.states.selecting", "specimen_id": "transaction", "dom_selector": "button[data-interaction=picker-open]", "browser_assertion": "临时值变化，trigger不变", "verified": true},
+    {"capability_id": "confirm", "json_path": "$.value_model.confirm", "specimen_id": "transaction", "dom_selector": "button[data-interaction=picker-open]", "browser_assertion": "提交并回焦", "verified": true},
+    {"capability_id": "cancel", "json_path": "$.value_model.cancel", "specimen_id": "transaction", "dom_selector": "button[data-interaction=picker-open]", "browser_assertion": "回滚并回焦", "verified": true},
+    {"capability_id": "mask", "json_path": "$.props.closeOnMaskClick", "specimen_id": "mask-lock", "dom_selector": "button[data-interaction=picker-open-lock]", "browser_assertion": "false时Mask不关闭", "verified": true},
+    {"capability_id": "loading", "json_path": "$.states.loading", "specimen_id": "loading", "dom_selector": "[data-state=loading]", "browser_assertion": "确定不可用且尺寸稳定"},
+    {"capability_id": "rendering", "json_path": "$.states.retained", "specimen_id": "rendering", "dom_selector": "[data-state=retained]", "browser_assertion": "retained与destroyed清楚区分"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=picker]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=picker-root]", "[data-component-anatomy=trigger]", "[data-component-anatomy=header]", "[data-component-anatomy=body]", "[data-component-anatomy=safe-area]"],
+    "state_selectors": ["[data-state=hidden]", "[data-state=selecting]", "[data-state=loading]", "[data-state=confirmed]", "[data-state=cancelled]", "[data-state=retained]", "[data-state=destroyed]"],
+    "interaction_selectors": ["button[data-interaction=picker-open]", "button[data-interaction=picker-open-lock]", "button[data-interaction=picker-prompt]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.launcher", "button.header-action", "button.wheel-option"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".picker-panel", "foreground": "#2B3447", "background": "#FFFFFF", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 12,
+    "first_view_min_specimens": 5,
+    "first_view_min_specimens_by_viewport": {"390x844": 5, "844x390": 4}
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.picker", "mobile.picker-view"],
+  "audit_components": ["picker", "picker-view"],
+  "acceptance": [
+    "触发值、单/多/动态列、临时选择、确认、取消、Mask、Loading、prompt和渲染生命周期均有实物。",
+    "onSelect不提交，确认提交innerValue，取消和Mask关闭回滚value。",
+    "Popup关闭后焦点返回触发器，安全区和横屏可达。",
+    "无页面横向溢出、外部请求或Console错误。"
+  ]
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spin 加载中</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root{
+      color-scheme:light;
+      --page-bg:#F6F8FB;--surface:#FFFFFF;--surface-soft:#FCFDFE;
+      --text:#2B3447;--secondary:#5F697C;--muted:#5F697C;
+      --border:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;--disabled:#9AA7B8;
+      --scrim:rgba(16,24,40,.42);
+      --primary:#376FE6;--primary-action:#376FE6;--primary-text:#2F64D8;--primary-hover:#2F64D8;--primary-soft:#F3F7FF;
+      --danger:#F04455;--danger-soft:#FFF2F3;--danger-border:#F5C2C9;--success:#12A06A;--warning:#F2A51A;
+      --action-foreground:#FFFFFF;--focus-ring:rgba(55, 111, 230, 0.14);--radius:6px;--control-radius:4px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{min-width:0;margin:0}
+    body{background:var(--page-bg);color:var(--text);font:14px/22px var(--font);letter-spacing:0}
+    button,input{font:inherit;letter-spacing:0}
+    button{color:inherit}
+    [hidden]{display:none!important}
+    .page{width:min(1180px,calc(100% - 40px));margin:20px auto 36px}
+    .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:14px}
+    h1{margin:0;font-size:18px;line-height:26px;font-weight:600}
+    .lead{margin:3px 0 0;color:var(--secondary)}
+    .meta{flex:none;color:var(--muted);font-size:12px;line-height:18px}
+    .module{margin-bottom:12px;overflow:visible;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+    .module-head{display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:16px;padding:9px 14px;border-bottom:1px solid var(--border)}
+    .module-title{margin:0;font-size:14px;line-height:22px;font-weight:600}
+    .module-note{max-width:62%;color:var(--muted);font-size:12px;line-height:18px;text-align:right}
+    .rows{padding:0 14px}
+    .demo-row{display:grid;grid-template-columns:156px minmax(0,1fr) 170px;min-height:90px;align-items:center;gap:18px;border-bottom:1px solid var(--border)}
+    .demo-row:last-child{border-bottom:0}
+    .row-copy strong,.row-copy span{display:block}
+    .row-copy strong{font-weight:500}
+    .row-copy span{margin-top:2px;color:var(--muted);font-size:12px;line-height:18px}
+    .row-value{min-width:0;color:var(--secondary);font-size:12px;line-height:18px;overflow-wrap:anywhere}
+    .row-value strong{display:block;color:var(--text);font-size:13px;font-weight:500}
+    .btn{display:inline-flex;min-height:32px;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--control-radius);background:var(--surface);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+    .btn:hover{border-color:var(--primary);color:var(--primary-text)}
+    .btn:focus-visible{border-color:var(--primary);color:var(--primary-text);outline:0;box-shadow:0 0 0 2px var(--focus-ring)}
+    .btn.primary{border-color:var(--primary-action);background:var(--primary-action);color:var(--action-foreground)}
+    .btn.primary:hover,.btn.primary:focus-visible{border-color:var(--primary-hover);background:var(--primary-hover);color:var(--action-foreground)}
+    .btn:disabled{border-color:var(--border);background:var(--surface-soft);color:var(--disabled);cursor:not-allowed}
+    .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .result{color:var(--secondary);font-size:12px;line-height:18px}
+    .spin{position:relative;display:inline-flex;align-items:center;flex-direction:column;gap:8px;color:var(--primary-text);vertical-align:middle}
+    .spin[aria-busy="false"]{visibility:hidden}
+    .spin-dot{position:relative;display:inline-block;width:20px;height:20px;transform:rotate(45deg);animation:spin-rotate 1.2s linear infinite}
+    .spin.small .spin-dot{width:14px;height:14px}.spin.large .spin-dot{width:32px;height:32px}
+    .spin-dot i{position:absolute;display:block;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3;animation:spin-move 1s linear infinite alternate}
+    .spin.small .spin-dot i{width:6px;height:6px}.spin.large .spin-dot i{width:13px;height:13px}
+    .spin-dot i:nth-child(1){top:0;left:0;animation-delay:0s}.spin-dot i:nth-child(2){top:0;right:0;animation-delay:.4s}.spin-dot i:nth-child(3){right:0;bottom:0;animation-delay:.8s}.spin-dot i:nth-child(4){bottom:0;left:0;animation-delay:1.2s}
+    .spin-description{font-size:14px;line-height:22px;white-space:normal;text-align:center}
+    .size-stage{display:flex;min-height:70px;align-items:center;gap:54px;padding:12px 4px}
+    .size-item{display:flex;min-width:72px;align-items:center;justify-content:center}
+    .size-item small{color:var(--secondary);font-size:12px;line-height:18px}
+    .indicator-stage{display:flex;align-items:center;gap:48px;padding:10px 4px}
+    .ring-indicator{width:26px;height:26px;border:3px solid var(--divider);border-top-color:currentColor;border-radius:50%;animation:ring-rotate .8s linear infinite}
+    .pulse-indicator{display:flex;align-items:center;gap:4px}
+    .pulse-indicator i{width:6px;height:18px;border-radius:2px;background:var(--primary);animation:pulse 1s ease-in-out infinite}.pulse-indicator i:nth-child(2){animation-delay:.15s}.pulse-indicator i:nth-child(3){animation-delay:.3s}
+    .nested-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:14px 0}
+    .content-box{position:relative;min-width:0;border:1px solid var(--border);border-radius:var(--radius);background:#fff;overflow:hidden}
+    .box-head{display:flex;min-height:40px;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--border)}
+    .box-head strong{font-size:13px;font-weight:600}.box-head span{color:var(--muted);font-size:12px}
+    .metric-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .metric{min-width:0;padding:14px 12px;border-right:1px solid var(--border)}.metric:last-child{border-right:0}
+    .metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;margin-top:3px;font-size:20px;line-height:28px;font-weight:600}
+    .table{width:100%;border-collapse:collapse;table-layout:fixed}.table th,.table td{height:48px;padding:0 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.table th{height:40px;background:var(--surface-soft);color:var(--secondary);font-size:12px;font-weight:500}.table tr:last-child td{border-bottom:0}
+    .status{display:inline-flex;align-items:center;gap:6px}.status::before{width:6px;height:6px;border-radius:50%;background:var(--success);content:""}.status.pending::before{background:var(--warning)}
+    .nested-spin{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:var(--surface)}
+    .nested-spin .spin{display:inline-flex}
+    .content-box.loading .nested-content{opacity:.5;pointer-events:none;user-select:none}
+    .content-box:not(.loading) .nested-spin{display:none}
+    .delay-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 0}
+    .delay-card{min-width:0;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-soft)}
+    .delay-card h3{margin:0;font-size:13px;line-height:20px}.delay-card p{margin:3px 0 12px;color:var(--muted);font-size:12px;line-height:18px}
+    .delay-feedback{display:flex;min-height:32px;align-items:center;gap:10px;margin-top:12px;color:var(--secondary);font-size:12px}
+    .progress-stage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;padding:14px 0}
+    .progress-control{min-width:0;padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-soft)}
+    .progress-line{display:flex;align-items:center;gap:16px}.percent-slider{position:relative;width:100%;height:6px;border-radius:3px;background:var(--divider)}.percent-slider::before{position:absolute;inset:0 auto 0 0;width:var(--position,40%);border-radius:inherit;background:var(--primary);content:""}.percent-handle{position:absolute;top:50%;left:var(--position,40%);width:18px;height:18px;padding:0;border:3px solid var(--surface);border-radius:50%;background:var(--primary);box-shadow:0 0 0 1px var(--primary);transform:translate(-50%,-50%);cursor:pointer}.percent-handle:focus-visible{outline:0;box-shadow:0 0 0 3px var(--focus-ring),0 0 0 1px var(--primary)}
+    .progress-spin{position:relative;display:flex;min-width:54px;align-items:center;justify-content:center;color:var(--primary-text)}
+    .progress-ring{width:44px;height:44px;transform:rotate(-90deg)}
+    .progress-ring circle{fill:none;stroke-width:9}.progress-ring .track{stroke:var(--divider)}.progress-ring .value{stroke:currentColor;stroke-linecap:round;transition:stroke-dasharray .2s ease}
+    .progress-number{position:absolute;color:var(--text);font-size:12px;line-height:18px}
+    .progress-meta{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:var(--muted);font-size:12px}
+    .auto-panel{display:flex;min-height:116px;align-items:center;justify-content:center;gap:22px;border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+    .auto-copy strong,.auto-copy span{display:block}.auto-copy span{margin:2px 0 10px;color:var(--muted);font-size:12px}
+    .full-stage{display:flex;align-items:center;gap:14px;padding:14px 0}
+    .full-stage p{margin:0;color:var(--secondary);font-size:12px}
+    .fullscreen-spin{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:var(--scrim)}
+    .fullscreen-spin .spin{color:var(--surface)}.fullscreen-spin .spin-description{font-size:14px;color:var(--surface)}
+    .cancel-request{position:absolute;top:20px;right:20px;border-color:var(--surface);background:var(--surface);color:var(--text)}
+    .cancel-request:hover,.cancel-request:focus-visible{border-color:var(--surface);background:var(--surface);color:var(--primary-text)}
+    .boundary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border)}
+    .boundary{min-width:0;padding:14px;border-right:1px solid var(--border)}.boundary:last-child{border-right:0}
+    .boundary strong{display:block;font-size:13px}.boundary p{margin:3px 0 0;color:var(--secondary);font-size:12px;line-height:19px}
+    .boundary.active{background:var(--primary-soft)}.boundary.active strong{color:var(--primary-hover)}
+    .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+    @keyframes spin-rotate{to{transform:rotate(405deg)}}
+    @keyframes spin-move{to{opacity:1}}
+    @keyframes ring-rotate{to{transform:rotate(360deg)}}
+    @keyframes pulse{0%,100%{transform:scaleY(.55);opacity:.45}50%{transform:scaleY(1);opacity:1}}
+    @media(max-width:900px){
+      .page{width:min(100% - 24px,1180px)}
+      .demo-row{grid-template-columns:136px minmax(0,1fr);gap:12px;padding:10px 0}.row-value{grid-column:2}
+      .nested-grid,.progress-stage{grid-template-columns:1fr}.boundary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.boundary:nth-child(2){border-right:0}.boundary:nth-child(-n+2){border-bottom:1px solid var(--border)}
+    }
+    @media(max-width:620px){
+      .page-head,.module-head{display:block}.meta{margin-top:3px}.module-note{max-width:none;margin-top:2px;text-align:left}
+      .demo-row{display:block}.row-copy{margin-bottom:10px}.row-value{margin-top:8px}.size-stage{justify-content:space-between;gap:12px}.indicator-stage{gap:24px}.delay-stage,.boundary-grid{grid-template-columns:1fr}.boundary{border-right:0;border-bottom:1px solid var(--border)}.boundary:last-child{border-bottom:0}.metric-row{grid-template-columns:1fr}.metric{border-right:0;border-bottom:1px solid var(--border)}.metric:last-child{border-bottom:0}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    .semantic-sample{display:flex;min-height:84px;align-items:center;justify-content:center;padding:16px;border:1px solid var(--primary);border-radius:var(--control-radius);background:var(--primary-soft)}
+    .semantic-root .spin-description{font-weight:600}
+    .custom-ring{border:3px solid var(--divider);border-top-color:currentColor;border-radius:50%;transform:none!important}
+    .error-state{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;background:var(--danger-soft);border-top:1px solid var(--danger-border)}
+    .error-state p{margin:0;color:var(--danger);font-size:12px;line-height:20px}
+    .error-state strong{font-size:14px}
+    @media(max-width:620px){.error-state{display:block}.error-state .btn{margin-top:10px}}
+</style>
+</head>
+<body>
+  <main class="page" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="spin" data-proto-platform="web">
+    <header class="page-head"><div><h1>Spin 加载中</h1><p class="lead">短时异步等待保留现有内容结构；使用局部 nested，只有关键操作才使用 fullscreen。</p></div><div class="meta">Ant Design Web 6.6.1 · Web D</div></header>
+    <section class="module" data-section="semantic-variants">
+      <div class="module-head"><h2 class="module-title">默认与尺寸</h2><div class="module-note">默认 spinning=true、size=medium；旧 size=default 按 medium 处理</div></div>
+      <div class="rows">
+        <div class="demo-row" data-demo="sizes"><div class="row-copy"><strong>三种尺寸</strong><span>small / medium / large</span></div><div class="size-stage" aria-hidden="true"><span class="size-item"><span class="spin small" data-ant-component="Spin" data-ant-semantic="root" aria-busy="true"><span class="spin-dot" data-ant-semantic="indicator"><i></i><i></i><i></i><i></i></span></span><small>small · 14px</small></span><span class="size-item"><span class="spin" data-ant-component="Spin" data-ant-semantic="root" aria-busy="true"><span class="spin-dot" data-ant-semantic="indicator"><i></i><i></i><i></i><i></i></span></span><small>medium · 20px</small></span><span class="size-item"><span class="spin large" data-ant-component="Spin" data-ant-semantic="root" aria-busy="true"><span class="spin-dot" data-ant-semantic="indicator"><i></i><i></i><i></i><i></i></span></span><small>large · 32px</small></span></div><div class="row-value"><strong>官方尺寸映射</strong>default 已弃用，使用 medium。</div></div>
+        <div class="demo-row" data-demo="description-indicator"><div class="row-copy"><strong>描述与指示器</strong><span>description 说明当前动作</span></div><div class="indicator-stage" aria-hidden="true"><span class="spin" data-ant-component="Spin" data-ant-semantic="root" aria-busy="true"><span class="spin-dot" data-ant-semantic="indicator"><i></i><i></i><i></i><i></i></span><span class="spin-description" data-ant-semantic="description">正在同步</span></span><span class="spin" data-ant-component="Spin" data-ant-semantic="root" aria-busy="true"><span class="ring-indicator" data-ant-semantic="indicator"></span><span class="spin-description" data-ant-semantic="description">正在导入</span></span><span class="spin" data-ant-component="Spin" data-ant-semantic="root" aria-busy="true"><span class="pulse-indicator" data-ant-semantic="indicator"><i></i><i></i><i></i></span><span class="spin-description" data-ant-semantic="description">正在分析</span></span></div><div class="row-value"><strong>indicator</strong>自定义指示器可继承尺寸和 percent。</div></div>
+      </div>
+    </section>
+    <section class="module" data-section="nested">
+      <div class="module-head"><h2 class="module-title">Children 与局部加载</h2><div class="module-note">内容保持原位、半透明且禁止交互；停止后立即恢复</div></div>
+      <div class="nested-grid">
+        <article class="content-box loading" data-ant-component="Spin" data-ant-semantic="root" data-nested-card><div class="nested-spin" data-ant-semantic="section"><span class="spin" aria-live="polite" aria-busy="true" aria-label="内容更新中"><span class="spin-dot" data-ant-semantic="indicator" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="spin-description" data-ant-semantic="description">内容更新中</span></span></div><div class="nested-content" data-ant-semantic="container"><div class="box-head"><strong>汇总内容</strong><span>最近周期</span></div><div class="metric-row"><div class="metric"><span>待处理项目</span><strong>24</strong></div><div class="metric"><span>已完成项目</span><strong>86</strong></div><div class="metric"><span>完成率</span><strong>91.2%</strong></div></div></div></article>
+        <article class="content-box" data-ant-component="Spin" data-ant-semantic="root" data-nested-table><div class="nested-spin" data-ant-semantic="section"><span class="spin" aria-live="polite" aria-busy="true" aria-label="列表刷新中"><span class="spin-dot" data-ant-semantic="indicator" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="spin-description" data-ant-semantic="description">列表刷新中</span></span></div><div class="nested-content" data-ant-semantic="container"><div class="box-head"><strong>待处理列表</strong><button class="btn" data-ant-component="Button" type="button" data-table-action>查看列表</button></div><table class="table" data-ant-component="Table"><thead><tr><th>事项</th><th>状态</th><th>更新时间</th></tr></thead><tbody><tr><td>待确认记录</td><td><span class="status">处理中</span></td><td>刚刚</td></tr><tr><td>待补充信息</td><td><span class="status pending">待确认</span></td><td>稍前</td></tr></tbody></table></div></article>
+      </div>
+      <div class="rows"><div class="demo-row"><div class="row-copy"><strong>受控 spinning</strong><span>children 与遮罩状态同步</span></div><div class="actions"><button class="btn primary" data-ant-component="Button" type="button" data-card-toggle>停止内容更新</button><button class="btn" data-ant-component="Button" type="button" data-table-toggle>开始列表刷新</button></div><div class="row-value"><strong data-nested-result>内容更新中</strong>停止时恢复操作。</div></div></div>
+    </section>
+    <section class="module" data-section="delay">
+      <div class="module-head"><h2 class="module-title">Delay 与取消</h2><div class="module-note">delay=400ms 只延后显示，不延后关闭；延迟内取消不会闪烁</div></div>
+      <div class="delay-stage">
+        <article class="delay-card"><h3>快速请求 · 180ms</h3><p>请求在 delay 到期前完成，Spin 不会出现。</p><button class="btn" data-ant-component="Button" type="button" data-quick-request>开始快速请求</button><div class="delay-feedback"><span class="spin small" data-ant-component="Spin" data-ant-semantic="root" data-quick-spin aria-live="polite" aria-busy="false" aria-label="快速请求加载中"><span class="spin-dot" data-ant-semantic="indicator" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span data-quick-result>等待操作</span></div></article>
+        <article class="delay-card"><h3>可取消请求 · 1200ms</h3><p>400ms 后显示，完成或取消时立即关闭。</p><div class="actions"><button class="btn primary" data-ant-component="Button" type="button" data-slow-request>开始慢速请求</button><button class="btn" data-ant-component="Button" type="button" data-slow-cancel disabled>取消</button></div><div class="delay-feedback"><span class="spin small" data-ant-component="Spin" data-ant-semantic="root" data-slow-spin aria-live="polite" aria-busy="false" aria-label="慢速请求加载中"><span class="spin-dot" data-ant-semantic="indicator" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span data-slow-result>等待操作</span></div></article>
+      </div>
+    </section>
+    <section class="module" data-section="percent">
+      <div class="module-head"><h2 class="module-title">Percent 数值与 auto</h2><div class="module-note">number 截断到 0–100；auto 分段逼近 100，业务完成后关闭</div></div>
+      <div class="progress-stage">
+        <div class="progress-control"><div class="progress-line"><div class="progress-spin" data-ant-component="Spin" data-ant-semantic="root" aria-label="数值进度 36%"><svg class="progress-ring" data-ant-semantic="indicator" viewBox="0 0 100 100" role="progressbar" aria-label="数值进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="36" data-progress-svg><circle class="track" cx="50" cy="50" r="38"></circle><circle class="value" cx="50" cy="50" r="38" pathLength="100" stroke-dasharray="36 64" data-progress-circle></circle></svg><span class="progress-number" data-ant-semantic="description" data-progress-number>36%</span></div><div class="percent-slider" data-ant-component="Slider" data-percent-track style="--position:40%"><button class="percent-handle" data-ant-component="Button" data-percent-control type="button" role="slider" aria-label="数值进度输入" aria-valuemin="-20" aria-valuemax="120" aria-valuenow="36" aria-valuetext="输入值 36，显示 36%" style="--position:40%"></button></div></div><div class="progress-meta"><span data-raw-percent>输入值 36</span><span>显示值已截断</span></div></div>
+        <div class="auto-panel"><div class="progress-spin" data-ant-component="Spin" data-ant-semantic="root"><svg class="progress-ring" data-ant-semantic="indicator" viewBox="0 0 100 100" role="progressbar" aria-label="自动进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-auto-svg><circle class="track" cx="50" cy="50" r="38"></circle><circle class="value" cx="50" cy="50" r="38" pathLength="100" stroke-dasharray="0 100" data-auto-circle></circle></svg><span class="progress-number" data-ant-semantic="description" data-auto-number>0%</span></div><div class="auto-copy"><strong>自动进度</strong><span data-auto-result>等待开始</span><button class="btn" data-ant-component="Button" type="button" data-auto-toggle>开始 auto</button></div></div>
+      </div>
+    </section>
+    <section class="module" data-section="semantic-accessibility">
+      <div class="module-head"><h2 class="module-title">Semantic DOM 与无障碍</h2><div class="module-note">description/root 是当前语义插槽；root 同步 aria-live 与 aria-busy</div></div>
+      <div class="rows">
+        <div class="demo-row"><div class="row-copy"><strong>自定义语义样式</strong><span>classNames / styles</span></div><div class="semantic-sample semantic-root" aria-hidden="true"><span class="spin" data-ant-component="Spin" data-ant-semantic="root" aria-busy="true"><span class="spin-dot" data-ant-semantic="indicator"><i></i><i></i><i></i><i></i></span><span class="spin-description semantic-description" data-ant-semantic="description">局部内容加载中</span></span></div><div class="row-value"><strong>root · description</strong>旧 tip / mask 映射到当前插槽。</div></div>
+        <div class="demo-row"><div class="row-copy"><strong>Reduced Motion</strong><span>保留文字和状态</span></div><div class="row-value"><strong data-motion-status>正在检测系统偏好</strong>减少动态效果时停止循环动画，但 aria 状态仍可读。</div><div class="actions"><button class="btn" data-ant-component="Button" type="button" data-custom-indicator>使用自定义指示器</button></div></div>
+      </div>
+    </section>
+    <section class="module" data-section="fullscreen-boundary">
+      <div class="module-head"><h2 class="module-title">Fullscreen 与选择边界</h2><div class="module-note">仅用于必须阻断整页的关键操作；普通查询优先使用 nested</div></div>
+      <div class="rows"><div class="demo-row"><div class="row-copy"><strong>全屏加载</strong><span>fixed 覆盖当前视口</span></div><div class="full-stage"><button class="btn primary" data-ant-component="Button" type="button" data-fullscreen-open>开始关键操作</button><p>取消入口由业务层提供。</p></div><div class="row-value"><strong>fullscreen=false</strong>默认不阻断页面。</div></div></div>
+      <div class="error-state" data-error-state hidden><p><strong>局部内容加载失败</strong> 可以重试，不影响其他内容。</p><button class="btn" data-ant-component="Button" type="button" data-error-retry>重试</button></div>
+      <div class="rows"><div class="demo-row"><div class="row-copy"><strong>Error Boundary</strong><span>错误时保留恢复路径</span></div><div class="actions"><button class="btn" data-ant-component="Button" type="button" data-error-trigger>模拟局部错误</button></div><div class="row-value"><strong data-error-result>内容可用</strong>失败状态不应被动画掩盖。</div></div></div>
+      <div class="boundary-grid"><div class="boundary active"><strong>Spin</strong><p>短时等待，保留现有结构。</p></div><div class="boundary"><strong>Skeleton</strong><p>首次加载，结构可预测。</p></div><div class="boundary"><strong>Progress</strong><p>持续且可量化的任务。</p></div><div class="boundary"><strong>Result / Empty</strong><p>完成、失败或无数据的终态。</p></div></div>
+    </section>
+  </main>
+  <div class="fullscreen-spin" data-ant-component="Spin" data-ant-semantic="root" data-fullscreen hidden role="dialog" aria-modal="true" aria-label="关键操作加载中" aria-live="polite" aria-busy="true"><button class="btn cancel-request" data-ant-component="Button" type="button" data-fullscreen-close>取消请求</button><span class="spin large" data-ant-semantic="section" aria-live="polite" aria-busy="true" aria-label="关键操作进行中"><span class="spin-dot" data-ant-semantic="indicator" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="spin-description" data-ant-semantic="description">关键操作进行中</span></span></div>
+  <script>
+    (() => {
+      const $ = selector => document.querySelector(selector);
+      const setSpin = (node, spinning) => { node.setAttribute("aria-busy", String(spinning)); const root = node.closest(".content-box"); root?.setAttribute("aria-busy", String(spinning)); root?.classList.toggle("loading", spinning); };
+      const card = $("[data-nested-card]"), table = $("[data-nested-table]"), result = $("[data-nested-result]");
+      card.setAttribute("aria-busy", "true"); table.setAttribute("aria-busy", "false");
+      const cardButton = $("[data-card-toggle]"), tableButton = $("[data-table-toggle]");
+      cardButton.addEventListener("click", () => { const loading = !card.classList.contains("loading"); setSpin(card.querySelector(".nested-spin .spin"), loading); cardButton.textContent = loading ? "停止内容更新" : "重新更新内容"; result.textContent = loading ? "内容更新中" : "内容已更新"; });
+      tableButton.addEventListener("click", () => { const loading = !table.classList.contains("loading"); setSpin(table.querySelector(".nested-spin .spin"), loading); tableButton.textContent = loading ? "停止列表刷新" : "开始列表刷新"; result.textContent = loading ? "列表刷新中" : "列表可操作"; });
+      const quickButton = $("[data-quick-request]"), quickSpin = $("[data-quick-spin]"), quickResult = $("[data-quick-result]");
+      quickButton.addEventListener("click", () => { quickButton.disabled = true; quickResult.textContent = "请求处理中"; const show = setTimeout(() => setSpin(quickSpin, true), 400); setTimeout(() => { clearTimeout(show); setSpin(quickSpin, false); quickResult.textContent = "已完成，未显示 Spin"; quickButton.disabled = false; }, 180); });
+      const slowButton = $("[data-slow-request]"), slowCancel = $("[data-slow-cancel]"), slowSpin = $("[data-slow-spin]"), slowResult = $("[data-slow-result]");
+      let slowTimer = null, slowShowTimer = null, slowCancelled = false;
+      const finishSlow = message => { clearTimeout(slowTimer); clearTimeout(slowShowTimer); slowTimer = null; slowShowTimer = null; setSpin(slowSpin, false); slowButton.disabled = false; slowCancel.disabled = true; slowResult.textContent = message; };
+      slowButton.addEventListener("click", () => { clearTimeout(slowTimer); clearTimeout(slowShowTimer); slowCancelled = false; slowButton.disabled = true; slowCancel.disabled = false; slowResult.textContent = "等待 delay"; slowShowTimer = setTimeout(() => { if (!slowCancelled) { setSpin(slowSpin, true); slowResult.textContent = "加载反馈已显示"; } }, 400); slowTimer = setTimeout(() => finishSlow("已完成并立即关闭"), 1200); });
+      slowCancel.addEventListener("click", () => { slowCancelled = true; finishSlow("已取消，延迟任务已清理"); });
+      const control = $("[data-percent-control]"), percentTrack = $("[data-percent-track]"), progressSvg = $("[data-progress-svg]"), progressCircle = $("[data-progress-circle]"), progressNumber = $("[data-progress-number]"), rawPercent = $("[data-raw-percent]");
+      const renderPercent = value => { const raw = Math.max(-20, Math.min(120, Number(value))); const safe = Math.max(0, Math.min(100, raw)); const position = ((raw + 20) / 140) * 100; control.dataset.value = String(raw); control.setAttribute("aria-valuenow", String(raw)); control.setAttribute("aria-valuetext", "输入值 " + raw + "，显示 " + Math.round(safe) + "%"); control.style.setProperty("--position", position + "%"); percentTrack.style.setProperty("--position", position + "%"); progressSvg.setAttribute("aria-valuenow", String(safe)); progressSvg.setAttribute("aria-label", "数值进度 " + Math.round(safe) + "%"); progressCircle.setAttribute("stroke-dasharray", safe + " " + (100 - safe)); progressNumber.textContent = Math.round(safe) + "%"; rawPercent.textContent = "输入值 " + raw; };
+      percentTrack.addEventListener("pointerdown", event => { const rect = percentTrack.getBoundingClientRect(); renderPercent(-20 + Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * 140); control.focus(); });
+      control.addEventListener("keydown", event => { if (!["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return; event.preventDefault(); const current = Number(control.dataset.value || 36); const next = event.key === "Home" ? -20 : event.key === "End" ? 120 : current + (["ArrowRight", "ArrowUp"].includes(event.key) ? 1 : -1); renderPercent(next); });
+      renderPercent(36);
+      const autoButton = $("[data-auto-toggle]"), autoSvg = $("[data-auto-svg]"), autoCircle = $("[data-auto-circle]"), autoNumber = $("[data-auto-number]"), autoResult = $("[data-auto-result]");
+      let autoTimer = null, autoPercent = 0;
+      const renderAuto = () => { const shown = Math.min(99, Math.round(autoPercent)); autoSvg.setAttribute("aria-valuenow", String(autoPercent)); autoCircle.setAttribute("stroke-dasharray", autoPercent + " " + (100 - autoPercent)); autoNumber.textContent = shown + "%"; };
+      const stopAuto = message => { clearInterval(autoTimer); autoTimer = null; autoButton.textContent = "开始 auto"; autoResult.textContent = message; };
+      autoButton.addEventListener("click", () => { if (autoTimer) { stopAuto("已由业务停止，未宣告完成"); return; } autoPercent = 0; autoButton.textContent = "停止 auto"; autoResult.textContent = "自动逼近中"; renderAuto(); autoTimer = setInterval(() => { const rest = 100 - autoPercent; const ratio = autoPercent <= 30 ? 0.05 : autoPercent <= 70 ? 0.03 : 0.01; autoPercent += rest * ratio; renderAuto(); }, 200); });
+      const pageRoot = $(".page"), fullscreen = $("[data-fullscreen]"), fullOpen = $("[data-fullscreen-open]"), fullClose = $("[data-fullscreen-close]");
+      const closeFullscreen = () => { fullscreen.hidden = true; fullscreen.setAttribute("aria-busy", "false"); pageRoot.inert = false; document.body.style.overflow = ""; fullOpen.focus(); };
+      fullOpen.addEventListener("click", () => { fullscreen.hidden = false; fullscreen.setAttribute("aria-busy", "true"); pageRoot.inert = true; document.body.style.overflow = "hidden"; fullClose.focus(); }); fullClose.addEventListener("click", closeFullscreen); document.addEventListener("keydown", event => { if (fullscreen.hidden) return; if (event.key === "Tab") { event.preventDefault(); fullClose.focus(); } if (event.key === "Escape") { event.preventDefault(); closeFullscreen(); } });
+      const motionStatus = $("[data-motion-status]"), reduced = window.matchMedia("(prefers-reduced-motion: reduce)"), renderMotion = () => { motionStatus.textContent = reduced.matches ? "已启用 Reduced Motion" : "使用标准动效"; }; renderMotion(); reduced.addEventListener?.("change", renderMotion);
+      const customButton = $("[data-custom-indicator]"), customSpin = $(".semantic-sample .spin-dot"); let customIndicator = false;
+      const setDefaultIndicator = indicator => { customIndicator = Boolean(indicator); customSpin.classList.toggle("custom-ring", customIndicator); customButton.textContent = customIndicator ? "恢复默认指示器" : "使用自定义指示器"; };
+      window.Spin = { setDefaultIndicator };
+      customButton.addEventListener("click", () => setDefaultIndicator(!customIndicator));
+      const errorState = $("[data-error-state]"), errorResult = $("[data-error-result]");
+      $("[data-error-trigger]").addEventListener("click", () => { errorState.hidden = false; errorResult.textContent = "需要重试"; });
+      $("[data-error-retry]").addEventListener("click", () => { errorState.hidden = true; errorResult.textContent = "内容可用"; });
+    })();
+  </script>
+</body>
+</html>

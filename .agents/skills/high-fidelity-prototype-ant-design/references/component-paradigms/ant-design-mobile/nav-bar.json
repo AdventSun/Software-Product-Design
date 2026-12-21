@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.nav-bar",
+  "canonical_id": "nav-bar",
+  "name": "NavBar 导航栏",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "preview": "./nav-bar.html",
+  "purpose": "承载当前页面的返回、单行标题以及少量页面级 left/right 内容。它可以被 App Shell 和页面栈组合使用，但不替代页面栈或全局导航。",
+  "choose_when": ["页面需要当前标题、返回路径或少量页面级动作", "需要区分顶层无返回和二级页面返回"],
+  "avoid_when": ["同级内容切换使用Tabs", "一级导航使用TabBar", "搜索框和筛选条件保持在正文或专用搜索组件"],
+  "ownership": {"component": ["返回块、left、居中标题和right槽位"], "consumer": ["页面栈、搜索输入、筛选和动作业务"]},
+  "boundary": {
+    "included": [
+      "根页与子页的返回入口",
+      "当前页面单行标题",
+      "left 与 right 槽位",
+      "onBack 返回回调",
+      "顶部 safe area 处理"
+    ],
+    "excluded": [
+      "TabBar、Tabs、Popup、ActionSheet 或其他 Ant Design 组件",
+      "输入键盘能力",
+      "日期、筛选、排序等全局导航动作",
+      "ellipsis 扩展按钮"
+    ]
+  },
+  "official_contract": {
+    "documentation": "NavBar 导航栏",
+    "default_behavior": [
+      "back 严格为 null 时不渲染返回块",
+      "未传 back 时保留默认返回图标",
+      "backIcon=true 使用默认图标，false 隐藏图标但保留返回块",
+      "onBack 只绑定返回块",
+      "left 位于返回块之后，right 原样承载 ReactNode"
+    ],
+    "default_style": {
+      "height_px": 45,
+      "horizontal_padding_px": 12,
+      "side_flex": 1,
+      "title": "单行 ellipsis",
+      "back_icon_px": 24,
+      "css_variables": ["--height", "--border-bottom"]
+    },
+    "compatibility": "backArrow 仅为 deprecated 兼容属性，交付不主动采用。"
+  },
+  "anatomy": [
+    {
+      "part": "safe-area",
+      "description": "顶部系统安全区，仅提供内距，不承载页面内容。"
+    },
+    {
+      "part": "left-slot",
+      "description": "固定 44px 触控槽；根页为空，子页承载返回块和可读名称。"
+    },
+    {
+      "part": "title-slot",
+      "description": "剩余宽度的单行标题，几何中心与页面中心保持一致，超长文本 ellipsis。"
+    },
+    {
+      "part": "right-slot",
+      "description": "固定 44px 触控槽，承载 0-1 个当前页面高频动作；更多动作收敛为一个具名入口并使用 ActionSheet。"
+    }
+  ],
+  "props": {
+    "back": {
+      "type": "ReactNode|null",
+      "default": "默认返回块",
+      "values": ["null（根页，不渲染返回块）", "ReactNode（子页显示返回块）"]
+    },
+    "backIcon": {
+      "type": "boolean|ReactNode",
+      "default": true,
+      "values": ["true（默认返回图标）", "false（保留返回块但隐藏图标）", "ReactNode（自定义图标）"]
+    },
+    "children": {
+      "type": "ReactNode",
+      "default": "当前页面标题",
+      "values": ["单行文本", "可读的标题节点"]
+    },
+    "left": {
+      "type": "ReactNode",
+      "default": "未设置",
+      "values": ["页面级少量内容", "未设置"]
+    },
+    "right": {
+      "type": "ReactNode",
+      "default": "未设置",
+      "values": ["0-1 个页面级高频动作", "未设置"]
+    },
+    "onBack": {
+      "type": "() => void",
+      "default": "未设置",
+      "values": ["恢复上一层页面栈状态", "未设置"]
+    },
+    "backArrow": {
+      "type": "deprecated",
+      "default": "不采用",
+      "values": ["兼容旧调用，不作为新实现入口"]
+    }
+  },
+  "value_model": {
+    "root_page": {
+      "back": null,
+      "title": "根页标题",
+      "right": "可选页面级动作"
+    },
+    "child_page": {
+      "back": "ReactNode",
+      "title": "子页标题",
+      "right": "可选页面级动作"
+    },
+    "title_overflow": "标题不换行并使用 text-overflow: ellipsis；完整名称保留在可访问名称和 title 中。",
+    "action_scope": "right 只作用于当前页面，不与 onBack 共享行为或焦点。"
+  },
+  "states": {
+    "applicable": [
+      "default",
+      "hover-when-pointer",
+      "pressed",
+      "focus-visible",
+      "disabled-when-action-disabled"
+    ],
+    "root": {
+      "back": "null",
+      "back_block": "不渲染",
+      "title": "短标题",
+      "right_action": "可用"
+    },
+    "subpage": {
+      "back": "ReactNode",
+      "back_block": "显示",
+      "title": "超长标题单行省略",
+      "right_action": "可用"
+    },
+    "interaction_states": {
+      "hover": "仅增强触控按钮背景，不改变槽位尺寸。",
+      "pressed": "使用按压背景反馈，动作结果保持可见。",
+      "focus-visible": "按钮使用 2px 主色 outline 和 2px offset。",
+      "disabled": "仅适用于页面级动作；使用 disabled 属性且不执行动作。"
+    }
+  },
+  "interaction": {
+    "back": "触发 onBack，返回上一层并恢复滚动、筛选和输入状态；返回后焦点回到进入子页的触发控件。",
+    "right": "触发当前页面动作并更新非抢焦点的结果提示；不触发 onBack。",
+    "keyboard": "返回与 right 动作使用语义 button，可通过 Tab 聚焦和 Enter/Space 操作。",
+    "tap_feedback": "pointer 与 keyboard 操作均有可见反馈。"
+  },
+  "dimensions": {
+    "official_default_height_px": 45,
+    "mobile_c_content_height_px": 52,
+    "mapping": "45px 是 Ant Design Mobile 默认组件高度；Mobile C 交付将其映射为 52px 内容高度，顶部 safe area 另计。",
+    "safe_area": "safe area 使用 env(safe-area-inset-top)，不压缩 52px 内容高度。",
+    "side_slot_px": 44,
+    "title_center_tolerance_px": 1,
+    "horizontal_padding_px": 12
+  },
+  "responsive": {
+    "viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "rules": [
+      "页面禁止横向滚动",
+      "NavBar 内容不遮挡正文，正文滚动区从 NavBar 后开始",
+      "标题不换行、不挤压左右槽位",
+      "横屏时保留 safe area、52px 内容高度和可触达动作"
+    ]
+  },
+  "accessibility": {
+    "back": "返回块为 button，名称为“返回上一页”，并可获得焦点。",
+    "right": "页面动作提供具体 aria-label，不依赖图标或颜色单独传达含义。",
+    "title": "截断标题保留完整 aria-label/title。",
+    "focus": "focus-visible 清晰可见；返回后恢复触发控件焦点。",
+    "contrast": "正文与交互边界遵循 Design System 最小对比度要求。",
+    "reduced_motion": "prefers-reduced-motion 下移除过渡，仅保留状态结果。"
+  },
+  "design_system_mapping": {
+    "tokens": "../../design-system-contract.json",
+    "platform": "../../mobile-c-platform-contract.json",
+    "surface": "shared.surfaces.module",
+    "canvas": "shared.surfaces.canvas",
+    "text": "shared.surfaces.text_strong",
+    "secondary_text": "shared.surfaces.secondary_text",
+    "action": "shared.interaction_roles.action_default",
+    "focus": "shared.interaction_roles.focus_ring",
+    "navbar_gradient": "platforms.mobile.gradient.colors（仅 NavBar 可用固定浅色组合）",
+    "spacing": [12, 16],
+    "radius": "shared.radius.small"
+  },
+  "required_component_ids": ["mobile.nav-bar"],
+  "audit_components": ["nav-bar"],
+  "specimen_groups": [
+    {"id": "core", "purpose": "仅标题、返回+标题、返回+标题+右侧操作"},
+    {"id": "boundaries", "purpose": "自定义back、长标题和不等宽槽位居中"},
+    {"id": "hierarchy", "purpose": "顶层无返回、二级返回和辅助内容边界"}
+  ],
+  "required_variants": ["title-only", "back-title", "back-title-right", "custom-back", "long-title", "unequal-sides", "root", "child", "auxiliary-boundary"],
+  "required_states": ["default", "pressed", "focus-visible", "root-no-back", "child-back", "long-title-ellipsis"],
+  "interaction_entry_points": [
+    {"id": "back-default", "selector": "button[data-interaction=back-default]", "result": "返回计数增加且焦点保留"},
+    {"id": "back-custom", "selector": "button[data-interaction=back-custom]", "result": "自定义返回入口触发同一onBack语义"},
+    {"id": "right-action", "selector": "button[data-interaction=right-action]", "result": "右侧动作不触发onBack"}
+  ],
+  "boundary_cases": ["超长标题单行ellipsis并保留完整名称", "左右内容不等宽时标题中心误差不超过1px", "搜索入口只作为right辅助动作不嵌入输入框", "顶层back=null"],
+  "json_to_html_coverage": [
+    {"capability_id": "title-only", "json_path": "$.props.children", "specimen_id": "title-only", "dom_selector": "[data-specimen-id=title-only]", "browser_assertion": "只有标题且无返回按钮"},
+    {"capability_id": "back-title", "json_path": "$.props.back", "specimen_id": "back-title", "dom_selector": "[data-specimen-id=back-title]", "browser_assertion": "44px返回入口和标题可见"},
+    {"capability_id": "back-title-right", "json_path": "$.props.right", "specimen_id": "back-title-right", "dom_selector": "[data-specimen-id=back-title-right]", "browser_assertion": "返回与右侧动作独立"},
+    {"capability_id": "custom-back", "json_path": "$.props.backIcon", "specimen_id": "custom-back", "dom_selector": "button[data-interaction=back-custom]", "browser_assertion": "自定义back可操作"},
+    {"capability_id": "long-title", "json_path": "$.value_model.title_overflow", "specimen_id": "long-title", "dom_selector": "[data-specimen-id=long-title]", "browser_assertion": "scrollWidth大于clientWidth且页面不溢出"},
+    {"capability_id": "center", "json_path": "$.dimensions.title_center_tolerance_px", "specimen_id": "unequal-sides", "dom_selector": "[data-specimen-id=unequal-sides]", "browser_assertion": "标题中心与容器中心误差小于等于1px"},
+    {"capability_id": "root", "json_path": "$.value_model.root_page", "specimen_id": "root", "dom_selector": "[data-state=root-no-back]", "browser_assertion": "back=null且无无效按钮"},
+    {"capability_id": "child", "json_path": "$.value_model.child_page", "specimen_id": "child", "dom_selector": "button[data-interaction=back-default]", "browser_assertion": "二级页面返回事件可观察"},
+    {"capability_id": "auxiliary", "json_path": "$.boundary.excluded", "specimen_id": "auxiliary", "dom_selector": "[data-specimen-id=auxiliary]", "browser_assertion": "right只含44px搜索入口，未嵌入搜索表单"}
+    ,{"capability_id": "pressed", "json_path": "$.states.interaction_states.pressed", "specimen_id": "back-title", "dom_selector": "button[data-state=pressed]", "browser_assertion": "固定按压实物与pointerdown样式一致且不位移"}
+    ,{"capability_id": "focus", "json_path": "$.states.interaction_states.focus-visible", "specimen_id": "back-title-right", "dom_selector": "button[data-state=focus-visible]", "browser_assertion": "固定焦点环与真实focus-visible一致"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=nav-bar]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["header[data-component-anatomy=nav-bar-root]", "[data-component-anatomy=left-slot]", "[data-component-anatomy=title]", "[data-component-anatomy=right-slot]"],
+    "state_selectors": ["[data-state=root-no-back]", "[data-state=child-back]", "[data-state=long-title]", "[data-state=unequal-sides]", "button[data-state=pressed]", "button[data-state=focus-visible]"],
+    "interaction_selectors": ["button[data-interaction=back-default]", "button[data-interaction=back-custom]", "button[data-interaction=right-action]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.nav-action"], "static_state_selectors": ["button[data-static-state]"]},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".adm-navbar", "foreground": "#172033", "background": "#FFFFFF", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 3,
+    "minimum_specimens": 9,
+    "first_view_min_specimens": 6
+  },
+  "local_functional_colors": [],
+  "acceptance": [
+    "单 HTML 自包含且无外部请求",
+    "根页 back=null 时不渲染返回块",
+    "子页返回可操作并恢复焦点",
+    "标题单行 ellipsis 且完整名称可访问",
+    "right 动作与 onBack 互不串扰",
+    "52px 内容高度与顶部 safe area 清晰区分",
+    "左右触控目标不小于 44px，正文仅一个滚动所有者",
+    "四个规定视口无横向溢出、遮挡和不可达焦点"
+  ]
+}

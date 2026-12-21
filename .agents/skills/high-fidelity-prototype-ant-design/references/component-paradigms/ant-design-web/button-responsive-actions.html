@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>Ant Design Web - Button 窄容器适配范式</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-pressed: #2859C5;
+      --primary-text: #2F64D8;
+      --solid-text: #FFFFFF;
+      --primary-soft: #F3F7FF;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-soft: #FFF2F3;
+      --success-text: #087F5B;
+      --canvas: #F6F8FB;
+      --module: #FFFFFF;
+      --module-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --disabled: #F2F4F7;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --text-disabled: #9AA7B8;
+      --radius-control: 4px;
+      --radius-module: 6px;
+      --radius-overlay: 10px;
+      --shadow-overlay: 0 12px 32px rgba(16, 24, 40, 0.14);
+      --motion-fast: 120ms;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; margin: 0; }
+    body {
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3, p { margin: 0; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+
+    .page { width: min(1240px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 40px; }
+    .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .page-header h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { margin-top: 2px; color: var(--text-secondary); }
+    .page-meta { flex: none; color: var(--text-supporting); font-size: 12px; line-height: 18px; text-align: right; }
+
+    .module { overflow: hidden; margin-bottom: 16px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--module); }
+    .module-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .module-header h2 { color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .module-header p { color: var(--text-supporting); font-size: 12px; line-height: 18px; text-align: right; }
+    .module-body { padding: 16px; }
+
+    .ant-btn {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+      height: 32px;
+      padding: 0 14px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-control);
+      color: var(--text);
+      background: var(--module);
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color var(--motion-fast), border-color var(--motion-fast), background-color var(--motion-fast);
+    }
+    .ant-btn:hover { color: var(--primary-text); border-color: var(--control-border-hover); }
+    .ant-btn:active { color: var(--primary-pressed); border-color: var(--primary-pressed); background: var(--primary-soft); }
+    .ant-btn:focus-visible, input:focus, [role="menuitem"]:focus-visible { outline: 0; outline-offset: 0; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(55, 111, 230, 0.14); }
+    .ant-btn:disabled { color: var(--text-disabled); border-color: var(--border); background: var(--disabled); cursor: not-allowed; }
+    .ant-btn--primary { color: var(--solid-text); border-color: var(--primary); background: var(--primary); }
+    .ant-btn--primary:hover { color: var(--solid-text); border-color: var(--primary-hover); background: var(--primary-hover); }
+    .ant-btn--primary:active { color: var(--solid-text); border-color: var(--primary-pressed); background: var(--primary-pressed); }
+    .ant-btn--text { color: var(--primary-text); border-color: transparent; background: transparent; }
+    .ant-btn--icon { width: 32px; padding: 0; }
+    .ant-btn svg { width: 15px; height: 15px; fill: currentColor; }
+    .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 800ms linear infinite; }
+
+    .comparison { display: grid; grid-template-columns: minmax(0, 1fr) 382px; align-items: start; gap: 12px; }
+    .demo-pane { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--module); container: action-zone / inline-size; }
+    .demo-caption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .demo-caption strong { color: var(--text-strong); font-weight: 600; }
+    .demo-caption span { color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+    .action-surface { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--module-subtle); }
+    .action-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .action-title h3 { color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .state-label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .state-label::before { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); content: ""; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 4px; min-width: 0; }
+    .field span { color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+    .field input { width: 100%; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control); color: var(--text); background: var(--module); font-size: 14px; line-height: 22px; }
+    .field input:hover { border-color: var(--control-border-hover); }
+    .action-bar { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .action-bar__push { margin-left: auto; }
+    .more { position: relative; display: none; }
+    .menu {
+      position: absolute;
+      bottom: 52px;
+      left: 0;
+      z-index: 40;
+      width: 180px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-overlay);
+      background: var(--module);
+      box-shadow: var(--shadow-overlay);
+    }
+    .menu button { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 9px 12px; border: 0; border-radius: var(--radius-control); color: var(--text); background: transparent; text-align: left; cursor: pointer; }
+    .menu button:hover, .menu button:focus { background: var(--sunken); }
+    .menu button[data-danger] { color: var(--danger-text); }
+    .menu-separator { height: 1px; margin: 4px 8px; background: var(--divider); }
+    .event { min-height: 18px; margin-top: 8px; color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+    .mode-narrow { display: none; }
+
+    @container action-zone (max-width: 575px) {
+      .fields { grid-template-columns: 1fr; gap: 8px; }
+      .field input { height: 44px; font-size: 16px; line-height: 24px; }
+      .action-title { margin-bottom: 10px; }
+      .action-bar { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+      .action-bar .secondary-action { display: none; }
+      .action-bar__push { display: none; margin-left: 0; }
+      .action-bar .ant-btn { height: 44px; }
+      .action-bar .ant-btn { min-width: 60px; white-space: nowrap; }
+      .action-bar .ant-btn--icon { width: 44px; min-width: 44px; }
+      .action-bar .ant-btn--primary { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+      .more { display: block; }
+      .mode-wide { display: none; }
+      .mode-narrow { display: inline; }
+    }
+
+    .pattern-table { border: 1px solid var(--border); border-radius: var(--radius-control); }
+    .pattern-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 310px; gap: 20px; align-items: center; min-height: 86px; padding: 14px; border-bottom: 1px solid var(--divider); }
+    .pattern-row:last-child { border-bottom: 0; }
+    .pattern-name strong { display: block; color: var(--text-strong); font-weight: 600; }
+    .pattern-name span, .pattern-rule { color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+    .pattern-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pattern-actions--touch .ant-btn { min-height: 44px; }
+    .pattern-actions--touch .ant-btn--primary { min-width: 168px; }
+    .pattern-actions--block { display: grid; grid-template-columns: 1fr; }
+    .pattern-actions--dual { display: grid; grid-template-columns: 1fr 1.5fr; }
+
+    .sticky-example { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: center; }
+    .sticky-copy h3 { color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .sticky-copy p { margin-top: 4px; color: var(--text-secondary); }
+    .sticky-copy ul { margin: 10px 0 0; padding-left: 18px; color: var(--text-secondary); }
+    .sticky-copy li + li { margin-top: 4px; }
+    .sticky-stage { position: relative; height: 230px; overflow: auto; scroll-padding-bottom: 76px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--canvas); }
+    .sticky-content { min-height: 310px; padding: 12px 12px 80px; }
+    .sticky-content h3 { color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .sticky-content p { margin-top: 4px; color: var(--text-secondary); }
+    .mock-field { width: 100%; height: 44px; margin-top: 12px; padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--radius-control); color: var(--text); background: var(--module); font-size: 14px; }
+    .inline-error { margin-top: 6px; color: var(--danger-text); font-size: 12px; line-height: 18px; }
+    .sticky-footer { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: var(--module); }
+    .sticky-footer .ant-btn { height: 44px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+
+    .rule-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rule-item { min-height: 120px; padding: 16px; border-right: 1px solid var(--divider); }
+    .rule-item:last-child { border-right: 0; }
+    .rule-item h3 { margin-bottom: 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .rule-item ul { margin: 0; padding-left: 18px; color: var(--text-secondary); }
+    .rule-item li + li { margin-top: 4px; }
+
+    .message { position: fixed; top: 20px; left: 50%; z-index: 160; display: flex; align-items: center; gap: 8px; min-height: 36px; max-width: min(420px, calc(100vw - 32px)); padding: 7px 12px; border: 1px solid var(--border); border-radius: 4px; color: var(--text); background: var(--module); box-shadow: var(--shadow-overlay); transform: translateX(-50%); }
+    .message svg { width: 16px; height: 16px; color: var(--success-text); fill: currentColor; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 1020px) {
+      .comparison { grid-template-columns: 1fr; }
+      .pattern-row { grid-template-columns: 150px minmax(0, 1fr); }
+      .pattern-rule { grid-column: 1 / -1; }
+      .sticky-example { grid-template-columns: 1fr; }
+      .rule-list { grid-template-columns: 1fr; }
+      .rule-item { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .rule-item:last-child { border-bottom: 0; }
+    }
+    @media (max-width: 680px) {
+      .page { width: calc(100% - 32px); }
+      .page-header { align-items: flex-start; flex-direction: column; }
+      .page-meta { text-align: left; }
+      .pattern-row { grid-template-columns: 1fr; gap: 10px; }
+      .pattern-rule { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-paradigm-root data-ant-component="Button" data-component="button-responsive-actions" data-pattern="button-responsive-actions" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="atomic-control-matrix" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-header">
+      <div>
+        <h1>Button 窄容器适配</h1>
+        <p>同一 Web 任务按操作容器宽度重排；主操作保持可见，次操作按频率收纳。</p>
+      </div>
+      <div class="page-meta">Ant Design Web 6.6.1<br>Web D · Responsive action composition</div>
+    </header>
+
+    <section class="module" aria-labelledby="compare-title">
+      <header class="module-header"><h2 id="compare-title">同一任务，两种容器宽度</h2><p>576px 是动作区重排阈值，不等同于设备类型</p></header>
+      <div class="module-body">
+        <div class="comparison" data-ant-component="Grid">
+          <article class="demo-pane">
+            <div class="demo-caption"><strong><span class="mode-wide">宽容器</span><span class="mode-narrow">当前容器</span></strong><span><span class="mode-wide">常用动作直接展示</span><span class="mode-narrow">已触发窄布局</span></span></div>
+            <div class="action-surface">
+              <div class="action-title"><h3>编辑资料</h3><span class="state-label">草稿</span></div>
+              <div class="fields" data-ant-component="Grid"><label class="field"><span>资料名称</span><input data-ant-component="Input" value="季度经营说明"></label><label class="field"><span>所属分类</span><input data-ant-component="Input" value="经营分析"></label></div>
+              <div class="action-bar" data-ant-component="Flex+Space"><button class="ant-btn secondary-action" type="button">预览</button><button class="ant-btn secondary-action" type="button">复制</button><button class="ant-btn ant-btn--text secondary-action" type="button">更多</button><span class="action-bar__push"></span><button class="ant-btn" type="button">取消</button><button class="ant-btn ant-btn--primary" type="button" data-save><span class="spinner" data-spinner hidden aria-hidden="true"></span><span data-label>保存</span></button></div>
+              <p class="event" data-event><span class="mode-wide">宽容器使用 32px Web D 控件</span><span class="mode-narrow">当前容器使用 44px 目标和 16px 输入</span></p>
+            </div>
+          </article>
+          <article class="demo-pane" style="max-width:382px">
+            <div class="demo-caption"><strong>窄容器</strong><span>360px 可用内容区</span></div>
+            <div class="action-surface">
+              <div class="action-title"><h3>编辑资料</h3><span class="state-label">草稿</span></div>
+              <div class="fields" data-ant-component="Grid"><label class="field"><span>资料名称</span><input data-ant-component="Input" value="季度经营说明"></label><label class="field"><span>所属分类</span><input data-ant-component="Input" value="经营分析"></label></div>
+              <div class="action-bar" data-ant-component="Flex+Space">
+                <div class="more" data-ant-component="Dropdown"><button class="ant-btn ant-btn--icon" type="button" data-menu-trigger aria-label="更多资料操作" aria-haspopup="menu" aria-controls="more-menu" aria-expanded="false"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M176 512a80 80 0 1 0 160 0 80 80 0 0 0-160 0zm256 0a80 80 0 1 0 160 0 80 80 0 0 0-160 0zm256 0a80 80 0 1 0 160 0 80 80 0 0 0-160 0z"/></svg></button><div class="menu" id="more-menu" data-menu data-ant-component="Dropdown+Menu" role="menu" hidden><button type="button" role="menuitem">预览资料</button><button type="button" role="menuitem">复制资料</button><div class="menu-separator" aria-hidden="true"></div><button type="button" role="menuitem" data-danger>删除资料</button></div></div>
+                <button class="ant-btn secondary-action" type="button">预览</button><button class="ant-btn secondary-action" type="button">复制</button><span class="action-bar__push"></span><button class="ant-btn ant-btn--primary" type="button" data-save><span class="spinner" data-spinner hidden aria-hidden="true"></span><span data-label>保存</span></button>
+              </div>
+              <p class="event" data-event>窄容器使用 44px 触控目标和 16px 输入</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="patterns-title">
+      <header class="module-header"><h2 id="patterns-title">动作数量决定布局</h2><p>DOM、视觉和 Tab 顺序必须一致</p></header>
+      <div class="module-body">
+        <div class="pattern-table">
+          <div class="pattern-row"><div class="pattern-name"><strong>单一主操作</strong><span>没有必要补齐第二个按钮</span></div><div class="pattern-actions pattern-actions--touch pattern-actions--block" data-ant-component="Flex"><button class="ant-btn ant-btn--primary" type="button">提交审核</button></div><p class="pattern-rule">一个明确任务使用通栏；文案使用具体动词。</p></div>
+          <div class="pattern-row"><div class="pattern-name"><strong>双操作</strong><span>取消在左，主操作在右</span></div><div class="pattern-actions pattern-actions--touch pattern-actions--dual" data-ant-component="Flex"><button class="ant-btn" type="button">取消</button><button class="ant-btn ant-btn--primary" type="button">保存并继续</button></div><p class="pattern-rule">主操作处于后一个 DOM 位置，不使用 CSS order 反转。</p></div>
+          <div class="pattern-row"><div class="pattern-name"><strong>三项及以上</strong><span>只收纳低频次操作</span></div><div class="pattern-actions pattern-actions--touch" data-ant-component="Flex+Dropdown"><button class="ant-btn ant-btn--icon" type="button" aria-label="更多操作示例"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M176 512a80 80 0 1 0 160 0 80 80 0 0 0-160 0zm256 0a80 80 0 1 0 160 0 80 80 0 0 0-160 0zm256 0a80 80 0 1 0 160 0 80 80 0 0 0-160 0z"/></svg></button><button class="ant-btn ant-btn--primary" type="button">发布资料</button></div><p class="pattern-rule">主操作始终直接可见；危险动作在菜单末尾并保留文字。</p></div>
+          <div class="pattern-row"><div class="pattern-name"><strong>Loading 与禁用</strong><span>必须说明当前状态</span></div><div class="pattern-actions pattern-actions--touch" data-ant-component="Flex"><button class="ant-btn ant-btn--primary" type="button" data-save><span class="spinner" data-spinner hidden aria-hidden="true"></span><span data-label>提交任务</span></button><button class="ant-btn" type="button" disabled>下一步</button></div><p class="pattern-rule">Loading 锁宽并防重复；禁用原因由相邻说明提供：请先完成必填字段。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="sticky-title">
+      <header class="module-header"><h2 id="sticky-title">长任务的粘底操作栏</h2><p>只在持续滚动任务中使用，并为正文预留空间</p></header>
+      <div class="module-body">
+        <div class="sticky-example">
+          <div class="sticky-copy"><h3>选择条件</h3><p>长表单或流程提交可保持关键动作可见，但不能覆盖最后一个字段、错误提示或键盘焦点。</p><ul><li>正文底部预留至少与操作栏等高的空间</li><li>叠加 env(safe-area-inset-bottom)</li><li>200% 缩放时允许按钮和文案重排</li></ul></div>
+          <div class="sticky-stage" aria-label="粘底操作栏局部预览"><div class="sticky-content"><h3>提交审批</h3><p>请补充本次调整的说明。</p><input class="mock-field" data-ant-component="Input" aria-label="调整说明" aria-describedby="sticky-error"><p class="inline-error" id="sticky-error">说明不能为空，请填写后提交。</p><div style="height:90px" aria-hidden="true"></div></div><footer class="sticky-footer" data-ant-component="Grid"><button class="ant-btn" type="button" data-message-action="草稿已保存">保存草稿</button><button class="ant-btn ant-btn--primary" type="button" data-message-action="审批已提交">提交审批</button></footer></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="rules-title">
+      <header class="module-header"><h2 id="rules-title">生成约束</h2><p>移动端动作按照优先级重新排列</p></header>
+      <div class="rule-list">
+        <article class="rule-item"><h3>容器判断</h3><ul><li>页面级布局可用 Grid breakpoint</li><li>局部动作区优先用容器宽度</li><li>不按设备名称猜测布局</li></ul></article>
+        <article class="rule-item"><h3>触控与内容</h3><ul><li>窄容器目标至少 44×44px</li><li>相邻目标保持 8px 间距</li><li>长文案重排或收纳，不缩小字号</li></ul></article>
+        <article class="rule-item"><h3>组件边界</h3><ul><li>按钮继续读取 Button 合同</li><li>溢出菜单读取 Dropdown/Menu</li><li>页面框架继续读取 Web D App Shell</li></ul></article>
+      </div>
+    </section>
+  </main>
+
+  <div class="message" role="status" aria-live="polite" data-message hidden><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M512 64a448 448 0 1 0 0 896 448 448 0 0 0 0-896zm-48 640L272 512l45.3-45.3L464 613.5l242.7-242.8L752 416 464 704z"/></svg><span data-message-text></span></div>
+
+  <script>
+    (() => {
+      const message = document.querySelector('[data-message]');
+      const messageText = document.querySelector('[data-message-text]');
+      let messageTimer;
+      const showMessage = (text) => {
+        window.clearTimeout(messageTimer);
+        messageText.textContent = text;
+        message.hidden = false;
+        messageTimer = window.setTimeout(() => { message.hidden = true; }, 2400);
+      };
+
+      const trigger = document.querySelector('[data-menu-trigger]');
+      const menu = document.querySelector('[data-menu]');
+      const menuItems = () => [...menu.querySelectorAll('[role="menuitem"]')];
+      const closeMenu = (returnFocus = true) => {
+        menu.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        if (returnFocus) trigger.focus();
+      };
+      const openMenu = () => {
+        menu.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        menuItems()[0].focus();
+      };
+      trigger.addEventListener('click', () => menu.hidden ? openMenu() : closeMenu());
+      trigger.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown') { event.preventDefault(); openMenu(); }
+      });
+      menu.addEventListener('keydown', (event) => {
+        const items = menuItems();
+        const current = items.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown') { event.preventDefault(); items[(current + 1) % items.length].focus(); }
+        if (event.key === 'ArrowUp') { event.preventDefault(); items[(current - 1 + items.length) % items.length].focus(); }
+        if (event.key === 'Home') { event.preventDefault(); items[0].focus(); }
+        if (event.key === 'End') { event.preventDefault(); items.at(-1).focus(); }
+        if (event.key === 'Escape') { event.preventDefault(); closeMenu(); }
+      });
+      menu.addEventListener('click', (event) => {
+        const item = event.target.closest('[role="menuitem"]');
+        if (!item) return;
+        showMessage(item.hasAttribute('data-danger') ? '删除资料前需进入确认步骤' : `已选择：${item.textContent.trim()}`);
+        closeMenu();
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (!menu.hidden && !event.target.closest('.more')) closeMenu(false);
+      });
+
+      document.querySelectorAll('[data-save]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (button.disabled) return;
+          const spinner = button.querySelector('[data-spinner]');
+          const label = button.querySelector('[data-label]');
+          const output = button.closest('.action-surface')?.querySelector('[data-event]');
+          const initialText = label.textContent;
+          const fixedWidth = button.getBoundingClientRect().width;
+          button.style.width = `${fixedWidth}px`;
+          button.disabled = true;
+          button.setAttribute('aria-busy', 'true');
+          spinner.hidden = false;
+          label.textContent = initialText.includes('提交') ? '提交中' : '保存中';
+          if (output) output.textContent = '正在处理，请勿重复操作';
+          window.setTimeout(() => {
+            spinner.hidden = true;
+            label.textContent = initialText;
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            button.style.width = '';
+            if (output) output.textContent = '操作成功';
+            showMessage('操作成功');
+            button.focus();
+          }, 1000);
+        });
+      });
+
+      document.querySelectorAll('[data-message-action]').forEach((button) => button.addEventListener('click', () => showMessage(button.dataset.messageAction)));
+    })();
+  </script>
+</body>
+</html>

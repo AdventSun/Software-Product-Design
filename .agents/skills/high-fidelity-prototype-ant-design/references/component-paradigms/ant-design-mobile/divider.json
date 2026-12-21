@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.divider",
+  "canonical_id": "divider",
+  "name": "Divider 分割线",
+  "platform": "mobile",
+  "family": "foundation-layout",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./divider.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "purpose": "在同一信息层级内分隔相邻内容，支持横向、竖向以及横向分割线中的左、中、右内容位置。",
+  "choose_when": ["连续内容需要轻量结构分隔时", "行内文字或操作需要竖向边界时", "分隔线上需要短标题说明后续内容时"],
+  "avoid_when": ["页面区域需要明显层级时使用留白或标题", "没有真实分组关系时不要为装饰添加分割线", "长篇说明不要塞入分割线内容"],
+  "ownership": {
+    "component_owns": ["方向、内容位置、线段与内容的几何关系"],
+    "consumer_owns": ["分组语义、周围间距和NativeProps自定义线型"]
+  },
+  "anatomy": {
+    "root": "带direction与contentPosition类的分隔根",
+    "before": "横向内容前线段",
+    "content": "可选的短文本内容层",
+    "after": "横向内容后线段",
+    "vertical_line": "竖向模式的单条左边界"
+  },
+  "props": {
+    "contentPosition": {"type": "left | center | right", "default": "center", "applies_when": "direction=horizontal且children存在"},
+    "direction": {"type": "horizontal | vertical", "default": "horizontal"},
+    "children": {"type": "ReactNode", "default": null},
+    "native_props": {"type": "className | style | data-* | aria-*", "default": null}
+  },
+  "value_model": {
+    "horizontal_empty": "没有children时只显示连续横线",
+    "horizontal_content": "children存在时拆分前后线段并保持内容不伸缩",
+    "vertical": "作为行内分隔符参与文字基线"
+  },
+  "states": {
+    "plain": "无内容的默认横线",
+    "with-content": "带短内容的横线",
+    "vertical-inline": "行内竖线与相邻文字保持居中",
+    "long-content": "较长内容允许自然换行且线段不挤压到负宽度"
+  },
+  "interaction": {"component": "纯展示组件，不响应点击、焦点或手势"},
+  "responsive": {
+    "horizontal": "线段按剩余空间弹性伸缩",
+    "narrow": "内容过长时允许换行，不把页面撑宽",
+    "vertical": "高度相对当前文字em，不替代整列边界"
+  },
+  "accessibility": {
+    "semantics": "仅视觉分隔时aria-hidden=true；承担章节语义时由consumer使用合适的结构标签和标题",
+    "color": "分割线不单独传达状态或分类",
+    "zoom": "children换行时高度随内容增长"
+  },
+  "design_system_mapping": {
+    "style_id": "mobile-c",
+    "token_sources": {"border": "../../../design-system-contract.json#/shared/surfaces/divider", "text": "../../../design-system-contract.json#/shared/surfaces/secondary_text", "spacing": "../../../design-system-contract.json#/shared/spacing"},
+    "rules": ["默认使用唯一divider色；自定义虚线只改变border-style，不产生新颜色。"]
+  },
+  "specimen_groups": [
+    {"id": "horizontal", "purpose": "无内容与三种内容位置"},
+    {"id": "direction", "purpose": "竖向行内与自定义线型"},
+    {"id": "boundary", "purpose": "长内容和窄宽换行"}
+  ],
+  "required_variants": ["horizontal", "vertical", "content-left", "content-center", "content-right", "dashed", "long-content"],
+  "required_states": ["plain", "with-content", "vertical-inline", "long-content"],
+  "interaction_entry_points": [],
+  "boundary_cases": ["无children", "左右线段极短", "长内容换行", "竖线处于不同字号文字之间", "NativeProps虚线"],
+  "json_to_html_coverage": [
+    {"capability_id": "horizontal", "json_path": "$.props.direction", "specimen_id": "horizontal", "dom_selector": "[data-direction=horizontal]", "browser_assertion": "无内容横线贯穿宿主"},
+    {"capability_id": "content-center", "json_path": "$.props.contentPosition", "specimen_id": "center", "dom_selector": "[data-position=center]", "browser_assertion": "前后线段长度相等"},
+    {"capability_id": "content-left", "json_path": "$.props.contentPosition", "specimen_id": "left", "dom_selector": "[data-position=left]", "browser_assertion": "前线段不超过宿主10%"},
+    {"capability_id": "content-right", "json_path": "$.props.contentPosition", "specimen_id": "right", "dom_selector": "[data-position=right]", "browser_assertion": "后线段不超过宿主10%"},
+    {"capability_id": "vertical", "json_path": "$.value_model.vertical", "specimen_id": "vertical", "dom_selector": "[data-state=vertical-inline]", "browser_assertion": "竖线处于行内文字中且高度稳定"},
+    {"capability_id": "dashed", "json_path": "$.props.native_props", "specimen_id": "dashed", "dom_selector": "[data-variant=dashed]", "browser_assertion": "只改变线型不改变颜色"},
+    {"capability_id": "long-content", "json_path": "$.states.long-content", "specimen_id": "long-content", "dom_selector": "[data-state=long-content]", "browser_assertion": "窄屏内容换行且线段宽度非负"},
+    {"capability_id": "with-content", "json_path": "$.states.with-content", "specimen_id": "center", "dom_selector": "[data-state=with-content]", "browser_assertion": "内容层与前后线段均存在"},
+    {"capability_id": "plain", "json_path": "$.states.plain", "specimen_id": "horizontal", "dom_selector": "[data-state=plain]", "browser_assertion": "无内容层"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=divider]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=divider-root]", "[data-component-anatomy=divider-content]"],
+    "state_selectors": ["[data-state=plain]", "[data-state=with-content]", "[data-state=vertical-inline]", "[data-state=long-content]"],
+    "interaction_selectors": [],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": [], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".adm-divider-content", "foreground": "#5F697C", "background": "#FFFFFF", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 3,
+    "minimum_specimens": 7,
+    "first_view_min_specimens": 5
+  },
+  "required_component_ids": ["mobile.divider"],
+  "audit_components": ["divider"],
+  "acceptance": ["横向、竖向和三种内容位置完整", "分割线只承担真实分组关系", "长内容不产生横向溢出", "HTML自包含并使用唯一V3边界色"]
+}

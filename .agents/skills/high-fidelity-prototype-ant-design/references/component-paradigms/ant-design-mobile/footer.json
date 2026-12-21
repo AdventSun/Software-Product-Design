@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.footer",
+  "canonical_id": "footer",
+  "name": "Footer 页脚",
+  "platform": "mobile",
+  "family": "data-display",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./footer.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["label", "links", "content", "plain_chip", "link_chip", "empty"],
+  "purpose": "在页面内容末尾组织分隔标签、辅助链接、普通说明和少量底部chip。",
+  "choose_when": ["页面末尾需要低优先级说明与辅助链接。"],
+  "avoid_when": ["主要操作不放Footer。", "底部主导航使用TabBar。", "固定操作栏使用页面footer组合。"],
+  "ownership": {
+    "footer": "负责label、links、content、chips和点击回调。",
+    "host": "负责真实href、链接去向和页面SafeArea。"
+  },
+  "anatomy": {
+    "root": "页脚容器。",
+    "label": "带Divider的顶部标签。",
+    "links": "辅助链接组。",
+    "content": "普通说明。",
+    "chips": "底部标记组。"
+  },
+  "props": {
+    "label": {"type": "ReactNode", "default": ""},
+    "links": {"type": "LinkItem[]", "default": []},
+    "content": {"type": "ReactNode", "default": ""},
+    "chips": {"type": "ChipItem[]", "default": []},
+    "onLinkClick": {"type": "(item, index) => void", "default": null},
+    "onChipClick": {"type": "(item, index) => void", "default": null}
+  },
+  "value_model": {
+    "links": "有onLinkClick时阻止默认href后回调，否则保留正常导航。",
+    "chips": "仅type=link触发onChipClick，plain只展示。",
+    "empty": "所有内容为空时根节点不制造可见高度。"
+  },
+  "states": {
+    "label": "顶部标签与分割线。",
+    "links": "可点击辅助链接。",
+    "content": "普通说明。",
+    "plain_chip": "只读chip。",
+    "link_chip": "可点击chip。",
+    "empty": "无内容。"
+  },
+  "interaction": {
+    "link": "链接保留href语义和44px触控包络。",
+    "chip": "link类型可聚焦，plain类型不可聚焦。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "内容居中，链接与chip自然换行，位于正文末尾而非固定覆盖。"
+  },
+  "accessibility": {
+    "footer": "使用footer landmark。",
+    "links": "链接文本说明去向。",
+    "chips": "plain使用文本，link使用button。",
+    "contrast": "辅助文字保持可读对比。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "border": "#E3E8EF",
+    "primary": "#376FE6",
+    "padding_px": 20
+  },
+  "specimen_groups": [
+    {"id": "structure", "purpose": "完整、label和content结构"},
+    {"id": "links", "purpose": "正常href、拦截回调和换行"},
+    {"id": "chips", "purpose": "plain、link和混合chip"},
+    {"id": "boundary", "purpose": "空内容与正文流位置"}
+  ],
+  "required_variants": ["full", "label-only", "custom-label", "content-only", "links-only", "intercepted-link", "wrapped-links", "plain-chip", "link-chip", "empty"],
+  "required_states": ["label", "links", "content", "plain_chip", "link_chip", "empty"],
+  "interaction_entry_points": [
+    {"id": "link", "selector": "a[data-interaction=footer-link]", "result": "拦截并回调链接项"},
+    {"id": "chip", "selector": "button[data-interaction=footer-chip]", "result": "只触发link chip"}
+  ],
+  "boundary_cases": ["plain chip不可点击", "真实href保留", "空数组不留占位", "链接自然换行", "Footer不固定遮挡", "Footer不承担TabBar职责"],
+  "json_to_html_coverage": [
+    {"capability_id": "full", "json_path": "$.props.label", "specimen_id": "full", "dom_selector": "[data-variant=full]", "browser_assertion": "label、links、content和chips完整"},
+    {"capability_id": "label-only", "json_path": "$.states.label", "specimen_id": "label-only", "dom_selector": "[data-state=label]", "browser_assertion": "只渲染label与Divider"},
+    {"capability_id": "content-only", "json_path": "$.states.content", "specimen_id": "content-only", "dom_selector": "[data-state=content]", "browser_assertion": "不生成label和links空位"},
+    {"capability_id": "links-only", "json_path": "$.value_model.links", "specimen_id": "links-only", "dom_selector": "[data-variant=links-only]", "browser_assertion": "保留真实href"},
+    {"capability_id": "intercepted-link", "json_path": "$.props.onLinkClick", "specimen_id": "intercepted-link", "dom_selector": "a[data-interaction=footer-link]", "browser_assertion": "阻止默认跳转并回调"},
+    {"capability_id": "wrapped-links", "json_path": "$.responsive.layout", "specimen_id": "wrapped-links", "dom_selector": "[data-variant=wrapped-links]", "browser_assertion": "长链接组自然换行"},
+    {"capability_id": "plain-chip", "json_path": "$.value_model.chips", "specimen_id": "plain-chip", "dom_selector": "[data-state=plain_chip]", "browser_assertion": "plain chip不进入Tab序列"},
+    {"capability_id": "link-chip", "json_path": "$.interaction.chip", "specimen_id": "link-chip", "dom_selector": "button[data-interaction=footer-chip]", "browser_assertion": "link chip可聚焦并回调"},
+    {"capability_id": "empty", "json_path": "$.value_model.empty", "specimen_id": "empty", "dom_selector": "[data-state=empty]", "browser_assertion": "空Footer根节点高度为0"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=footer]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=footer-root]", "[data-component-anatomy=label]", "[data-component-anatomy=links]", "[data-component-anatomy=content]", "[data-component-anatomy=chips]"],
+    "state_selectors": ["[data-state=label]", "[data-state=links]", "[data-state=content]", "[data-state=plain_chip]", "[data-state=link_chip]", "[data-state=empty]"],
+    "interaction_selectors": ["a[data-interaction=footer-link]", "button[data-interaction=footer-chip]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["a.footer-link", "button.chip-link"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 2, "844x390": 2, "1440x900": 4},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=footer-root]", "minimum": 10}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.footer", "mobile.divider"],
+  "audit_components": ["footer", "divider"],
+  "acceptance": [
+    "完整结构、label、content、链接、两类chip和空内容均由真实Footer实物呈现。",
+    "plain chip不可交互，link chip具有44px热区。",
+    "Footer位于正文末尾且不承担TabBar职责。",
+    "链接与chip焦点、换行和回调完整。"
+  ]
+}

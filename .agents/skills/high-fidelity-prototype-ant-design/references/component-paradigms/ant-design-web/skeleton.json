@@ -1,0 +1,232 @@
+{
+  "schema_version": "2.0.0",
+  "id": "ant-design-web.skeleton",
+  "name": "Skeleton 骨架屏",
+  "platform": "web",
+  "library": "Ant Design Web 6.6.1",
+  "family": "feedback-overlays",
+  "preview": "./skeleton.html",
+  "presentation_archetype": "feedback-state-board",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "loading",
+    "inactive",
+    "active",
+    "avatar",
+    "button",
+    "input",
+    "image",
+    "node",
+    "paragraph",
+    "contained",
+    "round",
+    "ready-content",
+    "reduced-motion",
+    "stable-geometry"
+  ],
+  "purpose": "首次加载且结构可预测时，以同构占位轮廓减少等待焦虑与页面跳动。",
+  "selection_boundary": [
+    {
+      "condition": "页面首次进入、主体结构已知、数据仍在请求",
+      "use": "Skeleton"
+    },
+    {
+      "condition": "按钮提交或短时局部操作",
+      "use": "Button loading 或 Spin"
+    },
+    {
+      "condition": "已有内容后台刷新",
+      "use": "保留旧内容并显示轻量更新状态"
+    },
+    {
+      "condition": "请求完成但没有数据",
+      "use": "Empty"
+    },
+    {
+      "condition": "请求失败",
+      "use": "错误状态并提供重试"
+    }
+  ],
+  "official_capability_check": {
+    "composition": [
+      "active",
+      "avatar",
+      "loading",
+      "paragraph",
+      "round",
+      "title",
+      "children"
+    ],
+    "defaults": [
+      "无头像有段落时标题 38% 与末行 61%，段落 3 行",
+      "有头像有段落时标题 50%，段落 2 行",
+      "仅头像与标题时 large square avatar"
+    ],
+    "elements": {
+      "Avatar": [
+        "large",
+        "medium",
+        "small",
+        "number",
+        "circle",
+        "square"
+      ],
+      "Button": [
+        "large",
+        "medium",
+        "small",
+        "default",
+        "square",
+        "round",
+        "circle",
+        "block"
+      ],
+      "Input": [
+        "large",
+        "medium",
+        "small",
+        "block"
+      ],
+      "Image": [
+        "content-defined"
+      ],
+      "Node": [
+        "content-defined",
+        "number"
+      ]
+    },
+    "dimensions": {
+      "control_height_px": {
+        "large": 40,
+        "medium": 32,
+        "small": 24
+      },
+      "button_width_multiplier": 2,
+      "input_width_multiplier": 5,
+      "title_height_px": 16,
+      "paragraph_line_height_px": 16,
+      "paragraph_gap_px": 16,
+      "radius_px": 4,
+      "active_duration_ms": 1400
+    },
+    "runtime_boundary": "loading 未传入或为 true 时展示骨架；只有显式 false 才展示 children，数字 0 与空字符串仍可渲染。"
+  },
+  "anatomy": {
+    "root": "加载承载区域，负责 aria-busy 与 active/round",
+    "header-avatar": "真实内容存在头像时保留视觉锚点",
+    "title": "对应真实标题并按内容结构推导宽度",
+    "paragraph": "按真实正文行数与预计长度逐行设置",
+    "children": "loading=false 时展示真实内容"
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=skeleton 标识范式，不声明为单个 Skeleton。",
+    "composition_instances": "每个组合实例独立声明 Skeleton 和 root/header/section/avatar/title/paragraph Semantic DOM。",
+    "element_instances": [
+      "Skeleton.Avatar",
+      "Skeleton.Button",
+      "Skeleton.Input",
+      "Skeleton.Image",
+      "Skeleton.Node"
+    ],
+    "demo_actions": "Button"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "profile": "web-d",
+    "family": "feedback-overlays",
+    "platform": "web-d",
+    "style_id": "web-d",
+    "version": "6.6.1",
+    "rule": "Skeleton 的视觉、尺寸、状态与交互边界从唯一 Web D 母规范及 feedback-overlays 组件族规则派生。",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.spacing_px",
+      "shared.surfaces",
+      "shared.motion",
+      "shared.accessibility",
+      "platforms.web.typography",
+      "platforms.web.radius_px"
+    ],
+    "component_specific_tokens": {
+      "fill": "#/shared/surfaces/sunken",
+      "fill_end": "#/shared/surfaces/divider",
+      "control_height_px": {
+        "large": 40,
+        "medium": 32,
+        "small": 24
+      },
+      "title_height_px": 16,
+      "paragraph_line_height_px": 16,
+      "paragraph_gap_px": 16,
+      "active_duration_ms": 1400,
+      "stable_transition_ms": 180
+    }
+  },
+  "web_d_mapping": {
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "module_subtle": "#F9FAFC",
+    "fill": "#F2F5F9",
+    "fill_end": "#E9EDF3",
+    "text": "#2B3447",
+    "secondary_text": "#5F697C",
+    "radius_px": 4,
+    "page_or_module_gradient": false,
+    "local_shimmer": true,
+    "local_shimmer_rule": "仅在 Skeleton 本体的占位元素内部使用浅灰功能渐变；不得作用于页面、模块或独立控制表面。"
+  },
+  "interaction": {
+    "loading_default": "未传 loading 与 true 等价，显式 false 才显示 children",
+    "state_change": "Loading 与 Ready 使用同一稳定容器，替换不改变主滚动归属",
+    "active": "只在首次加载且等待时间不确定时使用；reduced-motion 停止循环动画",
+    "accessibility": [
+      "承载区域 aria-busy=true 并提供可读加载说明",
+      "装饰性占位条 aria-hidden=true",
+      "Ready 状态同步 aria-busy=false 并移除占位朗读"
+    ]
+  },
+  "responsive": {
+    "desktop": "1280px 参考宽度使用固定字号、间距和元素高度",
+    "narrow_container": "组合结构按容器逐级减列，元素本体保持官方尺寸",
+    "overflow": "独立元素允许在其演示行换行，页面不产生横向滚动"
+  },
+  "accessibility": [
+    "加载区域使用 role=status、aria-label 与 aria-busy",
+    "装饰性占位不进入键盘顺序",
+    "Image 与 Node 占位提供可读名称",
+    "prefers-reduced-motion 下停止 Shimmer",
+    "状态不只依赖颜色"
+  ],
+  "local_color_exceptions": [
+    {
+      "color": "rgba(255,255,255,.62)",
+      "scope": "Skeleton 本体局部 Shimmer 的高光带",
+      "reason": "官方 active 仅在占位元素内部使用浅灰功能渐变"
+    }
+  ],
+  "generation_rules": [
+    "先判断首次加载且结构可预测，再决定使用 Skeleton",
+    "先画真实布局再替换为对应骨架",
+    "独立 Avatar、Button、Input、Image、Node 保持公开尺寸、shape 和 block 边界",
+    "页面与模块表面不使用渐变",
+    "Skeleton 自包含运行，不依赖外部字体、图片、CDN 或运行时"
+  ],
+  "acceptance": {
+    "viewports": [
+      "1280x720"
+    ],
+    "component_owned_boundaries": [
+      "窄容器重排",
+      "Loading/Ready稳定几何",
+      "Reduced Motion"
+    ],
+    "checks": [
+      "首屏看到组合 Skeleton 与独立元素实物",
+      "Loading → Ready 保持稳定几何并同步 aria-busy",
+      "Active、Inactive、Round、Contained、Reduced Motion 可识别",
+      "无外部请求、重复 ID 与页面横向溢出"
+    ]
+  }
+}

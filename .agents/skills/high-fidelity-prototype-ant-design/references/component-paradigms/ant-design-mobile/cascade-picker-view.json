@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.cascade-picker-view",
+  "canonical_id": "cascade-picker-view",
+  "name": "CascadePickerView 级联轮盘视图",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./cascade-picker-view.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["empty", "selected", "changing", "loading", "controlled", "uncontrolled"],
+  "purpose": "把树形options按当前路径转换为并列轮盘，在页面内即时选择层级路径。",
+  "choose_when": ["需要内嵌、省市区等树形路径轮盘。", "各层使用相同轮盘交互且选择即时生效。"],
+  "avoid_when": ["需要Popup确认/取消时使用CascadePicker。", "需要逐级Tab和长列表浏览时使用CascaderView。"],
+  "ownership": {
+    "cascade_view": "负责树深度、路径到列的转换、列联动、loading和onChange。",
+    "leaf": "叶子节点必须省略children或设为undefined。",
+    "async": "children=[]表示已知存在下一级但选项尚为空，可在onChange后异步回填。"
+  },
+  "anatomy": {
+    "root": "内嵌级联轮盘。",
+    "column": "当前路径每一级对应一列；为保持最大深度可出现空列。",
+    "item": "树节点label/value映射的轮盘项。",
+    "selection_window": "跨列当前行。",
+    "loading": "异步选项加载状态。",
+    "accessible_controls": "上一项/下一项按钮和方向键。"
+  },
+  "props": {
+    "options": {"type": "CascadePickerOption[]", "default": null},
+    "value": {"type": "PickerValue[]", "default": "undefined"},
+    "defaultValue": {"type": "PickerValue[]", "default": []},
+    "loading": {"type": "boolean", "default": false},
+    "loadingContent": {"type": "ReactNode", "default": "SpinLoading"},
+    "mouseWheel": {"type": "boolean", "default": false},
+    "renderLabel": {"type": "item => ReactNode", "default": "item.label"},
+    "onChange": {"type": "(value, extend) => void", "default": null}
+  },
+  "value_model": {
+    "option": "{label:string,value:string,children?:options[]}",
+    "depth": "遍历整棵树得到最大深度。",
+    "columns": "从根开始按selected逐级寻找children；未到最大深度时追加空列。",
+    "branch_change": "前级改变后，后级无效值回退新列首项或null。",
+    "extend": "继承PickerView的columns/items。",
+    "controlled": "value由宿主回写；非受控由defaultValue初始化。"
+  },
+  "states": {
+    "empty": "options或当前children为空时保留空列，值为null。",
+    "selected": "每个非空列唯一当前项。",
+    "changing": "前级变化重新计算后级列和值。",
+    "loading": "全局loading或异步children加载时显示稳定状态。",
+    "controlled": "外部值驱动路径。",
+    "uncontrolled": "内部即时维护路径。"
+  },
+  "interaction": {
+    "select": "选择任一级节点后截断更深value并生成新列。",
+    "async": "onChange取得首级value后异步回填对应children；空列期间不把节点当叶子。",
+    "drag": "继承PickerView的垂直拖动与吸附。",
+    "alternative": "点选、上一项/下一项和方向键替代拖动。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "最多四列时等分宽度，单列标签允许省略但路径结果完整可读。",
+    "landscape": "高度压缩，列不横向滚动，路径摘要位于视图外。"
+  },
+  "accessibility": {
+    "columns": "每列名称包含层级，如省、市、区。",
+    "selection": "当前项和新路径通过状态区完整播报。",
+    "drag_alternative": "拖动之外提供点选、方向键和前后项按钮。",
+    "loading": "空children加载中与真实叶子有不同可读状态。",
+    "disabled": "本组件option类型没有disabled；需要禁用树节点时使用Cascader。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {"surface": "#FFFFFF", "text": "#2B3447", "secondary": "#5F697C", "divider": "#E9EDF3", "selection": "#F3F7FF", "primary": "#376FE6"},
+    "font_px": {"item": 16, "helper": 12},
+    "item_height_px": 44,
+    "radius_px": 6
+  },
+  "specimen_groups": [
+    {"id": "depth", "purpose": "两级、四级和不等深树"},
+    {"id": "values", "purpose": "默认路径、受控、分支回退和空列"},
+    {"id": "async", "purpose": "children空数组、loading和回填"},
+    {"id": "interaction", "purpose": "前级联动、点选和方向键替代"}
+  ],
+  "required_variants": ["two-level", "four-level", "ragged-tree", "async-children", "controlled", "custom-height"],
+  "required_states": ["empty", "selected", "changing", "loading", "controlled", "uncontrolled"],
+  "interaction_entry_points": [
+    {"id": "parent", "selector": "button[data-interaction=cascade-view-parent]", "result": "改变首级并重建子列"},
+    {"id": "child", "selector": "button[data-interaction=cascade-view-child]", "result": "更新完整路径"},
+    {"id": "next", "selector": "button[data-interaction=cascade-view-next]", "result": "选择首级下一项"},
+    {"id": "async", "selector": "button[data-interaction=cascade-view-load]", "result": "回填空children"},
+    {"id": "reset", "selector": "button[data-interaction=cascade-view-reset]", "result": "受控路径回写"}
+  ],
+  "boundary_cases": ["叶子省略children", "children=[]不是叶子", "最大深度补空列", "前级变化截断后级", "不等深树", "同层长标签"],
+  "json_to_html_coverage": [
+    {"capability_id": "two-level", "json_path": "$.value_model.columns", "specimen_id": "two-level", "dom_selector": "[data-variant=two-level]", "browser_assertion": "两列路径"},
+    {"capability_id": "four-level", "json_path": "$.value_model.depth", "specimen_id": "four-level", "dom_selector": "[data-variant=four-level]", "browser_assertion": "四列等分"},
+    {"capability_id": "ragged", "json_path": "$.boundary_cases", "specimen_id": "ragged-tree", "dom_selector": "[data-variant=ragged-tree]", "browser_assertion": "短分支后级空列"},
+    {"capability_id": "controlled", "json_path": "$.states.controlled", "specimen_id": "controlled", "dom_selector": "[data-state=controlled]", "browser_assertion": "外部路径回写"},
+    {"capability_id": "fallback", "json_path": "$.value_model.branch_change", "specimen_id": "branch-fallback", "dom_selector": "[data-state=changing]", "browser_assertion": "后级回退新首项"},
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty-column", "dom_selector": "[data-state=empty]", "browser_assertion": "空列与null值"},
+    {"capability_id": "async", "json_path": "$.interaction.async", "specimen_id": "async-children", "dom_selector": "button[data-interaction=cascade-view-load]", "browser_assertion": "空children回填新列"},
+    {"capability_id": "loading", "json_path": "$.states.loading", "specimen_id": "loading", "dom_selector": "[data-component-anatomy=loading]", "browser_assertion": "加载与叶子区分"},
+    {"capability_id": "parent", "json_path": "$.interaction.select", "specimen_id": "interactive", "dom_selector": "button[data-interaction=cascade-view-parent]", "browser_assertion": "父级改变重建子列"},
+    {"capability_id": "child", "json_path": "$.interaction.select", "specimen_id": "interactive", "dom_selector": "button[data-interaction=cascade-view-child]", "browser_assertion": "完整路径更新"},
+    {"capability_id": "alternative", "json_path": "$.interaction.alternative", "specimen_id": "interactive", "dom_selector": "button[data-interaction=cascade-view-next]", "browser_assertion": "按钮替代拖动"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=cascade-picker-view]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=cascade-view-root]", "[data-component-anatomy=column]", "[data-component-anatomy=item]", "[data-component-anatomy=selection-window]", "[data-component-anatomy=loading]", "[data-component-anatomy=accessible-controls]"],
+    "state_selectors": ["[data-state=empty]", "[data-state=selected]", "[data-state=changing]", "[data-state=loading]", "[data-state=controlled]", "[data-state=uncontrolled]"],
+    "interaction_selectors": ["button[data-interaction=cascade-view-parent]", "button[data-interaction=cascade-view-child]", "button[data-interaction=cascade-view-next]", "button[data-interaction=cascade-view-load]", "button[data-interaction=cascade-view-reset]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.wheel-option", "button.wheel-control", "button.ref-action"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 11,
+    "first_view_min_specimens": 3
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.cascade-picker-view"],
+  "audit_components": ["cascade-picker-view"],
+  "acceptance": [
+    "两级、四级、不等深、受控、空列、异步children、loading和联动均有实物。",
+    "叶子省略children，children=[]明确表示等待下一级。",
+    "前级改变后无效后级被截断或回退，路径与items同步。",
+    "横竖屏无页面溢出、外部请求或Console错误。"
+  ]
+}

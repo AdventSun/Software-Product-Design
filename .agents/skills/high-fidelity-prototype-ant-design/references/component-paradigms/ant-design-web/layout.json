@@ -1,0 +1,285 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.layout",
+  "name": "Layout 布局结构原语",
+  "platform": "web",
+  "family": "layout",
+  "presentation_archetype": "application-shell-frame",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "header-content-footer",
+    "sider",
+    "collapsible",
+    "collapsed",
+    "breakpoint",
+    "zero-width-trigger",
+    "fixed-sider",
+    "responsive",
+    "rtl",
+    "scroll-owner"
+  ],
+  "design_system": "Web D V3（Ant Design 组件语义）",
+  "category": "布局 / 结构原语",
+  "preview": "./layout.html",
+  "purpose": "说明 Ant Design Layout、Header、Sider、Content 与 Footer 的结构职责；不定义第二套应用级导航、系统页签或滚动框架。",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "profile": "web-d",
+    "rule": "Layout 只提供结构原语；完整 Web D 外壳、导航、系统页签与主滚动归属以 app-shell 为唯一权威。"
+  },
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "paired_composition": "./page-layout.json",
+    "global_shell": false,
+    "scope": "局部页面结构与嵌套区域",
+    "requires_app_shell": true,
+    "global_shell_contract": "./app-shell.json",
+    "use_when": "默认处理 Ant Design Layout、Header、Sider、Content 与 Footer 结构原语。",
+    "append_composition_when": "需求明确涉及 Workspace 页面高度链、页面内距、内容分带、单/双列布局或滚动归属时，再追加 page-layout.json。",
+    "forbidden": "不得使用本文件生成独立的全局应用框架。"
+  },
+  "official_contract": {
+    "subcomponents": [
+      "Layout",
+      "Header",
+      "Sider",
+      "Content",
+      "Footer"
+    ],
+    "visual_boundary": "Ant Design 仅提供组件结构、状态与 API 语义；颜色、字体、间距、圆角和交互反馈全部读取 design_mapping.master。",
+    "preview_identity": {
+      "structure_samples": "每个基础结构样本的根节点标记为 Layout，并在对应区域节点标记 Header、Sider、Content 或 Footer。",
+      "sider_states": "展开、收起和零宽样本的侧栏根节点标记为 Sider；可操作收起、恢复和方向按钮标记为 Button。",
+      "scroll_sample": "滚动边界样本标记为 Layout，并将固定侧栏、头部和内容滚动区分别标记为 Sider、Header 和 Content。",
+      "rule_table": "规则说明表作为可读表格实物标记为 Table；它只承载 Layout 约束说明，不改变 Layout 的职责边界。"
+    }
+  },
+  "tokens": {
+    "source": "design_mapping.master",
+    "literal_tokens": "forbidden",
+    "rule": "画布、表面、边框、文字、字号、圆角与状态色只从 Web D 唯一规范源派生。"
+  },
+  "selection_logic": [
+    {
+      "need": "内容页需要顶部、正文与页脚分区",
+      "use": "Header + Content + Footer",
+      "boundary": "只表达当前页面结构，不替代 app-shell。"
+    },
+    {
+      "need": "内容页需要局部章节导航或筛选区域",
+      "use": "Header + (Sider + Content)",
+      "boundary": "Sider 是局部辅助区域，不是应用主导航。"
+    },
+    {
+      "need": "工作区需要通高局部工具栏",
+      "use": "Sider + (Header + Content)",
+      "boundary": "全局 Header、主导航与系统页签仍由 app-shell 提供。"
+    },
+    {
+      "need": "页面需要固定属性检查区",
+      "use": "Content + right Sider",
+      "boundary": "右侧 Sider 只承担辅助详情或属性编辑。"
+    }
+  ],
+  "anatomy": {
+    "layout": "Flex 根容器；无 Sider 时纵向排列，有 Sider 时横向排列，可继续嵌套 Layout。",
+    "header": "当前结构中的标题、工具或上下文区域；应用级顶栏读取 app-shell。",
+    "sider_root": "当前结构中的局部章节、筛选、属性或工具区域；应用级主导航读取 main-sidenav 与 app-shell。",
+    "sider_body": "Sider 的内容节点；内容过长时可在明确边界内滚动。",
+    "trigger": "可访问的 button；声明 aria-expanded、aria-controls 和明确名称。",
+    "content": "当前结构的主要内容区域；使用 min-width:0 与 min-height:0 允许正确收缩。",
+    "footer": "当前内容页确有低频补充信息时使用。",
+    "system_tabs": "Layout 不提供系统页签；系统页签只由 app-shell 管理。"
+  },
+  "structure_patterns": [
+    {
+      "id": "header-content-footer",
+      "structure": "Header + Content + Footer",
+      "use": "内容页、帮助页或前台详情页",
+      "footer": true
+    },
+    {
+      "id": "header-sider-content",
+      "structure": "Header + (Sider + Content)",
+      "use": "章节型页面或文档型内容",
+      "sider_role": "局部章节"
+    },
+    {
+      "id": "local-full-height-sider",
+      "structure": "Sider + (Header + Content)",
+      "use": "当前工作区的工具或筛选结构",
+      "sider_role": "局部工具"
+    },
+    {
+      "id": "right-sider",
+      "structure": "Content + Sider",
+      "use": "固定辅助检查或属性区",
+      "sider_role": "辅助详情"
+    }
+  ],
+  "sider_contract": {
+    "official_defaults": {
+      "width": 200,
+      "collapsedWidth": 80,
+      "theme": "dark",
+      "rule": "仅作为官方 API 默认值记录，不得覆盖 Web D app-shell 的 196/56，也不得直接成为局部 Sider 的视觉默认值。"
+    },
+    "expanded": {
+      "content": "图标、完整文字和必要辅助数量。",
+      "rule": "宽度由当前局部任务决定，不复刻全局主导航宽度。"
+    },
+    "collapsed": {
+      "content": "图标与可访问名称。",
+      "tooltip": "Hover 和键盘 Focus 均可见。"
+    },
+    "zero_width": {
+      "width": 0,
+      "trigger": "位于侧栏边缘的独立 button。",
+      "rule": "隐藏后必须保留恢复入口。"
+    },
+    "width_lock": "同时设置 flex-basis、min-width、max-width 和 width，防止内容把侧栏撑开。",
+    "controlled": "外部 collapsed 是唯一状态源；触发器只请求改变并保留原因。",
+    "callbacks": {
+      "onCollapse": "接收 collapsed 与触发类型 type；用于区分点击收起和响应式收起。",
+      "onBreakpoint": "仅在命中声明的 breakpoint 时更新响应式状态。"
+    },
+    "current_api": {
+      "hasSider": "服务端渲染时显式声明，避免首屏主轴闪动。",
+      "breakpoints": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "xxl",
+        "xxxl"
+      ],
+      "collapsible": "允许通过 trigger 切换 collapsed；defaultCollapsed 仅提供初始状态，controlled collapsed 是运行时状态源。",
+      "collapsed": "收起状态与 aria-expanded 同步；Web D 产品壳层的 196/56 尺寸不属于 Ant Design 官方默认值。",
+      "defaultCollapsed": false,
+      "reverseArrow": "右侧 Sider 使用反向箭头，并随 direction 调整位置。",
+      "theme": [
+        "light",
+        "dark"
+      ],
+      "trigger": "默认触发器可被自定义或置空；本范式保留可键盘操作的 button。",
+      "onBreakpoint": "断点命中时接收 broken 状态并更新响应式展示。",
+      "onCollapse": "点击或响应式收起时接收 collapsed 与触发类型 type。",
+      "semantic_styles": "Sider的classNames/styles只使用6.6.1公开的root、body语义节点，不把trigger虚构为公开Semantic DOM。",
+      "zeroWidthTriggerStyle": "仅调整零宽恢复按钮位置，不删除恢复入口。"
+    },
+    "visible_states": [
+      "default",
+      "hover",
+      "focus",
+      "current"
+    ]
+  },
+  "responsive_contract": {
+    "viewports": "继承 design_mapping.master 的 Web 验收视口。",
+    "desktop_rule": "优先调整结构、列数与局部 Sider 状态，不缩放字体和控件。",
+    "content_min_width": "Sider 相邻 Layout 或 Content 使用 min-width:0；纵向区域使用 min-height:0。",
+    "wide_content": "长表格只在自身容器横向滚动，不把页面根变成横向滚动区。",
+    "ssr": "服务端已知含 Sider 时显式声明 hasSider，避免首屏主轴抖动。"
+  },
+  "scroll_contract": {
+    "owner": "应用级主滚动归属由 app-shell 决定；本文件只说明局部结构的滚动边界。",
+    "content": "当前组合确有固定头部时，Content 可成为该局部组合的唯一纵向滚动区。",
+    "sider": "局部 Sider 内容真实超长时只有内容区滚动，标题与触发器固定。",
+    "table": "超宽表格只在表格容器横向滚动。",
+    "forbidden": "同一局部组合中的 Header、Sider、Content 与父级同时成为纵向主滚动区。"
+  },
+  "interaction_contracts": {
+    "collapse": {
+      "trigger": "图标按钮配可访问名称和 Tooltip。",
+      "focus": "切换后焦点保留在同一触发按钮。",
+      "state": "同步 aria-expanded 与视觉宽度。"
+    },
+    "zero_width": {
+      "open": "边缘触发器。",
+      "close": [
+        "再次点击触发器",
+        "Escape"
+      ],
+      "focus": "打开后进入首个可操作项；关闭后返回触发器。"
+    },
+    "right_sider": {
+      "purpose": "辅助详情或属性检查，不承担主导航。",
+      "rtl": "位置与箭头方向同时根据 direction 调整。"
+    }
+  },
+  "semantics": {
+    "landmarks": "完整页面只保留一个 main；组件预览使用普通 div/section 避免重复地标。",
+    "trigger": "button + aria-expanded + aria-controls + accessible name。",
+    "collapsed_content": "隐藏文字不作为唯一名称来源；图标本身 aria-hidden。",
+    "current_item": "局部当前项使用 aria-current 或语义状态，不只依赖颜色。"
+  },
+  "states": [
+    "basic",
+    "nested",
+    "sider-expanded",
+    "sider-collapsed",
+    "sider-zero-width",
+    "right-sider",
+    "rtl",
+    "content-scroll",
+    "wide-content-scroll"
+  ],
+  "generation_rules": [
+    "生成完整 Web D 页面时先读取 app-shell.json+html，本文件不得单独决定全局框架。",
+    "只有需求明确包含局部章节、筛选、属性或内容分区时才读取本文件。",
+    "Header、Sider、Content 与 Footer 按当前页面职责组合，不复制品牌、全局搜索、通知、账户或系统页签。",
+    "所有视觉值从 design_mapping.master 派生，不写入独立 Token。",
+    "相邻 Content 保留 min-width:0 和 min-height:0；宽表只在自身容器滚动。",
+    "响应式通过结构与可见性调整，不缩放正文和控件。",
+    "页面框架、模块表面和普通控件不使用大面积渐变；只有当前组件合同明确的局部功能区域可使用受控渐变，本 Layout 范式不需要渐变。"
+  ],
+  "examples": [
+    {
+      "scenario": "帮助中心文章",
+      "structure": "Header + Content + Footer"
+    },
+    {
+      "scenario": "内容详情与章节目录",
+      "structure": "Header + (local Sider + Content)"
+    },
+    {
+      "scenario": "记录详情与属性检查",
+      "structure": "Content + right Sider"
+    }
+  ],
+  "accessibility": [
+    "一个页面只有一个主要 main 地标；嵌套预览不重复 main。",
+    "收起按钮必须是 button，不使用只有 click 的 div 或 span。",
+    "只显示图标时仍保留可访问名称，Tooltip 同时支持 Hover 和 Focus。",
+    "零宽 Sider 具备恢复入口、Escape、焦点进入和焦点返回。",
+    "动效尊重 prefers-reduced-motion。"
+  ],
+  "generation_checks": [
+    "首屏直接呈现 Layout 结构实物，不以 API、配置表或调试器代替组件。",
+    "预览不含完整应用品牌、全局主导航、系统页签或第二套全局壳。",
+    "页面框架与结构区域无大面积渐变、外部资源、绝对路径、研发资料或独立默认视觉值。",
+    "桌面验收视口无页面级横向溢出。",
+    "结构、收缩、零宽恢复和滚动边界均可从静态实物直接理解。"
+  ],
+  "anti_patterns": [
+    "把本文件当成 app-shell 的替代入口。",
+    "复制全局品牌、主导航、系统页签、账户和通知结构。",
+    "把官方示例尺寸直接当成 Web D 全局默认值。",
+    "用大段 API、Token、断点表或配置调试器代替布局实物。",
+    "收起到 0 后没有恢复入口，或使用不可键盘操作的 div/span 触发器。",
+    "父级与局部 Header、Sider、Content 同时滚动，出现双滚动条。",
+    "窄视口机械缩小字体和控件。"
+  ],
+  "design_guidance": [
+    "只有 Content 或明确局部区域拥有滚动，不用 overflow:hidden 掩盖溢出问题",
+    "相邻区域使用 min-width:0/min-height:0，宽表格只在自身容器横向滚动",
+    "收起与零宽恢复使用真实 button、可见焦点和键盘等价操作",
+    "正文保持 14px，辅助文字不低于 12px，使用干净边界和低装饰层级"
+  ]
+}

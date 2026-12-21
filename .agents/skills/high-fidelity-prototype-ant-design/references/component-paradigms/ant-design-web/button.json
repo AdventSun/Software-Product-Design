@@ -1,0 +1,191 @@
+{
+  "schema_version": "8.0.0",
+  "id": "ant-design-web.button",
+  "name": "Button 按钮",
+  "platform": "web",
+  "version": "6.6.1",
+  "preview": "./button.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/actions",
+    "profile": "web-d",
+    "family": "actions",
+    "rule": "视觉、尺寸、状态和交互均从唯一 Web D 合同派生。"
+  },
+  "presentation_archetype": "atomic-control-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "primary",
+    "default",
+    "dashed",
+    "text",
+    "link",
+    "solid",
+    "outlined",
+    "filled",
+    "danger",
+    "default-state",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled",
+    "loading",
+    "failure",
+    "small",
+    "medium",
+    "large",
+    "icon-start",
+    "icon-end",
+    "icon-only",
+    "round",
+    "circle",
+    "block",
+    "compact",
+    "dropdown",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "official_contract": {
+    "types": [
+      "primary",
+      "default",
+      "dashed",
+      "text",
+      "link"
+    ],
+    "variants": [
+      "outlined",
+      "dashed",
+      "solid",
+      "filled",
+      "text",
+      "link"
+    ],
+    "props": [
+      "type",
+      "color",
+      "variant",
+      "shape",
+      "size",
+      "loading",
+      "disabled",
+      "icon",
+      "iconPlacement",
+      "block",
+      "ghost",
+      "href",
+      "htmlType"
+    ],
+    "compatibility": {
+      "iconPosition": "deprecated; use iconPlacement",
+      "Button.Group": "deprecated; use Space.Compact"
+    },
+    "semantics": "button 用于动作；href 导航渲染 a；htmlType 默认 button。",
+    "loading": "boolean 或 delay/icon 对象；加载期间阻止点击。",
+    "disabled_link": "移除 href，tabIndex=-1，aria-disabled=true。"
+  },
+  "anatomy": {
+    "root": "原生 button 或带 href 的 a",
+    "icon": "16px 内联语义 SVG，装饰图标 aria-hidden",
+    "content": "稳定的明确动词，加载前后保持宽度",
+    "semantic_dom": [
+      "root",
+      "icon",
+      "content"
+    ]
+  },
+  "visual_contract": {
+    "font": "14px/22px 500",
+    "sizes": {
+      "small": {
+        "height_px": 28,
+        "padding_inline_px": 10
+      },
+      "medium": {
+        "height_px": 32,
+        "padding_inline_px": 14,
+        "default": true
+      },
+      "large": {
+        "height_px": 36,
+        "padding_inline_px": 16
+      },
+      "icon_only": "宽度等于当前高度"
+    },
+    "radius": {
+      "default_px": 4,
+      "round": 999,
+      "circle": "50%"
+    },
+    "focus": "Button等非输入控件使用2px主色可见outline与2px offset；输入控件才使用柔和外环。禁止双重焦点环。",
+    "ordinary_shadow": false,
+    "gradient": false
+  },
+  "hierarchy": [
+    {
+      "type": "primary",
+      "mapping": "primary + solid",
+      "usage": "操作区唯一主动作"
+    },
+    {
+      "type": "default",
+      "mapping": "default + outlined",
+      "usage": "常规次动作"
+    },
+    {
+      "type": "dashed",
+      "mapping": "default + dashed",
+      "usage": "添加动作"
+    },
+    {
+      "type": "text",
+      "mapping": "default + text",
+      "usage": "低权重操作"
+    },
+    {
+      "type": "link",
+      "mapping": "link + link",
+      "usage": "真实导航"
+    }
+  ],
+  "composition": {
+    "compact": "连续关联动作使用 Space.Compact 语义",
+    "overflow": "低频动作使用 Dropdown",
+    "danger_confirmation": "危险动作只反馈确认要求，不直接删除"
+  },
+  "interaction": {
+    "native_keyboard": "button 支持 Enter/Space；链接支持 Enter",
+    "loading": "aria-busy=true、原生 disabled、禁止重复点击、保持宽度",
+    "feedback": "成功或失败使用 2400ms Message，不抢焦点",
+    "dropdown": "ArrowUp/Down/Home/End 导航；Enter/Space 打开或选择；Escape 和外部点击关闭并回焦触发器"
+  },
+  "accessibility": [
+    "纯图标按钮提供 aria-label 和 Tooltip",
+    "静态 Hover/Pressed/Focus 样本不可接受真实指针或焦点",
+    "Disabled 动作用原生 disabled",
+    "Disabled 链接无 href、tabIndex=-1、aria-disabled=true",
+    "状态同时使用图标、文案和颜色",
+    "尊重 prefers-reduced-motion"
+  ],
+  "responsive": {
+    "reference_viewport": "1280x720",
+    "narrow_viewport": "390x844；状态矩阵横向滚动且页面无横溢",
+    "rule": "正文保持 14px，控件按容器换行"
+  },
+  "usage_boundaries": {
+    "ghost": "仅复杂或媒体背景；不作为白色工作台默认",
+    "preset_colors": "只记录官方能力，不进入运行主题",
+    "navigation": "导航使用 href，不用 button 伪装",
+    "destructive": "不可逆操作接入 Popconfirm 或 Modal"
+  },
+  "avoid": [
+    "30px/13px 旧规格",
+    "6px 默认控件圆角",
+    "iconPosition 和 Button.Group",
+    "Loading 重复点击",
+    "纯图标无名称",
+    "静态状态依赖 hover/focus 伪类",
+    "第二套 Token 来源"
+  ]
+}

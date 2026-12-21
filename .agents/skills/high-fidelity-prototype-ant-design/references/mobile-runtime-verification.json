@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "platform": "mobile",
+  "library": "Ant Design Mobile 5.42.3",
+  "design": "Mobile C",
+  "component_review": {
+    "status": "passed",
+    "canonical_pairs": 99,
+    "official_components": 83,
+    "formal_compositions": 16,
+    "aliases": 7,
+    "component_gate_schema": "3.0.0",
+    "component_gate_passed": 99,
+    "color_gate_passed": 99,
+    "self_contained_gate_passed": 99
+  },
+  "browser_review": {
+    "status": "passed",
+    "headless": true,
+    "component_pages_checked": 297,
+    "component_pages_failed": 0,
+    "component_gallery_viewports": ["390x844", "844x390", "1440x900"],
+    "complete_page_viewports": ["375x812", "390x844", "414x896", "844x390"],
+    "console_warnings_or_errors": 0,
+    "page_errors": 0,
+    "external_requests": 0
+  },
+  "page_composition_review": {
+    "status": "passed",
+    "contract": "./mobile-page-composition-contract.md",
+    "machine_contract": "./mobile-page-composition-contract.json",
+    "starter": "../assets/mobile-c-starter.html",
+    "initializer": "../scripts/init-mobile-prototype.mjs",
+    "audit": "../scripts/audit-mobile-composition.mjs",
+    "skill_pages_checked_headless": 6,
+    "negative_rules_verified": 6,
+    "complex_requirement_screens": 14,
+    "complex_requirement_flows": 10,
+    "complex_requirement_viewports": 4,
+    "baseline_alignment": "passed"
+  },
+  "generated_page_contract": {
+    "status": "passed",
+    "fixed_component_ids": ["mobile.app-shell", "mobile.nav-bar", "mobile.tab-bar", "mobile.safe-area"],
+    "required_scope_fields": ["required_component_ids", "audit_components", "required_screens", "required_flows"],
+    "runtime_selector_gate": "../scripts/audit-mobile-runtime-selectors.mjs",
+    "ordinary_control_radius_px": 4,
+    "character_icon_substitutes_allowed": false,
+    "required_flow_browser_closure": true
+  },
+  "routing_review": {
+    "status": "passed",
+    "canonical_covered": 99,
+    "business_queries": 109,
+    "route_entries": 106,
+    "aliases": 7,
+    "negative_mobile_results": 0
+  },
+  "catalog_review": {
+    "status": "passed",
+    "canonical_entries": 99,
+    "alias_entries": 7,
+    "visual_catalog": "./mobile-component-catalog.html",
+    "machine_catalog": "./mobile-component-catalog-data.js",
+    "fallback_index": "./mobile-component-catalog-index.md"
+  },
+  "forward_stability": {
+    "status": "passed",
+    "method": "main-agent-sequential",
+    "realistic_requirement_outputs": 3,
+    "formal_viewport_pages": 12,
+    "core_flows": 3,
+    "stable_shell_signatures": 3,
+    "component_scope_passed": 3,
+    "visual_reviewed": true
+  },
+  "review_basis": "99组JSON与HTML均通过严格合同、唯一色彩、自包含、真实交互和三视口浏览器复审；完整生成页另由Mobile整页组合合同、starter、页面与流程范围及四视口核心流程验收共同约束。"
+}

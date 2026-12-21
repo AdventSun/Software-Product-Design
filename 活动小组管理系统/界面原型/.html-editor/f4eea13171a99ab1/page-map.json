@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "b12db33a9ca2b483170424edd4663b0dabdc572291b332dc3403691f52c79be7",
+  "platform": "web",
+  "source": "agent",
+  "createdAt": "2026-12-10T06:00:54.939Z",
+  "pages": [
+    {
+      "id": "page:index",
+      "key": "index",
+      "title": "活动详情",
+      "scope": "page:index",
+      "selector": "[data-proto-scope^=\"page:index\"]",
+      "source": "agent-map",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:identity",
+      "title": "切换演示身份",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "#layer-identity",
+      "contentSelector": "#layer-identity .modal",
+      "openSelector": "[data-op=\"identity\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "identity"
+      ],
+      "activeSelector": "#layer-identity:not([hidden])"
+    },
+    {
+      "id": "surface:events",
+      "title": "选择活动",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "#layer-events",
+      "contentSelector": "#layer-events .modal",
+      "openSelector": "[data-op=\"events\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "events"
+      ],
+      "activeSelector": "#layer-events:not([hidden])"
+    },
+    {
+      "id": "surface:notice",
+      "title": "我的通知",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "#layer-notice",
+      "contentSelector": "#layer-notice .modal",
+      "openSelector": "[data-op=\"notice\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "notice"
+      ],
+      "activeSelector": "#layer-notice:not([hidden])"
+    },
+    {
+      "id": "surface:leave",
+      "title": "取消报名",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "#layer-leave",
+      "contentSelector": "#layer-leave .modal",
+      "openSelector": "[data-op=\"leave\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "leave"
+      ],
+      "activeSelector": "#layer-leave:not([hidden])"
+    },
+    {
+      "id": "surface:withdraw",
+      "title": "撤回入组申请",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "#layer-withdraw",
+      "contentSelector": "#layer-withdraw .modal",
+      "openSelector": "[data-op=\"withdraw\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "withdraw"
+      ],
+      "activeSelector": "#layer-withdraw:not([hidden])"
+    },
+    {
+      "id": "surface:create",
+      "title": "创建小组",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "#layer-create",
+      "contentSelector": "#layer-create .modal",
+      "openSelector": "[data-op=\"create\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "create"
+      ],
+      "activeSelector": "#layer-create:not([hidden])"
+    },
+    {
+      "id": "surface:publish",
+      "title": "发布活动",
+      "kind": "modal",
+      "pageId": "page:index",
+      "rootSelector": "#layer-publish",
+      "contentSelector": "#layer-publish .modal",
+      "openSelector": "[data-op=\"publish\"]",
+      "openFunction": "openDialog",
+      "openArgs": [
+        "publish"
+      ],
+      "activeSelector": "#layer-publish:not([hidden])"
+    }
+  ]
+}

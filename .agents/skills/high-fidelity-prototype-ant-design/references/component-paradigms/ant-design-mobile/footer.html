@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Footer 页脚实物范式</title>
+<style>
+:root{--canvas:#F6F8FB;--surface:#FFFFFF;--text:#2B3447;--strong:#172033;--secondary:#5F697C;--border:#E3E8EF;--primary:#376FE6;--primary-hover:#2F64D8;--focus:rgba(55,111,230,.14);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:14px/22px system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+button,a{font:inherit}
+.board{max-width:1120px;margin:auto;padding:16px}
+.board-head{display:flex;align-items:end;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+h1{margin:0;color:var(--strong);font-size:18px;line-height:26px}
+.board-head span,.caption,.status{font-size:12px;color:var(--secondary)}
+.group{padding:14px 0;border-bottom:1px solid var(--border)}
+.group:last-child{border-bottom:0}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+h2{margin:0;color:var(--strong);font-size:14px;line-height:22px}
+.specimen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.specimen{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.specimen-title{display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:5px 10px;border-bottom:1px solid var(--border);color:var(--strong);font-size:12px}
+.specimen-title code{color:var(--secondary);font:12px/20px Consolas,monospace}
+.mobile-footer{position:static;padding:16px 14px;background:var(--surface);text-align:center;color:var(--secondary)}
+.mobile-footer[data-state="empty"]{height:0;min-height:0;padding:0;border:0;overflow:hidden}
+.footer-label{display:flex;align-items:center;gap:9px;margin-bottom:8px;color:var(--secondary);font-size:12px;line-height:20px}
+.footer-label::before,.footer-label::after{content:"";flex:1;height:1px;background:var(--border)}
+.label-mark{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.label-icon{width:16px;height:16px;color:var(--primary)}
+.footer-links,.footer-chips{display:flex;justify-content:center;flex-wrap:wrap;column-gap:6px;row-gap:2px}
+.footer-link,.chip-link{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:4px;background:transparent;color:var(--primary);text-decoration:none;cursor:pointer}
+.footer-link:hover,.chip-link:hover{color:var(--primary-hover);background:var(--canvas)}
+.footer-link:focus-visible,.chip-link:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.footer-content{color:var(--secondary);font-size:12px;line-height:20px}
+.footer-links+.footer-content,.footer-content+.footer-chips,.footer-links+.footer-chips{margin-top:4px}
+.footer-chip{display:inline-flex;align-items:center;min-height:24px;padding:1px 7px;border:1px solid var(--border);border-radius:999px;color:var(--secondary);font-size:12px;line-height:20px}
+.chip-link{min-height:44px;padding:0 3px}
+.chip-link .footer-chip{color:var(--primary)}
+.wrapped-links{justify-content:flex-start;text-align:left}
+.wrapped-links .footer-link{justify-items:start;text-align:left}
+.measurement{display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:6px 10px;border-top:1px dashed var(--border);font-size:12px;color:var(--secondary)}
+.status{min-height:28px;padding:4px 10px;border-top:1px solid var(--border);background:#F9FAFC}
+.flow-demo{padding:10px;background:#F9FAFC}
+.flow-content{height:38px;padding:8px;border:1px dashed var(--border);border-radius:4px;color:var(--secondary);font-size:12px}
+.flow-demo .mobile-footer{margin-top:8px;border-top:1px solid var(--border)}
+@media(min-width:900px){.specimen-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.specimen-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.board{padding:12px}.specimen-grid{gap:8px}.mobile-footer{padding:12px 8px}.specimen-title{padding-inline:8px}.footer-link{padding-inline:5px}}
+@media(orientation:landscape) and (max-height:500px){.board{padding:8px 12px}.group{padding:8px 0}.board-head{padding-bottom:6px}.group-head{margin-bottom:6px}.mobile-footer{padding-block:6px}.specimen-title{min-height:28px}.footer-label{margin-bottom:0}.footer-link,.chip-link{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="board" data-specimen-board="footer">
+<header class="board-head"><div><h1>Footer 页脚</h1><div class="caption">结构、链接、Chip 与空内容边界</div></div><span>Ant Design Mobile · V3</span></header>
+
+<section class="group" data-specimen-group="structure">
+<div class="group-head"><h2>结构组合</h2><span class="caption">完整 / 标签 / 自定义 / 正文</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>完整结构</span><code>full</code></div>
+<footer class="mobile-footer" data-specimen-id="full" data-first-view-specimen data-variant="full" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<div class="footer-label" data-state="label" data-ant-mobile-component="divider" data-component-anatomy="label"><span class="label-mark">更多信息</span></div>
+<nav class="footer-links" aria-label="完整页脚链接" data-state="links" data-component-anatomy="links"><a class="footer-link" href="#full-help">帮助</a><a class="footer-link" href="#full-feedback">反馈</a></nav>
+<div class="footer-content" data-state="content" data-component-anatomy="content">示例产品 · 版本 3.2</div>
+<div class="footer-chips" data-component-anatomy="chips"><span class="footer-chip" data-state="plain_chip">安全连接</span><button class="chip-link" type="button" data-state="link_chip" aria-label="查看许可"><span class="footer-chip">查看许可</span></button></div>
+</footer>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>仅标签</span><code>label</code></div>
+<footer class="mobile-footer" data-specimen-id="label-only" data-first-view-specimen data-state="label" data-variant="label-only" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<div class="footer-label" data-ant-mobile-component="divider" data-component-anatomy="label"><span class="label-mark">已经到底了</span></div>
+</footer>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>自定义标签</span><code>ReactNode</code></div>
+<footer class="mobile-footer" data-specimen-id="custom-label" data-first-view-specimen data-variant="custom-label" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<div class="footer-label" data-state="label" data-ant-mobile-component="divider" data-component-anatomy="label"><span class="label-mark"><svg class="label-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Zm0 2.3 5.5 3.1-5.5 3.1-5.5-3.1L12 5.3Zm-5.5 5.4 4.5 2.5v5.1l-4.5-2.5v-5.1Zm6.5 7.6v-5.1l4.5-2.5v5.1L13 18.3Z" fill="currentColor"/></svg>服务已认证</span></div>
+</footer>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>仅正文</span><code>content</code></div>
+<footer class="mobile-footer" data-specimen-id="content-only" data-first-view-specimen data-state="content" data-variant="content-only" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<div class="footer-content" data-component-anatomy="content">数据更新时间：今天 10:24</div>
+</footer>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="links">
+<div class="group-head"><h2>链接行为</h2><span class="caption">原生导航 / 回调拦截 / 自动换行</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>仅链接</span><code>href</code></div>
+<footer class="mobile-footer" data-specimen-id="links-only" data-variant="links-only" data-state="links" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<nav class="footer-links" aria-label="辅助链接" data-component-anatomy="links"><a class="footer-link" href="#usage">使用说明</a><a class="footer-link" href="#privacy">隐私政策</a></nav>
+</footer>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>拦截回调</span><code>onLinkClick</code></div>
+<footer class="mobile-footer" data-specimen-id="intercepted-link" data-variant="intercepted-link" data-state="links" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<nav class="footer-links" aria-label="回调链接" data-component-anatomy="links"><a class="footer-link" href="#support" data-interaction="footer-link">联系支持</a></nav>
+</footer>
+<div class="status" id="footer-link-status" role="status" aria-live="polite">等待链接操作</div>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>长链接换行</span><code>wrap</code></div>
+<footer class="mobile-footer" data-specimen-id="wrapped-links" data-variant="wrapped-links" data-state="links" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<nav class="footer-links wrapped-links" aria-label="更多辅助链接" data-component-anatomy="links"><a class="footer-link" href="#guide-accessible">无障碍使用说明</a><a class="footer-link" href="#security">数据安全与隐私保护</a><a class="footer-link" href="#terms">服务条款</a></nav>
+</footer>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="chips">
+<div class="group-head"><h2>Chip 类型</h2><span class="caption">普通文本不可聚焦，链接类型可操作</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>普通 Chip</span><code>plain</code></div>
+<footer class="mobile-footer" data-specimen-id="plain-chip" data-variant="plain-chip" data-state="plain_chip" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<div class="footer-chips" data-component-anatomy="chips"><span class="footer-chip">已通过安全检测</span><span class="footer-chip">可信服务</span></div>
+</footer>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>链接 Chip</span><code>link</code></div>
+<footer class="mobile-footer" data-specimen-id="link-chip" data-variant="link-chip" data-state="link_chip" data-ant-mobile-component="footer" data-component-anatomy="footer-root">
+<div class="footer-chips" data-component-anatomy="chips"><button class="chip-link" type="button" data-interaction="footer-chip"><span class="footer-chip">查看服务资质</span></button></div>
+</footer>
+<div class="status" id="footer-chip-status" role="status" aria-live="polite">等待 Chip 操作</div>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="boundary">
+<div class="group-head"><h2>边界与页面流</h2><span class="caption">空内容不占位，Footer 不固定覆盖正文</span></div>
+<div class="specimen-grid two">
+<article class="specimen">
+<div class="specimen-title"><span>全部为空</span><code>0 px</code></div>
+<footer class="mobile-footer" data-specimen-id="empty" data-variant="empty" data-state="empty" data-ant-mobile-component="footer" data-component-anatomy="footer-root"></footer>
+<div class="measurement"><span>Footer 实际高度</span><strong id="empty-height">检测中</strong></div>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>正文流末尾</span><code>static</code></div>
+<div class="flow-demo"><div class="flow-content">正文内容区域</div><footer class="mobile-footer" aria-label="页面流页脚"><div class="footer-content">页脚跟随内容，不遮挡正文</div></footer></div>
+</article>
+</div>
+</section>
+</main>
+<script>
+const link=document.querySelector('[data-interaction="footer-link"]');
+const chip=document.querySelector('[data-interaction="footer-chip"]');
+link.addEventListener('click',event=>{
+  event.preventDefault();
+  document.getElementById('footer-link-status').textContent='已触发链接回调：联系支持';
+});
+chip.addEventListener('click',()=>{
+  document.getElementById('footer-chip-status').textContent='已触发 Chip 回调：查看服务资质';
+});
+const emptyFooter=document.querySelector('[data-specimen-id="empty"]');
+document.getElementById('empty-height').textContent=Math.round(emptyFooter.getBoundingClientRect().height)+' px';
+</script>
+</body>
+</html>

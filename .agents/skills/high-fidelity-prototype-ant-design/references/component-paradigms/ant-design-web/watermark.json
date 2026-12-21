@@ -1,0 +1,325 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.watermark",
+  "name": "Watermark 水印",
+  "version": "6.6.1",
+  "platform": "web",
+  "profile": "web-d",
+  "category": "工具",
+  "preview": "./watermark.html",
+  "presentation_archetype": "atomic-control-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "text",
+    "multi-line",
+    "watermark-text",
+    "per-line-font",
+    "image",
+    "image-fallback",
+    "width",
+    "height",
+    "rotate",
+    "z-index",
+    "gap",
+    "offset",
+    "inherit-true",
+    "inherit-false",
+    "modal",
+    "drawer",
+    "on-remove",
+    "mutation-recovery",
+    "empty-content",
+    "device-pixel-ratio",
+    "fixed-table",
+    "native-element-ref",
+    "rtl"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "family": "utilities",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/utilities",
+    "profile": "web-d",
+    "rule": "Watermark 水印的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 utilities 组件族规则派生。",
+    "component_contracts": [
+      "./button.json",
+      "./form.json",
+      "./input.json",
+      "./input-number.json",
+      "./slider.json",
+      "./table.json",
+      "./modal.json",
+      "./drawer.json"
+    ]
+  },
+  "purpose": "在内容区域、弹窗或抽屉中重复绘制低干扰标识，用于声明内容归属、访问范围或导出状态。",
+  "local_color_exceptions": [
+    {
+      "color": "rgba(31,35,41,.12)",
+      "scope": "Canvas 水印文字图块",
+      "reason": "它是 Watermark content 的低干扰数据色，不是应用主题 Token，也不得反向修改页面色彩。"
+    }
+  ],
+  "official_contract": {
+    "version": "6.6.1",
+    "content": "string | WatermarkText | (string | WatermarkText)[]",
+    "props": {
+      "zIndex": "number",
+      "rotate": "number",
+      "width": "number",
+      "height": "number",
+      "image": "string",
+      "content": "WatermarkContent | WatermarkContent[]",
+      "font": "WatermarkFont",
+      "style": "React.CSSProperties",
+      "className": "string",
+      "rootClassName": "string",
+      "gap": "[number, number]",
+      "offset": "[number, number]",
+      "children": "React.ReactNode",
+      "inherit": "boolean",
+      "onRemove": "() => void"
+    },
+    "font": {
+      "color": "CanvasFillStrokeStyles.fillStyle",
+      "fontSize": "number | string",
+      "fontWeight": "normal | lighter | bold | bolder | number",
+      "fontStyle": "none | normal | italic | oblique",
+      "fontFamily": "string",
+      "textAlign": "CanvasTextAlign"
+    },
+    "image_priority": "image 高于 content；失败时回退 content",
+    "defaults": {
+      "rotate": -22,
+      "gap": [
+        100,
+        100
+      ],
+      "offset": "gap/2",
+      "imageSize": [
+        120,
+        64
+      ],
+      "inherit": true
+    },
+    "content_size": "文本缺省尺寸由 Canvas measureText 与实际字体边界计算；图片缺省 120×64，显式 width/height 优先。",
+    "container_style": "默认 position:relative 与 overflow:hidden；调用方通过 style 可显式覆盖 overflow。",
+    "portal": "inherit 默认 true；传递到 Modal/Drawer 内容区",
+    "ref": "nativeElement",
+    "onRemove": "签名固定为 () => void；仅外部 DOM 变更移除水印时触发，正常销毁不触发，计数由调用方自行维护"
+  },
+  "application_override": {
+    "zIndex": {
+      "value": 24,
+      "reason": "遵循 Web D 应用层级，低于 popup 基线；不采用官方文档 999 作为应用默认"
+    },
+    "image": {
+      "value": "内嵌 data URI",
+      "reason": "离线范式禁止网络请求"
+    },
+    "color": {
+      "value": "rgba(31,35,41,.12)",
+      "reason": "低干扰并保持正文可读"
+    },
+    "table_density": {
+      "value": "40px 表头 / 48px 数据行",
+      "reason": "遵循唯一 Web D Table 合同"
+    },
+    "form_label": {
+      "value": "14px/22px 500",
+      "reason": "配置表单继续使用唯一 Form 标签角色"
+    }
+  },
+  "composition": {
+    "container": {
+      "required": true,
+      "position": "relative",
+      "default_overflow": "hidden",
+      "rule": "承载原业务内容，并限定水印覆盖边界。"
+    },
+    "mark_layer": {
+      "required": true,
+      "position": "absolute",
+      "coverage": "inset 0",
+      "pointer_events": "none",
+      "accessibility": "aria-hidden=true",
+      "z_index": "低于全局浮层，且高于当前内容背景"
+    },
+    "tile": {
+      "renderer": "Canvas",
+      "repeat": "staggered",
+      "pixel_ratio": "window.devicePixelRatio",
+      "default_rotate": -22,
+      "default_gap": [
+        100,
+        100
+      ],
+      "default_offset": [
+        50,
+        50
+      ]
+    }
+  },
+  "content_models": {
+    "single_text": {
+      "use_when": "只需要一项归属或用途标识",
+      "example": "评审中"
+    },
+    "multi_line_text": {
+      "use_when": "需要同时呈现访问者与时间等两项信息",
+      "max_recommended_lines": 2,
+      "line_font_override": true
+    },
+    "image": {
+      "priority": "higher-than-content",
+      "fallback": "图片加载失败时改用文字 content",
+      "default_size": [
+        120,
+        64
+      ],
+      "recommended_opacity": 0.16
+    },
+    "empty": {
+      "behavior": "不绘制可见图块，保留容器内容与生命周期"
+    }
+  },
+  "configuration": {
+    "content": "非空短文本；不得承载整段说明",
+    "font_size": {
+      "default": 16,
+      "range": [
+        12,
+        24
+      ],
+      "unit": "px"
+    },
+    "rotate": {
+      "default": -22,
+      "range": [
+        -45,
+        45
+      ],
+      "unit": "deg"
+    },
+    "gap_x": {
+      "default": 100,
+      "range": [
+        60,
+        180
+      ],
+      "unit": "px"
+    },
+    "gap_y": {
+      "default": 100,
+      "range": [
+        60,
+        180
+      ],
+      "unit": "px"
+    },
+    "offset": {
+      "default": "gap / 2",
+      "positive": "转换为水印层 left/top，并缩减覆盖宽高",
+      "negative": "转换为 background-position"
+    },
+    "opacity": {
+      "default": 0.12,
+      "range": [
+        0.08,
+        0.16
+      ],
+      "rule": "必须保持下方正文正常可读"
+    }
+  },
+  "portal_inheritance": {
+    "default": true,
+    "modal": "inherit=true 时覆盖 Modal 内容区，不覆盖遮罩与操作阻断层",
+    "drawer": "inherit=true 时覆盖 Drawer 内容区；inherit=false 时不注入",
+    "cleanup": "关闭浮层时移除对应水印与观察器",
+    "focus": "打开后进入浮层，Escape 关闭，关闭后回到触发按钮"
+  },
+  "tamper_recovery": {
+    "watch": [
+      "mark removed",
+      "mark style changed",
+      "mark class changed",
+      "mark hidden changed",
+      "container fixed style changed"
+    ],
+    "schedule": "在同一 animation frame 合并恢复",
+    "restore": [
+      "重新挂载同一节点",
+      "恢复覆盖样式",
+      "移除 class",
+      "移除 hidden",
+      "强制 visibility visible"
+    ],
+    "on_remove": "只在外部硬删除后触发；正常销毁不触发"
+  },
+  "table_compatibility": {
+    "scroll_owner": "table viewport",
+    "page_horizontal_scroll": false,
+    "fixed_columns": "使用不透明纯白背景，避免内容穿透",
+    "watermark_scope": "覆盖整个表格视口，不跟随单个单元格创建重复层"
+  },
+  "web_d": {
+    "body_font_size": "14px",
+    "control_font_size": "14px",
+    "control_height": "32px",
+    "radius": "4px",
+    "canvas": "#F6F8FB",
+    "surface": "#ffffff",
+    "primary": "#376FE6",
+    "page_surface_gradient": "页面画布、模块和普通控件不使用大面积渐变；Watermark 自身不需要渐变，其他功能性组件按各自合同判断。",
+    "scroll_scope": "component-specimen 不声明页面主滚动；本范式只有宽表格视口可局部横向滚动。"
+  },
+  "table_geometry": {
+    "header_height_px": 40,
+    "row_height_px": 48,
+    "alignment": "全部列左对齐",
+    "wide_table": "只在 Table viewport 内横向滚动，固定列保持不透明纯白表面"
+  },
+  "states": {
+    "ready": "图块已经生成并覆盖目标区域",
+    "image_loading": "等待图片解码，不隐藏原内容",
+    "image_fallback": "图片失败并已使用文字替代",
+    "inherited": "Portal 内容区带有水印",
+    "not_inherited": "Portal 内容区保持无水印",
+    "tampered": "检测到外部移除或改写",
+    "recovered": "水印节点和固定样式已恢复",
+    "empty": "无可见水印图块"
+  },
+  "accessibility": [
+    "水印层不进入读屏顺序，不接收鼠标或键盘事件。",
+    "下方按钮、链接、表格和文本选择必须保持可操作。",
+    "配置项使用明确 label，变化结果通过 aria-live 简短反馈。",
+    "浮层触发器、关闭按钮和主要操作均保留可见焦点。",
+    "不能依赖水印颜色表达业务状态。"
+  ],
+  "generation_rules": [
+    "水印必须覆盖真实业务内容，不单独绘制成装饰卡片。",
+    "常规水印透明度保持在 0.08 至 0.16，避免遮挡正文。",
+    "图片水印必须内嵌，并配置可读的文字回退。",
+    "图片水印绘制透明度建议为 0.16，不得以原图不透明度直接覆盖业务内容。",
+    "Portal 默认继承水印；只有明确的公开内容场景才关闭 inherit。",
+    "Watermark 只挂在真实内容宿主，不得把整张规范页标成一个 Watermark 根。",
+    "配置面板必须复用 Form、Input、InputNumber 和 Slider；固定列表格必须复用 Table。",
+    "固定列表格只允许表格容器横向滚动，页面不得横向滚动。",
+    "同一页面的水印文字、角度、间距和透明度保持一致。",
+    "水印不能替代权限、审计、下载控制或数据防泄漏。"
+  ],
+  "anti_patterns": [
+    "把水印透明度提高到影响正文阅读",
+    "让水印层接收 pointer 事件",
+    "把水印放在 Modal 或 Drawer 遮罩之上阻断交互",
+    "图片加载失败后完全移除水印",
+    "只给根页面加水印而遗漏继承的 Portal 内容",
+    "正常销毁时错误触发 onRemove",
+    "用 CSS 文本平铺替代 DPR 适配的 Canvas 图块",
+    "为每个表格单元格创建独立水印层",
+    "把配置面板、API 清单或算法日志作为页面主体",
+    "使用在线图片、外部字体或 CDN",
+    "使用渐变、深色大面积舞台或非 Web D Token",
+    "把特定组织名称、专有业务内容或非本 Design System 规范写入示例"
+  ]
+}

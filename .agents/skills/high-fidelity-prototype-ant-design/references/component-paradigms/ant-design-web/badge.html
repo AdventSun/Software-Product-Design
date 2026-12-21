@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="">
+  <title>Badge 徽标数 · Ant Design Web</title>
+  <style>
+    :root{
+      --primary:#376FE6;--primary-hover:#2F64D8;--primary-active:#2859C5;--primary-soft:#F3F7FF;
+      --canvas:#F6F8FB;--surface:#FFFFFF;--surface-subtle:#FCFDFE;--sunken:#F2F5F9;
+      --text:#2B3447;--text-strong:#172033;--text-secondary:#5F697C;--text-supporting:#667085;
+      --border:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;--control-hover:#AAB5C4;
+      --info:#376FE6;--success:#12A06A;--warning:#F2A51A;--danger:#F04455;--neutral:#8490A3;
+      --info-text:#2F64D8;--success-text:#087F5B;--warning-text:#A15C00;--danger-text:#B42318;--neutral-text:#4B5568;
+      --info-bg:#F3F7FF;--success-bg:#F0FBF6;--warning-bg:#FFF8E8;--danger-bg:#FFF2F3;--neutral-bg:#F2F5F9;
+      --info-border:#C9D8FF;--success-border:#B8ECD6;--warning-border:#F4D995;--danger-border:#F5C2C9;--neutral-border:#D9E0E9;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+      color:var(--text);font-size:14px;letter-spacing:0;color-scheme:light;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--canvas)}
+    body{font-size:14px;line-height:22px}
+    button,a{font:inherit;letter-spacing:0}
+    button{color:inherit}
+    .page{width:min(1200px,calc(100% - 48px));margin:24px auto 40px}
+    .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:16px}
+    .eyebrow{margin-bottom:4px;color:var(--primary-hover);font-size:12px;font-weight:600;line-height:18px;text-transform:uppercase}
+    h1{margin:0;font-size:18px;line-height:26px;font-weight:600;color:var(--text-strong)}
+    .lead{margin:2px 0 0;color:var(--text-secondary);font-size:14px;line-height:22px}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .meta span{height:24px;display:inline-flex;align-items:center;padding:0 8px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text-secondary);font-size:12px;line-height:18px}
+    .module{margin-top:16px;overflow:visible;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+    .module-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 16px;border-bottom:1px solid var(--divider)}
+    .module-head h2{margin:0;color:var(--text-strong);font-size:14px;line-height:22px;font-weight:600}
+    .module-head p{margin:0;color:var(--text-secondary);font-size:12px;line-height:18px;text-align:right}
+    .spec-row{min-height:102px;display:grid;grid-template-columns:184px minmax(0,1fr);border-bottom:1px solid var(--divider)}
+    .spec-row:last-child{border-bottom:0}
+    .row-copy{padding:16px;border-right:1px solid var(--divider)}
+    .row-copy strong{display:block;margin-bottom:2px;color:var(--text-strong);font-size:14px;line-height:22px}
+    .row-copy span{display:block;color:var(--text-secondary);font-size:12px;line-height:18px}
+    .stage{min-width:0;display:flex;align-items:center;gap:28px;padding:16px;flex-wrap:wrap}
+    .sample{min-width:68px;display:grid;justify-items:center;gap:8px;color:var(--text-secondary);font-size:12px;line-height:18px}
+    .sample>span:last-child{white-space:nowrap}
+    .target{width:40px;height:40px;display:inline-grid;place-items:center;border:1px solid var(--control-border);border-radius:6px;background:var(--surface-subtle);color:var(--text-secondary);text-decoration:none}
+    button.target{padding:0;cursor:pointer}
+    button.target:hover,a.target:hover{border-color:var(--control-hover);color:var(--primary-hover)}
+    button.target:focus-visible,a.target:focus-visible,.btn:focus-visible,.icon-btn:focus-visible,.switch:focus-visible{outline:0;border-color:var(--primary);box-shadow:0 0 0 2px rgba(55,111,230,0.14)}
+    .mail{width:18px;height:14px;display:block}
+    .ant-badge{position:relative;display:inline-block;width:fit-content;line-height:1}
+    .ant-badge-count,.ant-badge-dot,.ant-scroll-number-custom-component{position:absolute;z-index:auto;top:0;inset-inline-end:0;transform:translate(50%,-50%);transform-origin:100% 0}
+    .ant-badge-count{min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;border:1px solid var(--badge-border,var(--danger-border));border-radius:999px;background:var(--badge-bg,var(--danger-bg));box-shadow:0 0 0 1px var(--surface);color:var(--badge-text,var(--danger-text));font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;text-align:center}
+    .ant-badge-count bdi{display:inline-flex;unicode-bidi:isolate}.single-number{display:inline-block;min-width:.6em;text-align:center}
+    .ant-badge-count-sm{min-width:14px;height:14px;padding:0 3px;font-size:12px;line-height:12px}
+    .ant-badge-dot{width:6px;min-width:6px;height:6px;border-radius:50%;background:var(--badge-dot,var(--danger));box-shadow:0 0 0 1px var(--surface)}
+    .ant-scroll-number-custom-component{width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--info-border);border-radius:50%;background:var(--info-bg);box-shadow:0 0 0 1px var(--surface);color:var(--info-text)}
+    .ant-badge-not-a-wrapper{vertical-align:middle}
+    .ant-badge-not-a-wrapper .ant-badge-count,.ant-badge-not-a-wrapper .ant-badge-dot,.ant-badge-not-a-wrapper .ant-scroll-number-custom-component{position:relative;top:auto;inset-inline-end:auto;display:inline-flex;transform:none;transform-origin:50% 50%}
+    .ant-badge-rtl .ant-badge-count,.ant-badge-rtl .ant-badge-dot,.ant-badge-rtl .ant-scroll-number-custom-component{transform:translate(-50%,-50%)}
+    .ant-badge-status{display:inline-flex;align-items:center;line-height:22px;vertical-align:baseline}
+    .ant-badge-status-dot{position:relative;width:6px;height:6px;display:inline-block;border-radius:50%;background:var(--status-color,var(--neutral))}
+    .ant-badge-status-processing::after{position:absolute;inset:0;border:1px solid currentColor;border-radius:50%;animation:processing 1.2s infinite ease-in-out;content:""}
+    .ant-badge-status-text{margin-inline-start:8px;color:var(--text);font-size:14px;line-height:22px}
+    .status-grid{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:12px 18px;width:100%}
+    .status-item{min-width:0;display:flex;align-items:center}
+    .category-grid{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px;width:100%}
+    .category-item{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 12px;border:1px solid var(--category-border);border-radius:6px;background:var(--category-bg);color:var(--text-strong)}
+    .category-mark{width:8px;height:8px;flex:none;border-radius:50%;background:var(--category-color)}
+    .category-item span:last-child{overflow:hidden;font-size:12px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
+    .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .panel{min-width:0;min-height:190px;padding:16px}
+    .panel+.panel{border-left:1px solid var(--divider)}
+    .panel-title{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+    .panel-title strong{color:var(--text-strong);font-size:14px;line-height:22px}
+    .panel-title span{color:var(--text-secondary);font-size:12px;line-height:18px;text-align:right}
+    .interactive{min-height:72px;display:flex;align-items:center;gap:20px}
+    .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn,.icon-btn,.switch{height:32px;border:1px solid var(--control-border);border-radius:4px;background:var(--surface);cursor:pointer}
+    .btn{padding:0 12px;font-size:14px;font-weight:500}
+    .btn:hover,.icon-btn:hover{border-color:var(--control-hover);color:var(--primary-hover)}
+    .icon-btn{width:32px;display:grid;place-items:center;padding:0}
+    .icon-btn svg{width:16px;height:16px}
+    .switch{position:relative;width:44px;padding:0;border:0;border-radius:999px;background:var(--neutral)}
+    .switch::after{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--surface);box-shadow:none;content:"";transition:transform 180ms cubic-bezier(.22,1,.36,1)}
+    .switch[aria-checked="true"]{background:var(--primary)}
+    .switch[aria-checked="true"]::after{transform:translateX(12px)}
+    .feedback{min-height:18px;margin-top:8px;color:var(--text-secondary);font-size:12px;line-height:18px}
+    .rolling{animation:digit-shift 180ms cubic-bezier(.22,1,.36,1)}
+    .ribbon-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+    .ribbon-cell{min-width:0;padding:20px;border-right:1px solid var(--divider)}
+    .ribbon-cell:last-child{border-right:0}
+    .ribbon-cell>strong{display:block;margin-bottom:12px;color:var(--text-strong);font-size:12px;line-height:18px}
+    .ant-ribbon-wrapper{position:relative}
+    .ribbon-card{min-height:126px;padding:40px 16px 16px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+    .ribbon-card strong,.ribbon-card span{display:block}
+    .ribbon-card span{margin-top:4px;color:var(--text-secondary);font-size:12px;line-height:18px}
+    .ant-ribbon{position:absolute;top:8px;z-index:1;padding:0 8px;border-radius:4px;background:var(--ribbon-bg,var(--primary));color:var(--ribbon-bg,var(--primary));font-size:12px;line-height:20px;white-space:nowrap}
+    .ant-ribbon-content{color:var(--ribbon-text,#FFFFFF)}
+    .ant-ribbon-corner{position:absolute;top:100%;width:8px;height:8px;color:currentColor;border:4px solid;filter:brightness(82%);transform:scaleY(.75);transform-origin:top}
+    .ant-ribbon-placement-end{inset-inline-end:-8px;border-end-end-radius:0}
+    .ant-ribbon-placement-end .ant-ribbon-corner{inset-inline-end:0;border-inline-end-color:transparent;border-block-end-color:transparent}
+    .ant-ribbon-placement-start{inset-inline-start:-8px;border-end-start-radius:0}
+    .ant-ribbon-placement-start .ant-ribbon-corner{inset-inline-start:0;border-inline-start-color:transparent;border-block-end-color:transparent}
+    .boundary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--divider)}
+    .boundary{min-height:86px;padding:14px 16px;border-right:1px solid var(--divider)}
+    .boundary:last-child{border-right:0}
+    .boundary strong{display:block;margin-bottom:2px;color:var(--text-strong);font-size:12px;line-height:18px}
+    .boundary span{display:block;color:var(--text-secondary);font-size:12px;line-height:18px}
+    @keyframes processing{from{opacity:.55;transform:scale(.8)}to{opacity:0;transform:scale(2.4)}}
+    @keyframes digit-shift{from{opacity:.3;transform:translateY(35%)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:980px){.split{grid-template-columns:1fr}.panel+.panel{border-left:0;border-top:1px solid var(--divider)}.ribbon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ribbon-cell:nth-child(2n){border-right:0}.status-grid,.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:720px){.page{width:calc(100% - 24px);margin-top:16px}.page-head{display:block}.meta{justify-content:flex-start;margin-top:10px}.spec-row{grid-template-columns:1fr}.row-copy{border-right:0;border-bottom:1px solid var(--divider)}.ribbon-grid,.status-grid,.category-grid,.boundary-grid{grid-template-columns:1fr}.ribbon-cell,.boundary{border-right:0;border-bottom:1px solid var(--divider)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition-duration:.001ms!important}}
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-component="Badge" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-head">
+      <div><div class="eyebrow">Data display · Badge</div><h1>Badge 徽标数</h1><p class="lead">数量贴近对象，状态独立成行，Ribbon 只标记简短属性。</p></div>
+      <div class="meta"><span>正文 14px</span><span>20 / 14px</span><span>状态不只靠颜色</span><span>Ant 6.6.1</span></div>
+    </header>
+
+    <section class="module">
+      <div class="module-head"><h2>计数、圆点与尺寸</h2><p>0 默认隐藏；超过上限显示“上限+”；位置使用逻辑方向</p></div>
+      <div class="spec-row">
+        <div class="row-copy"><strong>基础计数</strong><span>count、showZero、ReactNode</span></div>
+        <div class="stage">
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="提醒入口"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-count" title="5">5</sup></span><span>count 5</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="提醒入口"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span></span><span>0 · 隐藏</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="提醒入口"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-count" title="0">0</sup></span><span>showZero</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="稍后提醒"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-scroll-number-custom-component" aria-label="稍后提醒"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor"/><path d="M8 4.5V8l2.5 1.5" stroke="currentColor" stroke-linecap="round"/></svg></sup></span><span>ReactNode</span></span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-copy"><strong>边界值</strong><span>浮点、负数和文本不错误截断</span></div>
+        <div class="stage">
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge ant-badge-not-a-wrapper"><sup data-ant-semantic="indicator" class="ant-badge-count" title="99">99</sup></span><span>99</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge ant-badge-not-a-wrapper"><sup data-ant-semantic="indicator" class="ant-badge-count" title="100">99+</sup></span><span>100 → 99+</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge ant-badge-not-a-wrapper"><sup data-ant-semantic="indicator" class="ant-badge-count" title="11">10+</sup></span><span>上限 10</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge ant-badge-not-a-wrapper"><sup data-ant-semantic="indicator" class="ant-badge-count" title="3.5">3.5</sup></span><span>3.5</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge ant-badge-not-a-wrapper"><sup data-ant-semantic="indicator" class="ant-badge-count" title="存在 10 项逆向调整">−10</sup></span><span>负数</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge ant-badge-not-a-wrapper"><sup data-ant-semantic="indicator" class="ant-badge-count" title="NEW">NEW</sup></span><span>文本</span></span>
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="row-copy"><strong>圆点与位置</strong><span>medium 20、small 14、offset、RTL</span></div>
+        <div class="stage">
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="存在新内容"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-dot"></sup></span><span>dot</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="8 项待处理"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-count">8</sup></span><span>medium · 20</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="8 项待处理"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-count ant-badge-count-sm">8</sup></span><span>small · 14</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="偏移后的提醒"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-count" style="margin-top:6px;inset-inline-end:-8px">8</sup></span><span>offset [8,6]</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge ant-badge-rtl" dir="rtl"><span class="target" aria-label="RTL 提醒"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-count">8</sup></span><span>RTL</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="module-head"><h2>状态与分类</h2><p>状态点配中性文字；Warning 与 Danger 不共用颜色</p></div>
+      <div class="spec-row">
+        <div class="row-copy"><strong>五种状态</strong><span>success、processing、default、error、warning</span></div>
+        <div class="stage"><div class="status-grid">
+          <span data-ant-component="Badge" data-ant-semantic="root" class="status-item ant-badge-status"><span data-ant-semantic="indicator" class="ant-badge-status-dot" style="--status-color:var(--success)"></span><span class="ant-badge-status-text">正常</span></span>
+          <span data-ant-component="Badge" data-ant-semantic="root" class="status-item ant-badge-status"><span data-ant-semantic="indicator" class="ant-badge-status-dot ant-badge-status-processing" style="--status-color:var(--info);color:var(--info)"></span><span class="ant-badge-status-text">处理中</span></span>
+          <span data-ant-component="Badge" data-ant-semantic="root" class="status-item ant-badge-status"><span data-ant-semantic="indicator" class="ant-badge-status-dot" style="--status-color:var(--neutral)"></span><span class="ant-badge-status-text">未开始</span></span>
+          <span data-ant-component="Badge" data-ant-semantic="root" class="status-item ant-badge-status"><span data-ant-semantic="indicator" class="ant-badge-status-dot" style="--status-color:var(--danger)"></span><span class="ant-badge-status-text">异常</span></span>
+          <span data-ant-component="Badge" data-ant-semantic="root" class="status-item ant-badge-status"><span data-ant-semantic="indicator" class="ant-badge-status-dot" style="--status-color:var(--warning)"></span><span class="ant-badge-status-text">待确认</span></span>
+        </div></div>
+      </div>
+      <div class="spec-row">
+        <div class="row-copy"><strong>稳定分类色</strong><span>分类与语义分开；不生成随机深色块</span></div>
+        <div class="stage"><div class="category-grid">
+          <span class="category-item" style="--category-bg:var(--info-bg);--category-border:var(--info-border);--category-color:var(--info-text)"><span class="category-mark"></span><span>分类一</span></span>
+          <span class="category-item" style="--category-bg:var(--success-bg);--category-border:var(--success-border);--category-color:var(--success-text)"><span class="category-mark"></span><span>分类二</span></span>
+          <span class="category-item" style="--category-bg:var(--warning-bg);--category-border:var(--warning-border);--category-color:var(--warning-text)"><span class="category-mark"></span><span>分类三</span></span>
+          <span class="category-item" style="--category-bg:var(--neutral-bg);--category-border:var(--neutral-border);--category-color:var(--neutral-text)"><span class="category-mark"></span><span>分类四</span></span>
+          <span class="category-item" style="--category-bg:var(--danger-bg);--category-border:var(--danger-border);--category-color:var(--danger-text)"><span class="category-mark"></span><span>分类五</span></span>
+        </div></div>
+      </div>
+      <div class="spec-row">
+        <div class="row-copy"><strong>组合优先级</strong><span>count/dot 保留信息，status/color 只负责着色</span></div>
+        <div class="stage">
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="5 项已完成条目"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-count" style="--badge-bg:var(--success-bg);--badge-border:var(--success-border);--badge-text:var(--success-text)">5</sup></span><span>count + success</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="存在待确认事项"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-dot" style="--badge-dot:var(--warning)"></sup></span><span>dot + warning</span></span>
+          <span class="sample"><span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><span class="target" aria-label="44 项条目"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></span><sup data-ant-semantic="indicator" class="ant-badge-count" style="--badge-bg:var(--success-bg);--badge-border:var(--success-border);--badge-text:var(--success-text)">44</sup></span><span>color + count</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="module-head"><h2>动态与可操作入口</h2><p>数量变化不推动对象；Badge 根不伪装成按钮</p></div>
+      <div class="split">
+        <div class="panel">
+          <div class="panel-title"><strong>确定性数字变化</strong><span>9 → 10 → 11 → 111 → 10 → 9</span></div>
+          <div class="interactive">
+            <span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><button data-ant-component="Button" class="target" type="button" data-open-notifications aria-label="打开提醒列表，当前 9 项待处理"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></button><sup data-ant-semantic="indicator" class="ant-badge-count" data-dynamic-count title="9"><bdi><span class="single-number" data-single-number>9</span></bdi></sup></span>
+            <div class="actions">
+              <button data-ant-component="Button" class="icon-btn" type="button" data-count-down aria-label="减少数量"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-linecap="round"/></svg></button>
+              <button data-ant-component="Button" class="icon-btn" type="button" data-count-up aria-label="增加数量"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-linecap="round"/></svg></button>
+              <button data-ant-component="Button" class="btn" type="button" data-count-next>下一组值</button>
+            </div>
+          </div>
+          <div class="feedback" data-count-feedback role="status" aria-atomic="true">当前 9 项待处理</div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><strong>圆点显隐</strong><span>count=0 不显示 dot</span></div>
+          <div class="interactive">
+            <span data-ant-component="Badge" data-ant-semantic="root" class="ant-badge"><a class="target" href="#message-list" aria-label="查看提醒列表，有新内容"><svg class="mail" viewBox="0 0 18 14" fill="none" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="2" stroke="currentColor"/><path d="m2 3 7 5 7-5" stroke="currentColor"/></svg></a><sup data-ant-semantic="indicator" class="ant-badge-dot" data-dynamic-dot></sup></span>
+            <button data-ant-component="Switch" class="switch" type="button" role="switch" aria-label="切换新内容提示" aria-checked="true" data-dot-toggle></button>
+          </div>
+          <div class="feedback" id="message-list" data-dot-feedback role="status" aria-atomic="true">提醒入口存在新内容</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="module-head"><h2>Ribbon 缎带</h2><p>start/end 跟随方向；文字、主体和折角保持完整结构</p></div>
+      <div class="ribbon-grid">
+        <div class="ribbon-cell"><strong>默认 · end</strong><div data-ant-component="Badge.Ribbon" data-ant-semantic="root" class="ant-ribbon-wrapper"><article class="ribbon-card"><strong>概览卡片</strong><span>只标记简短内容属性，不遮挡标题。</span></article><div data-ant-semantic="indicator" class="ant-ribbon ant-ribbon-placement-end"><span data-ant-semantic="content" class="ant-ribbon-content">推荐</span><span class="ant-ribbon-corner"></span></div></div></div>
+        <div class="ribbon-cell"><strong>成功 · start</strong><div data-ant-component="Badge.Ribbon" data-ant-semantic="root" class="ant-ribbon-wrapper"><article class="ribbon-card"><strong>状态摘要</strong><span>浅色语义面保持清爽和可读。</span></article><div data-ant-semantic="indicator" class="ant-ribbon ant-ribbon-placement-start" style="--ribbon-bg:var(--success-text)"><span data-ant-semantic="content" class="ant-ribbon-content">已更新</span><span class="ant-ribbon-corner"></span></div></div></div>
+        <div class="ribbon-cell"><strong>自定义 · end</strong><div data-ant-component="Badge.Ribbon" data-ant-semantic="root" class="ant-ribbon-wrapper"><article class="ribbon-card"><strong>试验条目</strong><span>分类色稳定，不按页面随机分配。</span></article><div data-ant-semantic="indicator" class="ant-ribbon ant-ribbon-placement-end" style="--ribbon-bg:var(--info-text)"><span data-ant-semantic="content" class="ant-ribbon-content">Beta</span><span class="ant-ribbon-corner"></span></div></div></div>
+        <div class="ribbon-cell"><strong>RTL · end</strong><div data-ant-component="Badge.Ribbon" data-ant-semantic="root" class="ant-ribbon-wrapper" dir="rtl"><article class="ribbon-card" dir="ltr"><strong>复核条目</strong><span>逻辑方向改变位置，不改变内容顺序。</span></article><div data-ant-semantic="indicator" class="ant-ribbon ant-ribbon-placement-end" style="--ribbon-bg:var(--warning-bg);--ribbon-text:var(--warning-text)"><span data-ant-semantic="content" class="ant-ribbon-content">待复核</span><span class="ant-ribbon-corner"></span></div></div></div>
+      </div>
+      <div class="boundary-grid">
+        <div class="boundary"><strong>有明确数量</strong><span>使用 count；overflowCount 负责上限，不手工拼接。</span></div>
+        <div class="boundary"><strong>只提示新内容</strong><span>使用 dot；对象的可访问名称补足含义。</span></div>
+        <div class="boundary"><strong>状态判断</strong><span>使用 status + text；不让颜色独自承担信息。</span></div>
+        <div class="boundary"><strong>完整对象状态</strong><span>改用 Tag、Table 状态列或 Descriptions。</span></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (()=>{
+      const sequence=[9,10,11,111,10,9];
+      let index=0;
+      let count=9;
+      const indicator=document.querySelector('[data-dynamic-count]');
+      const trigger=document.querySelector('[data-open-notifications]');
+      const feedback=document.querySelector('[data-count-feedback]');
+      const setCount=(next,context='数量更新为')=>{
+        count=Math.max(0,next);
+        const display=count>99?'99+':String(count);
+        const isolated=document.createElement('bdi');
+        [...display].forEach((character)=>{const digit=document.createElement('span');digit.className='single-number';digit.dataset.singleNumber='';digit.textContent=character;isolated.append(digit)});
+        indicator.replaceChildren(isolated);
+        indicator.hidden=count===0;
+        indicator.setAttribute('aria-hidden',String(count===0));
+        if(count===0){indicator.removeAttribute('title')}else{indicator.title=String(count)}
+        trigger.setAttribute('aria-label',`打开提醒列表，当前 ${count} 项待处理`);
+        indicator.classList.remove('rolling');
+        requestAnimationFrame(()=>indicator.classList.add('rolling'));
+        feedback.textContent=count===0?'当前无数量徽标':`${context} ${count} 项`;
+      };
+      document.querySelector('[data-count-down]').addEventListener('click',()=>setCount(count-1));
+      document.querySelector('[data-count-up]').addEventListener('click',()=>setCount(count+1));
+      document.querySelector('[data-count-next]').addEventListener('click',()=>{index=(index+1)%sequence.length;setCount(sequence[index])});
+      trigger.addEventListener('click',()=>{feedback.textContent=`已打开提醒列表，共 ${count} 项待处理`});
+      const dot=document.querySelector('[data-dynamic-dot]');
+      const toggle=document.querySelector('[data-dot-toggle]');
+      const dotFeedback=document.querySelector('[data-dot-feedback]');
+      toggle.addEventListener('click',()=>{
+        const on=toggle.getAttribute('aria-checked')!=='true';
+        toggle.setAttribute('aria-checked',String(on));
+        dot.hidden=!on;
+        dotFeedback.textContent=on?'提醒入口存在新内容':'提醒入口暂无新内容';
+      });
+    })();
+  </script>
+</body>
+</html>

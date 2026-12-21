@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "id": "mobile-c-page-composition",
+  "platform": "mobile",
+  "style_id": "mobile-c",
+  "shell_version": "mobile-c-1.0.0",
+  "stability_attributes": ["data-proto-platform", "data-shell-version", "data-ia-signature"],
+  "scope_required_fields": ["required_component_ids", "audit_components", "required_screens", "required_flows"],
+  "root_selectors": {
+    "app": "[data-mobile-app][data-mobile-platform=mobile-c]",
+    "navbar": "[data-mobile-navbar]",
+    "primary_scroll": "[data-primary-scroll]",
+    "tabbar": "[data-mobile-tabbar]",
+    "overlay_host": "[data-overlay-host]"
+  },
+  "navbar": {
+    "columns": [44, "minmax(0,1fr)", 44],
+    "persistent_slots": ["data-nav-left-slot", "data-nav-right-slot"],
+    "right_high_frequency_actions_max": 1,
+    "title_center_tolerance_px": 1
+  },
+  "page_patterns": ["list", "detail", "form", "state", "data", "mixed"],
+  "page_levels": ["root", "secondary", "tertiary", "quaternary"],
+  "tabbar": {
+    "items": 4,
+    "visible_levels": ["root"],
+    "icon_and_label_required": true,
+    "preserve_state_per_destination": true
+  },
+  "spacing": {
+    "horizontal_gutter_px": 16,
+    "landscape_horizontal_gutter_px": 12,
+    "stack_gap_px": [8, 12, 16],
+    "single_owner": true
+  },
+  "page_actions": {
+    "one": "full-width",
+    "two": "equal-width-8px-gap",
+    "three": "primary-secondary-action-sheet-preferred",
+    "more_than_three": "action-sheet-or-vertical-list",
+    "short_content_alignment": "available-area-bottom",
+    "touch_target_min_px": 44
+  },
+  "required_page_attributes": ["data-mobile-screen", "data-screen-id", "data-page-level", "data-page-pattern"],
+  "starter": "../assets/mobile-c-starter.html",
+  "audit": "../scripts/audit-mobile-composition.mjs"
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.auto-center",
+  "canonical_id": "auto-center",
+  "name": "AutoCenter 自动居中",
+  "platform": "mobile",
+  "family": "foundation-layout",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./auto-center.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "purpose": "让未占满容器宽度的内容按固有宽度整体居中，并在内容达到可用宽度后自然收缩、左对齐和换行。",
+  "choose_when": [
+    "状态文字、简短提示或窄内容需要整体居中但不能强制文本居中时",
+    "同一内容可能在短文案与长文案之间变化，需要自动切换居中和满宽布局时"
+  ],
+  "avoid_when": [
+    "需要始终居中的文本排版时直接使用文本对齐",
+    "需要固定宽度、绝对定位或二维居中时使用对应布局能力"
+  ],
+  "ownership": {
+    "component_owns": ["水平居中外层", "可收缩的固有宽度内容层"],
+    "consumer_owns": ["内容本身的排版、颜色、换行策略和交互"]
+  },
+  "anatomy": {
+    "root": "display:flex且justify-content:center的宽度宿主",
+    "content": "flex:0 1 auto的内容层，短内容保持固有宽度，长内容允许收缩"
+  },
+  "props": {
+    "children": {"type": "ReactNode", "default": null},
+    "native_props": {"type": "className | style | data-* | aria-*", "default": null}
+  },
+  "value_model": {
+    "intrinsic": "内容宽度小于宿主时，content保持固有宽度并整体居中",
+    "constrained": "内容宽度达到宿主时，content收缩到可用宽度，内部保持自然阅读方向",
+    "empty": "children为空时保留语义宿主，但不制造固定高度"
+  },
+  "states": {
+    "short-centered": "短内容的左右空白相等",
+    "full-width-left": "长段落占满可用宽度并从阅读起点排版",
+    "long-wrap": "长单词、编号或链接在内容层内换行，不扩大页面宽度",
+    "empty": "空children不生成伪占位内容"
+  },
+  "interaction": {
+    "component": "纯布局组件，不添加点击、焦点或手势",
+    "children": "子内容若可交互，其事件与焦点保持原语义"
+  },
+  "responsive": {
+    "width": "跟随父容器宽度，不使用固定设备宽度",
+    "narrow": "内容层min-width为0，普通文本自然换行，长token使用consumer提供的安全换行",
+    "landscape": "不改变居中算法，只使用更宽的可用空间"
+  },
+  "accessibility": {
+    "semantics": "布局层不增加role，不改变子内容阅读顺序",
+    "focus": "组件自身不可聚焦，子控件保持原焦点语义",
+    "zoom": "内容高度由内容驱动，不裁切放大文字"
+  },
+  "design_system_mapping": {
+    "style_id": "mobile-c",
+    "token_sources": {
+      "colors": "../../../design-system-contract.json#/shared",
+      "typography": "../../../design-system-contract.json#/shared/typography/mobile_c",
+      "spacing": "../../../design-system-contract.json#/shared/spacing"
+    },
+    "rules": ["AutoCenter不创建表面、阴影或装饰；展板宿主只用于看清布局边界。"]
+  },
+  "specimen_groups": [
+    {"id": "intrinsic", "purpose": "短内容和多个短元素的固有宽度居中"},
+    {"id": "constrained", "purpose": "长段落、长token和窄宿主边界"},
+    {"id": "empty", "purpose": "空children和嵌套宽度边界"}
+  ],
+  "required_variants": ["short", "inline-group", "paragraph", "long-token", "nested-width", "empty"],
+  "required_states": ["short-centered", "full-width-left", "long-wrap", "empty"],
+  "interaction_entry_points": [],
+  "boundary_cases": ["内容宽度等于宿主", "超长不可断token", "父级宽度变化", "children为空", "子元素自身可交互"],
+  "json_to_html_coverage": [
+    {"capability_id": "short-centered", "json_path": "$.states.short-centered", "specimen_id": "short", "dom_selector": "[data-state=short-centered]", "browser_assertion": "短内容中心与宿主中心偏差不超过1px"},
+    {"capability_id": "inline-group", "json_path": "$.value_model.intrinsic", "specimen_id": "inline-group", "dom_selector": "[data-variant=inline-group]", "browser_assertion": "多个短元素作为一个整体居中"},
+    {"capability_id": "paragraph", "json_path": "$.states.full-width-left", "specimen_id": "paragraph", "dom_selector": "[data-state=full-width-left]", "browser_assertion": "长内容层宽度等于宿主可用宽度"},
+    {"capability_id": "long-token", "json_path": "$.states.long-wrap", "specimen_id": "long-token", "dom_selector": "[data-state=long-wrap]", "browser_assertion": "长token换行且页面无横向溢出"},
+    {"capability_id": "nested-width", "json_path": "$.responsive.width", "specimen_id": "nested-width", "dom_selector": "[data-variant=nested-width]", "browser_assertion": "嵌套窄宿主仍按自身宽度计算"},
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty", "dom_selector": "[data-state=empty]", "browser_assertion": "内容层为空且不产生固定高度"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=auto-center]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=auto-center-root]", "[data-component-anatomy=auto-center-content]"],
+    "state_selectors": ["[data-state=short-centered]", "[data-state=full-width-left]", "[data-state=long-wrap]", "[data-state=empty]"],
+    "interaction_selectors": [],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": [], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".content-surface", "foreground": "#2B3447", "background": "#FFFFFF", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 3,
+    "minimum_specimens": 6,
+    "first_view_min_specimens": 4
+  },
+  "required_component_ids": ["mobile.auto-center"],
+  "audit_components": ["auto-center"],
+  "acceptance": [
+    "短内容整体居中，长内容达到可用宽度后自然左对齐",
+    "长token和窄宿主不产生页面横向溢出",
+    "组件不新增交互语义、固定高度或第二套Token",
+    "HTML自包含、无外部请求，并提供可复验的中心与宽度结果"
+  ]
+}

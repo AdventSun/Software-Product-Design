@@ -1,0 +1,158 @@
+{
+  "format": "protoWeb-review-session@1",
+  "prototypeId": "athletics-groups-summary-v1",
+  "sessionId": "20261210060121-e44faa6f",
+  "dataScriptId": "prototypeAnnotationData",
+  "sourceHtml": "summary.html",
+  "baseRevision": 1,
+  "baseHtmlHash": "3bf1d9c1420db9e4e63f140497209769057187df50d969b19e824994f17e0e47",
+  "status": "draft",
+  "createdAt": "2026-12-10T06:01:21.802Z",
+  "updatedAt": "2026-12-10T06:01:21.802Z",
+  "operations": [],
+  "baseAnnotations": [
+    {
+      "id": "summary-note-1",
+      "scope": "page:summary",
+      "target": "#denied",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "汇总仅对本场组织者开放",
+      "format": "markdown",
+      "content": "普通成员和小组组长直接进入汇总时隐藏受限名单。组长仍可在本组详情核对本组登记。"
+    },
+    {
+      "id": "summary-note-2",
+      "scope": "page:summary",
+      "target": "#summary-stats",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "活动总人数取各组有效名单之和",
+      "format": "markdown",
+      "content": "活动内每位已报名成员只属于一个小组。每组组长纳入本组人数，待审批申请不计入活动总人数。"
+    },
+    {
+      "id": "summary-note-3",
+      "scope": "page:summary",
+      "target": "#summary-note",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "三类到场人数覆盖固定名单",
+      "format": "markdown",
+      "content": "开始时每名报名成员初始为未登记。已到场、缺席、未登记三项之和等于该组报名人数，组长更正登记后汇总同步更新。"
+    },
+    {
+      "id": "summary-note-4",
+      "scope": "page:summary",
+      "target": "#summary-table",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "组织者可以核对到人",
+      "format": "markdown",
+      "content": "从对应小组核对成员姓名、组长标识和到场情况。登记和更正由该组组长办理。"
+    }
+  ],
+  "baseGlobalMeta": {
+    "name": "活动小组管理系统",
+    "version": "V1.0",
+    "updatedAt": "2026-12-10"
+  },
+  "workingGlobalMeta": {
+    "name": "活动小组管理系统",
+    "version": "V1.0",
+    "updatedAt": "2026-12-10"
+  },
+  "baseGlobalSections": [
+    {
+      "id": "walk",
+      "title": "角色与演练入口",
+      "format": "markdown",
+      "content": "选右上角姓名切换演示身份。\n\n- **陈予安（成员）** 在城市田径运动会向追风小队申请入组。\n- **林知远（组长）** 在追风小队详情同意申请，再切回陈予安核对报名结果。\n- **许清禾（组织者）** 在活动汇总核对人数，或从活动详情发布新活动。\n- 切到已开始的 **周末接力赛**，由林知远更正登记，再以许清禾身份核对三类到场人数。"
+    },
+    {
+      "id": "scope",
+      "title": "演示数据与报名口径",
+      "format": "markdown",
+      "content": "同一活动每人最多占一个报名名额，另一场活动独立计算。组长占一行，待审批申请不占名额。\n\n初次打开时生成未来和已开始的两场模拟活动。同一浏览器、同一预览地址下保存办理结果。演示身份用于体验各角色，正式系统应在服务端鉴权、校时和提交事务。"
+    },
+    {
+      "id": "review",
+      "title": "组长退出的评审项",
+      "format": "markdown",
+      "content": "**REQ-004 首版拟定规则，待评审确认。** 有其他已报名成员时，原组长须指定一人接任。仅剩组长时，确认后关闭小组，受影响的待审批成员可重新选组。"
+    }
+  ],
+  "workingGlobalSections": [
+    {
+      "id": "walk",
+      "title": "角色与演练入口",
+      "format": "markdown",
+      "content": "选右上角姓名切换演示身份。\n\n- **陈予安（成员）** 在城市田径运动会向追风小队申请入组。\n- **林知远（组长）** 在追风小队详情同意申请，再切回陈予安核对报名结果。\n- **许清禾（组织者）** 在活动汇总核对人数，或从活动详情发布新活动。\n- 切到已开始的 **周末接力赛**，由林知远更正登记，再以许清禾身份核对三类到场人数。",
+      "_editState": "original"
+    },
+    {
+      "id": "scope",
+      "title": "演示数据与报名口径",
+      "format": "markdown",
+      "content": "同一活动每人最多占一个报名名额，另一场活动独立计算。组长占一行，待审批申请不占名额。\n\n初次打开时生成未来和已开始的两场模拟活动。同一浏览器、同一预览地址下保存办理结果。演示身份用于体验各角色，正式系统应在服务端鉴权、校时和提交事务。",
+      "_editState": "original"
+    },
+    {
+      "id": "review",
+      "title": "组长退出的评审项",
+      "format": "markdown",
+      "content": "**REQ-004 首版拟定规则，待评审确认。** 有其他已报名成员时，原组长须指定一人接任。仅剩组长时，确认后关闭小组，受影响的待审批成员可重新选组。",
+      "_editState": "original"
+    }
+  ],
+  "workingAnnotations": [
+    {
+      "id": "summary-note-1",
+      "scope": "page:summary",
+      "target": "#denied",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "汇总仅对本场组织者开放",
+      "format": "markdown",
+      "content": "普通成员和小组组长直接进入汇总时隐藏受限名单。组长仍可在本组详情核对本组登记。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "summary-note-2",
+      "scope": "page:summary",
+      "target": "#summary-stats",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "活动总人数取各组有效名单之和",
+      "format": "markdown",
+      "content": "活动内每位已报名成员只属于一个小组。每组组长纳入本组人数，待审批申请不计入活动总人数。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "summary-note-3",
+      "scope": "page:summary",
+      "target": "#summary-note",
+      "x": 0.88,
+      "y": 0.35,
+      "title": "三类到场人数覆盖固定名单",
+      "format": "markdown",
+      "content": "开始时每名报名成员初始为未登记。已到场、缺席、未登记三项之和等于该组报名人数，组长更正登记后汇总同步更新。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    },
+    {
+      "id": "summary-note-4",
+      "scope": "page:summary",
+      "target": "#summary-table",
+      "x": 0.7,
+      "y": 0.55,
+      "title": "组织者可以核对到人",
+      "format": "markdown",
+      "content": "从对应小组核对成员姓名、组长标识和到场情况。登记和更正由该组组长办理。",
+      "_editState": "original",
+      "_contentPolicy": "direct"
+    }
+  ]
+}

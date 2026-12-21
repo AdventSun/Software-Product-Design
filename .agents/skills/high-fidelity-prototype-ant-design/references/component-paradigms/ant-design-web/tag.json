@@ -1,0 +1,294 @@
+{
+  "schema_version": "3.1.0",
+  "id": "ant-design-web.tag",
+  "name": "Tag 标签",
+  "platform": "web",
+  "family": "data-display",
+  "design_system": "Ant Design Web 6.6.1",
+  "category": "数据展示",
+  "purpose": "标记对象的属性、分类或短状态；需要紧凑选择时使用受控 CheckableTag 或 CheckableTagGroup。",
+  "preview": "./tag.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "family": "data-display",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "组件结构与交互遵循 Ant Design Web 6.6.1；字体、画布、模块表面、唯一色卡、间距、圆角、边框、动效和响应式遵循 Web D。"
+  },
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "filled",
+    "solid",
+    "outlined",
+    "status",
+    "icon",
+    "closable",
+    "close-prevented",
+    "checkable",
+    "checked",
+    "unchecked",
+    "overflow-disclosure",
+    "long-content",
+    "rtl",
+    "deprecated-bordered-compatibility"
+  ],
+  "anatomy": [
+    {
+      "part": "root",
+      "required": true,
+      "rule": "无 href 时为 span；有 href 时为 anchor；承载 variant、color 和 disabled。"
+    },
+    {
+      "part": "icon",
+      "required": false,
+      "rule": "位于内容之前；装饰图标使用 aria-hidden。"
+    },
+    {
+      "part": "content",
+      "required": true,
+      "rule": "默认单行；不可避免的长值由 title 与可操作披露入口提供完整内容。"
+    },
+    {
+      "part": "close",
+      "required": false,
+      "rule": "关闭入口为独立 role=button，支持点击、Enter、Space，阻止冒泡；onClose 可通过 preventDefault 阻止关闭。"
+    },
+    {
+      "part": "checkable",
+      "required": false,
+      "rule": "CheckableTag 使用 role=checkbox、aria-checked 和 aria-disabled；完全受控。"
+    },
+    {
+      "part": "group",
+      "required": false,
+      "rule": "CheckableTagGroup 支持 options、value/defaultValue、multiple 和 onChange；单选再次点击可返回 null，多选返回值数组。"
+    }
+  ],
+  "component_adoption": {
+    "preview_root": "只使用 data-component=tag 标识范式，不把整张页面声明成 Tag。",
+    "tag_instances": "每个实际 Tag 独立声明 root，并为实际存在的 icon、content、close 落 Semantic DOM。",
+    "checkable": "受控项声明 Tag.CheckableTag；单选、多选、禁用和 standalone 容器声明 Tag.CheckableTagGroup 的 root/item。",
+    "supporting_components": [
+      "Button"
+    ]
+  },
+  "tokens": {
+    "font_size": "12px",
+    "line_height": "20px",
+    "min_height": "22px",
+    "padding_inline": "7px",
+    "icon_size": "14px",
+    "content_gap": "4px",
+    "border_width": "1px",
+    "border_radius": "4px",
+    "group_gap": "8px",
+    "motion": "180ms",
+    "page_font": "14px",
+    "letter_spacing": "0"
+  },
+  "variants": {
+    "filled": {
+      "default": true,
+      "use": "默认属性、分类和普通状态；使用浅色背景与文字配对。"
+    },
+    "solid": {
+      "default_color": "default",
+      "use": "少量高强调标签；color 未指定时使用 default。"
+    },
+    "outlined": {
+      "use": "弱化标记或白色表面上的轻量边界。"
+    }
+  },
+  "compatibility": {
+    "bordered": "deprecated；迁移至 variant=filled。",
+    "borderless": "旧称；不作为主变体，迁移至 variant=filled。"
+  },
+  "colors": {
+    "classification": [
+      "default",
+      "blue",
+      "purple",
+      "magenta",
+      "cyan",
+      "green",
+      "gold",
+      "orange",
+      "red"
+    ],
+    "status": [
+      "success",
+      "processing",
+      "warning",
+      "error",
+      "default"
+    ],
+    "custom": "只有用户数据明确要求自定义色时，才在 local_color_exceptions 逐值声明，并同时说明文字、背景、边框和作用域。",
+    "accessibility": "分类色只作为浅背景或边界，12px文字保持中性；Solid只使用满足白字4.5:1的Neutral、Primary或深语义角色；状态必须同时包含文字或图标。"
+  },
+  "tag_contract": {
+    "fields": [
+      "label",
+      "variant",
+      "color",
+      "icon",
+      "href",
+      "target",
+      "closable",
+      "closeIcon",
+      "onClose",
+      "disabled"
+    ],
+    "defaults": {
+      "variant": "filled",
+      "closable": false,
+      "disabled": false
+    },
+    "href_rule": "普通 href Tag 的根节点使用 anchor；disabled 时移除 href 并设置 aria-disabled。单 HTML 同时需要 href 与独立 close 时，为避免 anchor 内嵌 role=button，使用复合 Tag 根并让链接内容与 close 成为同级。",
+    "close_rule": "closeIcon 为 false 或 null 时隐藏关闭入口；关闭先调用 onClose，preventDefault 后保留标签。",
+    "event_rule": "关闭入口阻止冒泡；关闭链接标签阻止本次导航。"
+  },
+  "checkable_tag_contract": {
+    "controlled": true,
+    "required": [
+      "checked",
+      "onChange"
+    ],
+    "optional": [
+      "label",
+      "icon",
+      "className",
+      "style",
+      "disabled"
+    ],
+    "semantics": {
+      "role": "checkbox",
+      "state": "aria-checked",
+      "disabled": "aria-disabled"
+    },
+    "keyboard": "官方 Space 切换；原型同时提供 Enter 等价操作；调用方阻止默认行为或 disabled 时不得切换。"
+  },
+  "checkable_group_contract": {
+    "options": "Array<string | number | { value, label, className?, style? }>",
+    "single": {
+      "multiple": false,
+      "value": "string | number | null",
+      "defaultValue": "string | number | null",
+      "toggle_off": "再次点击当前值返回 null"
+    },
+    "multiple": {
+      "multiple": true,
+      "value": "Array<string | number>",
+      "defaultValue": "Array<string | number>",
+      "toggle": "按点击增删值并保持其他值"
+    },
+    "disabled": "整体禁用下传到所有 item。",
+    "style_priority": "单项 option.style 高于 group item style。"
+  },
+  "dynamic_behavior": {
+    "remove": "关闭后更新集合数据，并保持 flex-wrap 布局稳定。",
+    "prevent_close": "onClose 调用 preventDefault 时标签保留并反馈原因。",
+    "overflow": "紧凑集合自然换行；额外值由可操作 +n 展开入口披露。",
+    "long_text": "单行省略时同时提供 title 和键盘可达的完整值披露。"
+  },
+  "accessibility": [
+    "只展示的 Tag 不添加 button 或 checkbox 角色，也不进入 Tab 顺序。",
+    "关闭入口具有包含对象名称的 aria-label，支持 Enter 和 Space。",
+    "CheckableTag 使用 role=checkbox、aria-checked、aria-disabled 和明确可访问名称。",
+    "链接 Tag 保留链接语义；禁用后不可导航。",
+    "状态同时使用文字或图标，不只依赖颜色。",
+    "集合先换行，再使用可操作 +n 披露隐藏值。",
+    "动效遵守 prefers-reduced-motion。"
+  ],
+  "responsive_behavior": {
+    "wrap": "标签组允许自然换行，不能压缩文字到不可读。",
+    "long_value": "单项可省略，但必须由 title 和可操作入口提供完整值。",
+    "overflow": "标签自身不触发页面横向滚动；局部窄容器只验证组件拥有的换行和披露。",
+    "rtl": "方向由 dir/平台上下文继承。"
+  },
+  "official_capability_check": {
+    "version": "6.6.1",
+    "adopted": [
+      "Tag variant filled/solid/outlined",
+      "Tag closeIcon/onClose preventDefault",
+      "Tag href/target/disabled",
+      "Tag icon/status color",
+      "CheckableTag controlled checked/onChange",
+      "CheckableTagGroup options/value/defaultValue/multiple/onChange and per-item className/style",
+      "CheckableTag role=checkbox and Space keyboard behavior"
+    ],
+    "low_frequency_in_json_only": [
+      "semantic classNames/styles",
+      "custom preset colors",
+      "custom closeIcon",
+      "group ref"
+    ],
+    "official_files_read": [
+      "components/tag/index.tsx",
+      "components/tag/CheckableTag.tsx",
+      "components/tag/CheckableTagGroup.tsx",
+      "components/tag/index.en-US.md",
+      "components/tag/index.zh-CN.md",
+      "components/tag/demo/basic.tsx",
+      "components/tag/demo/checkable.tsx",
+      "components/tag/demo/status.tsx",
+      "components/tag/demo/disabled.tsx",
+      "components/tag/demo/control.tsx",
+      "components/tag/demo/draggable.tsx",
+      "components/tag/demo/animation.tsx",
+      "components/tag/__tests__/a11y.test.ts",
+      "components/tag/__tests__/index.test.tsx"
+    ]
+  },
+  "selection_boundary": {
+    "tag": "属性、分类、短状态或紧凑的非表单选择。",
+    "badge": "附着在其他对象上的状态点、数字或角标。",
+    "checkbox": "正式表单中的多项选择，需要提交或校验。",
+    "button": "创建、提交、删除等明确命令。",
+    "alert": "需要用户感知和处理的页面反馈。"
+  },
+  "generation_rules": [
+    "普通属性与分类默认使用 filled；高强调少量使用 solid；弱标记使用 outlined。",
+    "分类色用于浅背景或边界，文字保持中性；Solid只使用通过12px白字对比度的Neutral、Primary或深语义角色。",
+    "状态使用语义文字或图标并保持对比度，不只使用颜色。",
+    "可关闭标签必须更新集合数据并提供可访问名称。",
+    "筛选标签使用受控 CheckableTag 或 CheckableTagGroup，明确单选或多选数据模型。",
+    "紧凑集合先换行，隐藏值必须由可操作 +n 入口披露。",
+    "长文本允许省略，但必须通过 title 和键盘可达入口查看完整值。",
+    "禁用优先级最高，移除链接、关闭和选择能力。",
+    "所有路径使用相对路径，最终 HTML 自包含且无外部资源。"
+  ],
+  "forbidden": [
+    "把 Tag 当主按钮、系统页签或大面积导航。",
+    "只用颜色传达成功、警告或异常。",
+    "把图表分类色直接作为12px标签文字，或在不满足4.5:1时使用白字Solid。",
+    "让只展示的 Tag 进入焦点顺序。",
+    "让关闭入口触发父标签点击或链接导航。",
+    "在独立 HTML 中把 role=button 的 close 嵌套进 anchor。",
+    "disabled 仍保留 href、关闭或选择事件。",
+    "用 CheckableTag 承载需要表单校验的正式 Checkbox 任务。",
+    "强行单行隐藏标签集合而不提供 +n 披露。",
+    "为单个组件创建第二套页面 Token。"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "620x900 验证换行、长值、披露和 RTL"
+    ],
+    "browser": [
+      "全部实际 Tag 与 icon/content/close Semantic DOM 身份完整",
+      "Tag.CheckableTag 与 CheckableTagGroup 的受控值、单选取消、多选和 disabled 正确",
+      "关闭、preventDefault、链接 close、180ms 动效和相邻焦点恢复正确",
+      "Filled/Solid/Outlined 与五种状态均使用唯一 V3 Token 且不只依赖颜色",
+      "集合自然换行，+n 和长值披露可由键盘操作",
+      "普通展示 Tag 不进入焦点顺序，禁用 Tag 不可关闭、选择或导航",
+      "无嵌套交互控件、页面横向溢出、Console Error 和外部请求"
+    ]
+  },
+  "design_guidance": [
+    "单行保留紧凑标签，完整值对键盘、指针和触摸用户可披露。",
+    "标签集合先自然换行，再使用可操作 +n 披露。"
+  ]
+}

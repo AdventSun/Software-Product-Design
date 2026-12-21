@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Ant Design Web - Result 结果范式</title>
+  <style>
+    :root {
+      --primary:#376FE6;--primary-hover:#2F64D8;--primary-active:#2859C5;
+      --success:#12A06A;--warning:#F2A51A;--danger:#F04455;--info:#376FE6;
+      --text:#2B3447;--text-strong:#172033;--text-secondary:#5F697C;--text-supporting:#667085;--text-disabled:#9AA7B8;
+      --border:#E3E8EF;--border-light:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;
+      --canvas:#F6F8FB;--module:#FFFFFF;--fill:#F2F5F9;
+      --radius:6px;--small-radius:4px;--overlay-radius:10px;--action-text:#FFFFFF;--disabled-text:#9AA7B8;--disabled-surface:#F2F4F7;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button, a { font: inherit; letter-spacing: 0; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    h1, h2, h3, p { margin: 0; }
+    .icon-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+    .page { width: min(1500px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 40px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .eyebrow { display: block; margin-bottom: 4px; color: var(--primary-hover); font-size: 12px; line-height: 18px; font-weight: 600; }
+    h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .lead { margin-top: 4px; color: var(--text-secondary); font-size: 14px; line-height: 22px; unicode-bidi: plaintext; }
+    .token-strip { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .token { padding: 2px 8px; color: var(--text-secondary); background: var(--module); border: 1px solid var(--border-light); border-radius: var(--small-radius); font-size: 12px; line-height: 20px; }
+
+    .section { overflow: hidden; margin-bottom: 16px; background: var(--module); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .section-title { color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .section-note { color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: right; unicode-bidi: plaintext; }
+    .section-body { padding: 20px 16px; }
+
+    .result-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .result-grid .result { min-height: 294px; border-right: 1px solid var(--divider); }
+    .result-grid .result:last-child { border-right: 0; }
+    .result {
+      min-width: 0;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .result-icon { margin-bottom: 16px; color: var(--info); text-align: center; }
+    .result-icon > svg { display: inline-block; width: 64px; height: 64px; fill: currentColor; vertical-align: top; }
+    .result-success .result-icon { color: var(--success); }
+    .result-error .result-icon { color: var(--danger); }
+    .result-warning .result-icon { color: var(--warning); }
+    .result-title { margin-block: 4px; color: var(--text-strong); font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+    .result-subtitle { max-width: 520px; margin: 0 auto; color: var(--text-secondary); font-size: 14px; line-height: 22px; text-align: center; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+    .result-extra { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 20px; text-align: center; }
+    .result-body { margin-top: 20px; padding: 16px 20px; color: var(--text); background: var(--fill); border: 1px solid var(--border-light); border-radius: var(--radius); text-align: left; }
+
+    .button { display: inline-flex; align-items: center; justify-content: center; min-width: 72px; min-height: 32px; padding: 0 12px; color: var(--text); background: var(--module); border: 1px solid var(--control-border); border-radius: var(--small-radius); text-decoration: none; cursor: pointer; transition: color 120ms ease, border-color 120ms ease, background 120ms ease; }
+    .button:hover { color: var(--primary-hover); border-color: var(--primary-hover); }
+    .button:active { color: var(--primary-active); background: var(--module); border-color: var(--primary-active); }
+    .button-primary { color: var(--action-text); background:var(--primary); border-color: var(--primary); }
+    .button-primary:hover { color: #fff; background: var(--primary-hover); border-color: var(--primary-hover); }
+    .button-primary:active { color: var(--action-text); background: var(--primary-active); border-color: var(--primary-active); }
+    .button-danger { color: var(--action-text); background:var(--danger); border-color: var(--danger); }
+    .button-danger:hover { color: var(--action-text); background:var(--danger); border-color:var(--danger); }
+    .button:disabled { color: var(--disabled-text); background: var(--disabled-surface); border-color: var(--border); cursor: not-allowed; }
+
+    .exception-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .exception-grid .result { min-height: 430px; border-right: 1px solid var(--divider); }
+    .exception-grid .result:last-child { border-right: 0; }
+    .result-image { display: flex; align-items: center; justify-content: center; height: 190px; margin-bottom: 12px; }
+    .result-image svg { display: block; width: 220px; height: 180px; }
+    .exception-disc { fill: var(--fill); }
+    .exception-paper { fill: var(--module); stroke: #B6C0CF; stroke-width: 2; }
+    .exception-line { fill: none; stroke: #8490A3; stroke-width: 5; stroke-linecap: round; }
+    .exception-code { fill: var(--primary-hover); font: 600 36px/1 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+    .exception-accent { color: var(--info); fill: currentColor; }
+    .result-403 .exception-accent, .result-403 .exception-code { fill: var(--info); }
+    .result-500 .exception-accent, .result-500 .exception-code { fill: var(--danger); }
+
+    .detail-layout { display: grid; grid-template-columns: minmax(540px, 1.45fr) minmax(340px, .85fr); gap: 16px; }
+    .detail-layout .result { min-height: 356px; border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .detail-layout .result-icon > svg { width: 56px; height: 56px; }
+    .compact-panel { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; min-width: 0; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--module); }
+    .compact-panel .compact-result + .compact-result { border-left: 1px solid var(--border-light); }
+    .error-list { margin: 0; padding: 0; list-style: none; }
+    .error-list li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--divider); }
+    .error-list li:last-child { border-bottom: 0; }
+    .error-list svg { width: 16px; height: 16px; margin-top: 3px; color: var(--danger); fill: currentColor; }
+    .error-list a { color: var(--primary-hover); text-decoration: none; white-space: nowrap; }
+    .error-list a:hover { text-decoration: underline; }
+    .compact-result { display: grid; align-content: center; min-height: 170px; padding: 20px; text-align: center; }
+    .compact-result .result-icon { margin-bottom: 8px; }
+    .compact-result .result-icon > svg { width: 48px; height: 48px; }
+    .compact-result .result-title { font-size: 16px; line-height: 24px; }
+    .compact-result .result-extra { margin-top: 12px; }
+    .no-icon { padding-top: 28px; }
+
+    .semantic-map { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .semantic-item { min-width: 0; padding: 12px 14px; border-right: 1px solid var(--divider); }
+    .semantic-item:last-child { border-right: 0; }
+    .semantic-item code { display: block; margin-bottom: 4px; color: var(--primary-hover); font-size: 12px; font-weight: 600; }
+    .semantic-item span { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+
+    .usage-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border-light); border-radius: var(--radius); }
+    .usage-item { padding: 14px 16px; border-right: 1px solid var(--divider); }
+    .usage-item:last-child { border-right: 0; }
+    .usage-item strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .usage-item span { color: var(--text-secondary); font-size: 12px; line-height: 18px; unicode-bidi: plaintext; }
+    .action-feedback { position: fixed; z-index: 160; top: 20px; left: 50%; min-width: 220px; max-width: 420px; padding: 9px 14px; color: var(--text); background: var(--module); border: 1px solid var(--border-light); border-radius: var(--overlay-radius); box-shadow: 0 6px 20px rgba(16, 24, 40, 0.10); text-align: center; opacity: 0; pointer-events: none; transform: translate(-50%, -8px); transition: opacity 160ms ease, transform 160ms ease; }
+    .action-feedback.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 980px) {
+      .page { width: min(calc(100% - 24px), 760px); }
+      .page-head { align-items: flex-start; flex-direction: column; }
+      .token-strip { justify-content: flex-start; }
+      .result-grid, .exception-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .result-grid .result:nth-child(2), .exception-grid .result:nth-child(2) { border-right: 0; }
+      .result-grid .result:nth-child(-n+2), .exception-grid .result { border-bottom: 1px solid var(--divider); }
+      .exception-grid .result:last-child { grid-column: 1 / -1; border-bottom: 0; }
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .page { width: calc(100% - 24px); padding-top: 16px; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .section-note { max-width: none; text-align: left; }
+      .section-body { padding: 12px; }
+      .result-grid, .exception-grid, .compact-panel, .semantic-map, .usage-grid { grid-template-columns: 1fr; }
+      .result-grid .result, .exception-grid .result { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .result-grid .result:last-child, .exception-grid .result:last-child { border-bottom: 0; }
+      .exception-grid .result:last-child { grid-column: auto; }
+      .compact-panel .compact-result + .compact-result { border-left: 0; border-top: 1px solid var(--divider); }
+      .semantic-item, .usage-item { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .semantic-item:last-child, .usage-item:last-child { border-bottom: 0; }
+      .result { padding-inline: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  .link-command{min-height:24px;display:inline-flex;align-items:center;padding:0;border:0;background:transparent;color:var(--primary-hover);font:inherit;text-align:inherit;cursor:pointer}.link-command:hover{color:var(--primary-active);text-decoration:underline}</style>
+</head>
+<body>
+  <svg class="icon-symbols" aria-hidden="true">
+    <symbol id="icon-check-circle" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-46 598.4L273.6 469.5l45.3-45.3L466 571.3l239.1-239.1 45.3 45.3L466 662.4z"/></symbol>
+    <symbol id="icon-close-circle" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm127.9 607.8L512 543.9 384.1 671.8l-31.9-31.9L480.1 512 352.2 384.1l31.9-31.9L512 480.1l127.9-127.9 31.9 31.9L543.9 512l127.9 127.9-31.9 31.9z"/></symbol>
+    <symbol id="icon-info-circle" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-344a48 48 0 1 1 0-96 48 48 0 0 1 0 96z"/></symbol>
+    <symbol id="icon-warning" viewBox="64 64 896 896"><path d="M955.7 856l-416-720c-12.3-21.3-42.7-21.3-55 0l-416 720c-12.3 21.3 3.1 48 27.5 48h832c24.4 0 39.8-26.7 27.5-48zM480 416c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v192c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V416zm32 312a40 40 0 1 1 0-80 40 40 0 0 1 0 80z"/></symbol>
+    <symbol id="icon-smile" viewBox="64 64 896 896"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm0 832C300.2 896 128 723.8 128 512S300.2 128 512 128s384 172.2 384 384-172.2 384-384 384zm-128-464a48 48 0 1 0 0-96 48 48 0 0 0 0 96zm256 0a48 48 0 1 0 0-96 48 48 0 0 0 0 96zm78.4 152h-52.2c-5.7 0-11 3.1-13.7 8.1C624.6 642.4 571.8 672 512 672s-112.6-29.6-140.5-79.9c-2.7-5-8-8.1-13.7-8.1h-52.2c-10.4 0-18 10-15 20 28.8 96.4 117.8 164 221.4 164s192.6-67.6 221.4-164c3-10-4.6-20-15-20z"/></symbol>
+  </svg>
+
+  <main data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="result" data-artifact-role="component-specimen" data-validation-profile="component-reference" class="page">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">FEEDBACK / FINAL STATE</span>
+        <h1>Result 结果</h1>
+        <p class="lead">用于重要且内容较复杂的处理结果；短暂反馈应使用 Message 或 Notification。</p>
+      </div>
+      <div class="token-strip" aria-label="组件尺寸">
+        <span class="token">Icon 64px</span>
+        <span class="token">Title 20px</span>
+        <span class="token">Button 32px</span>
+        <span class="token">圆角 4px</span>
+        <button class="button" type="button" data-ant-component="Button" data-direction-toggle aria-pressed="false">切换 RTL</button>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="status-title">
+      <header class="section-head">
+        <h2 class="section-title" id="status-title">常规状态</h2>
+        <span class="section-note">状态由图标、颜色、标题和下一步共同表达</span>
+      </header>
+      <div class="section-body">
+        <div class="result-grid">
+          <article class="result result-success" data-ant-component="Result" data-ant-semantic="root" data-result-semantic="root" data-status="success" aria-label="提交成功结果">
+            <div class="result-icon" data-ant-semantic="icon" data-result-semantic="icon"><svg role="img" aria-label="成功"><use href="#icon-check-circle"></use></svg></div>
+            <h3 class="result-title" data-ant-semantic="title" data-result-semantic="title">提交成功</h3>
+            <p class="result-subtitle" data-ant-semantic="subTitle" data-result-semantic="subTitle">任务已进入处理队列，可在事项中心查看最新进度。</p>
+            <div class="result-extra" data-ant-semantic="extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="查看事项">查看事项</button><button class="button" type="button" data-result-action="继续创建">继续创建</button></div>
+          </article>
+          <article class="result result-error" data-result-semantic="root" data-status="error" aria-label="提交失败结果">
+            <div class="result-icon" data-result-semantic="icon"><svg role="img" aria-label="失败"><use href="#icon-close-circle"></use></svg></div>
+            <h3 class="result-title" data-result-semantic="title">提交失败</h3>
+            <p class="result-subtitle" data-result-semantic="subTitle">部分必填信息未通过校验，请修正后重新提交。</p>
+            <div class="result-extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="返回修改">返回修改</button></div>
+          </article>
+          <article class="result result-info" data-result-semantic="root" data-status="info" aria-label="操作完成结果">
+            <div class="result-icon" data-result-semantic="icon"><svg role="img" aria-label="信息"><use href="#icon-info-circle"></use></svg></div>
+            <h3 class="result-title" data-result-semantic="title">操作已完成</h3>
+            <p class="result-subtitle" data-result-semantic="subTitle">配置将在下一次数据同步后生效。</p>
+            <div class="result-extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="返回列表">返回列表</button></div>
+          </article>
+          <article class="result result-warning" data-result-semantic="root" data-status="warning" aria-label="待确认结果">
+            <div class="result-icon" data-result-semantic="icon"><svg role="img" aria-label="警告"><use href="#icon-warning"></use></svg></div>
+            <h3 class="result-title" data-result-semantic="title">仍有事项待确认</h3>
+            <p class="result-subtitle" data-result-semantic="subTitle">当前变更已保存，但需要负责人完成确认后才会发布。</p>
+            <div class="result-extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="发起确认">发起确认</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="exception-title">
+      <header class="section-head">
+        <h2 class="section-title" id="exception-title">异常页面</h2>
+        <span class="section-note">403、404、500 使用不同插画语义和恢复动作，不共用普通空状态</span>
+      </header>
+      <div class="section-body">
+        <div class="exception-grid">
+          <article class="result result-403" data-result-semantic="root" data-status="403" aria-label="403 无权限结果">
+            <div class="result-icon result-image" data-result-semantic="icon" data-presented-image="403">
+              <svg viewBox="0 0 220 180" role="img" aria-label="无权限插画"><circle class="exception-disc" cx="110" cy="88" r="74"></circle><path class="exception-paper" d="M71 45h78a8 8 0 0 1 8 8v85H63V53a8 8 0 0 1 8-8z"></path><path class="exception-line" d="M82 76h56M82 95h38"></path><rect class="exception-accent" x="95" y="112" width="30" height="24" rx="4"></rect><path d="M101 112v-7a9 9 0 0 1 18 0v7" fill="none" stroke="var(--info)" stroke-width="5"></path><text class="exception-code" x="110" y="32">403</text></svg>
+            </div>
+            <h3 class="result-title" data-result-semantic="title">没有访问权限</h3>
+            <p class="result-subtitle" data-result-semantic="subTitle">你没有访问当前内容的权限，可返回工作台或联系管理员。</p>
+            <div class="result-extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="返回工作台">返回工作台</button></div>
+          </article>
+          <article class="result result-404" data-result-semantic="root" data-status="404" aria-label="404 页面不存在结果">
+            <div class="result-icon result-image" data-result-semantic="icon" data-presented-image="404">
+              <svg viewBox="0 0 220 180" role="img" aria-label="页面不存在插画"><circle class="exception-disc" cx="110" cy="88" r="74"></circle><path class="exception-paper" d="M67 46h70l19 19v72H67z"></path><path class="exception-line" d="M84 78h54M84 97h34"></path><circle cx="130" cy="113" r="17" fill="var(--module)" stroke="var(--primary)" stroke-width="5"></circle><path d="m142 126 13 13" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"></path><text class="exception-code" x="110" y="32">404</text></svg>
+            </div>
+            <h3 class="result-title" data-result-semantic="title">页面不存在</h3>
+            <p class="result-subtitle" data-result-semantic="subTitle">页面可能已移动或被删除，请检查地址或返回上一页。</p>
+            <div class="result-extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="返回上一页">返回上一页</button></div>
+          </article>
+          <article class="result result-500" data-result-semantic="root" data-status="500" aria-label="500 服务异常结果">
+            <div class="result-icon result-image" data-result-semantic="icon" data-presented-image="500">
+              <svg viewBox="0 0 220 180" role="img" aria-label="服务异常插画"><circle class="exception-disc" cx="110" cy="88" r="74"></circle><rect class="exception-paper" x="61" y="52" width="98" height="82" rx="8"></rect><path class="exception-line" d="M79 76h62M79 95h62M79 114h38"></path><circle class="exception-accent" cx="145" cy="119" r="18"></circle><path d="M145 108v13M145 127v2" fill="none" stroke="var(--module)" stroke-width="5" stroke-linecap="round"></path><text class="exception-code" x="110" y="32">500</text></svg>
+            </div>
+            <h3 class="result-title" data-result-semantic="title">暂时无法完成</h3>
+            <p class="result-subtitle" data-result-semantic="subTitle">服务暂时无法响应，可稍后重试；问题持续时请提交反馈。</p>
+            <div class="result-extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="重新加载" data-retry>重新加载</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="detail-title">
+      <header class="section-head">
+        <h2 class="section-title" id="detail-title">复杂错误与图标边界</h2>
+        <span class="section-note">复杂原因进入 body；普通状态允许自定义或隐藏图标</span>
+      </header>
+      <div class="section-body detail-layout">
+        <article class="result result-error" data-result-semantic="root" data-status="error" aria-label="数据导入失败详情">
+          <div class="result-icon" data-result-semantic="icon"><svg role="img" aria-label="失败"><use href="#icon-close-circle"></use></svg></div>
+          <h3 class="result-title" data-result-semantic="title">数据导入失败</h3>
+          <p class="result-subtitle" data-result-semantic="subTitle">请修正以下问题后重新提交，本次导入没有写入正式数据。</p>
+          <div class="result-extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="下载错误明细">下载错误明细</button><button class="button" type="button" data-result-action="重新上传">重新上传</button></div>
+          <div class="result-body" data-result-semantic="body">
+            <ul class="error-list">
+              <li><svg aria-hidden="true"><use href="#icon-close-circle"></use></svg><span>第 12 行：客户编码不能为空</span><button type="button" class="link-command" aria-label="查看第 12 行" data-result-action="查看第 12 行">查看</button></li>
+              <li><svg aria-hidden="true"><use href="#icon-close-circle"></use></svg><span>第 26 行：日期格式应为 YYYY-MM-DD</span><button type="button" class="link-command" aria-label="查看第 26 行" data-result-action="查看第 26 行">查看</button></li>
+              <li><svg aria-hidden="true"><use href="#icon-close-circle"></use></svg><span>第 41 行：金额必须大于或等于 0</span><button type="button" class="link-command" aria-label="查看第 41 行" data-result-action="查看第 41 行">查看</button></li>
+            </ul>
+          </div>
+        </article>
+        <div class="compact-panel" aria-label="普通状态图标边界">
+          <article class="result compact-result result-info" data-result-semantic="root" data-status="info" aria-label="自定义图标结果">
+            <div class="result-icon" data-result-semantic="icon"><svg role="img" aria-label="微笑"><use href="#icon-smile"></use></svg></div>
+            <h3 class="result-title" data-result-semantic="title">全部准备就绪</h3>
+            <div class="result-extra" data-result-semantic="extra"><button class="button button-primary" type="button" data-result-action="进入下一步">下一步</button></div>
+          </article>
+          <article class="result compact-result no-icon" data-result-semantic="root" data-status="info" aria-label="无图标结果">
+            <h3 class="result-title" data-result-semantic="title">结果也可不显示图标</h3>
+            <p class="result-subtitle" data-result-semantic="subTitle">仅用于语义已由上下文充分表达的普通状态。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="semantic-title">
+      <header class="section-head"><h2 class="section-title" id="semantic-title">Semantic DOM</h2><span class="section-note">六个公开节点各司其职，不在页面中展示 API 表</span></header>
+      <div class="section-body">
+        <div class="semantic-map">
+          <div class="semantic-item"><code>root</code><span>状态与整体布局</span></div>
+          <div class="semantic-item"><code>icon</code><span>图标或异常插画</span></div>
+          <div class="semantic-item"><code>title</code><span>主结果标题</span></div>
+          <div class="semantic-item"><code>subTitle</code><span>补充说明</span></div>
+          <div class="semantic-item"><code>extra</code><span>后续操作</span></div>
+          <div class="semantic-item"><code>body</code><span>原因与详情</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="usage-title">
+      <header class="section-head"><h2 class="section-title" id="usage-title">选型边界</h2><span class="section-note">按反馈复杂度选择组件，不随机互换</span></header>
+      <div class="section-body">
+        <div class="usage-grid">
+          <div class="usage-item"><strong>使用 Result</strong><span>重要操作结束，需要说明结果、原因和一个或两个明确的下一步。</span></div>
+          <div class="usage-item"><strong>使用 Message / Notification</strong><span>当前任务仍可继续，只需告知轻量结果或后台处理状态。</span></div>
+          <div class="usage-item"><strong>不要使用 Empty</strong><span>权限、路由和服务异常不是空数据，应分别使用 403、404、500。</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="action-feedback" id="action-feedback" data-ant-component="Message" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const root = document.querySelector('[data-component="result"]');
+      const feedback = document.getElementById('action-feedback');
+      const direction = document.querySelector('[data-direction-toggle]');
+      let timer = 0;
+      let retryTimer = 0;
+      root.querySelectorAll('.result').forEach(result => result.dataset.antComponent = 'Result');
+      root.querySelectorAll('[data-result-semantic]').forEach(node => node.dataset.antSemantic = node.dataset.resultSemantic);
+      root.querySelectorAll('button.button,button.link-command').forEach(button => button.dataset.antComponent = 'Button');
+      const announce = message => {
+        feedback.textContent = message;
+        feedback.classList.add('visible');
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => feedback.classList.remove('visible'), 2400);
+      };
+      direction.addEventListener('click', () => {
+        const rtl = root.getAttribute('dir') !== 'rtl';
+        root.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+        direction.setAttribute('aria-pressed', String(rtl));
+        direction.textContent = rtl ? '切换 LTR' : '切换 RTL';
+        announce(rtl ? '已切换为 RTL 阅读方向' : '已切换为 LTR 阅读方向');
+      });
+      root.addEventListener('click', event => {
+        const trigger = event.target.closest('[data-result-action]');
+        if (!trigger || !root.contains(trigger)) return;
+        const label = trigger.dataset.resultAction;
+        if (trigger.hasAttribute('data-retry')) {
+          trigger.disabled = true;
+          trigger.textContent = '正在重试';
+          announce('已发起重试，请稍候');
+          window.clearTimeout(retryTimer);
+          retryTimer = window.setTimeout(() => {
+            trigger.disabled = false;
+            trigger.textContent = '重新加载';
+            announce('服务仍未响应，请稍后再次尝试');
+          }, 700);
+          return;
+        }
+        announce('已执行：' + label);
+      });
+    })();
+  </script>
+</body>
+</html>

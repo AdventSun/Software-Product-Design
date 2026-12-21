@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>Collapse 折叠面板</title>
+  <style>
+    :root {
+      --action: #376FE6;
+      --action-hover: #2F64D8;
+      --action-pressed: #2859C5;
+      --selection: #F3F7FF;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --text-disabled: #9AA7B8;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --surface-hover: #F7F9FC;
+      --surface-sunken: #F2F5F9;
+      --surface-disabled: #F2F4F7;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --focus: #376FE6;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --success-marker: #12A06A;
+      --success-text: #087F5B;
+      --warning-marker: #F2A51A;
+      --warning-text: #A15C00;
+      --module-radius: 6px;
+      --control-radius: 4px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 22px;
+    }
+
+    button,
+    input { font: inherit; letter-spacing: 0; }
+
+    button { color: inherit; }
+
+    .page {
+      width: min(1240px, calc(100% - 32px));
+      margin: 16px auto 32px;
+    }
+
+    .page-header {
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--module-radius);
+      background: var(--surface);
+    }
+
+    .page-header h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 26px;
+      font-weight: 600;
+    }
+
+    .page-header p,
+    .section-head p,
+    .help,
+    .item-description,
+    .inline-feedback,
+    .sample-note { margin: 0; color: var(--text-secondary); }
+
+    .sample-note { margin-top: 2px; font-size: 12px; line-height: 18px; }
+
+    main { display: grid; gap: 16px; margin-top: 16px; }
+
+    .spec-section {
+      border: 1px solid var(--border);
+      border-radius: var(--module-radius);
+      background: var(--surface);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .section-head h2 {
+      flex: 0 0 auto;
+      margin: 0;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 600;
+    }
+
+    .section-head p { text-align: right; }
+
+    .section-body { padding: 16px; }
+
+    .two-column,
+    .three-column {
+      display: grid;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .two-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three-column { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .example-block { min-width: 0; }
+
+    .example-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .example-title h3 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+    }
+
+    .example-title span {
+      color: var(--text-supporting);
+      font-size: 12px;
+      line-height: 18px;
+      text-align: right;
+    }
+
+    .collapse {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--control-radius);
+      background: var(--surface-subtle);
+    }
+
+    .collapse-item { border-bottom: 1px solid var(--divider); }
+    .collapse-item:last-child { border-bottom: 0; }
+
+    .collapse-header {
+      display: flex;
+      align-items: stretch;
+      min-height: 38px;
+      background: var(--surface-subtle);
+    }
+
+    .collapse-trigger {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      min-height: 38px;
+      padding: 7px 12px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .collapse-trigger:hover { background: var(--surface-hover); }
+
+    .collapse-trigger:focus-visible,
+    .collapse-icon-trigger:focus-visible {
+      position: relative;
+      z-index: 1;
+      outline: 0;
+      box-shadow: inset 0 0 0 1px var(--focus), inset 0 0 0 3px var(--focus-ring);
+    }
+
+    .collapse-icon {
+      position: relative;
+      display: grid;
+      flex: 0 0 14px;
+      width: 14px;
+      height: 22px;
+      place-items: center;
+      color: var(--text-secondary);
+    }
+
+    .collapse-icon svg {
+      display: block;
+      width: 14px;
+      height: 14px;
+      overflow: visible;
+      transition: transform .16s ease;
+    }
+
+    .collapse-item.is-open > .collapse-header .collapse-icon svg { transform: rotate(90deg); }
+
+    .collapse.custom-icon .collapse-item.is-open > .collapse-header .collapse-icon svg { transform: rotate(45deg); }
+
+    .collapse-title {
+      min-width: 0;
+      flex: 1 1 auto;
+      font-weight: 500;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+
+    .item-description {
+      display: block;
+      margin-top: 1px;
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 400;
+    }
+
+    .collapse-panel {
+      border-top: 1px solid var(--divider);
+      background: var(--surface);
+    }
+
+    .collapse-body { padding: 12px 16px; }
+
+    .collapse-body p { margin: 0; }
+
+    .body-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .body-list li { min-width: 0; color: var(--text-secondary); }
+    .body-list strong { display: block; color: var(--text); font-weight: 500; }
+
+    .collapse.small .collapse-header,
+    .collapse.small .collapse-trigger { min-height: 30px; }
+
+    .collapse.small .collapse-trigger { padding: 3px 8px; }
+    .collapse.small .collapse-body { padding: 8px 12px; }
+
+    .collapse.large .collapse-header,
+    .collapse.large .collapse-trigger { min-height: 42px; }
+
+    .collapse.large .collapse-trigger { padding: 9px 16px; }
+    .collapse.large .collapse-body { padding: 16px; }
+
+    .collapse.borderless {
+      border: 0;
+      border-radius: 0;
+    }
+
+    .collapse.borderless .collapse-panel {
+      border-top: 0;
+      background: transparent;
+    }
+
+    .collapse.borderless .collapse-body { padding: 4px 12px 12px 34px; }
+
+    .collapse.ghost {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .collapse.ghost .collapse-item { border-bottom: 0; }
+    .collapse.ghost .collapse-header { background: transparent; }
+    .collapse.ghost .collapse-panel { border: 0; background: transparent; }
+    .collapse.ghost .collapse-body { padding: 8px 12px 8px 34px; }
+
+    .collapse-header.icon-end .collapse-trigger { flex-direction: row; }
+
+    .collapse-header.icon-end .collapse-icon { margin-inline-start: auto; }
+
+    .collapse-header.icon-end .collapse-title { text-align: left; }
+
+    .extra-button {
+      display: grid;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      margin: 4px 8px 0 0;
+      padding: 0;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: var(--control-radius);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .extra-button:hover { border-color: var(--control-border-hover); background: var(--surface); color: var(--action-hover); }
+
+    .extra-button:active { color: var(--action-pressed); }
+
+    .extra-button svg { display: block; width: 16px; height: 16px; }
+
+    .collapse-item.is-disabled .collapse-trigger {
+      color: var(--text-disabled);
+      cursor: not-allowed;
+      background: var(--surface-disabled);
+    }
+
+    .collapse-item.is-disabled .collapse-trigger:hover { background: var(--surface-disabled); }
+    .collapse-item.is-disabled .collapse-icon { opacity: .58; }
+
+    .icon-only .collapse-header { padding: 0; }
+
+    .icon-only .collapse-icon-trigger {
+      display: grid;
+      flex: 0 0 38px;
+      width: 38px;
+      min-height: 38px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .icon-only .collapse-icon-trigger:hover { background: var(--surface-hover); }
+
+    .icon-only .collapse-title-static {
+      min-width: 0;
+      flex: 1 1 auto;
+      padding: 7px 12px 7px 0;
+      font-weight: 500;
+    }
+
+    .no-arrow .collapse-trigger { padding-left: 12px; }
+
+    .inline-feedback {
+      min-height: 22px;
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .size-stack { display: grid; gap: 8px; }
+
+    .variant-surface {
+      min-height: 164px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--module-radius);
+      background: var(--surface-sunken);
+    }
+
+    .variant-surface .collapse { background: var(--surface); }
+
+    .nested-shell {
+      padding: 10px;
+      border: 1px solid var(--divider);
+      border-radius: var(--module-radius);
+      background: var(--surface-sunken);
+    }
+
+    .nested-shell .collapse { background: var(--surface); }
+
+    .lifecycle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .field-label { display: block; margin-bottom: 6px; color: var(--text-secondary); }
+
+    .text-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--control-radius);
+      background: var(--surface);
+      color: var(--text);
+      outline: 0;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    .text-input:hover { border-color: var(--control-border-hover); }
+
+    .text-input:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .status-line::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success-marker);
+    }
+
+    .status-line.destroy::before { background: var(--warning-marker); }
+
+    .control-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+
+    .demo-action {
+      min-height: 30px;
+      padding: 3px 10px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--control-radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .demo-action:hover { border-color: var(--control-border-hover); background: var(--surface-hover); }
+
+    .extra-button:focus-visible,
+    .demo-action:focus-visible {
+      border-color: var(--focus);
+      outline: 0;
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    @media (max-width: 900px) {
+      .two-column,
+      .three-column { grid-template-columns: 1fr; }
+
+      .section-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .section-head p { text-align: left; }
+      .variant-surface { min-height: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: 100%; margin: 0; }
+      .page-header,
+      .spec-section { border-right: 0; border-left: 0; border-radius: 0; }
+      .section-body { padding: 14px 16px; }
+      .body-list,
+      .lifecycle-grid { grid-template-columns: 1fr; }
+      .collapse-body { padding-right: 12px; padding-left: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page" data-component="collapse" data-ant-component="Collapse" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-header">
+      <h1>Collapse 折叠面板</h1>
+      <p>用于分组或隐藏复杂内容；普通模式允许多开，需要用户一次聚焦一个分组时才使用 Accordion。</p>
+      <p class="sample-note">默认使用 bordered、middle、起始箭头；正文可自然换行。</p>
+    </header>
+
+    <main>
+      <section class="spec-section" aria-labelledby="multi-title">
+        <header class="section-head">
+          <h2 id="multi-title">标准多开</h2>
+          <p>默认 bordered、middle、起始箭头；多个面板可同时展开</p>
+        </header>
+        <div class="section-body">
+          <div class="collapse" data-collapse="multi">
+            <section class="collapse-item is-open" data-open="true">
+              <header class="collapse-header">
+                <button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="multi-panel-1">
+                  <span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                  <span class="collapse-title">状态与范围<span class="item-description">当前状态、适用范围与更新时间</span></span>
+                </button>
+              </header>
+              <div class="collapse-panel" id="multi-panel-1">
+                <div class="collapse-body">
+                  <ul class="body-list">
+                    <li><strong>状态</strong>已启用</li>
+                    <li><strong>范围</strong>当前工作区</li>
+                    <li><strong>更新时间</strong>今天 10:28</li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+            <section class="collapse-item" data-open="false">
+              <header class="collapse-header">
+                <button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="multi-panel-2">
+                  <span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                  <span class="collapse-title">权限范围与导出规则<span class="item-description">角色、数据范围与授权条件</span></span>
+                </button>
+              </header>
+              <div class="collapse-panel" id="multi-panel-2" hidden>
+                <div class="collapse-body"><p>当前角色可查看工作区数据，导出操作需要额外授权。</p></div>
+              </div>
+            </section>
+            <section class="collapse-item is-open" data-open="true">
+              <header class="collapse-header">
+                <button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="multi-panel-3">
+                  <span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                  <span class="collapse-title">通知偏好<span class="item-description">任务、审批与风险提醒</span></span>
+                </button>
+              </header>
+              <div class="collapse-panel" id="multi-panel-3">
+                <div class="collapse-body"><p>任务提醒与风险预警已开启，摘要通知按日汇总。</p></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="controlled-title">
+        <header class="section-head">
+          <h2 id="controlled-title">受控 activeKey 与预渲染</h2>
+          <p>外部 activeKey 只同步展开值；forceRender 预先保留隐藏内容</p>
+        </header>
+        <div class="section-body two-column">
+          <div class="example-block">
+            <div class="example-title"><h3>Controlled activeKey</h3><span>外部按钮设置当前项</span></div>
+            <div class="control-row" aria-label="设置受控面板">
+              <button class="demo-action" data-ant-component="Button" type="button" data-controlled-set="controlled-panel-a">打开 A</button>
+              <button class="demo-action" data-ant-component="Button" type="button" data-controlled-set="controlled-panel-b">打开 B</button>
+              <button class="demo-action" data-ant-component="Button" type="button" data-controlled-set="none">全部收起</button>
+            </div>
+            <div class="collapse" data-collapse="controlled">
+              <section class="collapse-item" data-open="false">
+                <header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="controlled-panel-a"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">受控面板 A</span></button></header>
+                <div class="collapse-panel" id="controlled-panel-a" hidden><div class="collapse-body"><p>外部 activeKey 设置为 A 后显示。</p></div></div>
+              </section>
+              <section class="collapse-item" data-open="false">
+                <header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="controlled-panel-b"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">受控面板 B</span></button></header>
+                <div class="collapse-panel" id="controlled-panel-b" hidden><div class="collapse-body"><p>外部 activeKey 设置为 B 后显示。</p></div></div>
+              </section>
+            </div>
+            <p class="inline-feedback" data-controlled-feedback aria-live="polite">activeKey：[]</p>
+          </div>
+          <div class="example-block">
+            <div class="example-title"><h3>forceRender</h3><span>初始收起但内容已存在</span></div>
+            <div class="collapse custom-icon" data-collapse="force-render">
+              <section class="collapse-item" data-open="false" data-force-render="true">
+                <header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="force-render-panel"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="M3 7h8M7 3v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></span><span class="collapse-title">预加载的筛选条件</span></button></header>
+                <div class="collapse-panel" id="force-render-panel" hidden><div class="collapse-body"><label class="field-label" for="force-render-input">筛选词</label><input class="text-input" id="force-render-input" value="可在展开前读取" data-ant-component="Input"></div></div>
+              </section>
+            </div>
+            <p class="inline-feedback">收起只隐藏面板，不销毁已预渲染的输入。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="mode-size-title">
+        <header class="section-head">
+          <h2 id="mode-size-title">Accordion 与尺寸</h2>
+          <p>Accordion 最多展开一项；三档尺寸同时调整 header 与 body 间距</p>
+        </header>
+        <div class="section-body two-column">
+          <div class="example-block">
+            <div class="example-title"><h3>单开手风琴</h3><span>可全部收起</span></div>
+            <div class="collapse" data-collapse="accordion" data-accordion="true">
+              <section class="collapse-item is-open" data-open="true">
+                <header class="collapse-header">
+                  <button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="accordion-panel-1">
+                    <span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">第一步：确认范围</span>
+                  </button>
+                </header>
+                <div class="collapse-panel" id="accordion-panel-1"><div class="collapse-body"><p>确认本次处理的对象、时间和数据范围。</p></div></div>
+              </section>
+              <section class="collapse-item" data-open="false">
+                <header class="collapse-header">
+                  <button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="accordion-panel-2">
+                    <span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">第二步：完善信息</span>
+                  </button>
+                </header>
+                <div class="collapse-panel" id="accordion-panel-2" hidden><div class="collapse-body"><p>补充负责人、优先级和处理说明。</p></div></div>
+              </section>
+              <section class="collapse-item" data-open="false">
+                <header class="collapse-header">
+                  <button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="accordion-panel-3">
+                    <span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">第三步：提交复核</span>
+                  </button>
+                </header>
+                <div class="collapse-panel" id="accordion-panel-3" hidden><div class="collapse-body"><p>提交后进入复核队列，可在事项详情中查看进度。</p></div></div>
+              </section>
+            </div>
+          </div>
+
+          <div class="example-block">
+            <div class="example-title"><h3>Small / Middle / Large</h3><span>正文保持 14px</span></div>
+            <div class="size-stack">
+              <div class="collapse small" data-collapse="size-small">
+                <section class="collapse-item" data-open="false"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="size-panel-small"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">Small 紧凑筛选项</span></button></header><div class="collapse-panel" id="size-panel-small" hidden><div class="collapse-body"><p>用于密集的辅助信息区。</p></div></div></section>
+              </div>
+              <div class="collapse" data-collapse="size-middle">
+                <section class="collapse-item is-open" data-open="true"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="size-panel-middle"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">Middle 默认业务分组</span></button></header><div class="collapse-panel" id="size-panel-middle"><div class="collapse-body"><p>适用于大多数表单、详情和设置页面。</p></div></div></section>
+              </div>
+              <div class="collapse large" data-collapse="size-large">
+                <section class="collapse-item" data-open="false"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="size-panel-large"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">Large 重点内容分组</span></button></header><div class="collapse-panel" id="size-panel-large" hidden><div class="collapse-body"><p>用于内容较少但需要更明显层级的区域。</p></div></div></section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="variant-title">
+        <header class="section-head">
+          <h2 id="variant-title">边框与背景</h2>
+          <p>Borderless 保留项目分隔；Ghost 仅用于已有父级边界的轻量区域</p>
+        </header>
+        <div class="section-body three-column">
+          <div class="example-block">
+            <div class="example-title"><h3>Bordered</h3><span>默认</span></div>
+            <div class="variant-surface">
+              <div class="collapse" data-collapse="variant-bordered">
+                <section class="collapse-item is-open" data-open="true"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="variant-bordered-1"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">订单概览</span></button></header><div class="collapse-panel" id="variant-bordered-1"><div class="collapse-body"><p>边界清楚，适合独立内容组。</p></div></div></section>
+                <section class="collapse-item" data-open="false"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="variant-bordered-2"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">配送信息</span></button></header><div class="collapse-panel" id="variant-bordered-2" hidden><div class="collapse-body"><p>预计明天送达。</p></div></div></section>
+              </div>
+            </div>
+          </div>
+          <div class="example-block">
+            <div class="example-title"><h3>Borderless</h3><span>保留分隔</span></div>
+            <div class="variant-surface">
+              <div class="collapse borderless" data-collapse="variant-borderless">
+                <section class="collapse-item is-open" data-open="true"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="variant-borderless-1"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">基础设置</span></button></header><div class="collapse-panel" id="variant-borderless-1"><div class="collapse-body"><p>根边框移除，项目仍有分隔。</p></div></div></section>
+                <section class="collapse-item" data-open="false"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="variant-borderless-2"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">高级设置</span></button></header><div class="collapse-panel" id="variant-borderless-2" hidden><div class="collapse-body"><p>按需展示低频配置。</p></div></div></section>
+              </div>
+            </div>
+          </div>
+          <div class="example-block">
+            <div class="example-title"><h3>Ghost</h3><span>透明无边界</span></div>
+            <div class="variant-surface">
+              <div class="collapse ghost" data-collapse="variant-ghost">
+                <section class="collapse-item is-open" data-open="true"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="variant-ghost-1"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">补充说明</span></button></header><div class="collapse-panel" id="variant-ghost-1"><div class="collapse-body"><p>父容器已提供明确边界。</p></div></div></section>
+                <section class="collapse-item" data-open="false"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="variant-ghost-2"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">历史说明</span></button></header><div class="collapse-panel" id="variant-ghost-2" hidden><div class="collapse-body"><p>只承载次要信息。</p></div></div></section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="trigger-title">
+        <header class="section-head">
+          <h2 id="trigger-title">触发范围与额外操作</h2>
+          <p>点击范围与光标保持一致；extra 是独立按钮，不改变展开状态</p>
+        </header>
+        <div class="section-body two-column">
+          <div class="example-block">
+            <div class="example-title"><h3>Header / Icon / Disabled</h3><span>三种边界</span></div>
+            <div class="size-stack">
+              <div class="collapse" data-collapse="trigger-header">
+                <section class="collapse-item is-open" data-open="true"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="trigger-header-panel"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">标题与图标均可切换<span class="item-description">默认 Header 触发</span></span></button></header><div class="collapse-panel" id="trigger-header-panel"><div class="collapse-body"><p>适合普通说明和内容分组。</p></div></div></section>
+              </div>
+              <div class="collapse icon-only" data-collapse="trigger-icon">
+                <section class="collapse-item is-open" data-open="true"><header class="collapse-header"><button class="collapse-icon-trigger" type="button" aria-label="收起仅图标触发面板" aria-expanded="true" aria-controls="trigger-icon-panel"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button><span class="collapse-title-static">仅点击箭头切换<span class="item-description">标题行包含其他可选内容时使用</span></span></header><div class="collapse-panel" id="trigger-icon-panel"><div class="collapse-body"><p>点击标题区域不会切换此面板。</p></div></div></section>
+              </div>
+              <div class="collapse" data-collapse="trigger-disabled">
+                <section class="collapse-item is-disabled" data-open="false"><header class="collapse-header"><button class="collapse-trigger" type="button" disabled aria-disabled="true" aria-expanded="false" aria-controls="trigger-disabled-panel"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">当前内容不可展开<span class="item-description">需完成上一步后解锁</span></span></button></header><div class="collapse-panel" id="trigger-disabled-panel" hidden><div class="collapse-body"><p>禁用内容。</p></div></div></section>
+              </div>
+            </div>
+          </div>
+
+          <div class="example-block">
+            <div class="example-title"><h3>Extra、末端箭头与无箭头</h3><span>独立事件</span></div>
+            <div class="collapse" data-collapse="trigger-extra">
+              <section class="collapse-item is-open" data-open="true">
+                <header class="collapse-header">
+                  <button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="trigger-extra-panel-1"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">归档内容</span></button>
+                  <button class="extra-button" data-ant-component="Button" type="button" aria-label="打开归档内容更多操作" title="更多操作" data-extra-action><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="3" cy="8" r="1.25" fill="currentColor"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/><circle cx="13" cy="8" r="1.25" fill="currentColor"/></svg></button>
+                </header>
+                <div class="collapse-panel" id="trigger-extra-panel-1"><div class="collapse-body"><p>extra 点击后保持此面板展开。</p></div></div>
+              </section>
+              <section class="collapse-item" data-open="false">
+                <header class="collapse-header icon-end">
+                  <button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="trigger-extra-panel-2"><span class="collapse-title">箭头位于标题末端</span><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></button>
+                </header>
+                <div class="collapse-panel" id="trigger-extra-panel-2" hidden><div class="collapse-body"><p>排列改变不影响 active key。</p></div></div>
+              </section>
+              <section class="collapse-item no-arrow" data-open="false">
+                <header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="trigger-extra-panel-3"><span class="collapse-title">无箭头的明确标题</span></button></header>
+                <div class="collapse-panel" id="trigger-extra-panel-3" hidden><div class="collapse-body"><p>只有标题语义足够明确时才隐藏箭头。</p></div></div>
+              </section>
+            </div>
+            <p class="inline-feedback" data-extra-feedback aria-live="polite">更多操作尚未触发。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="boundary-title">
+        <header class="section-head">
+          <h2 id="boundary-title">嵌套与内容生命周期</h2>
+          <p>最多两层；默认保留已渲染内容，只有允许丢失局部状态时才销毁</p>
+        </header>
+        <div class="section-body two-column">
+          <div class="example-block">
+            <div class="example-title"><h3>两层嵌套</h3><span>内层事件独立</span></div>
+            <div class="collapse" data-collapse="nested-outer">
+              <section class="collapse-item is-open" data-open="true">
+                <header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="nested-outer-panel"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">内容组</span></button></header>
+                <div class="collapse-panel" id="nested-outer-panel">
+                  <div class="collapse-body">
+                    <div class="nested-shell">
+                      <div class="collapse borderless" data-collapse="nested-inner">
+                        <section class="collapse-item is-open" data-open="true"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="nested-inner-panel-1"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">字段说明</span></button></header><div class="collapse-panel" id="nested-inner-panel-1"><div class="collapse-body"><p>标题用于识别内容，正文承载可按需阅读的补充信息。</p></div></div></section>
+                        <section class="collapse-item" data-open="false"><header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="false" aria-controls="nested-inner-panel-2"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">验证记录</span></button></header><div class="collapse-panel" id="nested-inner-panel-2" hidden><div class="collapse-body"><p>最近一次验证：今天 09:45。</p></div></div></section>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="example-block">
+            <div class="example-title"><h3>Retain / Destroy</h3><span>输入后收起再展开验证</span></div>
+            <div class="lifecycle-grid">
+              <div class="collapse" data-collapse="retain-content">
+                <section class="collapse-item is-open" data-open="true" data-lifecycle="retain">
+                  <header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="retain-panel"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">保留内容</span></button></header>
+                  <div class="collapse-panel" id="retain-panel"><div class="collapse-body"><label class="field-label" for="retain-input">草稿备注</label><input class="text-input" id="retain-input" value="待补充跟进结果" data-ant-component="Input"><span class="status-line">收起后保留输入</span></div></div>
+                </section>
+              </div>
+              <div class="collapse" data-collapse="destroy-content">
+                <section class="collapse-item is-open" data-open="true" data-lifecycle="destroy">
+                  <header class="collapse-header"><button class="collapse-trigger" type="button" aria-expanded="true" aria-controls="destroy-panel"><span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 14 14" focusable="false"><path d="m5 3 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span class="collapse-title">销毁内容</span></button></header>
+                  <div class="collapse-panel" id="destroy-panel"><div class="collapse-body" data-lifecycle-body><label class="field-label" for="destroy-input">临时筛选词</label><input class="text-input" id="destroy-input" value="高优先级" data-ant-component="Input"><span class="status-line destroy">收起后重置输入</span></div></div>
+                  <template data-lifecycle-template><label class="field-label" for="destroy-input-reset">临时筛选词</label><input class="text-input" id="destroy-input-reset" value="高优先级" data-ant-component="Input"><span class="status-line destroy">收起后重置输入</span></template>
+                </section>
+              </div>
+            </div>
+            <p class="inline-feedback">forceRender 只用于必须预加载的少量内容，不代表面板已展开。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function setItemState(item, open) {
+      const trigger = item.querySelector(':scope > .collapse-header .collapse-trigger, :scope > .collapse-header .collapse-icon-trigger');
+      const panel = item.querySelector(':scope > .collapse-panel');
+      const lifecycleBody = panel?.querySelector('[data-lifecycle-body]');
+      const template = item.querySelector(':scope > template[data-lifecycle-template]');
+
+      item.dataset.open = String(open);
+      item.classList.toggle('is-open', open);
+      trigger?.setAttribute('aria-expanded', String(open));
+      if (trigger?.classList.contains('collapse-icon-trigger')) {
+        trigger.setAttribute('aria-label', `${open ? '收起' : '展开'}仅图标触发面板`);
+      }
+
+      if (item.dataset.lifecycle === 'destroy') {
+        if (!open && lifecycleBody) lifecycleBody.replaceChildren();
+        if (open && lifecycleBody && lifecycleBody.childElementCount === 0 && template) {
+          lifecycleBody.append(template.content.cloneNode(true));
+        }
+      }
+
+      if (panel) panel.hidden = !open;
+    }
+
+    document.querySelectorAll('[data-collapse]').forEach((collapse) => {
+      const items = [...collapse.querySelectorAll(':scope > .collapse-item')];
+
+      items.forEach((item) => {
+        const trigger = item.querySelector(':scope > .collapse-header .collapse-trigger, :scope > .collapse-header .collapse-icon-trigger');
+        if (!trigger || trigger.disabled) return;
+
+        trigger.addEventListener('click', () => {
+          const nextOpen = item.dataset.open !== 'true';
+          if (collapse.dataset.accordion === 'true' && nextOpen) {
+            items.forEach((other) => { if (other !== item) setItemState(other, false); });
+          }
+          setItemState(item, nextOpen);
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-extra-action]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        document.querySelector('[data-extra-feedback]').textContent = '已打开归档内容的更多操作，面板展开状态未改变。';
+      });
+    });
+
+    document.querySelectorAll('[data-controlled-set]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const key = button.dataset.controlledSet;
+        const collapse = document.querySelector('[data-collapse="controlled"]');
+        const items = [...collapse.querySelectorAll(':scope > .collapse-item')];
+        items.forEach((item) => {
+          const panel = item.querySelector(':scope > .collapse-panel');
+          setItemState(item, panel?.id === key);
+        });
+        const active = key === 'none' ? '[]' : `["${key}"]`;
+        document.querySelector('[data-controlled-feedback]').textContent = `activeKey：${active}`;
+      });
+    });
+  </script>
+</body>
+</html>

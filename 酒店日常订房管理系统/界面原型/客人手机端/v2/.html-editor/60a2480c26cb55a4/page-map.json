@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "15a3df9323d5770a006bb89a2d488b5f5461cf8f6f572023e8a4ae931a0e47d2",
+  "platform": "mobile",
+  "source": "agent",
+  "createdAt": "2026-12-09T09:20:03.962Z",
+  "pages": [
+    {
+      "id": "page:amend",
+      "key": "amend",
+      "title": "修改日期",
+      "scope": "page:amend",
+      "selector": "[data-screen-id=\"amend\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "rootSelector": "[data-screen-id=\"amend\"]",
+      "activeSelector": "[data-screen-id=\"amend\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:front-desk",
+      "title": "联系酒店前台",
+      "kind": "modal",
+      "pageId": "page:amend",
+      "rootSelector": "#dialog-layer",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "#mobile-action[data-act=\"contact\"]"
+    },
+    {
+      "id": "surface:dates",
+      "title": "选择入住与离店日期",
+      "kind": "drawer",
+      "pageId": "page:amend",
+      "rootSelector": "body:has([data-mobile-screen] form:not([hidden])) #calendar-layer",
+      "contentSelector": "#calendar-layer .sheet",
+      "openSelector": "[data-act=\"pick-amend\"]"
+    }
+  ]
+}

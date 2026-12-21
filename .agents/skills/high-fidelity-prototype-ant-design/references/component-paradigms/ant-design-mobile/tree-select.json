@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.tree-select",
+  "canonical_id": "tree-select",
+  "name": "TreeSelect 级联选择器",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "experimental",
+  "preview": "./tree-select.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["empty", "default", "active", "branch", "leaf", "controlled"],
+  "purpose": "以并列列展示树形单选路径，选择任意节点时回传从根到该节点的完整 value 与 options 路径。",
+  "choose_when": ["既有需求明确采用 TreeSelect，并需要同时查看多个层级列。"],
+  "avoid_when": ["新设计优先评估 Cascader 或 CascadePicker。", "多选树不由当前 TreeSelect 承担。"],
+  "ownership": {
+    "tree": "负责 options、value/defaultValue、fieldNames 和完整路径回调。",
+    "host": "负责页面或浮层容器、提交方式和空数据恢复。"
+  },
+  "anatomy": {
+    "root": "并列列容器。",
+    "column": "每一层选项列。",
+    "item": "可选择节点。",
+    "active": "当前路径节点。",
+    "result": "完整选择路径。"
+  },
+  "props": {
+    "options": {"type": "TreeSelectOption[]", "default": []},
+    "value": {"type": "string[]", "default": []},
+    "defaultValue": {"type": "string[]", "default": []},
+    "fieldNames": {"type": "{ label?: string; value?: string; children?: string }", "default": {}},
+    "onChange": {"type": "(value: string[], extend: { options: TreeSelectOption[] }) => void", "default": null}
+  },
+  "value_model": {
+    "depth": "按整棵树最大深度生成列。",
+    "select": "选择任意节点后沿父级映射回溯完整路径。",
+    "columns": "首列使用根 options，后续列使用上一层当前节点的 children。",
+    "width": "两列时为 33.33%/66.67%，其他列等分。",
+    "fallback": "受控路径无法匹配时回退为未选择，不伪造选中节点。"
+  },
+  "states": {
+    "empty": "options 为空。",
+    "default": "未选或普通项。",
+    "active": "路径中的当前项。",
+    "branch": "具有 children 的节点。",
+    "leaf": "路径终点。",
+    "controlled": "value 由宿主更新。"
+  },
+  "interaction": {
+    "select": "点击、Enter 或 Space 选择节点并更新后续列。",
+    "keyboard": "每列使用上下方向键移动，左右方向键进入父列或子列。",
+    "change": "回传 values 与对应 options 的完整路径。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "固定高度内各列独立纵向滚动，总宽度保持 100%。"
+  },
+  "accessibility": {
+    "columns": "每列使用 listbox，节点使用 option。",
+    "selected": "aria-selected 与可见路径同步。",
+    "path": "live 区域播报完整路径。",
+    "touch": "节点行高不小于 50px。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "fill": "#F2F4F7",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "primary": "#376FE6",
+    "row_min_px": 50,
+    "radius_px": 4
+  },
+  "specimen_groups": [
+    {"id": "basic", "purpose": "两列与三列的路径选择"},
+    {"id": "mapping", "purpose": "fieldNames 与受控 value"},
+    {"id": "states", "purpose": "默认、分支、叶节点与空数据"},
+    {"id": "boundary", "purpose": "长标题与无效 value 回退"}
+  ],
+  "required_variants": ["two-column", "three-column", "field-names", "controlled", "long-label", "safe-fallback"],
+  "required_states": ["empty", "default", "active", "branch", "leaf", "controlled"],
+  "interaction_entry_points": [
+    {"id": "select", "selector": "button[data-interaction=tree-select]", "result": "更新完整路径与后续列"}
+  ],
+  "boundary_cases": ["options 为空", "value 路径不存在", "fieldNames 字段映射", "任意节点可选", "长标题换行", "仅单选"],
+  "json_to_html_coverage": [
+    {"capability_id": "two-column", "json_path": "$.value_model.width", "specimen_id": "basic", "dom_selector": "[data-variant=two-column]", "browser_assertion": "两列宽度为 33.33%/66.67% 且可以联动"},
+    {"capability_id": "three-column", "json_path": "$.value_model.depth", "specimen_id": "three-column", "dom_selector": "[data-variant=three-column]", "browser_assertion": "三列按最大深度显示并联动"},
+    {"capability_id": "field-names", "json_path": "$.props.fieldNames", "specimen_id": "field-names", "dom_selector": "[data-variant=field-names]", "browser_assertion": "自定义字段仍返回完整路径"},
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty", "dom_selector": "[data-state=empty]", "browser_assertion": "空数据具有可读实物"},
+    {"capability_id": "controlled", "json_path": "$.states.controlled", "specimen_id": "controlled", "dom_selector": "[data-state=controlled]", "browser_assertion": "宿主更新 value 后路径同步"},
+    {"capability_id": "safe-fallback", "json_path": "$.value_model.fallback", "specimen_id": "invalid-value", "dom_selector": "[data-variant=safe-fallback]", "browser_assertion": "无效 value 回退为未选择"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=tree-select]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=tree-root]", "[data-component-anatomy=column]", "[data-component-anatomy=item]", "[data-component-anatomy=active]", "[data-component-anatomy=result]"],
+    "state_selectors": ["[data-state=empty]", "[data-state=default]", "[data-state=active]", "[data-state=branch]", "[data-state=leaf]", "[data-state=controlled]"],
+    "interaction_selectors": ["button[data-interaction=tree-select]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.tree-item"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 1, "844x390": 1, "1440x900": 4},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=tree-root]", "minimum": 10},
+      {"selector": "[data-component-anatomy=column]", "minimum": 18},
+      {"selector": "button[data-interaction=tree-select]", "minimum": 20}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.tree-select"],
+  "audit_components": ["tree-select"],
+  "acceptance": [
+    "两列、三列、fieldNames、受控值、空数据和回退均由真实 TreeSelect 实物呈现。",
+    "节点选择回传并播报完整路径。",
+    "节点触控高度与键盘语义完整。",
+    "所有 JSON 覆盖选择器均在对应 specimen 内命中。"
+  ]
+}

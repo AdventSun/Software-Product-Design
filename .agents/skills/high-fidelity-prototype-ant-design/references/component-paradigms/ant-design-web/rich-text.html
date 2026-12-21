@@ -1,0 +1,3314 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>富文本编辑器组合范式 - Ant Design</title>
+    <style>
+      :root {
+        --primary-default: #376fe6;
+        --primary: #376fe6;
+        --primary-action: #376fe6;
+        --primary-text: #2f64d8;
+        --primary-hover: #2f64d8;
+        --primary-soft: #f3f7ff;
+        --text: #2b3447;
+        --secondary: #5f697c;
+        --tertiary: #667085;
+        --disabled: #9aa7b8;
+        --border: #e3e8ef;
+        --line: #e9edf3;
+        --control-border: #c9d2de;
+        --control-hover: #aab5c4;
+        --focus-ring: rgba(55, 111, 230, 0.14);
+        --canvas: #f6f8fb;
+        --surface: #ffffff;
+        --danger: #f04455;
+        --success: #12a06a;
+        --shadow: 0 6px 20px rgba(16, 24, 40, 0.10);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        letter-spacing: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        background: var(--canvas);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .page {
+        width: 100%;
+        padding: 16px;
+      }
+      .intro {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 2px 2px 4px;
+      }
+      .intro h1 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 26px;
+      }
+      .intro p {
+        margin: 1px 0 0;
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .version {
+        color: var(--tertiary);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .section {
+        margin-top: 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #ffffff;
+        overflow: visible;
+      }
+      .section-head {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 7px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .section-head h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .section-head p {
+        margin: 1px 0 0;
+        color: var(--secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .scope {
+        align-self: flex-start;
+        padding: 3px 8px;
+        border: 1px solid #a8c0ff;
+        border-radius: 4px;
+        background: #edf3ff;
+        color: var(--primary-text);
+        font-size: 12px;
+      }
+      .editor-shell {
+        margin: 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #ffffff;
+        box-shadow: none;
+        overflow: visible;
+      }
+      .modebar {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .segmented {
+        display: flex;
+        padding: 2px;
+        border-radius: 4px;
+        background: var(--canvas);
+      }
+      .segment {
+        position: relative;
+        display: inline-flex;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--secondary);
+        cursor: pointer;
+      }
+      .segment-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .segment.active {
+        background: #ffffff;
+        color: var(--primary-text);
+        box-shadow: 0 1px 3px #d9e0e9;
+      }
+      .mode-spacer {
+        flex: 1;
+      }
+      .save-state,
+      .count-state {
+        color: var(--tertiary);
+        font-size: 12px;
+      }
+      .save-state.dirty {
+        color: #a15c00;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 3px;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        background: #f9fafc;
+      }
+      .tool-group {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .tool-group + .tool-group::before {
+        width: 1px;
+        height: 18px;
+        margin: 0 4px;
+        background: var(--line);
+        content: "";
+      }
+      .tool {
+        position: relative;
+        display: inline-grid;
+        min-width: 32px;
+        height: 32px;
+        place-items: center;
+        padding: 0 7px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--secondary);
+      }
+      .tool:hover,
+      .tool[aria-expanded="true"],
+      .tool[aria-pressed="true"] {
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .tool:focus-visible,
+      .segment:focus-visible,
+      .menu-option:focus-visible,
+      .swatch:focus-visible,
+      .edge:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .tool:disabled {
+        background: transparent;
+        color: var(--disabled);
+      }
+      .tool strong {
+        font-size: 16px;
+      }
+      .tool em {
+        font-family: Georgia, serif;
+        font-size: 17px;
+      }
+      .tool.select-tool {
+        display: flex;
+        min-width: 76px;
+        grid-template-columns: none;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .tool.select-tool.size {
+        min-width: 52px;
+      }
+      .tool .chevron {
+        width: 12px;
+        height: 12px;
+      }
+      .color-tool {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .color-tool .bar {
+        width: 15px;
+        height: 3px;
+        border-radius: 1px;
+        background: var(--tool-color, #2b3447);
+      }
+      .tooltip {
+        position: absolute;
+        z-index: 130;
+        top: calc(100% + 7px);
+        left: 50%;
+        display: none;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: #172033;
+        color: #ffffff;
+        font-size: 12px;
+        line-height: 18px;
+        white-space: nowrap;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+      .tool:hover > .tooltip,
+      .tool:focus-visible > .tooltip {
+        display: block;
+      }
+      .tool[aria-expanded="true"] > .tooltip {
+        display: none;
+      }
+      .editor {
+        min-height: 360px;
+        padding: 20px;
+        outline: 0;
+        font-size: 14px;
+        line-height: 1.8;
+      }
+      .editor:focus {
+        box-shadow: inset 0 0 0 2px var(--focus-ring);
+      }
+      .editor h1 {
+        font-size: 24px;
+        line-height: 1.35;
+      }
+      .editor h2 {
+        font-size: 21px;
+        line-height: 1.4;
+      }
+      .editor h3 {
+        font-size: 17px;
+        line-height: 1.45;
+      }
+      .editor p {
+        margin: 8px 0;
+      }
+      .editor table {
+        display: block;
+        max-width: 100%;
+        overflow: auto;
+        border-collapse: collapse;
+      }
+      .editor td {
+        min-width: 120px;
+        padding: 8px;
+        border: 1px solid var(--border);
+      }
+      .editor figure {
+        max-width: 360px;
+        margin: 16px 0;
+      }
+      .editor figure img {
+        display: block;
+        max-width: 100%;
+        border-radius: 6px;
+      }
+      .editor figcaption {
+        margin-top: 5px;
+        color: var(--tertiary);
+        font-size: 12px;
+      }
+      .preview {
+        min-height: 360px;
+        padding: 20px;
+        background: #ffffff;
+      }
+      .preview[hidden],
+      .toolbar[hidden] {
+        display: none;
+      }
+      .statusbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 38px;
+        padding: 7px 12px;
+        border-top: 1px solid var(--line);
+        background: #f9fafc;
+        color: var(--tertiary);
+        font-size: 12px;
+      }
+      .statusbar span:first-child {
+        flex: 1;
+      }
+      .floating {
+        position: fixed;
+        z-index: 60;
+        display: none;
+        width: min(320px, calc(100vw - 24px));
+        max-height: min(560px, calc(100vh - 24px));
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+      }
+      .floating.open {
+        display: block;
+      }
+      .menu {
+        padding: 6px;
+      }
+      .menu-option {
+        display: flex;
+        width: 100%;
+        min-height: 34px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 5px 10px;
+        border: 0;
+        border-radius: 4px;
+        background: #ffffff;
+        color: var(--text);
+        text-align: left;
+      }
+      .menu-option:hover,
+      .menu-option.selected {
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .color-panel {
+        padding: 12px;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .panel-head strong {
+        font-size: 14px;
+      }
+      .panel-close {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--secondary);
+      }
+      .panel-close:hover {
+        background: var(--canvas);
+      }
+      .color-tabs {
+        display: flex;
+        padding: 2px;
+        border-radius: 4px;
+        background: var(--canvas);
+      }
+      .color-tab {
+        flex: 1;
+        min-height: 28px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+      }
+      .color-tab.active {
+        background: #ffffff;
+        color: var(--primary-text);
+        box-shadow: 0 1px 3px #e9edf3;
+      }
+      .panel-label {
+        margin: 11px 0 6px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 5px;
+      }
+      .swatch {
+        width: 100%;
+        aspect-ratio: 1;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--swatch);
+        padding: 0;
+      }
+      .swatch.selected {
+        outline: 2px solid var(--primary-text);
+        outline-offset: 1px;
+      }
+      .palette {
+        position: relative;
+        height: 120px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background:
+          linear-gradient(to bottom, transparent, #2b3447),
+          linear-gradient(to right, #ffffff, hsl(var(--hue, 215), 100%, 50%));
+        cursor: crosshair;
+      }
+      .palette-cursor {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px #4b5568;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .hue-slider {
+        position: relative;
+        width: 100%;
+        height: 12px;
+        margin-top: 8px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: linear-gradient(
+          90deg,
+          #f04455,
+          #f4d995,
+          #12a06a,
+          #168e84,
+          #376fe6,
+          #8b6cf6,
+          #f04455
+        );
+      }
+      .hue-handle {
+        position: absolute;
+        top: 50%;
+        left: var(--position, 59.7%);
+        width: 16px;
+        height: 16px;
+        padding: 0;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+        background: hsl(var(--hue, 215), 100%, 50%);
+        box-shadow: 0 0 0 1px #4b5568;
+        transform: translate(-50%, -50%);
+      }
+      .hex-row {
+        display: grid;
+        grid-template-columns: 28px 1fr auto;
+        gap: 6px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .color-preview {
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--picked);
+      }
+      .hex-input {
+        min-width: 0;
+        height: 32px;
+        padding: 0 8px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        font:
+          12px ui-monospace,
+          Consolas,
+          monospace;
+        text-transform: uppercase;
+      }
+      .apply {
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--primary-action);
+        border-radius: 4px;
+        background: var(--primary-action);
+        color: #ffffff;
+      }
+      .gradient-view[hidden],
+      .single-view[hidden] {
+        display: none;
+      }
+      .gradients {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+      }
+      .gradient {
+        height: 28px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--gradient);
+      }
+      .gradient.selected {
+        outline: 2px solid var(--primary-text);
+        outline-offset: 1px;
+      }
+      .gradient-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr);
+        gap: 7px;
+        align-items: center;
+        margin-top: 10px;
+      }
+      .gradient-endpoint {
+        display: flex;
+        min-width: 0;
+        height: 32px;
+        align-items: center;
+        gap: 6px;
+        padding: 0 8px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: #ffffff;
+      }
+      .gradient-endpoint input {
+        min-width: 0;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--text);
+        font: 12px ui-monospace, Consolas, monospace;
+        text-transform: uppercase;
+      }
+      .endpoint-swatch {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--endpoint-color);
+      }
+      .gradient-preview {
+        grid-column: 1 / -1;
+        height: 24px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--gradient);
+      }
+      .border-panel {
+        padding: 14px;
+      }
+      .border-grid {
+        display: grid;
+        grid-template-columns: 1fr 112px;
+        gap: 16px;
+      }
+      .field {
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .field label,
+      .field > span {
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .field-error {
+        margin-top: 6px;
+        color: var(--danger);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .field-error[hidden] {
+        display: none;
+      }
+      .field-control,
+      .field input {
+        min-width: 0;
+        height: 32px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: #ffffff;
+      }
+      .field-control {
+        position: relative;
+      }
+      .border-select-trigger {
+        display: flex;
+        width: 100%;
+        height: 30px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text);
+      }
+      .border-select-trigger svg {
+        width: 14px;
+        height: 14px;
+      }
+      .border-select-popup,
+      .border-color-popup {
+        position: absolute;
+        z-index: 70;
+        top: calc(100% + 4px);
+        left: 0;
+        display: grid;
+        width: 100%;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+      }
+      .border-select-popup[hidden],
+      .border-color-popup[hidden] {
+        display: none;
+      }
+      .border-select-option {
+        display: flex;
+        min-height: 32px;
+        align-items: center;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: #ffffff;
+        color: var(--text);
+        text-align: left;
+      }
+      .border-select-option:hover,
+      .border-select-option[aria-selected="true"] {
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .number-control {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 24px;
+        overflow: hidden;
+      }
+      .number-control input {
+        width: 100%;
+        height: 30px;
+        padding: 0 8px;
+        border: 0;
+        outline: 0;
+        background: transparent;
+      }
+      .number-actions {
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        border-left: 1px solid var(--line);
+      }
+      .number-action {
+        display: grid;
+        min-width: 24px;
+        min-height: 15px;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: #ffffff;
+        color: var(--secondary);
+      }
+      .number-action:first-child {
+        border-bottom: 1px solid var(--line);
+      }
+      .number-action svg {
+        width: 10px;
+        height: 10px;
+      }
+      .border-color-control {
+        position: relative;
+      }
+      .border-color-trigger {
+        display: flex;
+        width: 100%;
+        height: 30px;
+        align-items: center;
+        gap: 8px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text);
+      }
+      .border-color-swatch {
+        width: 18px;
+        height: 18px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--border-draft-color, #2b3447);
+      }
+      .border-color-popup {
+        width: 188px;
+      }
+      .border-color-presets {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 5px;
+      }
+      .border-color-option {
+        aspect-ratio: 1;
+        padding: 0;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: var(--swatch);
+      }
+      .border-color-entry {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .border-color-entry input {
+        width: 100%;
+        height: 32px;
+        padding: 0 8px;
+      }
+      .edge-title {
+        margin-bottom: 7px;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .edge-grid {
+        display: grid;
+        grid-template-areas: ". top ." "left preview right" ". bottom .";
+        grid-template-columns: 24px 54px 24px;
+        grid-template-rows: 24px 54px 24px;
+        place-items: center;
+      }
+      .edge {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--control-hover);
+      }
+      .edge.active {
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .edge[data-edge="top"] {
+        grid-area: top;
+      }
+      .edge[data-edge="right"] {
+        grid-area: right;
+      }
+      .edge[data-edge="bottom"] {
+        grid-area: bottom;
+      }
+      .edge[data-edge="left"] {
+        grid-area: left;
+      }
+      .edge-preview {
+        grid-area: preview;
+        width: 50px;
+        height: 50px;
+        background: #f9fafc;
+        border-color: var(--border-color, #2b3447);
+        border-width: var(--border-width, 1px);
+        border-style: var(--border-style, solid);
+      }
+      .edge-shortcuts {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .link {
+        min-height: 28px;
+        padding: 0 7px;
+        border: 1px solid var(--control-hover);
+        border-radius: 4px;
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .panel-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 7px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      .secondary {
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--control-border);
+        border-radius: 4px;
+        background: #ffffff;
+      }
+      .sr-live {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+      @media (max-width: 1279px) {
+        html,
+        body {
+          min-width: 0;
+        }
+        .page {
+          padding: 12px;
+        }
+        .intro {
+          display: block;
+        }
+        .version {
+          margin-top: 8px;
+        }
+        .modebar {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+        .mode-spacer {
+          display: none;
+        }
+        .section-head {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .border-grid {
+          grid-template-columns: 1fr;
+        }
+        .tool-group + .tool-group::before {
+          margin-left: 2px;
+        }
+        .editor {
+          min-height: 360px;
+        }
+        .statusbar {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 599px) {
+        .page {
+          padding: 0 0 36px;
+        }
+        .intro {
+          display: block;
+          padding: 14px 16px;
+        }
+        .version {
+          margin-top: 6px;
+        }
+        .intro,
+        .section {
+          border-right: 0;
+          border-left: 0;
+          border-radius: 0;
+        }
+        .section-head {
+          padding: 16px;
+        }
+        .editor-shell {
+          margin: 0;
+          border-right: 0;
+          border-left: 0;
+          border-radius: 0;
+        }
+        .modebar {
+          padding: 8px;
+        }
+        .toolbar {
+          padding: 6px 5px;
+        }
+        .tool {
+          min-width: 34px;
+          height: 34px;
+        }
+        .tool.select-tool {
+          min-width: 86px;
+        }
+        .tool.select-tool.size {
+          min-width: 58px;
+        }
+        .editor,
+        .preview {
+          min-height: 400px;
+          padding: 16px;
+        }
+        .statusbar {
+          padding: 8px;
+        }
+        .floating {
+          width: calc(100vw - 24px);
+        }
+        .swatches {
+          grid-template-columns: repeat(8, 1fr);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      .tool svg,
+      .panel-close svg,
+      .edge svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+      }
+      .panel-close,
+      .edge {
+        min-width: 32px;
+        min-height: 32px;
+      }
+      .save-button {
+        min-height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--primary-action);
+        border-radius: 4px;
+        background: var(--primary-action);
+        color: #ffffff;
+        font-weight: 500;
+      }
+      .save-button:hover {
+        background: var(--primary-hover);
+      }
+      .save-button:focus-visible,
+      .secondary:focus-visible,
+      .apply:focus-visible,
+      .link:focus-visible,
+      .color-tab:focus-visible,
+      .hex-input:focus-visible,
+      .field input:focus-visible,
+      .field-control:focus-within,
+      .hue-handle:focus-visible,
+      .gradient-endpoint:focus-within,
+      .border-select-option:focus-visible,
+      .border-color-option:focus-visible,
+      .number-action:focus-visible {
+        outline: 0;
+        border-color: var(--primary-default);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .segment:focus-within {
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .editor img {
+        height: auto;
+      }
+      .editor figcaption[contenteditable="true"] {
+        outline: 0;
+      }
+      .editor figcaption[contenteditable="true"]:focus {
+        color: var(--primary-text);
+      }
+      .tooltip {
+        border-radius: 10px;
+      }
+      @media (max-width: 980px) {
+        .toolbar {
+          row-gap: 6px;
+        }
+        .tool-group {
+          flex-wrap: wrap;
+        }
+      }
+      @media (max-width: 390px) {
+        .intro h1 {
+          font-size: 18px;
+        }
+        .intro p {
+          font-size: 12px;
+        }
+        .editor {
+          overflow-wrap: anywhere;
+        }
+        .toolbar {
+          align-items: flex-start;
+        }
+        .tool-group + .tool-group::before {
+          display: none;
+        }
+        .tool {
+          min-width: 32px;
+        }
+        .tool.select-tool {
+          min-width: 74px;
+        }
+        .editor table {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-rich-text-paradigm
+      data-paradigm-root
+      data-component="rich-text"
+      data-proto-platform="web"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-presentation-archetype="form-state-matrix"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header class="intro">
+        <div>
+          <h1>富文本编辑器组合范式</h1>
+          <p>
+            Ant Design
+            本页用官方输入与浮层原语组织编辑器外壳，并把选区格式、颜色、边框、插图、历史记录和预览做成可操作原型。
+          </p>
+        </div>
+        <div class="version">Ant Design 6.6.1 · Web 组合范式</div>
+      </header>
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>完整编辑器</h2>
+            <p>8 组工具按任务分组；图标按钮同时支持 hover 与 focus 提示。</p>
+          </div>
+          <span class="scope">官方原语 + 成熟编辑器引擎</span>
+        </div>
+        <div class="editor-shell" data-editor-shell>
+          <div class="modebar">
+            <div
+              class="segmented"
+              data-ant-component="Segmented"
+              role="radiogroup"
+              aria-label="编辑器模式"
+            >
+              <label class="segment active" data-radio-visual>
+                <input
+                  class="segment-input"
+                  data-ant-component="Radio"
+                  data-mode="edit"
+                  type="radio"
+                  name="editor-mode"
+                  value="edit"
+                  checked
+                />
+                <span>编辑</span>
+              </label>
+              <label class="segment" data-radio-visual>
+                <input
+                  class="segment-input"
+                  data-ant-component="Radio"
+                  data-mode="preview"
+                  type="radio"
+                  name="editor-mode"
+                  value="preview"
+                />
+                <span>预览</span>
+              </label>
+            </div>
+            <span class="mode-spacer"></span>
+            <button
+              class="save-button"
+              data-ant-component="Button"
+              data-save
+              type="button"
+            >
+              保存
+            </button>
+            <span class="save-state" data-save-state>已保存</span>
+            <span class="count-state" data-count>0 字</span>
+          </div>
+          <div
+            class="toolbar"
+            data-toolbar
+            role="toolbar"
+            aria-label="富文本编辑工具栏"
+            aria-orientation="horizontal"
+          >
+            <div class="tool-group" data-tool-group="history">
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-command="undo"
+                type="button"
+                aria-label="撤销"
+                disabled
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M9 7 4 12l5 5" />
+                  <path d="M5 12h9a6 6 0 0 1 6 6" /></svg
+                ><span class="tooltip" role="tooltip">撤销</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-command="redo"
+                type="button"
+                aria-label="重做"
+                disabled
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m15 7 5 5-5 5" />
+                  <path d="M19 12h-9a6 6 0 0 0-6 6" /></svg
+                ><span class="tooltip" role="tooltip">重做</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-command="clear"
+                type="button"
+                aria-label="清除当前段落格式"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M5 6h14M7 10h10M9 14h6M5 18h14" />
+                  <path d="m17 4 3 3" /></svg
+                ><span class="tooltip" role="tooltip">清除格式</span>
+              </button>
+            </div>
+            <div class="tool-group" data-tool-group="font">
+              <button
+                class="tool select-tool"
+                data-ant-component="Select"
+                data-menu-trigger="font"
+                type="button"
+                role="combobox"
+                aria-label="字体"
+                aria-haspopup="listbox"
+                aria-controls="rich-font-listbox"
+                aria-expanded="false"
+              >
+                <span data-font-label>默认字体</span>
+                <svg class="chevron" viewBox="0 0 12 12">
+                  <path d="m2 4 4 4 4-4" />
+                </svg>
+              </button>
+            </div>
+            <div class="tool-group" data-tool-group="size">
+              <button
+                class="tool select-tool size"
+                data-ant-component="Select"
+                data-menu-trigger="size"
+                type="button"
+                role="combobox"
+                aria-label="字号"
+                aria-haspopup="listbox"
+                aria-controls="rich-size-listbox"
+                aria-expanded="false"
+              >
+                <span data-size-label>14</span>
+                <svg class="chevron" viewBox="0 0 12 12">
+                  <path d="m2 4 4 4 4-4" />
+                </svg>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-command="size-down"
+                type="button"
+                aria-label="缩小字号"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 8h10" />
+                  <path d="M7 4 4 8l3 4" />
+                  <path d="M17 12v8" />
+                  <path d="M13 16h8" /></svg
+                ><span class="tooltip" role="tooltip">缩小字号</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-command="size-up"
+                type="button"
+                aria-label="增大字号"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 8h10" />
+                  <path d="M7 4 4 8l3 4" />
+                  <path d="M17 12v8" />
+                  <path d="M13 16h8" />
+                  <path d="M17 12v8" /></svg
+                ><span class="tooltip" role="tooltip">增大字号</span>
+              </button>
+            </div>
+            <div class="tool-group" data-tool-group="inline">
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-inline="bold"
+                type="button"
+                aria-label="加粗"
+                aria-pressed="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M7 5v14h6a4 4 0 0 0 0-8H7h5a3 3 0 0 0 0-6H7" />
+                </svg>
+                <span class="tooltip" role="tooltip">加粗</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-inline="italic"
+                type="button"
+                aria-label="斜体"
+                aria-pressed="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M10 5h8M6 19h8M14 5 10 19" />
+                </svg>
+                <span class="tooltip" role="tooltip">斜体</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-inline="underline"
+                type="button"
+                aria-label="下划线"
+                aria-pressed="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M7 5v8a5 5 0 0 0 10 0V5M5 19h14" />
+                </svg>
+                <span class="tooltip" role="tooltip">下划线</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-inline="strike"
+                type="button"
+                aria-label="删除线"
+                aria-pressed="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M18 7c-1-2-3-2-5-2-3 0-5 1-5 3 0 4 10 2 10 7 0 2-2 4-5 4-2 0-4-1-5-2"
+                  />
+                  <path d="M4 12h16" />
+                </svg>
+                <span class="tooltip" role="tooltip">删除线</span>
+              </button>
+              <button
+                class="tool select-tool size"
+                data-ant-component="Select"
+                data-menu-trigger="case"
+                type="button"
+                role="combobox"
+                aria-label="大小写"
+                aria-haspopup="listbox"
+                aria-controls="rich-case-listbox"
+                aria-expanded="false"
+              >
+                Aa<svg class="chevron" viewBox="0 0 12 12">
+                  <path d="m2 4 4 4 4-4" />
+                </svg>
+              </button>
+            </div>
+            <div class="tool-group" data-tool-group="color">
+              <button
+                class="tool color-tool"
+                data-ant-component="ColorPicker+Button"
+                data-color-trigger="text"
+                type="button"
+                aria-label="文字颜色"
+                aria-expanded="false"
+              >
+                <strong>A</strong><span class="bar" data-text-color-bar></span>
+                <span class="tooltip" role="tooltip">文字颜色</span>
+              </button>
+              <button
+                class="tool color-tool"
+                data-ant-component="ColorPicker+Button"
+                data-color-trigger="fill"
+                type="button"
+                aria-label="填充颜色"
+                aria-expanded="false"
+              >
+                <strong aria-hidden="true">A</strong>
+                <span
+                  class="bar"
+                  data-fill-color-bar
+                  style="--tool-color: #f4d995"
+                ></span>
+                <span class="tooltip" role="tooltip">填充颜色</span>
+              </button>
+            </div>
+            <div class="tool-group" data-tool-group="block">
+              <button
+                class="tool select-tool"
+                data-ant-component="Select"
+                data-menu-trigger="block"
+                type="button"
+                role="combobox"
+                aria-label="段落格式"
+                aria-haspopup="listbox"
+                aria-controls="rich-block-listbox"
+                aria-expanded="false"
+              >
+                <span data-block-label>正文</span>
+                <svg class="chevron" viewBox="0 0 12 12">
+                  <path d="m2 4 4 4 4-4" />
+                </svg>
+              </button>
+            </div>
+            <div class="tool-group" data-tool-group="align">
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-align="left"
+                type="button"
+                aria-label="左对齐"
+                aria-pressed="true"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 6h16M4 12h12M4 18h16" /></svg
+                ><span class="tooltip" role="tooltip">左对齐</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-align="center"
+                type="button"
+                aria-label="居中对齐"
+                aria-pressed="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M5 6h14M8 12h8M5 18h14" /></svg
+                ><span class="tooltip" role="tooltip">居中对齐</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-align="right"
+                type="button"
+                aria-label="右对齐"
+                aria-pressed="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 6h16M8 12h12M4 18h16" /></svg
+                ><span class="tooltip" role="tooltip">右对齐</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-align="justify"
+                type="button"
+                aria-label="两端对齐"
+                aria-pressed="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 6h16M4 12h16M4 18h16" /></svg
+                ><span class="tooltip" role="tooltip">两端对齐</span>
+              </button>
+            </div>
+            <div class="tool-group" data-tool-group="insert-border">
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-command="bullet"
+                type="button"
+                aria-label="无序列表"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M5 6h1M5 12h1M5 18h1M10 6h10M10 12h10M10 18h10"
+                  /></svg
+                ><span class="tooltip" role="tooltip">无序列表</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-command="ordered"
+                type="button"
+                aria-label="有序列表"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M4 6h2v4M4 10h3M4 14h3l-3 4h3M10 6h10M10 12h10M10 18h10"
+                  /></svg
+                ><span class="tooltip" role="tooltip">有序列表</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Upload+Button"
+                data-command="image"
+                type="button"
+                aria-label="插入图片"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="4" y="5" width="16" height="14" rx="2" />
+                  <circle cx="9" cy="10" r="1.5" />
+                  <path d="m5 17 4-4 3 3 2-2 5 4" /></svg
+                ><span class="tooltip" role="tooltip">插入图片</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Button"
+                data-command="table"
+                type="button"
+                aria-label="插入表格"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="4" y="5" width="16" height="14" rx="1" />
+                  <path d="M4 11h16M10 5v14M16 5v14" /></svg
+                ><span class="tooltip" role="tooltip">插入 2 x 2 表格</span>
+              </button>
+              <button
+                class="tool"
+                data-ant-component="Popover+Button"
+                data-border-trigger
+                type="button"
+                aria-label="边框设置"
+                aria-expanded="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="5" y="5" width="14" height="14" rx="1" /></svg
+                ><span class="tooltip" role="tooltip">边框设置</span>
+              </button>
+              <input
+                data-ant-component="Upload"
+                data-upload-input
+                type="file"
+                accept="image/*"
+                tabindex="-1"
+                hidden
+              />
+            </div>
+          </div>
+          <div
+            class="editor"
+            data-editor
+            contenteditable="true"
+            role="textbox"
+            aria-multiline="true"
+            aria-label="公告正文编辑区"
+          >
+            <h2>夏季库存调整公告</h2>
+            <p data-format-block>
+              本周将完成华东仓的<span data-format-target>库存盘点</span
+              >，请相关同事在周五前提交差异说明。
+            </p>
+            <p>调整期间订单可正常创建，缺货商品将显示预计补货时间。</p>
+            <ul>
+              <li>盘点时间：8 月 10 日 22:00 至 24:00</li>
+              <li>影响范围：华东仓部分商品</li>
+            </ul>
+          </div>
+          <div class="preview" data-preview hidden></div>
+          <div class="statusbar">
+            <span data-status>就绪</span>
+            <span data-block-state>当前块：正文</span>
+            <span>文档状态：草稿</span>
+          </div>
+        </div>
+      </section>
+      <div
+        class="floating menu"
+        id="rich-font-listbox"
+        data-menu="font"
+        role="listbox"
+        aria-label="字体选项"
+      ></div>
+      <div
+        class="floating menu"
+        id="rich-size-listbox"
+        data-menu="size"
+        role="listbox"
+        aria-label="字号选项"
+      ></div>
+      <div
+        class="floating menu"
+        id="rich-case-listbox"
+        data-menu="case"
+        role="listbox"
+        aria-label="大小写选项"
+      ></div>
+      <div
+        class="floating menu"
+        id="rich-block-listbox"
+        data-menu="block"
+        role="listbox"
+        aria-label="段落格式选项"
+      ></div>
+      <div
+        class="floating color-panel"
+        data-color-panel
+        data-ant-component="ColorPicker+Popover"
+        data-format="hex"
+        data-on-change-complete="true"
+        role="dialog"
+        aria-modal="false"
+        aria-label="颜色选择器"
+      >
+        <div class="panel-head">
+          <strong data-color-title>文字颜色</strong>
+          <button
+            class="panel-close"
+            data-ant-component="Button"
+            data-panel-close
+            type="button"
+            aria-label="关闭颜色选择器"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="color-tabs"
+          data-ant-component="Tabs"
+          role="tablist"
+          aria-label="颜色模式"
+        >
+          <button
+            class="color-tab active"
+            id="rich-color-single-tab"
+            data-ant-component="Button"
+            data-color-mode="single"
+            role="tab"
+            aria-controls="rich-color-single-panel"
+            aria-selected="true"
+            tabindex="0"
+            type="button"
+          >
+            纯色
+          </button>
+          <button
+            class="color-tab"
+            id="rich-color-gradient-tab"
+            data-ant-component="Button"
+            data-color-mode="gradient"
+            role="tab"
+            aria-controls="rich-color-gradient-panel"
+            aria-selected="false"
+            tabindex="-1"
+            type="button"
+          >
+            渐变
+          </button>
+        </div>
+        <div
+          class="single-view"
+          id="rich-color-single-panel"
+          data-single-view
+          role="tabpanel"
+          aria-labelledby="rich-color-single-tab"
+        >
+          <div class="panel-label">预设颜色</div>
+          <div class="swatches" data-swatches></div>
+          <div class="panel-label">自定义颜色</div>
+          <div
+            class="palette"
+            data-palette
+            role="slider"
+            tabindex="0"
+            aria-label="饱和度与亮度"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="91"
+            aria-valuetext="饱和度 91%，亮度 100%"
+          >
+            <span class="palette-cursor" data-palette-cursor></span>
+          </div>
+          <div class="hue-slider" data-ant-component="Slider" data-hue-track>
+            <button
+              class="hue-handle"
+              data-ant-component="Button"
+              data-hue
+              type="button"
+              role="slider"
+              aria-label="色相"
+              aria-valuemin="0"
+              aria-valuemax="360"
+              aria-valuenow="215"
+              aria-valuetext="色相 215 度"
+            ></button>
+          </div>
+          <div class="hex-row">
+            <span class="color-preview" data-color-preview></span>
+            <input
+              class="hex-input"
+              data-ant-component="Input"
+              data-hex
+              value="#376FE6"
+              maxlength="7"
+              aria-label="Hex 颜色"
+              aria-describedby="rich-color-error"
+            /><button
+              class="apply"
+              data-ant-component="Button"
+              data-color-apply
+              type="button"
+            >
+              应用
+            </button>
+          </div>
+          <div class="field-error" id="rich-color-error" role="alert" hidden>
+            请输入 6 位 Hex 色值，例如 #376FE6
+          </div>
+        </div>
+        <div
+          class="gradient-view"
+          id="rich-color-gradient-panel"
+          data-gradient-view
+          role="tabpanel"
+          aria-labelledby="rich-color-gradient-tab"
+          hidden
+        >
+          <div class="panel-label">预设渐变</div>
+          <div class="gradients" data-gradients></div>
+          <div class="gradient-row">
+            <label class="gradient-endpoint">
+              <span class="endpoint-swatch" data-grad-from-swatch></span>
+              <input
+                data-ant-component="Input"
+                data-grad-from
+                value="#376FE6"
+                maxlength="7"
+                aria-label="渐变起始色"
+              />
+            </label>
+            <span aria-hidden="true">至</span>
+            <label class="gradient-endpoint">
+              <span class="endpoint-swatch" data-grad-to-swatch></span>
+              <input
+                data-ant-component="Input"
+                data-grad-to
+                value="#23875C"
+                maxlength="7"
+                aria-label="渐变结束色"
+              />
+            </label>
+            <span class="gradient-preview" data-gradient-preview></span>
+          </div>
+          <div class="panel-actions">
+            <button
+              class="apply"
+              data-ant-component="Button"
+              data-gradient-apply
+              type="button"
+            >
+              应用渐变
+            </button>
+          </div>
+        </div>
+      </div>
+      <div
+        class="floating border-panel"
+        data-ant-component="Popover"
+        data-border-panel
+        role="dialog"
+        aria-modal="false"
+        aria-label="边框设置"
+      >
+        <div class="panel-head">
+          <strong>边框设置</strong>
+          <button
+            class="panel-close"
+            data-ant-component="Button"
+            data-panel-close
+            type="button"
+            aria-label="关闭边框设置"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <div class="border-grid">
+          <div>
+            <div class="field">
+              <span id="border-style-label">线型</span>
+              <div class="field-control" data-ant-component="Select">
+                <button
+                  class="border-select-trigger"
+                  data-ant-component="Select"
+                  data-border-style-trigger
+                  type="button"
+                  role="combobox"
+                  aria-labelledby="border-style-label"
+                  aria-haspopup="listbox"
+                  aria-controls="border-style-listbox"
+                  aria-expanded="false"
+                >
+                  <span data-border-style-label>实线</span>
+                  <svg aria-hidden="true" viewBox="0 0 16 16">
+                    <path d="m4 6 4 4 4-4" />
+                  </svg>
+                </button>
+                <div
+                  class="border-select-popup"
+                  id="border-style-listbox"
+                  data-border-style-listbox
+                  role="listbox"
+                  hidden
+                >
+                  <button
+                    class="border-select-option"
+                    data-border-style-option="solid"
+                    type="button"
+                    role="option"
+                    aria-selected="true"
+                  >
+                    实线
+                  </button>
+                  <button
+                    class="border-select-option"
+                    data-border-style-option="dashed"
+                    type="button"
+                    role="option"
+                    aria-selected="false"
+                  >
+                    虚线
+                  </button>
+                  <button
+                    class="border-select-option"
+                    data-border-style-option="dotted"
+                    type="button"
+                    role="option"
+                    aria-selected="false"
+                  >
+                    点线
+                  </button>
+                  <button
+                    class="border-select-option"
+                    data-border-style-option="double"
+                    type="button"
+                    role="option"
+                    aria-selected="false"
+                  >
+                    双线
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="border-width">宽度</label>
+              <div
+                class="field-control number-control"
+                data-ant-component="InputNumber"
+              >
+                <input
+                  id="border-width"
+                  data-border-width
+                  type="text"
+                  inputmode="numeric"
+                  role="spinbutton"
+                  aria-valuemin="1"
+                  aria-valuemax="20"
+                  aria-valuenow="1"
+                  aria-label="边框宽度，单位像素"
+                  value="1"
+                />
+                <span class="number-actions">
+                  <button
+                    class="number-action"
+                    data-ant-component="Button"
+                    data-border-step="1"
+                    type="button"
+                    aria-label="增加边框宽度"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 12 12">
+                      <path d="m3 7 3-3 3 3" />
+                    </svg>
+                  </button>
+                  <button
+                    class="number-action"
+                    data-ant-component="Button"
+                    data-border-step="-1"
+                    type="button"
+                    aria-label="减少边框宽度"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 12 12">
+                      <path d="m3 5 3 3 3-3" />
+                    </svg>
+                  </button>
+                </span>
+              </div>
+            </div>
+            <div class="field">
+              <span id="border-color-label">颜色</span>
+              <div
+                class="field-control border-color-control"
+                data-ant-component="ColorPicker"
+              >
+                <button
+                  class="border-color-trigger"
+                  data-ant-component="Button"
+                  data-border-color-trigger
+                  type="button"
+                  aria-labelledby="border-color-label"
+                  aria-haspopup="dialog"
+                  aria-controls="border-color-popup"
+                  aria-expanded="false"
+                >
+                  <span class="border-color-swatch" data-border-color-swatch></span>
+                  <span data-border-color-label>#2B3447</span>
+                </button>
+                <div
+                  class="border-color-popup"
+                  id="border-color-popup"
+                  data-border-color-popup
+                  role="dialog"
+                  aria-label="边框颜色"
+                  hidden
+                >
+                  <div class="border-color-presets" data-border-color-presets></div>
+                  <div class="border-color-entry">
+                    <input
+                      data-ant-component="Input"
+                      data-border-color-input
+                      value="#2B3447"
+                      maxlength="7"
+                      aria-label="边框 Hex 颜色"
+                    />
+                    <button
+                      class="apply"
+                      data-ant-component="Button"
+                      data-border-color-apply
+                      type="button"
+                    >
+                      确定
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="edge-title">边框位置</div>
+            <div class="edge-grid">
+              <button
+                class="edge active"
+                data-ant-component="Button"
+                data-edge="top"
+                type="button"
+                aria-label="顶部边框"
+                aria-pressed="true"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 6h16" />
+                </svg>
+              </button>
+              <button
+                class="edge active"
+                data-ant-component="Button"
+                data-edge="right"
+                type="button"
+                aria-label="右侧边框"
+                aria-pressed="true"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M18 4v16" />
+                </svg>
+              </button>
+              <button
+                class="edge active"
+                data-ant-component="Button"
+                data-edge="bottom"
+                type="button"
+                aria-label="底部边框"
+                aria-pressed="true"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 18h16" />
+                </svg>
+              </button>
+              <button
+                class="edge active"
+                data-ant-component="Button"
+                data-edge="left"
+                type="button"
+                aria-label="左侧边框"
+                aria-pressed="true"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M6 4v16" />
+                </svg>
+              </button>
+              <span class="edge-preview" data-edge-preview></span>
+            </div>
+            <div class="edge-shortcuts">
+              <button
+                class="link"
+                data-ant-component="Button"
+                data-edge-all
+                type="button"
+              >
+                全部
+              </button>
+              <button
+                class="link"
+                data-ant-component="Button"
+                data-edge-none
+                type="button"
+              >
+                清除
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button
+            class="secondary"
+            data-ant-component="Button"
+            data-border-cancel
+            type="button"
+          >
+            取消
+          </button>
+          <button
+            class="apply"
+            data-ant-component="Button"
+            data-border-apply
+            type="button"
+          >
+            应用到当前段落
+          </button>
+        </div>
+      </div>
+      <div class="sr-live" data-live aria-live="polite"></div>
+    </main>
+    <script>
+      (function () {
+        var editor = document.querySelector("[data-editor]"),
+          preview = document.querySelector("[data-preview]"),
+          toolbar = document.querySelector("[data-toolbar]"),
+          live = document.querySelector("[data-live]"),
+          status = document.querySelector("[data-status]"),
+          savedRange = null,
+          currentBlock = editor.querySelector("[data-format-block]"),
+          currentTrigger = null,
+          openPanel = null,
+          mode = "edit",
+          fontSize = 14,
+          undoStack = [],
+          redoStack = [],
+          lastHtml = editor.innerHTML;
+        var sizes = [12, 14, 16, 18, 20, 24, 28, 32],
+          swatches = [
+            "#2B3447",
+            "#4B5568",
+            "#376FE6",
+            "#168E84",
+            "#23875C",
+            "#A15C00",
+            "#B42318",
+            "#8B6CF6",
+            "#FFFFFF",
+            "#667085",
+            "#B6C0CF",
+            "#B6CDFF",
+            "#B8ECD6",
+            "#F7E9CB",
+            "#F8C6C1",
+            "#F4D995",
+          ],
+          gradients = [
+            ["#376FE6", "#168E84"],
+            ["#376FE6", "#8B6CF6"],
+            ["#A15C00", "#B42318"],
+            ["#B7791F", "#A15C00"],
+            ["#23875C", "#B6CDFF"],
+            ["#4B5568", "#376FE6"],
+            ["#E8E0FF", "#8B6CF6"],
+            ["#F7E9CB", "#B42318"],
+          ];
+        var menus = {
+          font: [
+            ["inherit", "默认字体"],
+            ["PingFang SC", "苹方"],
+            ["Microsoft YaHei", "微软雅黑"],
+            ["serif", "宋体"],
+            ["monospace", "等宽字体"],
+          ],
+          size: sizes.map(function (v) {
+            return [String(v), String(v)];
+          }),
+          case: [
+            ["none", "原始大小写"],
+            ["uppercase", "全部大写"],
+            ["lowercase", "全部小写"],
+            ["capitalize", "首字母大写"],
+          ],
+          block: [
+            ["p", "正文"],
+            ["h1", "标题 1"],
+            ["h2", "标题 2"],
+            ["h3", "标题 3"],
+          ],
+        };
+        function say(message) {
+          live.textContent = message;
+          status.textContent = message;
+        }
+        function isInsideEditor(node) {
+          return node && (node === editor || editor.contains(node));
+        }
+        function saveRange() {
+          var selection = window.getSelection();
+          if (
+            selection &&
+            selection.rangeCount &&
+            isInsideEditor(selection.anchorNode)
+          ) {
+            savedRange = selection.getRangeAt(0).cloneRange();
+            currentBlock = closestBlock(selection.anchorNode) || currentBlock;
+            updateBlockState();
+          }
+        }
+        function restoreRange() {
+          if (!savedRange) return false;
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(savedRange);
+          return true;
+        }
+        function closestBlock(node) {
+          var el = node.nodeType === 1 ? node : node.parentElement;
+          return (el && el.closest("p,h1,h2,h3,li,td,blockquote")) || null;
+        }
+        function record() {
+          undoStack.push(editor.innerHTML);
+          if (undoStack.length > 30) undoStack.shift();
+          redoStack = [];
+          updateHistory();
+        }
+        function changed(message) {
+          lastHtml = editor.innerHTML;
+          document.querySelector("[data-save-state]").textContent = "未保存";
+          document.querySelector("[data-save-state]").classList.add("dirty");
+          updateCount();
+          say(message);
+        }
+        document
+          .querySelector("[data-save]")
+          .addEventListener("click", function () {
+            lastHtml = editor.innerHTML;
+            document.querySelector("[data-save-state]").textContent = "已保存";
+            document
+              .querySelector("[data-save-state]")
+              .classList.remove("dirty");
+            say("内容已保存");
+          });
+        function updateHistory() {
+          document.querySelector("[data-command=undo]").disabled =
+            !undoStack.length;
+          document.querySelector("[data-command=redo]").disabled =
+            !redoStack.length;
+        }
+        function updateCount() {
+          var count = editor.textContent.replace(/\s+/g, "").length;
+          document.querySelector("[data-count]").textContent = count + " 字";
+        }
+        function updateBlockState() {
+          var name = currentBlock
+            ? {
+                P: "正文",
+                H1: "标题 1",
+                H2: "标题 2",
+                H3: "标题 3",
+                LI: "列表项",
+                TD: "表格单元格",
+              }[currentBlock.tagName] || currentBlock.tagName
+            : "无";
+          document.querySelector("[data-block-state]").textContent =
+            "当前块：" + name;
+        }
+        function applyInline(tag, styles, label) {
+          if (!restoreRange() || savedRange.collapsed) {
+            say("请先选择需要设置的文字");
+            return false;
+          }
+          record();
+          var wrapper = document.createElement(tag || "span");
+          Object.keys(styles || {}).forEach(function (key) {
+            wrapper.style[key] = styles[key];
+          });
+          try {
+            savedRange.surroundContents(wrapper);
+          } catch (error) {
+            var fragment = savedRange.extractContents();
+            wrapper.append(fragment);
+            savedRange.insertNode(wrapper);
+          }
+          savedRange.selectNodeContents(wrapper);
+          savedRange.collapse(false);
+          saveRange();
+          changed(label + "已应用");
+          editor.focus({ preventScroll: true });
+          return true;
+        }
+        function replaceBlock(tag, label) {
+          if (!currentBlock) {
+            say("请先将光标放入段落");
+            return false;
+          }
+          record();
+          var next = document.createElement(tag);
+          next.innerHTML = currentBlock.innerHTML;
+          next.style.cssText = currentBlock.style.cssText;
+          currentBlock.replaceWith(next);
+          currentBlock = next;
+          savedRange = document.createRange();
+          savedRange.selectNodeContents(next);
+          savedRange.collapse(false);
+          changed(label + "已应用");
+          editor.focus({ preventScroll: true });
+          return true;
+        }
+        function applyAlign(value, label) {
+          if (!currentBlock) {
+            say("请先将光标放入段落");
+            return;
+          }
+          record();
+          currentBlock.style.textAlign = value;
+          document.querySelectorAll("[data-align]").forEach(function (button) {
+            button.setAttribute(
+              "aria-pressed",
+              String(button.dataset.align === value),
+            );
+          });
+          changed(label + "已应用");
+          editor.focus();
+        }
+        function clearBlock() {
+          if (!currentBlock) return;
+          record();
+          currentBlock.replaceChildren(
+            document.createTextNode(currentBlock.textContent),
+          );
+          currentBlock.removeAttribute("style");
+          changed("当前段落格式已清除");
+          editor.focus();
+        }
+        function stepSize(direction) {
+          var index = sizes.indexOf(fontSize);
+          index = Math.max(0, Math.min(sizes.length - 1, index + direction));
+          var nextSize = sizes[index];
+          if (
+            applyInline(
+              "span",
+              { fontSize: nextSize + "px" },
+              "字号 " + nextSize + "px",
+            )
+          ) {
+            fontSize = nextSize;
+            document.querySelector("[data-size-label]").textContent = fontSize;
+          }
+        }
+        function undo() {
+          if (!undoStack.length) return;
+          redoStack.push(editor.innerHTML);
+          editor.innerHTML = undoStack.pop();
+          currentBlock = editor.querySelector("p,h1,h2,h3,li,td");
+          savedRange = null;
+          changed("已撤销");
+          updateHistory();
+        }
+        function redo() {
+          if (!redoStack.length) return;
+          undoStack.push(editor.innerHTML);
+          editor.innerHTML = redoStack.pop();
+          currentBlock = editor.querySelector("p,h1,h2,h3,li,td");
+          savedRange = null;
+          changed("已重做");
+          updateHistory();
+        }
+        function closeFloating(returnFocus) {
+          closeBorderStyle(false);
+          closeBorderColor(false);
+          if (openPanel) {
+            openPanel.classList.remove("open");
+            openPanel = null;
+          }
+          document
+            .querySelectorAll("[aria-expanded=true]")
+            .forEach(function (el) {
+              el.setAttribute("aria-expanded", "false");
+            });
+          var trigger = currentTrigger;
+          if (trigger) trigger.removeAttribute("aria-activedescendant");
+          currentTrigger = null;
+          if (returnFocus && trigger) trigger.focus();
+        }
+        function positionPanel(trigger, panel) {
+          panel.classList.add("open");
+          var rect = trigger.getBoundingClientRect(),
+            width = Math.min(320, window.innerWidth - 24),
+            left = Math.max(
+              12,
+              Math.min(window.innerWidth - width - 12, rect.left),
+            );
+          panel.style.width = width + "px";
+          panel.style.left = left + "px";
+          panel.style.top =
+            Math.max(
+              12,
+              Math.min(
+                window.innerHeight - panel.offsetHeight - 12,
+                rect.bottom + 6,
+              ),
+            ) + "px";
+        }
+        function openFloating(trigger, panel) {
+          if (openPanel === panel) {
+            closeFloating(true);
+            return;
+          }
+          closeFloating(false);
+          currentTrigger = trigger;
+          openPanel = panel;
+          trigger.setAttribute("aria-expanded", "true");
+          positionPanel(trigger, panel);
+          var focusable =
+            panel.querySelector('[role="option"][aria-selected="true"]') ||
+            panel.querySelector(
+            "button:not([disabled]),input:not([disabled]),select:not([disabled])",
+          );
+          if (focusable) {
+            requestAnimationFrame(function () {
+              focusable.focus();
+            });
+          }
+        }
+        Object.keys(menus).forEach(function (name) {
+          var panel = document.querySelector('[data-menu="' + name + '"]');
+          menus[name].forEach(function (item, index) {
+            var button = document.createElement("button"),
+              selected = name === "size" ? item[0] === "14" : index === 0;
+            button.type = "button";
+            button.className = "menu-option" + (selected ? " selected" : "");
+            button.dataset.value = item[0];
+            button.dataset.antComponent = "Button";
+            button.id = "rich-" + name + "-option-" + index;
+            button.setAttribute("role", "option");
+            button.setAttribute(
+              "aria-selected",
+              String(button.classList.contains("selected")),
+            );
+            button.tabIndex = button.classList.contains("selected") ? 0 : -1;
+            button.innerHTML =
+              "<span>" +
+              item[1] +
+              "</span><span>" +
+              (button.classList.contains("selected")
+                ? '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>'
+                : "") +
+              "</span>";
+            button.addEventListener("click", function () {
+              var applied = true;
+              if (name === "font")
+                applied = applyInline("span", { fontFamily: item[0] }, "字体");
+              if (name === "size")
+                applied = applyInline(
+                  "span",
+                  { fontSize: item[0] + "px" },
+                  "字号",
+                );
+              if (name === "case")
+                applied = applyInline(
+                  "span",
+                  { textTransform: item[0] },
+                  "大小写",
+                );
+              if (name === "block") applied = replaceBlock(item[0], item[1]);
+              if (!applied) {
+                closeFloating(true);
+                return;
+              }
+              panel.querySelectorAll(".menu-option").forEach(function (option) {
+                option.classList.remove("selected");
+                option.setAttribute("aria-selected", "false");
+                option.tabIndex = -1;
+                option.lastElementChild.textContent = "";
+              });
+              button.classList.add("selected");
+              button.setAttribute("aria-selected", "true");
+              button.tabIndex = 0;
+              button.lastElementChild.innerHTML =
+                '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>';
+              if (name === "font") {
+                document.querySelector("[data-font-label]").textContent =
+                  item[1];
+              }
+              if (name === "size") {
+                fontSize = Number(item[0]);
+                document.querySelector("[data-size-label]").textContent =
+                  item[0];
+              } else if (name === "block") {
+                document.querySelector("[data-block-label]").textContent =
+                  item[1];
+              }
+              closeFloating(true);
+            });
+            panel.append(button);
+          });
+          panel.addEventListener("keydown", function (event) {
+            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+              return;
+            event.preventDefault();
+            var options = Array.from(panel.querySelectorAll(".menu-option")),
+              current = Math.max(0, options.indexOf(document.activeElement)),
+              next =
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? options.length - 1
+                    : event.key === "ArrowDown"
+                      ? (current + 1) % options.length
+                      : (current - 1 + options.length) % options.length;
+            options.forEach(function (option, index) {
+              option.tabIndex = index === next ? 0 : -1;
+            });
+            if (currentTrigger)
+              currentTrigger.setAttribute(
+                "aria-activedescendant",
+                options[next].id,
+              );
+            options[next].focus();
+          });
+        });
+        document
+          .querySelectorAll("[data-menu-trigger]")
+          .forEach(function (trigger) {
+            trigger.addEventListener("click", function (event) {
+              event.stopPropagation();
+              openFloating(
+                trigger,
+                document.querySelector(
+                  '[data-menu="' + trigger.dataset.menuTrigger + '"]',
+                ),
+              );
+            });
+            trigger.addEventListener("keydown", function (event) {
+              if (
+                ![
+                  "ArrowDown",
+                  "ArrowUp",
+                  "Home",
+                  "End",
+                  "Enter",
+                  " ",
+                ].includes(event.key)
+              )
+                return;
+              event.preventDefault();
+              var targetPanel = document.querySelector(
+                  '[data-menu="' + trigger.dataset.menuTrigger + '"]',
+                ),
+                options = Array.from(
+                  targetPanel.querySelectorAll(".menu-option"),
+                ),
+                selectedIndex = Math.max(
+                  0,
+                  options.findIndex(function (option) {
+                    return option.getAttribute("aria-selected") === "true";
+                  }),
+                );
+              if (openPanel !== targetPanel) {
+                openFloating(
+                  trigger,
+                  targetPanel,
+                );
+                return;
+              }
+              var next =
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? options.length - 1
+                    : event.key === "ArrowDown"
+                      ? (selectedIndex + 1) % options.length
+                      : event.key === "ArrowUp"
+                        ? (selectedIndex - 1 + options.length) % options.length
+                        : selectedIndex;
+              options.forEach(function (option, index) {
+                option.tabIndex = index === next ? 0 : -1;
+              });
+              trigger.setAttribute("aria-activedescendant", options[next].id);
+              options[next].focus();
+            });
+          });
+        document.querySelectorAll("[data-inline]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var map = {
+                bold: ["strong", "加粗"],
+                italic: ["em", "斜体"],
+                underline: ["u", "下划线"],
+                strike: ["s", "删除线"],
+              },
+              item = map[button.dataset.inline];
+            if (applyInline(item[0], {}, item[1]))
+              button.setAttribute(
+                "aria-pressed",
+                String(button.getAttribute("aria-pressed") !== "true"),
+              );
+          });
+        });
+        document.querySelectorAll("[data-align]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var labels = {
+              left: "左对齐",
+              center: "居中对齐",
+              right: "右对齐",
+              justify: "两端对齐",
+            };
+            applyAlign(button.dataset.align, labels[button.dataset.align]);
+          });
+        });
+        function list(kind) {
+          if (!currentBlock) return;
+          record();
+          var list = document.createElement(kind),
+            li = document.createElement("li");
+          li.innerHTML = currentBlock.innerHTML;
+          list.append(li);
+          currentBlock.replaceWith(list);
+          currentBlock = li;
+          changed(kind === "ul" ? "已转换为无序列表" : "已转换为有序列表");
+        }
+        function insertTable() {
+          record();
+          var table = document.createElement("table");
+          table.innerHTML =
+            "<tbody><tr><td>项目</td><td>说明</td></tr><tr><td>示例</td><td>双击编辑内容</td></tr></tbody>";
+          editor.append(table);
+          currentBlock = table.querySelector("td");
+          changed("已插入 2 x 2 表格");
+        }
+        document.querySelectorAll("[data-command]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            var command = button.dataset.command;
+            if (command === "undo") undo();
+            if (command === "redo") redo();
+            if (command === "clear") clearBlock();
+            if (command === "size-down") stepSize(-1);
+            if (command === "size-up") stepSize(1);
+            if (command === "bullet") list("ul");
+            if (command === "ordered") list("ol");
+            if (command === "table") insertTable();
+            if (command === "image")
+              document.querySelector("[data-upload-input]").click();
+          });
+        });
+        var colorPanel = document.querySelector("[data-color-panel]"),
+          colorTarget = "text",
+          colorState = {
+            h: 215,
+            s: 0.91,
+            v: 1,
+            hex: "#376FE6",
+            gradient: ["#376FE6", "#168E84"],
+          };
+        function hsvToHex(h, s, v) {
+          var f = function (n) {
+            var k = (n + h / 60) % 6;
+            return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+          };
+          return (
+            "#" +
+            [f(5), f(3), f(1)]
+              .map(function (x) {
+                return Math.round(x * 255)
+                  .toString(16)
+                  .padStart(2, "0");
+              })
+              .join("")
+              .toUpperCase()
+          );
+        }
+        function hexToHsv(hex) {
+          var r = parseInt(hex.slice(1, 3), 16) / 255,
+            g = parseInt(hex.slice(3, 5), 16) / 255,
+            b = parseInt(hex.slice(5, 7), 16) / 255,
+            max = Math.max(r, g, b),
+            min = Math.min(r, g, b),
+            d = max - min,
+            h = 0;
+          if (d) {
+            if (max === r) h = ((g - b) / d + 6) % 6;
+            else if (max === g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+            h *= 60;
+          }
+          return [h, max ? d / max : 0, max];
+        }
+        function validHex(value) {
+          return /^#[0-9a-fA-F]{6}$/.test(String(value || "").trim());
+        }
+        function syncColor() {
+          colorState.hex = hsvToHex(colorState.h, colorState.s, colorState.v);
+          document.querySelector("[data-hex]").value = colorState.hex;
+          document
+            .querySelector("[data-color-preview]")
+            .style.setProperty("--picked", colorState.hex);
+          document
+            .querySelector("[data-palette]")
+            .style.setProperty("--hue", colorState.h);
+          document.querySelector("[data-palette-cursor]").style.left =
+            colorState.s * 100 + "%";
+          document.querySelector("[data-palette-cursor]").style.top =
+            (1 - colorState.v) * 100 + "%";
+          var paletteControl = document.querySelector("[data-palette]"),
+            hueControl = document.querySelector("[data-hue]");
+          paletteControl.setAttribute(
+            "aria-valuenow",
+            String(Math.round(colorState.s * 100)),
+          );
+          paletteControl.setAttribute(
+            "aria-valuetext",
+            "饱和度 " +
+              Math.round(colorState.s * 100) +
+              "%，亮度 " +
+              Math.round(colorState.v * 100) +
+              "%",
+          );
+          hueControl.setAttribute("aria-valuenow", String(Math.round(colorState.h)));
+          hueControl.setAttribute(
+            "aria-valuetext",
+            "色相 " + Math.round(colorState.h) + " 度",
+          );
+          hueControl.style.setProperty(
+            "--position",
+            (colorState.h / 360) * 100 + "%",
+          );
+          hueControl.style.setProperty("--hue", colorState.h);
+        }
+        swatches.forEach(function (color, index) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.dataset.antComponent = "Button";
+          button.className = "swatch" + (index === 2 ? " selected" : "");
+          button.style.setProperty("--swatch", color);
+          button.setAttribute("aria-label", color);
+          button.addEventListener("click", function () {
+            document.querySelectorAll(".swatch").forEach(function (x) {
+              x.classList.remove("selected");
+            });
+            button.classList.add("selected");
+            var hsv = hexToHsv(color);
+            colorState.h = hsv[0];
+            colorState.s = hsv[1];
+            colorState.v = hsv[2];
+            syncColor();
+          });
+          document.querySelector("[data-swatches]").append(button);
+        });
+        gradients.forEach(function (colors, index) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.dataset.antComponent = "Button";
+          button.className = "gradient" + (index === 0 ? " selected" : "");
+          button.style.setProperty(
+            "--gradient",
+            "linear-gradient(90deg," + colors[0] + "," + colors[1] + ")",
+          );
+          button.setAttribute("aria-label", colors[0] + " 到 " + colors[1]);
+          button.addEventListener("click", function () {
+            document.querySelectorAll(".gradient").forEach(function (x) {
+              x.classList.remove("selected");
+            });
+            button.classList.add("selected");
+            colorState.gradient = colors.slice();
+            document.querySelector("[data-grad-from]").value = colors[0];
+            document.querySelector("[data-grad-to]").value = colors[1];
+            syncGradient();
+          });
+          document.querySelector("[data-gradients]").append(button);
+        });
+        function syncGradient() {
+          var from = document.querySelector("[data-grad-from]").value.trim(),
+            to = document.querySelector("[data-grad-to]").value.trim();
+          if (!validHex(from) || !validHex(to)) return false;
+          colorState.gradient = [from.toUpperCase(), to.toUpperCase()];
+          document
+            .querySelector("[data-gradient-preview]")
+            .style.setProperty(
+              "--gradient",
+              "linear-gradient(90deg," +
+                colorState.gradient[0] +
+                "," +
+                colorState.gradient[1] +
+                ")",
+            );
+          document
+            .querySelector("[data-grad-from-swatch]")
+            .style.setProperty("--endpoint-color", colorState.gradient[0]);
+          document
+            .querySelector("[data-grad-to-swatch]")
+            .style.setProperty("--endpoint-color", colorState.gradient[1]);
+          return true;
+        }
+        document
+          .querySelector("[data-palette]")
+          .addEventListener("pointerdown", function (event) {
+            var rect = event.currentTarget.getBoundingClientRect();
+            colorState.s = Math.max(
+              0,
+              Math.min(1, (event.clientX - rect.left) / rect.width),
+            );
+            colorState.v = Math.max(
+              0,
+              Math.min(1, 1 - (event.clientY - rect.top) / rect.height),
+            );
+            syncColor();
+            event.currentTarget.focus();
+          });
+        document
+          .querySelector("[data-palette]")
+          .addEventListener("keydown", function (event) {
+            if (
+              !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
+                event.key,
+              )
+            )
+              return;
+            event.preventDefault();
+            if (event.key === "ArrowLeft") colorState.s -= 0.02;
+            if (event.key === "ArrowRight") colorState.s += 0.02;
+            if (event.key === "ArrowUp") colorState.v += 0.02;
+            if (event.key === "ArrowDown") colorState.v -= 0.02;
+            colorState.s = Math.max(0, Math.min(1, colorState.s));
+            colorState.v = Math.max(0, Math.min(1, colorState.v));
+            syncColor();
+          });
+        document
+          .querySelector("[data-hue-track]")
+          .addEventListener("pointerdown", function (event) {
+            var rect = event.currentTarget.getBoundingClientRect();
+            colorState.h = Math.max(
+              0,
+              Math.min(360, ((event.clientX - rect.left) / rect.width) * 360),
+            );
+            syncColor();
+            document.querySelector("[data-hue]").focus();
+          });
+        document
+          .querySelector("[data-hue]")
+          .addEventListener("keydown", function (event) {
+            if (
+              !["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", "Home", "End"].includes(
+                event.key,
+              )
+            )
+              return;
+            event.preventDefault();
+            if (event.key === "Home") colorState.h = 0;
+            else if (event.key === "End") colorState.h = 360;
+            else
+              colorState.h =
+                (colorState.h +
+                  (["ArrowRight", "ArrowUp"].includes(event.key) ? 1 : -1) +
+                  360) %
+                360;
+            syncColor();
+          });
+        document
+          .querySelector("[data-hex]")
+          .addEventListener("input", function (event) {
+            var value = event.target.value.trim();
+            var error = document.querySelector("#rich-color-error");
+            error.hidden = validHex(value);
+            event.target.setAttribute("aria-invalid", String(!validHex(value)));
+            if (validHex(value)) {
+              var hsv = hexToHsv(value);
+              colorState.h = hsv[0];
+              colorState.s = hsv[1];
+              colorState.v = hsv[2];
+              syncColor();
+            }
+          });
+        document
+          .querySelectorAll("[data-grad-from],[data-grad-to]")
+          .forEach(function (input) {
+            input.addEventListener("input", function () {
+              input.setAttribute("aria-invalid", String(!validHex(input.value)));
+              syncGradient();
+            });
+          });
+        document
+          .querySelectorAll("[data-color-trigger]")
+          .forEach(function (trigger) {
+            trigger.addEventListener("click", function (event) {
+              event.stopPropagation();
+              colorTarget = trigger.dataset.colorTrigger;
+              document.querySelector("[data-color-title]").textContent =
+                colorTarget === "text" ? "文字颜色" : "填充颜色";
+              openFloating(trigger, colorPanel);
+            });
+          });
+        function setColorMode(button) {
+          var single = button.dataset.colorMode === "single";
+          document
+            .querySelectorAll("[data-color-mode]")
+            .forEach(function (x) {
+              var active = x === button;
+              x.classList.toggle("active", active);
+              x.setAttribute("aria-selected", String(active));
+              x.tabIndex = active ? 0 : -1;
+            });
+          document.querySelector("[data-single-view]").hidden = !single;
+          document.querySelector("[data-gradient-view]").hidden = single;
+        }
+        document
+          .querySelectorAll("[data-color-mode]")
+          .forEach(function (button) {
+            button.addEventListener("click", function () {
+              setColorMode(button);
+            });
+            button.addEventListener("keydown", function (event) {
+              if (
+                !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                  event.key,
+                )
+              )
+                return;
+              event.preventDefault();
+              var tabs = Array.from(
+                  document.querySelectorAll("[data-color-mode]"),
+                ),
+                current = tabs.indexOf(button),
+                next =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? tabs.length - 1
+                      : event.key === "ArrowRight"
+                        ? (current + 1) % tabs.length
+                        : (current - 1 + tabs.length) % tabs.length;
+              setColorMode(tabs[next]);
+              tabs[next].focus();
+            });
+          });
+        document
+          .querySelector("[data-color-apply]")
+          .addEventListener("click", function () {
+            var hexInput = document.querySelector("[data-hex]");
+            if (!validHex(hexInput.value)) {
+              document.querySelector("#rich-color-error").hidden = false;
+              hexInput.setAttribute("aria-invalid", "true");
+              hexInput.focus();
+              say("颜色格式不正确，请输入 6 位 Hex 色值");
+              return;
+            }
+            var styles =
+              colorTarget === "text"
+                ? { color: colorState.hex }
+                : { backgroundColor: colorState.hex };
+            if (
+              !applyInline(
+                "span",
+                styles,
+                colorTarget === "text" ? "文字颜色" : "填充颜色",
+              )
+            ) {
+              closeFloating(true);
+              return;
+            }
+            document
+              .querySelector(
+                colorTarget === "text"
+                  ? "[data-text-color-bar]"
+                  : "[data-fill-color-bar]",
+              )
+              .style.setProperty("--tool-color", colorState.hex);
+            closeFloating(false);
+          });
+        document
+          .querySelector("[data-gradient-apply]")
+          .addEventListener("click", function () {
+            if (!syncGradient()) {
+              say("渐变两端都需要 6 位 Hex 色值");
+              var invalidEndpoint = Array.from(
+                document.querySelectorAll("[data-grad-from],[data-grad-to]"),
+              ).find(function (input) {
+                return !validHex(input.value);
+              });
+              if (invalidEndpoint) invalidEndpoint.focus();
+              return;
+            }
+            var gradient =
+                "linear-gradient(90deg," +
+                colorState.gradient[0] +
+                "," +
+                colorState.gradient[1] +
+                ")",
+              styles =
+                colorTarget === "text"
+                  ? {
+                      backgroundImage: gradient,
+                      backgroundClip: "text",
+                      webkitBackgroundClip: "text",
+                      color: "transparent",
+                    }
+                  : { backgroundImage: gradient };
+            if (
+              !applyInline(
+                "span",
+                styles,
+                colorTarget === "text" ? "文字渐变" : "填充渐变",
+              )
+            ) {
+              closeFloating(true);
+              return;
+            }
+            closeFloating(false);
+          });
+        var borderPanel = document.querySelector("[data-border-panel]"),
+          edgeState = { top: true, right: true, bottom: true, left: true },
+          borderStyle = "solid",
+          borderWidth = 1,
+          borderColor = "#2B3447";
+        function syncBorder() {
+          var previewBox = document.querySelector("[data-edge-preview]"),
+            widthInput = document.querySelector("[data-border-width]");
+          borderWidth = Math.max(1, Math.min(20, Number(borderWidth) || 1));
+          widthInput.value = String(borderWidth);
+          widthInput.setAttribute("aria-valuenow", String(borderWidth));
+          document.querySelector("[data-border-style-label]").textContent =
+            { solid: "实线", dashed: "虚线", dotted: "点线", double: "双线" }[
+              borderStyle
+            ];
+          document.querySelector("[data-border-color-label]").textContent =
+            borderColor;
+          document
+            .querySelector("[data-border-color-swatch]")
+            .style.setProperty("--border-draft-color", borderColor);
+          previewBox.style.setProperty("--border-style", borderStyle);
+          previewBox.style.setProperty("--border-width", borderWidth + "px");
+          previewBox.style.setProperty("--border-color", borderColor);
+          Object.keys(edgeState).forEach(function (edge) {
+            previewBox.style[
+              "border" + edge[0].toUpperCase() + edge.slice(1) + "Style"
+            ] = edgeState[edge] ? borderStyle : "none";
+            var button = document.querySelector('[data-edge="' + edge + '"]');
+            button.classList.toggle("active", edgeState[edge]);
+            button.setAttribute("aria-pressed", String(edgeState[edge]));
+          });
+        }
+        function closeBorderStyle(returnFocus) {
+          var popup = document.querySelector("[data-border-style-listbox]"),
+            trigger = document.querySelector("[data-border-style-trigger]");
+          if (!popup || popup.hidden) return;
+          popup.hidden = true;
+          trigger.setAttribute("aria-expanded", "false");
+          if (returnFocus) trigger.focus();
+        }
+        function openBorderStyle() {
+          closeBorderColor(false);
+          var popup = document.querySelector("[data-border-style-listbox]"),
+            trigger = document.querySelector("[data-border-style-trigger]"),
+            selected = popup.querySelector('[aria-selected="true"]');
+          popup.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+          Array.from(popup.querySelectorAll("[role=option]")).forEach(
+            function (option) {
+              option.tabIndex = option === selected ? 0 : -1;
+            },
+          );
+          requestAnimationFrame(function () {
+            (selected || popup.querySelector("[role=option]")).focus();
+          });
+        }
+        function closeBorderColor(returnFocus) {
+          var popup = document.querySelector("[data-border-color-popup]"),
+            trigger = document.querySelector("[data-border-color-trigger]");
+          if (!popup || popup.hidden) return;
+          popup.hidden = true;
+          trigger.setAttribute("aria-expanded", "false");
+          if (returnFocus) trigger.focus();
+        }
+        function openBorderColor() {
+          closeBorderStyle(false);
+          var popup = document.querySelector("[data-border-color-popup]"),
+            trigger = document.querySelector("[data-border-color-trigger]");
+          popup.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+          requestAnimationFrame(function () {
+            popup.querySelector("button,input").focus();
+          });
+        }
+        document
+          .querySelector("[data-border-trigger]")
+          .addEventListener("click", function (event) {
+            event.stopPropagation();
+            openFloating(event.currentTarget, borderPanel);
+          });
+        document
+          .querySelector("[data-border-style-trigger]")
+          .addEventListener("click", function (event) {
+            event.stopPropagation();
+            var popup = document.querySelector("[data-border-style-listbox]");
+            if (popup.hidden) openBorderStyle();
+            else closeBorderStyle(true);
+          });
+        document
+          .querySelector("[data-border-style-trigger]")
+          .addEventListener("keydown", function (event) {
+            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+              return;
+            event.preventDefault();
+            var popup = document.querySelector("[data-border-style-listbox]");
+            if (popup.hidden) {
+              openBorderStyle();
+              return;
+            }
+            var options = Array.from(popup.querySelectorAll("[role=option]")),
+              selectedIndex = Math.max(
+                0,
+                options.findIndex(function (option) {
+                  return option.getAttribute("aria-selected") === "true";
+                }),
+              ),
+              next =
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? options.length - 1
+                    : event.key === "ArrowDown"
+                      ? (selectedIndex + 1) % options.length
+                      : (selectedIndex - 1 + options.length) % options.length;
+            options.forEach(function (option, index) {
+              option.tabIndex = index === next ? 0 : -1;
+            });
+            options[next].focus();
+          });
+        document
+          .querySelectorAll("[data-border-style-option]")
+          .forEach(function (option) {
+            option.addEventListener("click", function () {
+              borderStyle = option.dataset.borderStyleOption;
+              document
+                .querySelectorAll("[data-border-style-option]")
+                .forEach(function (item) {
+                  item.setAttribute("aria-selected", String(item === option));
+                  item.tabIndex = item === option ? 0 : -1;
+                });
+              syncBorder();
+              closeBorderStyle(true);
+            });
+          });
+        document
+          .querySelector("[data-border-style-listbox]")
+          .addEventListener("keydown", function (event) {
+            if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+              return;
+            event.preventDefault();
+            var options = Array.from(
+                event.currentTarget.querySelectorAll("[role=option]"),
+              ),
+              current = Math.max(0, options.indexOf(document.activeElement)),
+              next =
+                event.key === "Home"
+                  ? 0
+                  : event.key === "End"
+                    ? options.length - 1
+                    : event.key === "ArrowDown"
+                      ? (current + 1) % options.length
+                      : (current - 1 + options.length) % options.length;
+            options.forEach(function (option, index) {
+              option.tabIndex = index === next ? 0 : -1;
+            });
+            options[next].focus();
+          });
+        document
+          .querySelector("[data-border-width]")
+          .addEventListener("input", function (event) {
+            var parsed = Number(event.currentTarget.value);
+            if (Number.isFinite(parsed)) borderWidth = parsed;
+            syncBorder();
+          });
+        document
+          .querySelector("[data-border-width]")
+          .addEventListener("keydown", function (event) {
+            if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+            event.preventDefault();
+            borderWidth += event.key === "ArrowUp" ? 1 : -1;
+            syncBorder();
+          });
+        document
+          .querySelectorAll("[data-border-step]")
+          .forEach(function (button) {
+            button.addEventListener("click", function () {
+              borderWidth += Number(button.dataset.borderStep);
+              syncBorder();
+              document.querySelector("[data-border-width]").focus();
+            });
+          });
+        ["#2B3447", "#376FE6", "#168E84", "#23875C", "#A15C00", "#B42318"].forEach(
+          function (color) {
+            var option = document.createElement("button");
+            option.type = "button";
+            option.dataset.antComponent = "Button";
+            option.className = "border-color-option";
+            option.style.setProperty("--swatch", color);
+            option.setAttribute("aria-label", "边框颜色 " + color);
+            option.addEventListener("click", function () {
+              borderColor = color;
+              document.querySelector("[data-border-color-input]").value = color;
+              syncBorder();
+              closeBorderColor(true);
+            });
+            document.querySelector("[data-border-color-presets]").append(option);
+          },
+        );
+        document
+          .querySelector("[data-border-color-trigger]")
+          .addEventListener("click", function (event) {
+            event.stopPropagation();
+            var popup = document.querySelector("[data-border-color-popup]");
+            if (popup.hidden) openBorderColor();
+            else closeBorderColor(true);
+          });
+        document
+          .querySelector("[data-border-color-apply]")
+          .addEventListener("click", function () {
+            var input = document.querySelector("[data-border-color-input]");
+            if (!validHex(input.value)) {
+              input.setAttribute("aria-invalid", "true");
+              input.focus();
+              say("边框颜色需要 6 位 Hex 色值");
+              return;
+            }
+            input.setAttribute("aria-invalid", "false");
+            borderColor = input.value.trim().toUpperCase();
+            syncBorder();
+            closeBorderColor(true);
+          });
+        document.querySelectorAll("[data-edge]").forEach(function (button) {
+          button.addEventListener("click", function () {
+            edgeState[button.dataset.edge] = !edgeState[button.dataset.edge];
+            syncBorder();
+          });
+        });
+        document
+          .querySelector("[data-edge-all]")
+          .addEventListener("click", function () {
+            Object.keys(edgeState).forEach(function (edge) {
+              edgeState[edge] = true;
+            });
+            syncBorder();
+          });
+        document
+          .querySelector("[data-edge-none]")
+          .addEventListener("click", function () {
+            Object.keys(edgeState).forEach(function (edge) {
+              edgeState[edge] = false;
+            });
+            syncBorder();
+          });
+        document
+          .querySelector("[data-border-apply]")
+          .addEventListener("click", function () {
+            if (!currentBlock) {
+              say("请先将光标放入段落");
+              return;
+            }
+            record();
+            var style = borderStyle,
+              width = borderWidth + "px",
+              color = borderColor;
+            Object.keys(edgeState).forEach(function (edge) {
+              var key = "border" + edge[0].toUpperCase() + edge.slice(1);
+              currentBlock.style[key] = edgeState[edge]
+                ? width + " " + style + " " + color
+                : "none";
+            });
+            currentBlock.style.padding = "8px";
+            changed("边框已应用到当前段落");
+            closeFloating(false);
+            editor.focus({ preventScroll: true });
+          });
+        document
+          .querySelector("[data-border-cancel]")
+          .addEventListener("click", function () {
+            closeFloating(true);
+          });
+        document
+          .querySelectorAll("[data-panel-close]")
+          .forEach(function (button) {
+            button.addEventListener("click", function () {
+              closeFloating(true);
+            });
+          });
+        document
+          .querySelector("[data-upload-input]")
+          .addEventListener("change", function (event) {
+            var file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith("image/")) {
+              say("仅支持图片文件");
+              event.target.value = "";
+              return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+              say("图片不能超过 5MB");
+              event.target.value = "";
+              return;
+            }
+            say("正在读取 " + file.name);
+            var reader = new FileReader();
+            reader.onload = function () {
+              record();
+              var figure = document.createElement("figure"),
+                image = document.createElement("img"),
+                caption = document.createElement("figcaption");
+              image.src = reader.result;
+              image.alt = file.name;
+              image.loading = "lazy";
+              caption.textContent = file.name;
+              caption.contentEditable = "true";
+              caption.setAttribute("role", "textbox");
+              caption.setAttribute("aria-label", "图片替代文本，可编辑");
+              caption.addEventListener("input", function () {
+                image.alt = caption.textContent.trim() || file.name;
+                changed("图片替代文本已更新");
+              });
+              figure.append(image, caption);
+              editor.append(figure);
+              changed("图片 " + file.name + " 已插入");
+              event.target.value = "";
+            };
+            reader.onerror = function () {
+              say("图片读取失败，请重新选择");
+              event.target.value = "";
+            };
+            reader.readAsDataURL(file);
+          });
+        document.querySelectorAll("[data-mode]").forEach(function (button) {
+          button.addEventListener("change", function () {
+            if (!button.checked) return;
+            mode = button.value;
+            document.querySelectorAll("[data-mode]").forEach(function (x) {
+              var active = x === button;
+              x.checked = active;
+              x.closest(".segment").classList.toggle("active", active);
+            });
+            var editing = mode === "edit";
+            toolbar.hidden = !editing;
+            editor.hidden = !editing;
+            preview.hidden = editing;
+            if (!editing) {
+              preview.innerHTML = editor.innerHTML;
+              say("已进入只读预览");
+            } else {
+              say("已返回编辑模式");
+              editor.focus();
+            }
+          });
+        });
+        editor.addEventListener("mouseup", saveRange);
+        editor.addEventListener("keyup", saveRange);
+        editor.addEventListener("click", function (event) {
+          currentBlock = closestBlock(event.target) || currentBlock;
+          saveRange();
+        });
+        editor.addEventListener("beforeinput", function () {
+          record();
+        });
+        editor.addEventListener("paste", function (event) {
+          event.preventDefault();
+          var text = event.clipboardData?.getData("text/plain") || "";
+          if (!text) return;
+          record();
+          if (!restoreRange()) {
+            savedRange = document.createRange();
+            savedRange.selectNodeContents(editor);
+            savedRange.collapse(false);
+          }
+          savedRange.deleteContents();
+          var node = document.createTextNode(text);
+          savedRange.insertNode(node);
+          savedRange.setStartAfter(node);
+          savedRange.collapse(true);
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(savedRange);
+          changed("已按纯文本粘贴");
+        });
+        editor.addEventListener("input", function () {
+          changed("正文已修改");
+        });
+        document.addEventListener("selectionchange", saveRange);
+        document.addEventListener("click", function (event) {
+          var borderStylePopup = document.querySelector(
+              "[data-border-style-listbox]",
+            ),
+            borderColorPopup = document.querySelector(
+              "[data-border-color-popup]",
+            );
+          if (
+            !borderStylePopup.hidden &&
+            !borderStylePopup.contains(event.target) &&
+            !document
+              .querySelector("[data-border-style-trigger]")
+              .contains(event.target)
+          )
+            closeBorderStyle(false);
+          if (
+            !borderColorPopup.hidden &&
+            !borderColorPopup.contains(event.target) &&
+            !document
+              .querySelector("[data-border-color-trigger]")
+              .contains(event.target)
+          )
+            closeBorderColor(false);
+          if (
+            openPanel &&
+            !openPanel.contains(event.target) &&
+            event.target !== currentTrigger
+          )
+            closeFloating(false);
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key !== "Escape") return;
+          if (!document.querySelector("[data-border-style-listbox]").hidden) {
+            event.preventDefault();
+            closeBorderStyle(true);
+          } else if (!document.querySelector("[data-border-color-popup]").hidden) {
+            event.preventDefault();
+            closeBorderColor(true);
+          } else if (openPanel) {
+            event.preventDefault();
+            closeFloating(true);
+          }
+        });
+        window.addEventListener("resize", function () {
+          if (openPanel && currentTrigger)
+            positionPanel(currentTrigger, openPanel);
+        });
+        syncColor();
+        syncGradient();
+        syncBorder();
+        updateCount();
+        updateHistory();
+        updateBlockState();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "数据库设计"
+  short_description: "结合 PRD 与现有表结构，设计或修订数据模型、ER 图、索引和迁移方案"
+  default_prompt: "使用 $database-design 确认本轮设计范围，结合 PRD、项目代码与已有数据库设计，说明表结构、约束变化和验证方法。"

@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.index-bar",
+  "canonical_id": "index-bar",
+  "name": "IndexBar 序列",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./index-bar.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["default", "active", "sticky", "non_sticky", "scrolling", "empty"],
+  "purpose": "按索引分组展示长列表，并通过右侧索引快速定位局部滚动内容。",
+  "choose_when": ["联系人、地区或条目按稳定字母或分组索引组织。"],
+  "avoid_when": ["分组很少时直接使用List。", "索引不是稳定顺序时使用筛选。"],
+  "ownership": {
+    "indexbar": "负责sticky、滚动父级、当前索引和scrollTo。",
+    "panel": "负责唯一index、title、brief和分组内容。",
+    "host": "负责固定可用高度和列表数据。"
+  },
+  "anatomy": {
+    "root": "索引列表容器。",
+    "body": "唯一局部滚动区。",
+    "panel": "索引分组。",
+    "title": "可sticky组标题。",
+    "sidebar": "右侧索引轨。",
+    "index": "单个索引操作。",
+    "bubble": "触摸索引反馈。"
+  },
+  "props": {
+    "sticky": {"type": "boolean", "default": true},
+    "onIndexChange": {"type": "(index: string) => void", "default": null}
+  },
+  "panel_props": {
+    "index": {"type": "string", "required": true},
+    "title": {"type": "ReactNode", "default": "index"},
+    "brief": {"type": "ReactNode", "default": "index first char"}
+  },
+  "ref": {"scrollTo": {"type": "(index: string) => void"}},
+  "value_model": {
+    "active": "按body.scrollTop和35px标题高度计算当前分组。",
+    "scrollTo": "匹配data-index并设置body.scrollTop。",
+    "unique": "Panel index不得重复。",
+    "children": "只接受IndexBar.Panel。",
+    "invalid": "scrollTo无法匹配时保持当前滚动位置和activeIndex。"
+  },
+  "states": {
+    "default": "首组激活。",
+    "active": "右侧索引使用主色显示。",
+    "sticky": "组标题吸顶。",
+    "non_sticky": "组标题随内容滚动。",
+    "scrolling": "局部滚动更新索引。",
+    "empty": "无Panel时无激活项。"
+  },
+  "interaction": {
+    "index": "点击、触摸或键盘定位分组。",
+    "scroll": "局部滚动更新activeIndex。",
+    "bubble": "连续触摸索引时显示当前brief。",
+    "keyboard": "上下方向、Home和End定位索引。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "右侧44px触控列不覆盖正文，body是唯一局部滚动区。"
+  },
+  "accessibility": {
+    "sidebar": "索引按钮具有“跳到X组”名称和44px热区。",
+    "group": "标题与分组列表关联。",
+    "status": "定位后live通知当前组。",
+    "keyboard": "上下方向、Home和End可以定位。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "fill": "#F2F4F7",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "primary": "#376FE6",
+    "title_height_px": 35,
+    "sidebar_touch_px": 44
+  },
+  "specimen_groups": [
+    {"id": "basic", "purpose": "分组、索引、active和滚动联动"},
+    {"id": "sticky", "purpose": "吸顶与非吸顶标题"},
+    {"id": "interaction", "purpose": "自定义brief、键盘和scrollTo"},
+    {"id": "boundary", "purpose": "空列表、无效scrollTo和短列表"}
+  ],
+  "required_variants": ["sticky", "non-sticky", "custom-brief", "imperative", "short-list"],
+  "required_states": ["default", "active", "sticky", "non_sticky", "scrolling", "empty"],
+  "interaction_entry_points": [
+    {"id": "index", "selector": "button[data-interaction=index-jump]", "result": "定位分组并更新active"},
+    {"id": "scroll-to", "selector": "button[data-interaction=index-scroll-to]", "result": "命令式定位目标分组"}
+  ],
+  "boundary_cases": ["index唯一", "空Panel无激活项", "brief可自定义", "无效scrollTo不改变位置", "右侧不覆盖内容", "sticky offset可配置"],
+  "json_to_html_coverage": [
+    {"capability_id": "active", "json_path": "$.value_model.active", "specimen_id": "basic", "dom_selector": "[data-state=active]", "browser_assertion": "索引与滚动分组联动"},
+    {"capability_id": "sticky", "json_path": "$.props.sticky", "specimen_id": "sticky", "dom_selector": "[data-state=sticky]", "browser_assertion": "分组标题吸顶"},
+    {"capability_id": "non-sticky", "json_path": "$.states.non_sticky", "specimen_id": "non-sticky", "dom_selector": "[data-state=non_sticky]", "browser_assertion": "标题随内容滚动"},
+    {"capability_id": "custom-brief", "json_path": "$.panel_props.brief", "specimen_id": "custom-brief", "dom_selector": "[data-variant=custom-brief]", "browser_assertion": "侧栏显示自定义brief"},
+    {"capability_id": "imperative", "json_path": "$.ref.scrollTo", "specimen_id": "imperative", "dom_selector": "button[data-interaction=index-scroll-to]", "browser_assertion": "scrollTo定位目标分组"},
+    {"capability_id": "scrolling", "json_path": "$.interaction.scroll", "specimen_id": "scrolling", "dom_selector": "[data-state=scrolling]", "browser_assertion": "局部滚动更新activeIndex"},
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty", "dom_selector": "[data-state=empty]", "browser_assertion": "无Panel时显示空内容且无active索引"},
+    {"capability_id": "invalid", "json_path": "$.value_model.invalid", "specimen_id": "invalid-scroll", "dom_selector": "[data-variant=invalid-scroll]", "browser_assertion": "无效scrollTo保持位置"},
+    {"capability_id": "short-list", "json_path": "$.responsive.layout", "specimen_id": "short-list", "dom_selector": "[data-variant=short-list]", "browser_assertion": "短列表不产生多余滚动"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=index-bar]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=index-root]", "[data-component-anatomy=body]", "[data-component-anatomy=panel]", "[data-component-anatomy=title]", "[data-component-anatomy=sidebar]", "[data-component-anatomy=index]", "[data-component-anatomy=bubble]"],
+    "state_selectors": ["[data-state=default]", "[data-state=active]", "[data-state=sticky]", "[data-state=non_sticky]", "[data-state=scrolling]", "[data-state=empty]"],
+    "interaction_selectors": ["button[data-interaction=index-jump]", "button[data-interaction=index-scroll-to]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.index-button", "button.host-command"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 9,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 1, "844x390": 2, "1440x900": 4},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=index-root]", "minimum": 9},
+      {"selector": "[data-component-anatomy=panel]", "minimum": 20},
+      {"selector": "button[data-interaction=index-jump]", "minimum": 20}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.index-bar"],
+  "audit_components": ["index-bar"],
+  "acceptance": [
+    "分组、sticky、非sticky、索引定位、scrollTo、滚动联动和空列表均由真实IndexBar实物呈现。",
+    "索引按钮具有44px语义热区且不覆盖正文。",
+    "滚动只属于IndexBar body，activeIndex与live通知同步。",
+    "无效scrollTo和短列表保持稳定。"
+  ]
+}

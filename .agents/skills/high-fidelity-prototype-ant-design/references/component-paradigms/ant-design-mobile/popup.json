@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.popup",
+  "canonical_id": "popup",
+  "name": "Popup 弹出层",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./popup.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "purpose": "从屏幕边缘进入的临时内容区，用于底部内容、筛选或轻量任务；显示期间阻断背景操作并在关闭后回到触发入口。",
+  "choose_when": [
+    "需要从屏幕边缘呈现可滚动的轻量内容或短任务",
+    "需要保留当前页面上下文，同时临时锁定背景交互"
+  ],
+  "avoid_when": [
+    "关键决策或需要明确确认的阻塞流程，使用 Dialog",
+    "需要居中呈现的内容，使用 CenterPopup",
+    "需要锚定触发入口的短提示，使用 Popover",
+    "需要导航到新页面的流程，不用 Popup 代替页面跳转"
+  ],
+  "ownership": {
+    "popup": "边缘进入、临时内容区、遮罩、滚动锁、生命周期和关闭路径",
+    "center_popup": "居中浮层的独立组件职责，不由 Popup 代理",
+    "dialog": "关键决策、确认和阻塞表单职责",
+    "popover": "与触发器锚定的短内容职责",
+    "page_navigation": "页面栈与路由变化由页面导航负责"
+  },
+  "anatomy": {
+    "root": "全屏浮层容器，负责可见性、层级和方向定位",
+    "mask": "覆盖背景的遮罩，先触发 onMaskClick，再按 closeOnMaskClick 决定是否关闭",
+    "body": "贴靠指定屏幕边缘的内容面板",
+    "close_control": "可选的 showCloseButton 关闭控件；始终保留其他明确关闭路径",
+    "header": "固定标题区域，焦点不可被其遮挡",
+    "content_scroll": "唯一可滚动的正文区，长内容滚动不移动标题和操作区",
+    "optional_footer": "可选的固定底部操作区，提供明确按钮关闭路径；单操作占满可用宽度，双操作等宽且间隔8px，三个及以上短操作转为ActionSheet或纵向列表"
+  },
+  "props": {
+    "visible": {"type": "boolean", "default": false},
+    "position": {"type": "bottom | top | left | right", "default": "bottom"},
+    "mask": {"type": "boolean", "default": true},
+    "closeOnMaskClick": {"type": "boolean", "default": false},
+    "closeOnSwipe": {"type": "boolean", "default": false},
+    "showCloseButton": {"type": "boolean", "default": false},
+    "destroyOnClose": {"type": "boolean", "default": false},
+    "forceRender": {"type": "boolean", "default": false},
+    "disableBodyScroll": {"type": "boolean", "default": true},
+    "onClose": {"type": "() => void", "default": null},
+    "onMaskClick": {"type": "event => void", "default": null},
+    "afterShow": {"type": "() => void", "default": null},
+    "afterClose": {"type": "() => void", "default": null}
+  },
+  "states": [
+    "hidden",
+    "entering",
+    "shown",
+    "leaving",
+    "retained",
+    "destroyed"
+  ],
+  "applicable_states": [
+    "hidden",
+    "entering",
+    "shown",
+    "leaving",
+    "retained",
+    "destroyed",
+    "focus-visible"
+  ],
+  "interaction": {
+    "controlled_visibility": "visible 是受控源；外部状态变化驱动 entering、shown、leaving 和 hidden，onClose 仅请求父层回写 visible=false",
+    "mask_sequence": [
+      "点击遮罩触发 onMaskClick",
+      "当 closeOnMaskClick=true 时随后请求 onClose",
+      "默认 closeOnMaskClick=false，不因点击遮罩关闭"
+    ],
+    "position": {
+      "bottom": "从底部沿 Y 轴进入",
+      "top": "从顶部沿 Y 轴进入",
+      "left": "从左侧沿 X 轴进入",
+      "right": "从右侧沿 X 轴进入"
+    },
+    "swipe": {
+      "enabled_by": "closeOnSwipe",
+      "supported_positions": ["top", "bottom"],
+      "top_boundary": "仅接受向上 Y 轴手势，达到关闭阈值后请求 onClose",
+      "bottom_boundary": "仅接受向下 Y 轴手势，达到关闭阈值后请求 onClose",
+      "left_right": "不支持滑动关闭，必须使用按钮或其他明确关闭路径"
+    },
+    "scroll_lock": "disableBodyScroll=true 时锁定背景滚动，覆盖可见与退出动画阶段，关闭后恢复原滚动位置",
+    "lifecycle": {
+      "afterShow": "进入动画结束且面板可交互后触发",
+      "afterClose": "退出动画结束且面板隐藏后触发"
+    },
+    "rendering": {
+      "destroyOnClose": "关闭后移除内容节点；再次打开重新挂载",
+      "forceRender": "即使 visible=false 也保留内容节点，但不显示、不接收交互"
+    },
+    "keyboard": "Escape 关闭最上层 Popup；打开后初始焦点进入关闭控件；Modal的Tab与Shift+Tab在浮层内循环，关闭后返回触发入口",
+    "focus_return": "关闭完成后 focus 回到打开本次 Popup 的触发控件"
+  },
+  "value_model": {
+    "visible": {"type": "boolean", "default": false},
+    "position": {"type": "enum", "values": ["top", "bottom", "left", "right"], "default": "bottom"},
+    "mask": {"type": "boolean", "default": true},
+    "closeOnMaskClick": {"type": "boolean", "default": false},
+    "closeOnSwipe": {"type": "boolean", "default": false},
+    "showCloseButton": {"type": "boolean", "default": false},
+    "closeIcon": {"type": "ReactNode", "default": "<CloseOutline />"},
+    "destroyOnClose": {"type": "boolean", "default": false},
+    "forceRender": {"type": "boolean", "default": false},
+    "disableBodyScroll": {"type": "boolean", "default": true},
+    "getContainer": {"type": "HTMLElement | (() => HTMLElement) | null", "default": "document.body"},
+    "bodyClassName": {"type": "string", "default": ""},
+    "bodyStyle": {"type": "CSSProperties", "default": {}},
+    "maskClassName": {"type": "string", "default": ""},
+    "maskStyle": {"type": "CSSProperties", "default": {}},
+    "className": {"type": "string", "default": ""},
+    "style": {"type": "CSSProperties", "default": {}},
+    "onClick": {"type": "(event) => void", "default": null},
+    "onClose": {"type": "() => void", "default": null},
+    "onMaskClick": {"type": "() => void", "default": null},
+    "afterShow": {"type": "() => void", "default": null},
+    "afterClose": {"type": "() => void", "default": null},
+    "stopPropagation": {"type": "Array<StopPropagationEvent>", "default": ["click"]},
+    "css_variables": {"--z-index": {"type": "number", "default": 1000}}
+  },
+  "responsive": {
+    "required_viewports": [
+      {"width": 375, "height": 812},
+      {"width": 390, "height": 844},
+      {"width": 414, "height": 896},
+      {"width": 844, "height": 390, "orientation": "landscape"}
+    ],
+    "rules": [
+      "bottom 和 top 面板宽度占满视口，safe-area 通过 env(safe-area-inset-*) 留出",
+      "left 和 right 面板在竖屏不超过 88vw，在横屏保持可读的局部宽度",
+      "仅 content_scroll 承担纵向滚动，背景页面和浮层根禁止横向滚动",
+      "标题和 footer 固定，焦点控件始终位于可见区域",
+      "横屏时不依赖底部手势区之外的不可达内容"
+    ]
+  },
+  "accessibility": {
+    "role": "dialog",
+    "name": "使用可见标题或 aria-label 提供可读名称",
+    "modal": true,
+    "initial_focus": "打开后将焦点移入浮层的关闭控件或第一个可操作元素",
+    "focus_return": "关闭后回到触发入口",
+    "escape": "Escape 关闭最上层浮层",
+    "touch": "关闭控件触控区不小于 44x44px，滑动关闭不是唯一操作路径",
+    "background": "遮罩存在时背景使用inert和aria-hidden隔离焦点与可访问树，同时锁定背景滚动；无遮罩模式不强制隔离",
+    "motion": "prefers-reduced-motion 下缩短或关闭 opacity/transform 动画",
+    "color": "不只依赖颜色表达打开、关闭或交互状态"
+  },
+  "design_system_mapping": {
+    "style_id": "mobile-c",
+    "colors": "#/shared 与 #/platforms/mobile",
+    "typography": "#/shared/typography/mobile_c.overlay_title 与 overlay_body",
+    "spacing": "#/shared/spacing",
+    "radius": "#/shared/radius.overlay",
+    "elevation": "#/shared/elevation.overlay",
+    "motion": "#/shared/motion.overlay_enter_ms、overlay_exit_ms、animate_only",
+    "focus": "#/shared/interaction_roles.focus_ring 与 #/shared/accessibility.focus_indicator_contrast_min",
+    "scrim": "#/shared/surfaces.scrim",
+    "safe_area": "#/platforms/mobile.shell.safe_area_required"
+  },
+  "specimen_groups": [
+    {"id": "directions", "purpose": "bottom、top、left、right真实入口"},
+    {"id": "mask", "purpose": "默认遮罩、可关闭遮罩和no-mask"},
+    {"id": "rendering", "purpose": "destroyOnClose与forceRender挂载状态"},
+    {"id": "lifecycle", "purpose": "滚动、Escape、回焦、锁背景和上下滑动"}
+  ],
+  "required_variants": ["bottom", "top", "left", "right", "mask", "no-mask", "destroyOnClose", "forceRender"],
+  "required_states": ["hidden", "entering", "shown", "leaving", "retained", "destroyed", "long-content", "body-locked", "focus-returned"],
+  "interaction_entry_points": [
+    {"id": "open-bottom", "selector": "button[data-interaction=open-bottom]", "result": "bottom Popup显示"},
+    {"id": "open-top", "selector": "button[data-interaction=open-top]", "result": "top Popup显示"},
+    {"id": "open-left", "selector": "button[data-interaction=open-left]", "result": "left Popup显示"},
+    {"id": "open-right", "selector": "button[data-interaction=open-right]", "result": "right Popup显示"},
+    {"id": "mask-default", "selector": "button[data-interaction=mask-default]", "result": "点击遮罩只触发onMaskClick"},
+    {"id": "mask-close", "selector": "button[data-interaction=mask-close]", "result": "onMaskClick后请求关闭"},
+    {"id": "no-mask", "selector": "button[data-interaction=no-mask]", "result": "不渲染遮罩"},
+    {"id": "destroy", "selector": "button[data-interaction=destroy]", "result": "关闭后body移除"},
+    {"id": "force", "selector": "button[data-interaction=force-render]", "result": "关闭时body仍挂载"}
+  ],
+  "boundary_cases": ["长内容只有content-scroll滚动", "top/bottom方向性滑动", "left/right不响应滑动关闭", "Escape关闭最上层", "退出完成前保持背景锁"],
+  "json_to_html_coverage": [
+    {"capability_id": "bottom", "json_path": "$.props.position", "specimen_id": "direction-bottom", "dom_selector": "button[data-interaction=open-bottom]", "browser_assertion": "body从底部进入"},
+    {"capability_id": "top", "json_path": "$.props.position", "specimen_id": "direction-top", "dom_selector": "button[data-interaction=open-top]", "browser_assertion": "body从顶部进入"},
+    {"capability_id": "left", "json_path": "$.props.position", "specimen_id": "direction-left", "dom_selector": "button[data-interaction=open-left]", "browser_assertion": "body从左侧进入"},
+    {"capability_id": "right", "json_path": "$.props.position", "specimen_id": "direction-right", "dom_selector": "button[data-interaction=open-right]", "browser_assertion": "body从右侧进入"},
+    {"capability_id": "mask-default", "json_path": "$.interaction.mask_sequence", "specimen_id": "mask-default", "dom_selector": "button[data-interaction=mask-default]", "browser_assertion": "遮罩点击后仍shown"},
+    {"capability_id": "mask-close", "json_path": "$.props.closeOnMaskClick", "specimen_id": "mask-close", "dom_selector": "button[data-interaction=mask-close]", "browser_assertion": "遮罩事件顺序后关闭"},
+    {"capability_id": "no-mask", "json_path": "$.props.mask", "specimen_id": "no-mask", "dom_selector": "button[data-interaction=no-mask]", "browser_assertion": "mask节点不显示"},
+    {"capability_id": "close-button", "json_path": "$.props.showCloseButton", "specimen_id": "close-button", "dom_selector": "button[data-component-anatomy=close-control]", "browser_assertion": "44px关闭按钮关闭并回焦"},
+    {"capability_id": "long-scroll", "json_path": "$.responsive.rules", "specimen_id": "long-content", "dom_selector": "[data-component-anatomy=content-scroll]", "browser_assertion": "正文scrollHeight大于clientHeight且头尾稳定"},
+    {"capability_id": "destroy", "json_path": "$.props.destroyOnClose", "specimen_id": "destroy", "dom_selector": "button[data-interaction=destroy]", "browser_assertion": "afterClose后body不存在"},
+    {"capability_id": "force-render", "json_path": "$.props.forceRender", "specimen_id": "force-render", "dom_selector": "button[data-interaction=force-render]", "browser_assertion": "hidden时body存在"},
+    {"capability_id": "entering-shown-leaving", "json_path": "$.interaction.controlled_visibility", "specimen_id": "escape", "dom_selector": "#popup-layer", "browser_assertion": "打开和关闭真实经历entering、shown、leaving"},
+    {"capability_id": "retained", "json_path": "$.states[4]", "specimen_id": "force-render", "dom_selector": "[data-state=retained]", "browser_assertion": "默认和forceRender关闭后节点保留"},
+    {"capability_id": "escape", "json_path": "$.interaction.keyboard", "specimen_id": "escape", "dom_selector": "[data-specimen-id=escape]", "browser_assertion": "Escape关闭并回焦"},
+    {"capability_id": "swipe", "json_path": "$.interaction.swipe", "specimen_id": "swipe", "dom_selector": "[data-specimen-id=swipe]", "browser_assertion": "bottom向下、top向上关闭，侧边不关闭"},
+    {"capability_id": "body-locked", "json_path": "$.interaction.scroll_lock", "specimen_id": "scroll-lock", "dom_selector": "[data-specimen-id=scroll-lock]", "browser_assertion": "shown与leaving期间body锁定"},
+    {"capability_id": "focus-returned", "json_path": "$.interaction.focus_return", "specimen_id": "escape", "dom_selector": "[data-specimen-id=escape]", "browser_assertion": "关闭完成后焦点回到本次触发入口"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=popup]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=popup-root]", "[data-component-anatomy=mask]", "[data-component-anatomy=popup-body]", "button[data-component-anatomy=close-control]", "[data-component-anatomy=content-scroll]"],
+    "state_selectors": ["[data-specimen-id=direction-bottom]", "[data-specimen-id=direction-top]", "[data-specimen-id=direction-left]", "[data-specimen-id=direction-right]", "[data-specimen-id=destroy]", "[data-specimen-id=force-render]"],
+    "interaction_selectors": ["button[data-interaction=open-bottom]", "button[data-interaction=open-top]", "button[data-interaction=open-left]", "button[data-interaction=open-right]", "button[data-interaction=mask-default]", "button[data-interaction=mask-close]", "button[data-interaction=destroy]", "button[data-interaction=force-render]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.launcher", "button.close-control", "button.popup-action"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".popup-body", "foreground": "#2B3447", "background": "#FFFFFF", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 14,
+    "first_view_min_specimens": 6,
+    "first_view_min_specimens_by_viewport": {"844x390": 4}
+  },
+  "local_functional_colors": [],
+  "acceptance": [
+    "required_component_ids 严格等于 [mobile.popup]",
+    "Popup 根包含 data-ant-mobile-component=popup 且不存在第二个组件值",
+    "默认 bottom、mask=true、closeOnMaskClick=false、disableBodyScroll=true 可操作",
+    "afterShow 和 afterClose 在对应动画结束后可观察",
+    "四方向 transform 正确；只有 top/bottom 在 closeOnSwipe=true 时可滑动关闭",
+    "正文唯一滚动，标题和 footer 稳定，四个规定视口无横向滚动",
+    "footer按实际操作数量排版，单操作不得保留空白列，双操作等宽且间隔8px",
+    "Escape、明确关闭按钮、遮罩配置均提供可达关闭路径",
+    "打开与关闭均完成焦点移入和返回，触控目标至少 44px",
+    "HTML 自包含、无外部资源、无 console/page error、支持 reduced-motion"
+  ],
+  "required_component_ids": ["mobile.popup"],
+  "audit_components": ["popup"]
+}

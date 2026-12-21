@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0.0",
+  "status": "active-web-runtime-authority",
+  "id": "ant-design-paradigm-authoring-v1",
+  "name": "Ant Design Web 范式编写合同",
+  "platform": "web",
+  "preview": "./paradigm-authoring-contract.html",
+  "design_mapping": {
+    "master": "./design-system-contract.json#/shared",
+    "profile": "web-d",
+    "rule": "本文件定义范式编写与验收职责，不定义第二套视觉Token。"
+  },
+  "artifact_role": "foundation-specimen",
+  "validation_profile": "foundation-reference",
+  "applicable_states": [
+    "four-level authority",
+    "artifact roles",
+    "presentation archetypes",
+    "state order",
+    "implementation rules",
+    "validation profiles"
+  ],
+  "human_standard": "./paradigm-content-standard.md",
+  "design_system": "./design-system-contract.json",
+  "component_derivation": "./design-system-component-derivation.json",
+  "purpose": "为人类与AI编写Ant Design Web范式提供唯一机器合同，统一文件职责、呈现大类、阅读顺序和分级验收，不定义第二套视觉Token。",
+  "authority_order": [
+    "design-system-contract.json shared",
+    "design-system-contract.json platform",
+    "design-system-component-derivation.json family",
+    "component JSON",
+    "component HTML and optional MD"
+  ],
+  "required_identity": {
+    "json": [
+      "schema_version",
+      "id",
+      "name",
+      "platform",
+      "preview",
+      "design_mapping",
+      "presentation_archetype",
+      "artifact_role",
+      "validation_profile",
+      "applicable_states"
+    ],
+    "html": [
+      "one h1",
+      "data-ant-component",
+      "data-platform",
+      "data-style",
+      "representative static DOM"
+    ]
+  },
+  "artifact_roles": {
+    "foundation-specimen": {
+      "description": "基础色彩、字体、图标、间距、圆角、动效或状态角色的可见样本。",
+      "validation_profile": "foundation-reference"
+    },
+    "component-specimen": {
+      "description": "普通原子组件、组件家族或清晰组合样本。",
+      "validation_profile": "component-reference"
+    },
+    "responsive-pattern": {
+      "description": "真实包含容器、方向、长内容、媒体或滚动适配责任的组件模式。",
+      "validation_profile": "responsive-reference"
+    },
+    "application-shell": {
+      "description": "平台唯一应用框架及页面组合结构。",
+      "validation_profile": "platform-shell"
+    },
+    "data-content-pattern": {
+      "description": "嵌入唯一外壳的轻量指标、进度或结构化数据模块。",
+      "validation_profile": "data-container"
+    },
+    "full-page-pattern": {
+      "description": "包含完整Web页面结构、滚动和页面级交互的页面模式。",
+      "validation_profile": "full-page"
+    },
+    "generated-prototype": {
+      "description": "Skill根据真实需求生成的最终业务原型。",
+      "validation_profile": "generated-prototype"
+    }
+  },
+  "validation_profiles": {
+    "foundation-reference": {
+      "web_viewports": [
+        "1280x720"
+      ],
+      "checks": [
+        "visual roles",
+        "HTML JSON agreement",
+        "text minimum",
+        "contrast",
+        "no duplicate token source"
+      ]
+    },
+    "component-reference": {
+      "web_viewports": [
+        "1280x720"
+      ],
+      "checks": [
+        "representative objects",
+        "applicable states",
+        "core interaction",
+        "component boundary overflow",
+        "focus and accessible names"
+      ]
+    },
+    "responsive-reference": {
+      "base": "component-reference",
+      "additional_viewports": "only dimensions, orientation or container widths owned by this component",
+      "checks": [
+        "reflow",
+        "long content",
+        "local scroll",
+        "media ratio",
+        "orientation when applicable"
+      ]
+    },
+    "platform-shell": {
+      "web_viewports": [
+        "1920x1080",
+        "1440x900",
+        "1366x768",
+        "1280x720"
+      ],
+      "checks": [
+        "fixed geometry",
+        "navigation",
+        "tabs",
+        "scroll ownership",
+        "focus visibility"
+      ]
+    },
+    "data-container": {
+      "viewports": "declared container widths rather than an invented application shell",
+      "checks": [
+        "data encoding",
+        "legend",
+        "exact values",
+        "text summary",
+        "loading empty error partial stale permission ready when applicable"
+      ]
+    },
+    "full-page": {
+      "web_viewports": [
+        "1920x1080",
+        "1440x900",
+        "1366x768",
+        "1280x720"
+      ],
+      "checks": [
+        "page structure",
+        "single main scroll",
+        "navigation path",
+        "layers",
+        "content and focus obstruction"
+      ]
+    },
+    "generated-prototype": {
+      "base": "full-page",
+      "checks": [
+        "business workflow",
+        "single self-contained HTML",
+        "zero external requests",
+        "three-run stability",
+        "human visual acceptance"
+      ]
+    }
+  },
+  "presentation_archetypes": {
+    "foundation-board": {
+      "order": [
+        "actual tokens",
+        "role pairings",
+        "component states",
+        "usage boundaries"
+      ]
+    },
+    "atomic-control-matrix": {
+      "order": [
+        "default and common",
+        "sizes and variants",
+        "interactive states",
+        "disabled or loading",
+        "composition",
+        "boundaries"
+      ]
+    },
+    "form-state-matrix": {
+      "order": [
+        "normal fields",
+        "selection or format",
+        "read-only and disabled",
+        "warning and error",
+        "submission feedback",
+        "long content"
+      ]
+    },
+    "navigation-hierarchy": {
+      "order": [
+        "default path",
+        "selected and expanded",
+        "overflow",
+        "keyboard",
+        "return or close boundary"
+      ]
+    },
+    "data-structure-scenario": {
+      "order": [
+        "representative data",
+        "variants",
+        "selection or expansion",
+        "long content",
+        "applicable data states",
+        "local scroll"
+      ]
+    },
+    "feedback-state-board": {
+      "order": [
+        "semantic variants",
+        "content and action",
+        "duration or persistence",
+        "error recovery",
+        "accessibility"
+      ]
+    },
+    "overlay-specimen-runtime": {
+      "order": [
+        "static common specimens",
+        "real triggers",
+        "close and focus paths",
+        "async or long content",
+        "selection boundary"
+      ]
+    },
+    "application-shell-frame": {
+      "order": [
+        "fixed shell",
+        "navigation depth",
+        "system or content tabs",
+        "page composition",
+        "scroll and layers",
+        "responsive behavior"
+      ]
+    },
+    "media-gesture-stage": {
+      "order": [
+        "stable media stage",
+        "controls",
+        "loading and failure",
+        "preview",
+        "gesture alternatives",
+        "reduced motion"
+      ]
+    },
+    "data-visualization-content": {
+      "order": [
+        "title and summary",
+        "data graphic",
+        "legend and exact values",
+        "data fallback",
+        "applicable states",
+        "container behavior"
+      ]
+    }
+  },
+  "state_sequence": [
+    "default-and-common",
+    "sizes-and-variants",
+    "hover-pressed-focus-selected-disabled-when-applicable",
+    "loading-empty-warning-error-success-when-applicable",
+    "composition",
+    "long-content-responsive-accessibility",
+    "usage-boundaries"
+  ],
+  "content_rules": {
+    "first_view": "show default object and most common variants before long explanation",
+    "simple_component": "stay short; no artificial section count",
+    "complex_component": "add only sections required by official structure and state machine",
+    "cards": "no nested cards and no automatic card wall",
+    "copy": "literal title, short purpose, explicit commands, errors include reason impact and recovery",
+    "neutrality": "use general product examples and neutral industry context"
+  },
+  "implementation_rules": {
+    "static_dom": "default and representative states are directly readable in source",
+    "javascript": "only state switching, genuine dynamic instances and data changes",
+    "forbid": [
+      "empty primary mount",
+      "window QA hooks",
+      "debug controls",
+      "character or emoji control icons",
+      "second token source"
+    ],
+    "icon": "Ant Design semantic inline SVG or audited local CSS form in a stable centered box",
+    "css_order": [
+      "token mapping",
+      "sample page",
+      "component structure",
+      "states",
+      "responsive",
+      "reduced motion"
+    ],
+    "local_color_exceptions": [
+      "ColorPicker user values",
+      "data palette",
+      "media pixels",
+      "declared functional gradients"
+    ]
+  },
+  "json_md_rules": {
+    "json": "shared identity and inheritance fields plus component-specific structure; no universal API dump",
+    "md": "only complex decisions, cross-component selection or state machines; do not repeat JSON or visible HTML"
+  },
+  "subagent_rules": {
+    "assigned_files_only": true,
+    "shared_files_main_agent_only": true,
+    "candidate_rule_only": true,
+    "candidate_fields": [
+      "source",
+      "evidence",
+      "scope",
+      "proposal",
+      "conflicts",
+      "affected_files"
+    ]
+  }
+}

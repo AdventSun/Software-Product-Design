@@ -1,0 +1,413 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.cascade-picker",
+  "canonical_id": "cascade-picker",
+  "name": "CascadePicker 级联轮盘选择器",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./cascade-picker.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "hidden",
+    "shown",
+    "selecting",
+    "loading",
+    "confirmed",
+    "cancelled",
+    "retained",
+    "destroyed"
+  ],
+  "purpose": "在底部Popup中把树形options转换为联动轮盘，临时选择层级路径并在确认后提交。",
+  "choose_when": [
+    "省市区、分类等树路径适合轮盘快速选取。",
+    "需要确认/取消事务而非内嵌即时选择。"
+  ],
+  "avoid_when": [
+    "需要逐层长列表浏览、禁用节点或Tab回看时使用Cascader。",
+    "需要内嵌轮盘时使用CascadePickerView。"
+  ],
+  "ownership": {
+    "cascade_picker": "负责options转列、Popup事务、确认/取消、Mask、actions/ref和prompt。",
+    "picker_view": "轮盘拖动、点选、loading和当前行由内部PickerView承担。",
+    "async": "children=[]保留空下级，onSelect后可异步回填。",
+    "leaf": "真正叶子不声明children。"
+  },
+  "anatomy": {
+    "trigger": "显示已提交路径并打开。",
+    "popup": "底部Mask、面板和安全区。",
+    "header": "取消、标题、确定。",
+    "body": "由树路径生成的PickerView列。",
+    "empty_column": "已声明children但当前无选项的下一级。",
+    "loading": "异步路径加载状态。"
+  },
+  "props": {
+    "options": {
+      "type": "CascadePickerOption[]",
+      "default": null
+    },
+    "value": {
+      "type": "PickerValue[]",
+      "default": "undefined"
+    },
+    "defaultValue": {
+      "type": "PickerValue[]",
+      "default": []
+    },
+    "visible": {
+      "type": "boolean",
+      "default": false
+    },
+    "title": {
+      "type": "ReactNode",
+      "default": null
+    },
+    "confirmText": {
+      "type": "ReactNode",
+      "default": "确定"
+    },
+    "cancelText": {
+      "type": "ReactNode",
+      "default": "取消"
+    },
+    "closeOnMaskClick": {
+      "type": "boolean",
+      "default": true
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false
+    },
+    "destroyOnClose": {
+      "type": "boolean",
+      "default": false
+    },
+    "forceRender": {
+      "type": "boolean",
+      "default": false
+    },
+    "onSelect": {
+      "type": "(value, extend) => void",
+      "default": null
+    },
+    "onConfirm": {
+      "type": "(value, extend) => void",
+      "default": null
+    },
+    "onCancel": {
+      "type": "() => void",
+      "default": null
+    },
+    "onClose": {
+      "type": "() => void",
+      "default": null
+    }
+  },
+  "value_model": {
+    "option": "{label:string,value:string,children?:options[]}",
+    "depth": "遍历树得到最大深度，并按innerValue路径生成每列。",
+    "committed": "value保存已提交路径。",
+    "inner": "打开时复制value；选择前级后截断或回退后级。",
+    "confirm": "提交innerValue并返回items。",
+    "cancel": "丢弃innerValue并保留value。",
+    "prompt": "确认解析路径数组，取消解析null。",
+    "actions": [
+      "open()",
+      "close()",
+      "toggle()"
+    ]
+  },
+  "states": {
+    "hidden": "默认不可见。",
+    "shown": "底部面板显示并初始化临时路径。",
+    "selecting": "onSelect报告临时路径，触发器仍显示提交值。",
+    "loading": "全局或子级加载，确认暂不可用。",
+    "confirmed": "提交路径、关闭并回焦。",
+    "cancelled": "回滚路径、关闭并回焦。",
+    "retained": "关闭后面板DOM保留但不可操作。",
+    "destroyed": "destroyOnClose时关闭后移除。"
+  },
+  "interaction": {
+    "parent_change": "选择父级后重新生成子列；旧子值无效时选择新首项或null。",
+    "async_children": "空children保持下级列并触发宿主加载，回填后继续选择。",
+    "confirm_cancel": "确认提交，取消/Escape/可关闭Mask回滚。",
+    "focus_return": "关闭后回到本次触发器。",
+    "prompt": "指令式调用在afterClose后卸载。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "面板全宽，最多四列等分；路径摘要在触发器中可换行。",
+    "landscape": "面板收窄并限制高度，所有列和Header仍可触达。"
+  },
+  "accessibility": {
+    "dialog": "Popup具有名称、Escape和焦点恢复。",
+    "path": "每列有层级名称，状态区播报完整路径。",
+    "loading": "空children加载与叶子完成明确区分。",
+    "drag_alternative": "轮盘点选、方向键和前后项按钮继承PickerView。",
+    "transaction": "临时路径、确认与取消结果可读。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {
+      "surface": "#FFFFFF",
+      "text": "#2B3447",
+      "secondary": "#5F697C",
+      "divider": "#E9EDF3",
+      "primary": "#376FE6",
+      "selection": "#F3F7FF",
+      "scrim": "rgba(16, 24, 40, 0.42)"
+    },
+    "overlay_radius_px": 10,
+    "overlay_shadow": "0 12px 32px rgba(16, 24, 40, 0.14)",
+    "touch_target_min_px": 44
+  },
+  "specimen_groups": [
+    {
+      "id": "triggers",
+      "purpose": "未选择、已选路径、actions和prompt"
+    },
+    {
+      "id": "trees",
+      "purpose": "两级、四级、不等深和异步树"
+    },
+    {
+      "id": "transaction",
+      "purpose": "临时路径、确认、取消、Mask和回焦"
+    },
+    {
+      "id": "states",
+      "purpose": "Loading、空子级、retained和destroyed"
+    }
+  ],
+  "required_variants": [
+    "two-level",
+    "four-level",
+    "ragged-tree",
+    "async-children",
+    "children-actions",
+    "prompt"
+  ],
+  "required_states": [
+    "hidden",
+    "shown",
+    "selecting",
+    "loading",
+    "confirmed",
+    "cancelled",
+    "retained",
+    "destroyed"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "open",
+      "selector": "button[data-interaction=cascade-picker-open]",
+      "result": "打开并复制提交路径"
+    },
+    {
+      "id": "parent",
+      "selector": "button[data-interaction=cascade-picker-parent]",
+      "result": "改变父级并重建子列"
+    },
+    {
+      "id": "child",
+      "selector": "button[data-interaction=cascade-picker-child]",
+      "result": "更新临时完整路径"
+    },
+    {
+      "id": "confirm",
+      "selector": "button[data-interaction=cascade-picker-confirm]",
+      "result": "提交并回焦"
+    },
+    {
+      "id": "cancel",
+      "selector": "button[data-interaction=cascade-picker-cancel]",
+      "result": "回滚并回焦"
+    },
+    {
+      "id": "prompt",
+      "selector": "button[data-interaction=cascade-picker-prompt]",
+      "result": "确认路径或取消null"
+    }
+  ],
+  "boundary_cases": [
+    "叶子无children",
+    "children=[]等待下级",
+    "不等深补空列",
+    "前级变化截断后级",
+    "Loading禁用确认",
+    "prompt只解析一次"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "trigger",
+      "json_path": "$.anatomy.trigger",
+      "specimen_id": "selected-trigger",
+      "dom_selector": "[data-specimen-id=selected-trigger]",
+      "browser_assertion": "显示提交路径"
+    },
+    {
+      "capability_id": "actions",
+      "json_path": "$.value_model.actions",
+      "specimen_id": "children-actions",
+      "dom_selector": "[data-variant=children-actions]",
+      "browser_assertion": "actions可用"
+    },
+    {
+      "capability_id": "prompt",
+      "json_path": "$.value_model.prompt",
+      "specimen_id": "prompt",
+      "dom_selector": "button[data-interaction=cascade-picker-prompt]",
+      "browser_assertion": "确认路径或取消null"
+    },
+    {
+      "capability_id": "two",
+      "json_path": "$.value_model.depth",
+      "specimen_id": "two-level",
+      "dom_selector": "[data-variant=two-level]",
+      "browser_assertion": "两级轮盘"
+    },
+    {
+      "capability_id": "four",
+      "json_path": "$.value_model.depth",
+      "specimen_id": "four-level",
+      "dom_selector": "[data-variant=four-level]",
+      "browser_assertion": "四级轮盘"
+    },
+    {
+      "capability_id": "ragged",
+      "json_path": "$.boundary_cases",
+      "specimen_id": "ragged-tree",
+      "dom_selector": "[data-variant=ragged-tree]",
+      "browser_assertion": "短分支空列"
+    },
+    {
+      "capability_id": "async",
+      "json_path": "$.interaction.async_children",
+      "specimen_id": "async-children",
+      "dom_selector": "[data-variant=async-children]",
+      "browser_assertion": "空children等待回填"
+    },
+    {
+      "capability_id": "shown",
+      "json_path": "$.states.shown",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=cascade-picker-open]",
+      "browser_assertion": "打开后Portal面板显示",
+      "verified": true
+    },
+    {
+      "capability_id": "parent",
+      "json_path": "$.interaction.parent_change",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=cascade-picker-open]",
+      "browser_assertion": "父级改变子列",
+      "verified": true
+    },
+    {
+      "capability_id": "confirm",
+      "json_path": "$.value_model.confirm",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=cascade-picker-open]",
+      "browser_assertion": "提交并回焦",
+      "verified": true
+    },
+    {
+      "capability_id": "cancel",
+      "json_path": "$.value_model.cancel",
+      "specimen_id": "transaction",
+      "dom_selector": "button[data-interaction=cascade-picker-open]",
+      "browser_assertion": "回滚并回焦",
+      "verified": true
+    },
+    {
+      "capability_id": "loading",
+      "json_path": "$.states.loading",
+      "specimen_id": "loading",
+      "dom_selector": "[data-state=loading]",
+      "browser_assertion": "确认禁用"
+    },
+    {
+      "capability_id": "rendering",
+      "json_path": "$.states.retained",
+      "specimen_id": "rendering",
+      "dom_selector": "[data-state=retained]",
+      "browser_assertion": "retained与destroyed区分"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=cascade-picker]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=cascade-picker-root]",
+      "[data-component-anatomy=trigger]",
+      "[data-component-anatomy=header]",
+      "[data-component-anatomy=body]",
+      "[data-component-anatomy=empty-column]"
+    ],
+    "state_selectors": [
+      "[data-state=hidden]",
+      "[data-state=selecting]",
+      "[data-state=loading]",
+      "[data-state=confirmed]",
+      "[data-state=cancelled]",
+      "[data-state=retained]",
+      "[data-state=destroyed]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=cascade-picker-open]",
+      "button[data-interaction=cascade-picker-prompt]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.launcher",
+        "button.header-action",
+        "button.wheel-option"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".cascade-panel",
+        "foreground": "#2B3447",
+        "background": "#FFFFFF",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 12,
+    "first_view_min_specimens": 4,
+    "first_view_min_specimens_by_viewport": {
+      "390x844": 4,
+      "844x390": 4,
+      "1440x900": 5
+    }
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.cascade-picker",
+    "mobile.picker-view"
+  ],
+  "audit_components": [
+    "cascade-picker",
+    "picker-view"
+  ],
+  "acceptance": [
+    "触发路径、两/四级、不等深、异步children、临时选择、确认、取消、Loading和prompt均有实物。",
+    "父级改变重建子列；叶子与空children语义不混淆。",
+    "确认提交、取消回滚，关闭后回焦。",
+    "横竖屏无页面溢出、外部请求或Console错误。"
+  ]
+}

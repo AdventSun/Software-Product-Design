@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Toolbar Search 工具栏搜索</title>
+    <style>
+      :root {
+        --primary-solid: #376fe6;
+        --primary-hover: #2f64d8;
+        --primary-active: #2859c5;
+        --primary-action: #376fe6;
+        --primary-text: #2f64d8;
+        --primary-foreground: #ffffff;
+        --primary-soft: #f3f7ff;
+        --text: #2b3447;
+        --text-secondary: #5f697c;
+        --canvas: #f6f8fb;
+        --surface: #ffffff;
+        --surface-subtle: #fcfdfe;
+        --sunken: #f2f5f9;
+        --disabled: #f2f4f7;
+        --disabled-text: #9aa7b8;
+        --border: #e3e8ef;
+        --control-border: #c9d2de;
+        --control-hover: #aab5c4;
+        --divider: #e9edf3;
+        --selection-border: #a8c0ff;
+        --success-marker: #12a06a;
+        --success-text: #087f5b;
+        --warning-marker: #f2a51a;
+        --warning-text: #a15c00;
+        --danger-marker: #f04455;
+        --danger-text: #b42318;
+        --focus-ring: rgba(55, 111, 230, 0.14);
+        --floating-shadow: 0 6px 20px rgba(16, 24, 40, 0.1);
+        --overlay-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+        --scrim: rgba(16, 24, 40, 0.42);
+        --radius: 4px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        font-size: 14px;
+        letter-spacing: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        line-height: 22px;
+      }
+      button,
+      input {
+        font: inherit;
+        font-size: 14px;
+        line-height: 22px;
+        letter-spacing: 0;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      .page {
+        width: min(1240px, calc(100% - 40px));
+        margin: 24px auto 48px;
+      }
+      .eyebrow {
+        color: var(--primary-action);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      h1 {
+        margin-top: 4px;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 600;
+      }
+      .intro {
+        margin-top: 6px;
+        color: var(--text-secondary);
+      }
+      .section {
+        margin-top: 18px;
+      }
+      .section-head {
+        display: flex;
+        min-height: 32px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .section-head h2 {
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .section-head p {
+        color: var(--text-secondary);
+        font-size: 12px;
+        text-align: right;
+      }
+      .panel {
+        margin-top: 8px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      .toolbar {
+        display: flex;
+        min-height: 54px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .toolbar-left,
+      .toolbar-right,
+      .field-row,
+      .action-row {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .control {
+        height: 32px;
+        min-width: 150px;
+        padding: 4px 10px;
+        border: 1px solid var(--control-border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        outline: 0;
+      }
+      .ant-select,
+      .ant-picker {
+        position: relative;
+        display: inline-flex;
+        min-width: 150px;
+        height: 32px;
+        padding: 0;
+      }
+      .ant-select .ant-select-trigger,
+      .ant-picker [data-picker-trigger] {
+        width: 100%;
+        height: 32px;
+        padding: 4px 28px 4px 10px;
+        border: 0;
+        border-radius: var(--radius);
+        background: transparent;
+        color: var(--text);
+        outline: 0;
+      }
+      .ant-select .ant-select-trigger {
+        cursor: pointer;
+        caret-color: transparent;
+      }
+      .ant-select::after,
+      .ant-picker::after {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        width: 8px;
+        height: 8px;
+        border-right: 1.5px solid var(--text-secondary);
+        border-bottom: 1.5px solid var(--text-secondary);
+        content: "";
+        pointer-events: none;
+        transform: translateY(-65%) rotate(45deg);
+      }
+      .ant-picker::after {
+        width: 12px;
+        height: 10px;
+        border: 1.5px solid var(--text-secondary);
+        border-radius: 2px;
+        transform: translateY(-50%);
+      }
+      .ant-select::after,
+      .ant-picker::after {
+        display: none;
+      }
+      .select-chevron,
+      .picker-icon {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        width: 16px;
+        height: 16px;
+        color: var(--text-secondary);
+        pointer-events: none;
+        transform: translateY(-50%);
+      }
+      .picker-icon {
+        right: 9px;
+      }
+      .ant-select:focus-within,
+      .ant-picker:focus-within {
+        border-color: var(--primary-solid);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .ant-select-popup,
+      .picker-popup {
+        position: absolute;
+        z-index: 60;
+        top: calc(100% + 4px);
+        left: 0;
+        min-width: 100%;
+        padding: 4px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--floating-shadow);
+      }
+      .ant-select-popup[hidden],
+      .picker-popup[hidden] {
+        display: none;
+      }
+      .ant-select-popup [role="option"],
+      .picker-popup button {
+        width: 100%;
+        height: 32px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: var(--radius);
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        text-align: left;
+      }
+      .ant-select-popup [role="option"]:hover,
+      .ant-select-popup [role="option"]:focus-visible,
+      .ant-select-popup [aria-selected="true"],
+      .picker-popup button:hover,
+      .picker-popup button:focus-visible {
+        outline: 0;
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .control::placeholder {
+        color: var(--text-secondary);
+      }
+      .control:hover {
+        border-color: var(--control-hover);
+      }
+      .control:focus-visible,
+      .ant-select-trigger:focus-visible {
+        outline: 0;
+        border-color: var(--primary-solid);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .button:focus-visible,
+      .tag-close:focus-visible {
+        outline: 2px solid var(--primary-solid);
+        outline-offset: 2px;
+        box-shadow: none;
+      }
+      .search-group {
+        display: flex;
+        min-width: 250px;
+      }
+      .search-group .control {
+        min-width: 0;
+        flex: 1;
+        border-radius: var(--radius) 0 0 var(--radius);
+      }
+      .search-group .control:only-child {
+        border-radius: var(--radius);
+      }
+      .search-group .button {
+        border-left: 0;
+        border-radius: 0 var(--radius) var(--radius) 0;
+      }
+      .button {
+        display: inline-flex;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 12px;
+        border: 1px solid var(--control-border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .button:hover {
+        border-color: var(--control-hover);
+        color: var(--primary-text);
+      }
+      .button.primary {
+        border-color: var(--primary-solid);
+        background: var(--primary-solid);
+        color: var(--primary-foreground);
+      }
+      .button.primary:hover {
+        border-color: var(--primary-hover);
+        background: var(--primary-hover);
+        color: var(--primary-foreground);
+      }
+      .button.primary:active {
+        border-color: var(--primary-active);
+        background: var(--primary-active);
+      }
+      [data-search-actions] .button.primary {
+        min-width: 72px;
+      }
+      .button.text {
+        border-color: transparent;
+        color: var(--primary-action);
+      }
+      .button:disabled {
+        border-color: var(--border);
+        background: var(--disabled);
+        color: var(--disabled-text);
+        cursor: not-allowed;
+        opacity: 0.65;
+      }
+      .result-count {
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+      .condition-bar {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--divider);
+        background: var(--canvas);
+        flex-wrap: wrap;
+      }
+      .list-toolbar {
+        display: flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 12px;
+        border-bottom: 1px solid var(--divider);
+        background: var(--surface);
+      }
+      .list-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .condition-label {
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+      .tag {
+        display: inline-flex;
+        min-height: 26px;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border: 1px solid var(--selection-border);
+        border-radius: var(--radius);
+        background: var(--primary-soft);
+        color: var(--primary-action);
+        font-size: 12px;
+      }
+      .tag-close {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+      .table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      th,
+      td {
+        height: 42px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--divider);
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      th {
+        background: var(--canvas);
+        font-weight: 600;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .status::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--primary-solid);
+        content: "";
+      }
+      .status.done {
+        color: var(--success-text);
+      }
+      .status.done::before {
+        background: var(--success-marker);
+      }
+      .status.wait {
+        color: var(--warning-text);
+      }
+      .status.wait::before {
+        background: var(--warning-marker);
+      }
+      .drawer-demo {
+        display: block;
+        min-height: 160px;
+        background: var(--surface-subtle);
+      }
+      .drawer-context {
+        padding: 16px;
+        color: var(--text-secondary);
+      }
+      .drawer-context .summary {
+        margin-top: 12px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      .drawer {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-end: 0;
+        z-index: 100;
+        display: none;
+        width: min(640px, calc(100vw - 24px));
+        min-width: 0;
+        flex-direction: column;
+        border-left: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--overlay-shadow);
+        border-start-start-radius: 10px;
+        border-end-start-radius: 10px;
+      }
+      .drawer-header {
+        display: flex;
+        height: 52px;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .drawer-header h3 {
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .drawer-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 12px;
+        min-height: 0;
+        flex: 1;
+        padding: 16px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .field {
+        min-width: 0;
+      }
+      .field label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .field .control {
+        width: 100%;
+        min-width: 0;
+      }
+      .field-help {
+        margin-top: 4px;
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+      .drawer-footer {
+        display: flex;
+        min-height: 52px;
+        flex: none;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: auto;
+        padding: 10px 16px;
+        border-top: 1px solid var(--divider);
+      }
+      .flat-form {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        padding: 16px;
+      }
+      .flat-actions {
+        display: flex;
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        gap: 8px;
+        padding-top: 4px;
+      }
+      .inline-status {
+        align-self: center;
+        color: var(--success-text);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .state-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .state-cell {
+        min-height: 132px;
+        padding: 14px;
+        border-right: 1px solid var(--divider);
+      }
+      .state-cell:last-child {
+        border-right: 0;
+      }
+      .state-cell h3 {
+        font-size: 14px;
+      }
+      .state-cell p {
+        margin-top: 5px;
+        color: var(--text-secondary);
+        font-size: 12px;
+      }
+      .state-cell .button {
+        margin-top: 12px;
+      }
+      .empty {
+        display: grid;
+        min-height: 64px;
+        place-items: center;
+        margin-top: 10px;
+        border: 1px dashed var(--control-border);
+        border-radius: var(--radius);
+        color: var(--text-secondary);
+      }
+      .error {
+        color: var(--danger-text);
+      }
+      @media (max-width: 920px) {
+        .toolbar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .toolbar-left,
+        .toolbar-right {
+          width: 100%;
+        }
+        .drawer-demo {
+          min-height: 150px;
+        }
+        .flat-form {
+          grid-template-columns: 1fr 1fr;
+        }
+        .state-strip {
+          grid-template-columns: 1fr 1fr;
+        }
+        .state-cell:nth-child(2) {
+          border-right: 0;
+        }
+        .state-cell:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--divider);
+        }
+      }
+      @media (max-width: 620px) {
+        .page {
+          width: calc(100% - 24px);
+        }
+        .field-row,
+        .search-group,
+        .control {
+          width: 100%;
+        }
+        .flat-form,
+        .drawer-body,
+        .state-strip {
+          grid-template-columns: 1fr;
+        }
+        .state-cell {
+          border-right: 0;
+          border-bottom: 1px solid var(--divider);
+        }
+        .state-cell:last-child {
+          border-bottom: 0;
+        }
+      }
+    </style>
+    <style>
+      body {
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .page-title,
+      h1 {
+        font-size: 18px;
+        line-height: 26px;
+      }
+      .section-head h2 {
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .control,
+      .button,
+      input {
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .control {
+        border-color: var(--control-border);
+      }
+      .control:hover {
+        border-color: var(--control-hover);
+      }
+      .control:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+        border-color: var(--primary-solid);
+      }
+      .button:focus-visible,
+      .tag-close:focus-visible {
+        outline: 2px solid var(--primary-solid);
+        outline-offset: 2px;
+        box-shadow: none;
+      }
+      .button.primary {
+        background: var(--primary-solid);
+        border-color: var(--primary-solid);
+      }
+      .button.primary:hover {
+        background: var(--primary-hover);
+        border-color: var(--primary-hover);
+      }
+      .button.primary:active {
+        background: var(--primary-active);
+        border-color: var(--primary-active);
+      }
+      .panel {
+        border-radius: 6px;
+      }
+      .drawer {
+        z-index: 100;
+        box-shadow: var(--overlay-shadow);
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: var(--scrim);
+        z-index: 99;
+      }
+      .drawer.is-open {
+        display: flex;
+      }
+      .drawer-context button {
+        margin-top: 16px;
+      }
+      .empty {
+        padding: 20px 16px;
+      }
+      .empty strong {
+        display: block;
+        color: var(--text);
+        font-weight: 500;
+      }
+      .flat-extra.is-collapsed {
+        display: none;
+      }
+      .flat-toggle svg {
+        transition: transform 0.18s ease;
+      }
+      .flat-toggle.is-collapsed svg {
+        transform: rotate(180deg);
+      }
+      .tag-close svg {
+        display: block;
+        width: 12px;
+        height: 12px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+      @media (max-width: 640px) {
+        .drawer {
+          width: 100vw;
+          max-width: 100vw;
+        }
+        .flat-form,
+        .drawer-body {
+          grid-template-columns: 1fr;
+        }
+        .table-wrap {
+          overflow-x: auto;
+        }
+      }
+    </style>
+    <style>
+      .empty[hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-ant-component="toolbar-search"
+      data-component="toolbar-search"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header>
+        <div class="eyebrow">DATA ENTRY · SEARCH</div>
+        <h1>Toolbar Search 工具栏搜索</h1>
+        <p class="intro">
+          查询模式由条件数量和提交成本决定；搜索、筛选、已应用条件与结果直接对应。
+        </p>
+      </header>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>实时筛选</h2>
+          <p>不超过两个枚举条件，选择后立即刷新</p>
+        </div>
+        <div class="panel">
+          <div class="toolbar" data-search-area data-search-variant="form1_inline">
+            <div class="toolbar-left" data-filter-grid>
+              <div class="ant-select control" data-ant-component="Select" data-filter-field data-live-select="status"><input class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="业务状态" value="全部状态" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部状态</button><button type="button" role="option" data-value="processing">处理中</button><button type="button" role="option" data-value="done">已完成</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+              <div class="ant-select control" data-ant-component="Select" data-filter-field data-live-select="channel"><input class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="所属渠道" value="全部渠道" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部渠道</button><button type="button" role="option" data-value="online">线上渠道</button><button type="button" role="option" data-value="offline">线下渠道</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            </div>
+          </div>
+          <div class="list-toolbar" data-list-toolbar data-toolbar-table-boundary="direct">
+            <span class="result-count" data-list-summary data-live-count>共 3 条</span>
+            <div class="list-actions" data-list-actions><button class="button primary" data-ant-component="Button" type="button">新建事项</button></div>
+          </div>
+          <div class="table-wrap">
+            <table data-ant-component="Table" aria-label="实时筛选结果">
+              <thead>
+                <tr data-status="processing" data-channel="online">
+                  <th>编号</th>
+                  <th>事项名称</th>
+                  <th>负责人</th>
+                  <th>状态</th>
+                  <th>更新时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-status="processing" data-channel="offline">
+                  <td>REC-018</td>
+                  <td>月度经营分析</td>
+                  <td>李明</td>
+                  <td><span class="status">处理中</span></td>
+                  <td>今天 10:28</td>
+                </tr>
+                <tr data-status="done" data-channel="online">
+                  <td>REC-012</td>
+                  <td>用户反馈归档</td>
+                  <td>王佳</td>
+                  <td><span class="status wait">待确认</span></td>
+                  <td>今天 09:52</td>
+                </tr>
+                <tr>
+                  <td>REC-086</td>
+                  <td>版本材料归档</td>
+                  <td>赵敏</td>
+                  <td><span class="status done">已完成</span></td>
+                  <td>昨天 14:08</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>显式查询</h2>
+          <p>包含关键词或查询成本较高，Enter 与按钮提交</p>
+        </div>
+        <div class="panel">
+          <form class="toolbar" role="search" data-search-area data-search-variant="form1_inline" data-ant-component="Form">
+            <div class="toolbar-left" data-filter-grid>
+              <div class="search-group" data-ant-component="Input.Search" data-filter-field>
+                <input
+                  class="control"
+                  type="search"
+                  data-ant-component="Input"
+                  aria-label="事项关键词"
+                  placeholder="输入编号或事项名称"
+                />
+              </div>
+              <div class="ant-select control" data-ant-component="Select" data-filter-field><input class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="负责人" value="全部负责人" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部负责人</button><button type="button" role="option" data-value="李明">李明</button><button type="button" role="option" data-value="王佳">王佳</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            </div>
+            <div class="toolbar-right" data-search-actions>
+              <button class="button" type="reset">重置</button><button class="button primary" type="submit">查询</button>
+            </div>
+          </form>
+          <div class="condition-bar">
+            <span class="condition-label">已应用条件</span>
+            <span class="tag" data-ant-component="Tag"
+              >关键词：月度分析
+              <button
+                class="tag-close"
+                type="button"
+                aria-label="删除关键词条件"
+              >
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="m2 2 8 8M10 2 2 10" />
+                </svg></button
+            ></span>
+            <span class="tag" data-ant-component="Tag"
+              >负责人：李明
+              <button
+                class="tag-close"
+                type="button"
+                aria-label="删除负责人条件"
+              >
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="m2 2 8 8M10 2 2 10" />
+                </svg></button
+            ></span>
+            <button class="button text" type="button">清空全部</button>
+          </div>
+          <div class="list-toolbar" data-list-toolbar data-toolbar-table-boundary="direct">
+            <span class="result-count" data-list-summary data-submit-count aria-live="polite">当前结果</span>
+            <div class="list-actions" data-list-actions><button class="button" type="button">导出</button></div>
+          </div>
+          <div class="table-wrap">
+            <table data-ant-component="Table" aria-label="显式查询结果">
+              <thead>
+                <tr>
+                  <th>编号</th>
+                  <th>事项名称</th>
+                  <th>负责人</th>
+                  <th>状态</th>
+                  <th>更新时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>REC-018</td>
+                  <td>月度经营分析</td>
+                  <td>李明</td>
+                  <td><span class="status">处理中</span></td>
+                  <td>今天 10:28</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>高级筛选 Drawer</h2>
+          <p>抽屉内编辑草稿，点击确定后才替换已应用条件</p>
+        </div>
+        <div class="panel drawer-demo">
+          <div class="drawer-context">
+            <strong>当前列表</strong>
+            <div class="summary" data-applied-summary>
+              已应用条件将在此同步；抽屉中的草稿尚未影响列表。
+            </div>
+            <button class="button primary" data-ant-component="Button" data-open-advanced type="button">打开高级筛选</button>
+          </div>
+          <aside
+            class="drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-hidden="true"
+            aria-labelledby="drawer-title"
+            data-ant-component="Drawer"
+            data-ant-semantic="section"
+          >
+          <div class="drawer-header" data-ant-semantic="header">
+              <h3 id="drawer-title">高级筛选</h3>
+              <button
+                class="button text"
+                type="button"
+                aria-label="关闭高级筛选"
+              >
+                关闭
+              </button>
+            </div>
+            <form class="drawer-body" data-ant-component="Form" data-ant-semantic="body">
+              <div class="field" data-filter-field>
+                <label for="drawer-status">状态</label><div class="ant-select control" data-ant-component="Select"><input id="drawer-status" class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="状态" value="全部状态" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部状态</button><button type="button" role="option" data-value="处理中">处理中</button><button type="button" role="option" data-value="已完成">已完成</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+              </div>
+              <div class="field" data-filter-field>
+                <label for="drawer-channel">渠道</label><div class="ant-select control" data-ant-component="Select"><input id="drawer-channel" class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="渠道" value="全部渠道" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部渠道</button><button type="button" role="option" data-value="线上渠道">线上渠道</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+              </div>
+              <div class="field" data-filter-field>
+                <label for="drawer-start">开始日期</label><div class="ant-picker" data-ant-component="DatePicker" data-picker-trigger><input id="drawer-start" class="control" role="combobox" aria-haspopup="dialog" aria-expanded="false" value="2026-07-01" readonly><svg class="picker-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"></rect><path d="M5 2.5v3M11 2.5v3M2.5 7h11" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg><div class="picker-popup" role="dialog" aria-label="开始日期选择" hidden><button type="button" data-date="2026-07-01">2026-07-01</button><button type="button" data-date="2026-08-10">2026-08-10</button></div></div>
+              </div>
+              <div class="field" data-filter-field>
+                <label for="drawer-end">结束日期</label><div class="ant-picker" data-ant-component="DatePicker" data-picker-trigger><input id="drawer-end" class="control" role="combobox" aria-haspopup="dialog" aria-expanded="false" value="2026-08-10" readonly><svg class="picker-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"></rect><path d="M5 2.5v3M11 2.5v3M2.5 7h11" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg><div class="picker-popup" role="dialog" aria-label="结束日期选择" hidden><button type="button" data-date="2026-07-01">2026-07-01</button><button type="button" data-date="2026-08-10">2026-08-10</button></div></div>
+              </div>
+              <div class="field" data-filter-field>
+                <label for="drawer-owner">负责人</label
+                ><input id="drawer-owner" data-ant-component="Input" class="control" value="李明" />
+                <p class="field-help">草稿值，尚未应用</p>
+              </div>
+            </form>
+            <div class="drawer-footer" data-ant-component="Button" data-ant-semantic="footer">
+              <button class="button" type="button">重置草稿</button
+              ><button class="button" type="button">取消</button
+              ><button class="button primary" type="button">确定</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>平铺筛选</h2>
+          <p>高频多条件持续可见；第六项起按组折叠</p>
+        </div>
+        <div class="panel">
+          <form class="flat-form" data-search-area data-filter-grid data-search-variant="form3_flat" data-ant-component="Form">
+            <div class="field" data-filter-field>
+              <label for="flat-keyword">关键词</label
+              ><input
+                id="flat-keyword"
+                data-ant-component="Input"
+                class="control"
+                placeholder="编号或名称"
+              />
+            </div>
+            <div class="field" data-filter-field>
+              <label for="flat-status">状态</label><div class="ant-select control" data-ant-component="Select"><input id="flat-status" class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="状态" value="全部状态" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部状态</button><button type="button" role="option" data-value="处理中">处理中</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            </div>
+            <div class="field" data-filter-field>
+              <label for="flat-owner">负责人</label><div class="ant-select control" data-ant-component="Select"><input id="flat-owner" class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="负责人" value="全部负责人" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部负责人</button><button type="button" role="option" data-value="李明">李明</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            </div>
+            <div class="field" data-filter-field>
+              <label for="flat-channel">渠道</label><div class="ant-select control" data-ant-component="Select"><input id="flat-channel" class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="渠道" value="全部渠道" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部渠道</button><button type="button" role="option" data-value="线上渠道">线上渠道</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            </div>
+            <div class="field" data-filter-field>
+              <label for="flat-region">区域</label><div class="ant-select control" data-ant-component="Select"><input id="flat-region" class="ant-select-trigger" type="text" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-label="区域" value="全部区域" readonly><div class="ant-select-popup" role="listbox" hidden><button type="button" role="option" data-value="" aria-selected="true">全部区域</button><button type="button" role="option" data-value="华东">华东</button></div><svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+            </div>
+            <div class="field flat-extra" data-filter-field>
+              <label for="flat-date">更新时间</label><div class="ant-picker" data-ant-component="DatePicker" data-picker-trigger><input id="flat-date" class="control" role="combobox" aria-haspopup="dialog" aria-expanded="false" value="最近 30 天" readonly><svg class="picker-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"></rect><path d="M5 2.5v3M11 2.5v3M2.5 7h11" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg><div class="picker-popup" role="dialog" aria-label="更新时间选择" hidden><button type="button" data-date="最近 7 天">最近 7 天</button><button type="button" data-date="最近 30 天">最近 30 天</button></div></div>
+            </div>
+            <div class="flat-actions" data-search-actions>
+              <span class="inline-status" data-flat-status role="status" aria-live="polite" hidden></span>
+              <button
+                class="button text flat-toggle"
+                type="button"
+                aria-expanded="true"
+              >
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m4 6 4 4 4-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg
+                ><span>收起条件</span></button
+              ><button class="button" type="reset">重置</button
+              ><button class="button primary" type="submit">查询</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>结果状态</h2>
+          <p>加载、空结果、错误与禁用必须提供不同的下一步</p>
+        </div>
+        <div class="panel state-strip">
+          <article class="state-cell">
+            <h3>加载中</h3>
+            <p>保留表头与列宽，查询按钮进入 loading。</p>
+            <button class="button primary" type="button" disabled>
+              查询中
+            </button>
+          </article>
+          <article class="state-cell">
+            <h3>空结果</h3>
+            <p>说明当前条件无数据，并提供清空条件。</p>
+            <button class="button" type="button">清空条件</button>
+          </article>
+          <article class="state-cell">
+            <h3 class="error">加载失败</h3>
+            <p>保留已应用条件，允许重新加载。</p>
+            <button class="button" type="button">重新加载</button>
+          </article>
+          <article class="state-cell">
+            <h3>无权限</h3>
+            <p>不展示空表格，提供申请或返回路径。</p>
+            <button class="button" type="button">返回列表</button>
+          </article>
+        </div>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const selectWrappers = [...document.querySelectorAll('.ant-select')];
+        let activePopupTrigger = null;
+        const closePopups = (returnFocus = false) => {
+          const focusTarget = activePopupTrigger;
+          document.querySelectorAll('.ant-select-popup, .picker-popup').forEach((popup) => { popup.hidden = true; });
+          document.querySelectorAll('[role="combobox"]').forEach((control) => control.setAttribute('aria-expanded', 'false'));
+          activePopupTrigger = null;
+          if (returnFocus) focusTarget?.focus();
+        };
+        const focusOption = (options, option) => {
+          options.forEach(item => { item.tabIndex = item === option ? 0 : -1; });
+          option?.focus();
+        };
+        selectWrappers.forEach((wrapper, index) => {
+          const trigger = wrapper.querySelector('.ant-select-trigger');
+          const popup = wrapper.querySelector('.ant-select-popup');
+          const selected = wrapper.querySelector('[role="option"][aria-selected="true"]');
+          const options = [...popup.querySelectorAll('[role="option"]')];
+          if (!popup.id) popup.id = `toolbar-select-popup-${index + 1}`;
+          trigger.setAttribute('aria-controls', popup.id);
+          wrapper.dataset.value = selected?.dataset.value || '';
+          const open = focusFirst => {
+            closePopups(false);
+            popup.hidden = false;
+            trigger.setAttribute('aria-expanded', 'true');
+            activePopupTrigger = trigger;
+            if (focusFirst) focusOption(options, options.find(item => item.getAttribute('aria-selected') === 'true') || options[0]);
+          };
+          const choose = option => {
+            wrapper.dataset.value = option.dataset.value || '';
+            trigger.value = option.textContent.trim();
+            options.forEach(item => item.setAttribute('aria-selected', String(item === option)));
+            closePopups(true);
+            trigger.dispatchEvent(new Event('change', { bubbles: true }));
+          };
+          trigger?.addEventListener('click', () => { if (popup.hidden) open(false); else closePopups(true); });
+          trigger?.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !popup.hidden) { event.preventDefault(); event.stopPropagation(); closePopups(true); return; }
+            if (!['Enter', ' ', 'ArrowDown'].includes(event.key)) return;
+            event.preventDefault();
+            if (popup.hidden) open(true);
+            else focusOption(options, options.find(item => item.getAttribute('aria-selected') === 'true') || options[0]);
+          });
+          options.forEach(option => option.addEventListener('click', () => choose(option)));
+          popup.addEventListener('keydown', event => {
+            const current = options.indexOf(document.activeElement);
+            let next = null;
+            if (event.key === 'ArrowDown') next = options[(current + 1 + options.length) % options.length];
+            if (event.key === 'ArrowUp') next = options[(current - 1 + options.length) % options.length];
+            if (event.key === 'Home') next = options[0];
+            if (event.key === 'End') next = options.at(-1);
+            if (next) { event.preventDefault(); focusOption(options, next); }
+            else if (event.key === 'Enter' || event.key === ' ') { const option = event.target.closest('[role="option"]'); if (option) { event.preventDefault(); choose(option); } }
+            else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closePopups(true); }
+          });
+        });
+        document.querySelectorAll('.ant-picker').forEach((wrapper, index) => {
+          const trigger = wrapper.querySelector('input');
+          const popup = wrapper.querySelector('.picker-popup');
+          const options = [...popup.querySelectorAll('[data-date]')];
+          if (!popup.id) popup.id = `toolbar-picker-popup-${index + 1}`;
+          trigger.setAttribute('aria-controls', popup.id);
+          const open = focusFirst => {
+            closePopups(false);
+            popup.hidden = false;
+            trigger.setAttribute('aria-expanded', 'true');
+            activePopupTrigger = trigger;
+            if (focusFirst) focusOption(options, options.find(item => item.dataset.date === trigger.value) || options[0]);
+          };
+          const choose = option => {
+            trigger.value = option.dataset.date;
+            closePopups(true);
+            trigger.dispatchEvent(new Event('change', { bubbles: true }));
+          };
+          trigger?.addEventListener('click', () => { if (popup.hidden) open(false); else closePopups(true); });
+          trigger?.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !popup.hidden) { event.preventDefault(); event.stopPropagation(); closePopups(true); return; }
+            if (!['Enter', ' ', 'ArrowDown'].includes(event.key)) return;
+            event.preventDefault();
+            if (popup.hidden) open(true);
+            else focusOption(options, options.find(item => item.dataset.date === trigger.value) || options[0]);
+          });
+          options.forEach(option => option.addEventListener('click', () => choose(option)));
+          popup.addEventListener('keydown', event => {
+            const current = options.indexOf(document.activeElement);
+            let next = null;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = options[(current + 1 + options.length) % options.length];
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = options[(current - 1 + options.length) % options.length];
+            if (event.key === 'Home') next = options[0];
+            if (event.key === 'End') next = options.at(-1);
+            if (next) { event.preventDefault(); focusOption(options, next); }
+            else if (event.key === 'Enter' || event.key === ' ') { const option = event.target.closest('[data-date]'); if (option) { event.preventDefault(); choose(option); } }
+            else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closePopups(true); }
+          });
+        });
+        document.addEventListener('click', (event) => { if (!event.target.closest('.ant-select, .ant-picker')) closePopups(false); });
+        let composing = false,
+          loading = false,
+          applied = {
+            keyword: "REC",
+            owner: "李明",
+            status: "",
+            channel: "",
+            period: "",
+          },
+          trigger = null;
+        const searchForm = document.querySelector('form[role="search"]'),
+          input = searchForm.querySelector('input[type="search"]'),
+          owner = searchForm.querySelector('.ant-select-trigger'),
+          searchButton = searchForm.querySelector('button[type="submit"]'),
+          feedback = document.querySelector("[data-submit-count]");
+        const liveSection = document.querySelectorAll(".section")[0],
+          liveFilters = [...liveSection.querySelectorAll('[data-live-select]')],
+          liveRows = [...liveSection.querySelectorAll("tbody tr")],
+          liveCount = liveSection.querySelector("[data-live-count]");
+        function filterLive() {
+          const [status, channel] = liveFilters.map((control) => control.dataset.value || ''),
+            matches = liveRows.filter(
+              (row) =>
+                (!status || row.dataset.status === status) &&
+                (!channel || row.dataset.channel === channel),
+            );
+          liveRows.forEach((row) => (row.hidden = !matches.includes(row)));
+          liveCount.textContent = `共 ${matches.length} 条`;
+        }
+        liveFilters.forEach((control) =>
+          control.addEventListener("change", filterLive),
+        );
+        const condition = searchForm.nextElementSibling,
+          tagWrap = document.createElement("span");
+        tagWrap.className = "runtime-tags";
+        condition.querySelectorAll(".tag").forEach((t) => t.remove());
+        condition.insertBefore(
+          tagWrap,
+          condition.querySelector(".button.text"),
+        );
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.hidden = true;
+        empty.innerHTML =
+          "<strong>没有匹配结果</strong><span>清空条件或调整关键词后再试。</span>";
+        condition.after(empty);
+        const closeIcon =
+            '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2 2 8 8M10 2 2 10" /></svg>',
+          labelMap = {
+            keyword: "关键词",
+            owner: "负责人",
+            status: "状态",
+            channel: "渠道",
+            period: "更新时间",
+          },
+          appliedSummary = document.querySelector("[data-applied-summary]");
+        function renderTags() {
+          tagWrap.innerHTML = "";
+          Object.entries(applied).forEach(([key, value]) => {
+            if (!value) return;
+            const label = labelMap[key] || key,
+              tag = document.createElement("span");
+            tag.className = "tag";
+            tag.dataset.antComponent = "Tag";
+            tag.innerHTML = `${label}：${value} <button class="tag-close" type="button" aria-label="删除${label}条件">${closeIcon}</button>`;
+            tag.querySelector("button").onclick = () => {
+              applied[key] = "";
+              if (key === "keyword") input.value = "";
+              if (key === "owner") {
+                owner.value = "全部负责人";
+                owner.closest('.ant-select').dataset.value = "";
+              }
+              renderTags();
+              submit("clear");
+            };
+            tagWrap.append(tag);
+          });
+          const summary = Object.entries(applied)
+            .filter(([, value]) => value)
+            .map(([key, value]) => `${labelMap[key] || key}“${value}”`);
+          appliedSummary.textContent = summary.length
+            ? `已应用：${summary.join("、")}。抽屉草稿尚未影响结果。`
+            : "当前未应用高级条件；抽屉草稿尚未影响结果。";
+        }
+        function submit(source = "input") {
+          if (loading) return;
+          loading = true;
+          searchButton.disabled = true;
+          searchButton.setAttribute("aria-busy", "true");
+          searchButton.textContent = "查询中";
+          feedback.textContent =
+            source === "clear" ? "已清除条件" : "正在查询…";
+          setTimeout(() => {
+            const q = (applied.keyword || "").toLowerCase(),
+              rows = [
+                ...searchForm
+                  .closest(".panel")
+                  .querySelectorAll("table tbody tr"),
+              ],
+              matches = rows.filter(
+                (r) =>
+                  (!q || r.textContent.toLowerCase().includes(q)) &&
+                  (!applied.owner || r.textContent.includes(applied.owner)) &&
+                  (!applied.status || r.textContent.includes(applied.status)),
+              );
+            rows.forEach((r) => (r.hidden = !matches.includes(r)));
+            empty.hidden = matches.length > 0;
+            feedback.textContent = `${matches.length} 条结果`;
+            loading = false;
+            searchButton.disabled = false;
+            searchButton.removeAttribute("aria-busy");
+            searchButton.textContent = "查询";
+          }, 180);
+        }
+        input.addEventListener("compositionstart", () => (composing = true));
+        input.addEventListener("compositionend", () => (composing = false));
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && composing) e.preventDefault();
+        });
+        searchForm.onsubmit = (e) => {
+          e.preventDefault();
+          if (composing || loading) return;
+          applied = {
+            ...applied,
+            keyword: input.value.trim(),
+            owner: owner.value.startsWith("全部") ? "" : owner.value,
+          };
+          renderTags();
+          submit();
+        };
+        input.oninput = () => {
+          if (!input.value) {
+            applied.keyword = "";
+            renderTags();
+            submit("clear");
+          }
+        };
+        searchForm.onreset = () => {
+          setTimeout(() => {
+            applied = {
+              keyword: "",
+              owner: "",
+              status: "",
+              channel: "",
+              period: "",
+            };
+            renderTags();
+            submit("clear");
+          }, 0);
+        };
+        condition.querySelector(".button.text").onclick = () => {
+          applied = {
+            keyword: "",
+            owner: "",
+            status: "",
+            channel: "",
+            period: "",
+          };
+          input.value = "";
+          owner.value = "全部负责人";
+          owner.closest('.ant-select').dataset.value = "";
+          renderTags();
+          submit("clear");
+        };
+        const drawer = document.querySelector(".drawer"),
+          scrim = document.createElement("div");
+        scrim.className = "scrim";
+        scrim.hidden = true;
+        drawer.parentElement.append(scrim);
+        const open = document.querySelector("[data-open-advanced]");
+        trigger = open;
+        const backgroundNodes = [
+          ...document.querySelector('.page').children,
+          drawer.previousElementSibling,
+          drawer.closest('.section').querySelector('.section-head'),
+        ].filter((node, index, list) => node !== drawer && !node.contains(drawer) && list.indexOf(node) === index);
+        const close = () => {
+          closePopups(false);
+          drawer.classList.remove("is-open");
+          drawer.setAttribute("aria-hidden", "true");
+          scrim.hidden = true;
+          document.body.style.overflow = "";
+          backgroundNodes.forEach(node => {
+            node.inert = false;
+            node.removeAttribute('aria-hidden');
+          });
+          trigger.focus();
+        };
+        const setSelectValue = (id, value, fallback) => {
+          const control = $(id),
+            wrapper = control.closest('.ant-select'),
+            option = [...wrapper.querySelectorAll('[role="option"]')].find(item => (item.dataset.value || '') === value)
+              || wrapper.querySelector('[role="option"]');
+          wrapper.dataset.value = option?.dataset.value || '';
+          control.value = option?.textContent.trim() || fallback;
+          wrapper.querySelectorAll('[role="option"]').forEach(item => item.setAttribute('aria-selected', String(item === option)));
+        };
+        open.onclick = () => {
+          const period = applied.period.split(" 至 ");
+          setSelectValue("drawer-status", applied.status || "", "全部状态");
+          setSelectValue("drawer-channel", applied.channel || "", "全部渠道");
+          $("drawer-owner").value = applied.owner || "";
+          $("drawer-start").value = period[0] || "";
+          $("drawer-end").value = period[1] || "";
+          drawer.classList.add("is-open");
+          drawer.setAttribute("aria-hidden", "false");
+          scrim.hidden = false;
+          document.body.style.overflow = "hidden";
+          backgroundNodes.forEach(node => {
+            node.inert = true;
+            node.setAttribute('aria-hidden', 'true');
+          });
+          drawer.querySelector('input,[role="combobox"],button').focus();
+        };
+        drawer.querySelector(".drawer-header .button").onclick = close;
+        drawer.querySelector(".drawer-footer .button:nth-child(2)").onclick =
+          close;
+        scrim.onclick = () => {
+          feedback.textContent = "请使用取消或关闭按钮退出高级筛选";
+          drawer.querySelector('.drawer-header .button').focus();
+        };
+        drawer.querySelector(".drawer-footer .button:first-child").onclick = () => {
+          setSelectValue("drawer-status", "", "全部状态");
+          setSelectValue("drawer-channel", "", "全部渠道");
+          $("drawer-owner").value = "";
+          $("drawer-start").value = "";
+          $("drawer-end").value = "";
+        };
+        drawer.querySelector(".drawer-footer .button.primary").onclick = () => {
+          const start = $("drawer-start").value.trim(),
+            end = $("drawer-end").value.trim();
+          applied = {
+            ...applied,
+            status: $("drawer-status").closest('.ant-select').dataset.value || "",
+            channel: $("drawer-channel").closest('.ant-select').dataset.value || "",
+            owner: $("drawer-owner").value.trim(),
+            period: start || end ? `${start || "…"} 至 ${end || "…"}` : "",
+          };
+          owner.value = applied.owner || "全部负责人";
+          renderTags();
+          submit("input");
+          close();
+          feedback.textContent = "高级筛选已应用";
+        };
+        document.onkeydown = (e) => {
+          if (e.key === "Escape" && !scrim.hidden) close();
+          if (e.key === "Tab" && !scrim.hidden) {
+            const focusable = [
+                ...drawer.querySelectorAll(
+                  'button:not(:disabled),input:not(:disabled),[role="combobox"]:not(:disabled),[tabindex="0"]',
+                ),
+              ].filter((element) => element.offsetParent !== null),
+              first = focusable[0],
+              last = focusable.at(-1);
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        };
+        const toggle = document.querySelector(".flat-actions .button.text");
+        const flatForm = document.querySelector(".flat-form");
+        const flatStatus = document.querySelector("[data-flat-status]");
+        flatForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          flatStatus.hidden = false;
+          flatStatus.textContent = "平铺筛选条件已应用";
+        });
+        flatForm.addEventListener("reset", () => {
+          window.setTimeout(() => {
+            flatStatus.hidden = true;
+            flatStatus.textContent = "";
+          }, 0);
+        });
+        if (toggle) {
+          const extra = document.querySelector(
+            ".flat-form .field:nth-child(6)",
+          );
+          toggle.onclick = () => {
+            const expanded = toggle.getAttribute("aria-expanded") === "true";
+            toggle.setAttribute("aria-expanded", String(!expanded));
+            extra.hidden = expanded;
+            toggle.classList.toggle("is-collapsed", expanded);
+            toggle.querySelector("span").textContent = expanded
+              ? "展开更多条件"
+              : "收起更多条件";
+          };
+        }
+        renderTags();
+        submit("input");
+      })();
+    </script>
+  </body>
+</html>

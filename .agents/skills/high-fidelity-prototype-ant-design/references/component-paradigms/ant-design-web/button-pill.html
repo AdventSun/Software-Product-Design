@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>Ant Design Web - Button Round 圆角按钮范式</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-pressed: #2859C5;
+      --primary-text: #2F64D8;
+      --solid-text: #FFFFFF;
+      --primary-soft: #F3F7FF;
+      --primary-soft-strong: #E7EFFF;
+      --primary-border: #A8C0FF;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-soft: #FFF2F3;
+      --danger-border: #F5C2C9;
+      --canvas: #F6F8FB;
+      --module: #FFFFFF;
+      --module-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --disabled: #F2F4F7;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --text-disabled: #9AA7B8;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius-control: 4px;
+      --radius-module: 6px;
+      --radius-pill: 999px;
+      --motion-fast: 120ms;
+      --motion-standard: 180ms;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; margin: 0; }
+    body {
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3, p { margin: 0; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+
+    .page {
+      width: min(1240px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+    .page-header h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { margin-top: 2px; color: var(--text-secondary); }
+    .page-meta { flex: none; color: var(--text-supporting); font-size: 12px; line-height: 18px; text-align: right; }
+
+    .module {
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-module);
+      background: var(--module);
+    }
+    .module-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .module-header h2 { color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .module-header p { color: var(--text-supporting); font-size: 12px; line-height: 18px; text-align: right; }
+    .section { padding: 0 16px; }
+    .spec-row {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr) 280px;
+      gap: 20px;
+      align-items: center;
+      min-height: 84px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .spec-row:last-child { border-bottom: 0; }
+    .spec-name h3 { color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .spec-name p, .spec-rule { color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+    .spec-name p { margin-top: 2px; }
+    .spec-rule strong { color: var(--text-secondary); font-weight: 600; }
+    .specimens { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .size-group { gap: 12px; }
+    .size-item { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .size-item span { color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+
+    .ant-btn {
+      position: relative;
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      max-width: 100%;
+      padding: 0 16px;
+      border: 1px solid var(--control-border);
+      border-radius: 4px;
+      color: var(--text);
+      background: var(--module);
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color var(--motion-fast), border-color var(--motion-fast), background-color var(--motion-fast);
+    }
+    .ant-btn:hover { color: var(--primary-text); border-color: var(--control-border-hover); background: var(--module); }
+    .ant-btn:active { color: var(--primary-pressed); border-color: var(--primary-pressed); background: var(--primary-soft); }
+    .ant-btn:focus-visible { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .ant-btn:disabled { color: var(--text-disabled); border-color: var(--border); background: var(--disabled); cursor: not-allowed; }
+    .ant-btn--primary { color: var(--solid-text); border-color: var(--primary); background: var(--primary); }
+    .ant-btn--primary:hover { color: var(--solid-text); border-color: var(--primary-hover); background: var(--primary-hover); }
+    .ant-btn--primary:active { color: var(--solid-text); border-color: var(--primary-pressed); background: var(--primary-pressed); }
+    .ant-btn--filled { color: var(--primary-text); border-color: transparent; background: var(--primary-soft); }
+    .ant-btn--filled:hover { color: var(--primary-pressed); border-color: transparent; background: var(--primary-soft-strong); }
+    .ant-btn--dashed { border-style: dashed; }
+    .ant-btn--danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--module); }
+    .ant-btn--danger:hover { color: var(--danger-text); border-color: var(--danger); background: var(--danger-soft); }
+    .ant-btn--danger:active { color: var(--danger-text); border-color: var(--danger-text); background: var(--danger-soft); }
+    .ant-btn--danger-solid { color: var(--solid-text); border-color: var(--danger-text); background: var(--danger-text); }
+    .ant-btn--danger-solid:hover { color: var(--solid-text); border-color: var(--danger); background: color-mix(in srgb, var(--danger-text) 92%, var(--module)); }
+    .ant-btn--danger-solid:active { color: var(--solid-text); border-color: var(--danger-text); background: color-mix(in srgb, var(--danger-text) 88%, var(--text-strong)); }
+    .ant-btn--small { height: 28px; padding-inline: 12px; }
+    .ant-btn--large { height: 36px; padding-inline: 18px; }
+    .ant-btn--round { border-radius: var(--radius-pill); }
+    .ant-btn--default-shape { border-radius: var(--radius-control); }
+    .ant-btn--state-hover { color: var(--primary-text); border-color: var(--control-border-hover); }
+    .ant-btn--state-pressed { color: var(--primary-pressed); border-color: var(--primary-pressed); background: var(--primary-soft); }
+    .ant-btn--state-focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .ant-btn__icon { width: 14px; height: 14px; fill: currentColor; }
+    .ant-btn__icon--stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 800ms linear infinite; }
+
+    .boundary-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      width: 100%;
+    }
+    .boundary-option { min-width: 0; }
+    .boundary-option strong { display: block; margin-bottom: 8px; color: var(--text-strong); font-weight: 600; }
+    .boundary-divider { align-self: stretch; background: var(--divider); }
+
+    .confirm-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-module);
+      background: var(--danger-soft);
+    }
+    .confirm-copy strong { display: block; color: var(--text-strong); font-weight: 600; }
+    .confirm-copy span { display: block; color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .confirm-actions { display: flex; flex: none; gap: 8px; }
+
+    .rule-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rule-item { min-height: 118px; padding: 16px; border-right: 1px solid var(--divider); }
+    .rule-item:last-child { border-right: 0; }
+    .rule-item h3 { margin-bottom: 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .rule-item ul { margin: 0; padding-left: 18px; color: var(--text-secondary); }
+    .rule-item li + li { margin-top: 4px; }
+
+    .message {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      z-index: 160;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      max-width: min(420px, calc(100vw - 32px));
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      background: var(--module);
+      box-shadow: 0 6px 20px rgba(16, 24, 40, 0.10);
+      transform: translateX(-50%);
+    }
+    .message svg { width: 16px; height: 16px; color: var(--success, #087F5B); fill: currentColor; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 960px) {
+      .page { width: calc(100% - 32px); }
+      .spec-row { grid-template-columns: 140px minmax(0, 1fr); }
+      .spec-rule { grid-column: 1 / -1; padding-bottom: 4px; }
+      .rule-list { grid-template-columns: 1fr; }
+      .rule-item { border-right: 0; border-bottom: 1px solid var(--divider); }
+      .rule-item:last-child { border-bottom: 0; }
+    }
+    @media (max-width: 680px) {
+      .page-header { align-items: flex-start; flex-direction: column; }
+      .page-meta { text-align: left; }
+      .spec-row { grid-template-columns: 1fr; gap: 10px; }
+      .boundary-line { grid-template-columns: 1fr; }
+      .boundary-divider { display: none; }
+      .confirm-strip { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 1ms !important; transition-duration: 1ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-paradigm-root data-ant-component="Button" data-component="button-pill" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="atomic-control-matrix" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-button-pill-paradigm>
+    <header class="page-header">
+      <div>
+        <h1>Button Round 圆角按钮</h1>
+        <p>圆角是标准 Button 的条件型外观，只用于短、独立、低密度的行动入口。</p>
+      </div>
+      <div class="page-meta">Ant Design Web 6.6.1<br>Web D · Action composition</div>
+    </header>
+
+    <section class="module" aria-labelledby="boundary-title">
+      <header class="module-header">
+        <h2 id="boundary-title">先判断是否使用 Round</h2>
+        <p>操作密度优先于外观偏好</p>
+      </header>
+      <div class="section">
+        <div class="spec-row">
+          <div class="spec-name"><h3>使用边界</h3><p>同一语义，不同外形</p></div>
+          <div class="boundary-line">
+            <div class="boundary-option"><strong>独立短操作：可以使用</strong><div class="specimens"><button class="ant-btn ant-btn--round ant-btn--primary" type="button">创建项目</button><button class="ant-btn ant-btn--round" type="button">查看指引</button></div></div>
+            <div class="boundary-divider" aria-hidden="true"></div>
+            <div class="boundary-option"><strong>密集表格与表单工具栏：保持默认形状</strong><div class="specimens"><button class="ant-btn ant-btn--default-shape" type="button">筛选</button><button class="ant-btn ant-btn--default-shape" type="button">导出</button><button class="ant-btn ant-btn--default-shape ant-btn--primary" type="button">新建</button></div></div>
+          </div>
+          <p class="spec-rule"><strong>规则：</strong>Round 不建立第二套主次关系；同一操作区仍只保留一个 Primary。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="hierarchy-title">
+      <header class="module-header">
+        <h2 id="hierarchy-title">语义层级与状态</h2>
+        <p>所有颜色与状态继承标准 Button</p>
+      </header>
+      <div class="section">
+        <div class="spec-row">
+          <div class="spec-name"><h3>常用层级</h3><p>主要、默认、弱强调</p></div>
+          <div class="specimens"><button class="ant-btn ant-btn--round ant-btn--primary" type="button">立即创建</button><button class="ant-btn ant-btn--round" type="button">暂不处理</button><button class="ant-btn ant-btn--round ant-btn--filled" type="button">查看详情</button><button class="ant-btn ant-btn--round ant-btn--dashed" type="button">添加条件</button></div>
+          <p class="spec-rule"><strong>推荐：</strong>Round 适合相对独立的入口；Text、Link 通常保持标准外形。</p>
+        </div>
+        <div class="spec-row">
+          <div class="spec-name"><h3>交互状态</h3><p>尺寸与位置保持稳定</p></div>
+          <div class="specimens"><button class="ant-btn ant-btn--round" type="button">Default</button><button class="ant-btn ant-btn--round ant-btn--state-hover" type="button">Hover</button><button class="ant-btn ant-btn--round ant-btn--state-pressed" type="button">Pressed</button><button class="ant-btn ant-btn--round ant-btn--state-focus" type="button">Focus</button><button class="ant-btn ant-btn--round" type="button" disabled>Disabled</button></div>
+          <p class="spec-rule"><strong>反馈：</strong>Hover 强于 Default；Focus 使用 2px 主色轮廓；禁用仍保留可读文案。</p>
+        </div>
+        <div class="spec-row">
+          <div class="spec-name"><h3>Loading</h3><p>防止重复提交</p></div>
+          <div class="specimens"><button class="ant-btn ant-btn--round ant-btn--primary" type="button" data-loading-button><span class="spinner" data-loading-spinner hidden aria-hidden="true"></span><span data-loading-label>提交任务</span></button><span class="spec-rule" data-loading-status>点击查看稳定 Loading</span></div>
+          <p class="spec-rule"><strong>规则：</strong>按钮锁定原宽度并设置 aria-busy；完成后提供 2400ms Message。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="size-title">
+      <header class="module-header">
+        <h2 id="size-title">尺寸与内容</h2>
+        <p>Web D 全部按钮文字 14px</p>
+      </header>
+      <div class="section">
+        <div class="spec-row">
+          <div class="spec-name"><h3>三档高度</h3><p>字号不随尺寸变化</p></div>
+          <div class="specimens size-group"><span class="size-item"><button class="ant-btn ant-btn--round ant-btn--small" type="button">Small 28px</button><span>紧凑</span></span><span class="size-item"><button class="ant-btn ant-btn--round" type="button">Middle 32px</button><span>默认</span></span><span class="size-item"><button class="ant-btn ant-btn--round ant-btn--large" type="button">Large 36px</button><span>强调</span></span></div>
+          <p class="spec-rule"><strong>圆角：</strong>只使用 pill 角色；模块和普通控件仍使用 6px。</p>
+        </div>
+        <div class="spec-row">
+          <div class="spec-name"><h3>图标与文字</h3><p>图标辅助动作语义</p></div>
+          <div class="specimens">
+            <button class="ant-btn ant-btn--round" type="button"><svg class="ant-btn__icon" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M474 152h76v322h322v76H550v322h-76V550H152v-76h322z"/></svg>新增成员</button>
+            <button class="ant-btn ant-btn--round" type="button">导出<svg class="ant-btn__icon" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M505.7 661a32 32 0 0 0 45.2 0l192-192-45.2-45.2L560 561.5V128h-64v433.5L358.3 423.8 313 469l192 192zM832 736v96H192v-96h-64v160h768V736z"/></svg></button>
+            <button class="ant-btn ant-btn--round" type="button">更多选项<svg class="ant-btn__icon ant-btn__icon--stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          </div>
+          <p class="spec-rule"><strong>禁止：</strong>无文字时改用 shape=circle，并提供 Tooltip 与可访问名称。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="scene-title">
+      <header class="module-header">
+        <h2 id="scene-title">真实场景</h2>
+        <p>危险实心按钮只出现在明确确认上下文</p>
+      </header>
+      <div class="section">
+        <div class="spec-row">
+          <div class="spec-name"><h3>空状态行动</h3><p>单一恢复路径</p></div>
+          <div class="specimens"><svg width="32" height="32" viewBox="0 0 1024 1024" aria-hidden="true" style="color:var(--primary-text);fill:currentColor"><path d="M832 128H192a64 64 0 0 0-64 64v640a64 64 0 0 0 64 64h640a64 64 0 0 0 64-64V192a64 64 0 0 0-64-64zm0 704H192V192h640v640zM480 352h64v128h128v64H544v128h-64V544H352v-64h128z"/></svg><div><strong style="display:block;color:var(--text-strong)">暂无协作成员</strong><span class="spec-rule">创建邀请后即可分配任务。</span></div><button class="ant-btn ant-btn--round ant-btn--primary" type="button">创建邀请</button></div>
+          <p class="spec-rule"><strong>使用：</strong>一个 Primary Round 即可，不额外堆叠装饰按钮。</p>
+        </div>
+        <div class="spec-row">
+          <div class="spec-name"><h3>删除确认</h3><p>明确后果与退出路径</p></div>
+          <div class="confirm-strip">
+            <div class="confirm-copy"><strong>删除该归档？</strong><span>删除后无法恢复，相关历史记录将一并移除。</span></div>
+            <div class="confirm-actions"><button class="ant-btn ant-btn--round" type="button" data-cancel>取消</button><button class="ant-btn ant-btn--round ant-btn--danger-solid" type="button" data-confirm-delete>确认删除</button></div>
+          </div>
+          <p class="spec-rule"><strong>规则：</strong>危险入口先进入 Popconfirm 或 Modal；这里展示的是确认步骤，不是直接删除入口。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" aria-labelledby="rules-title">
+      <header class="module-header"><h2 id="rules-title">生成约束</h2><p>让 AI 稳定判断而不是按喜好随机套用</p></header>
+      <div class="rule-list">
+        <article class="rule-item"><h3>适合</h3><ul><li>空状态单一行动</li><li>相对独立的短创建入口</li><li>明确确认区中的主次操作</li></ul></article>
+        <article class="rule-item"><h3>保持一致</h3><ul><li>主次、危险与状态继承 Button</li><li>14px 字体和 28/32/36px 高度</li><li>Loading、Focus 与结果反馈完整</li></ul></article>
+        <article class="rule-item"><h3>避免</h3><ul><li>表格每行堆叠多个 Round</li><li>密集工具栏全部改成胶囊</li><li>纯图标或长文案强行使用 Round</li></ul></article>
+      </div>
+    </section>
+  </main>
+
+  <div class="message" role="status" aria-live="polite" data-message hidden>
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M512 64a448 448 0 1 0 0 896 448 448 0 0 0 0-896zm-48 640L272 512l45.3-45.3L464 613.5l242.7-242.8L752 416 464 704z"/></svg>
+    <span data-message-text></span>
+  </div>
+
+  <script>
+    (() => {
+      const loadingButton = document.querySelector('[data-loading-button]');
+      const loadingSpinner = document.querySelector('[data-loading-spinner]');
+      const loadingLabel = document.querySelector('[data-loading-label]');
+      const loadingStatus = document.querySelector('[data-loading-status]');
+      const message = document.querySelector('[data-message]');
+      const messageText = document.querySelector('[data-message-text]');
+      let messageTimer;
+
+      const showMessage = (text) => {
+        window.clearTimeout(messageTimer);
+        messageText.textContent = text;
+        message.hidden = false;
+        messageTimer = window.setTimeout(() => { message.hidden = true; }, 2400);
+      };
+
+      loadingButton.addEventListener('click', () => {
+        if (loadingButton.disabled) return;
+        const fixedWidth = loadingButton.getBoundingClientRect().width;
+        loadingButton.style.width = `${fixedWidth}px`;
+        loadingButton.disabled = true;
+        loadingButton.setAttribute('aria-busy', 'true');
+        loadingSpinner.hidden = false;
+        loadingLabel.textContent = '提交中';
+        loadingStatus.textContent = '任务正在提交，请勿重复操作';
+        window.setTimeout(() => {
+          loadingSpinner.hidden = true;
+          loadingLabel.textContent = '提交任务';
+          loadingButton.disabled = false;
+          loadingButton.removeAttribute('aria-busy');
+          loadingButton.style.width = '';
+          loadingStatus.textContent = '任务提交成功';
+          showMessage('任务提交成功');
+          loadingButton.focus();
+        }, 1000);
+      });
+
+      document.querySelector('[data-cancel]').addEventListener('click', () => showMessage('已取消删除'));
+      document.querySelector('[data-confirm-delete]').addEventListener('click', (event) => {
+        event.currentTarget.disabled = true;
+        showMessage('归档已删除');
+        window.setTimeout(() => { event.currentTarget.disabled = false; }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steps 步骤条实物范式</title>
+<style>
+:root{--canvas:#F6F8FB;--surface:#FFFFFF;--text:#2B3447;--strong:#172033;--secondary:#5F697C;--border:#E3E8EF;--primary:#376FE6;--danger:#F04455;--danger-text:#B42318;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:14px/22px system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.board{max-width:1120px;margin:auto;padding:16px}
+.board-head{display:flex;align-items:end;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+h1{margin:0;color:var(--strong);font-size:18px;line-height:26px}
+.caption,.state-word,.specimen-title{font-size:12px;color:var(--secondary)}
+.group{padding:14px 0;border-bottom:1px solid var(--border)}
+.group:last-child{border-bottom:0}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+h2{margin:0;color:var(--strong);font-size:14px;line-height:22px}
+.specimen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.specimen{min-width:0;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.specimen-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.specimen-title code{font:12px/20px Consolas,monospace}
+.steps-root{width:100%;--title-size:14px;--description-size:12px;--icon-size:18px}
+.steps-horizontal{display:flex;margin:0;padding:8px 0;list-style:none}
+.steps-horizontal .step{position:relative;z-index:0;min-width:0;flex:1;text-align:center}
+.steps-horizontal .indicator{position:relative;width:100%;height:24px}
+.steps-horizontal .connector{position:absolute;z-index:0;top:50%;left:50%;width:100%;height:1px;transform:translateY(-50%);background:var(--border)}
+.steps-horizontal .step:last-child .connector{display:none}
+.icon-container{position:absolute;z-index:1;top:50%;left:50%;display:grid;place-items:center;width:var(--icon-size);height:var(--icon-size);transform:translate(-50%,-50%);color:var(--border)}
+.dot{display:block;width:8px;height:8px;border-radius:50%;background:currentColor}
+.icon-container svg{width:var(--icon-size);height:var(--icon-size);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.step.finish .icon-container,.step.process .icon-container{color:var(--primary)}
+.step.finish .connector{background:var(--primary)}
+.step.error .icon-container{color:var(--danger)}
+.step-title{padding:2px 6px 0;color:var(--strong);font-size:var(--title-size);line-height:21px;overflow-wrap:anywhere}
+.step.wait .step-title{color:var(--secondary)}
+.step.process .step-title{color:var(--primary)}
+.step.error .step-title{color:var(--danger-text)}
+.step-description{padding:4px 6px 0;color:var(--secondary);font-size:var(--description-size);line-height:18px;overflow-wrap:anywhere}
+.state-word{display:block;margin-top:1px}
+.steps-vertical{margin:0;padding:8px 4px;list-style:none}
+.steps-vertical .step{position:relative;display:flex;align-items:stretch;min-width:0}
+.steps-vertical .indicator{position:relative;width:24px;flex:none}
+.steps-vertical .connector{position:absolute;z-index:0;top:11px;bottom:0;left:50%;width:1px;transform:translateX(-50%);background:var(--border)}
+.steps-vertical .step:last-child .connector{display:none}
+.steps-vertical .icon-container{top:11px}
+.steps-vertical .step-content{min-width:0;flex:1;padding:0 0 20px 8px}
+.steps-vertical .step:last-child .step-content{padding-bottom:0}
+.steps-vertical .step-title,.steps-vertical .step-description{padding-inline:0;text-align:left}
+.compact .step-content{padding-bottom:12px}
+.custom-size{--title-size:16px;--description-size:14px;--icon-size:22px}
+.rule-line{margin-top:8px;padding:7px 9px;border-left:3px solid var(--primary);background:var(--canvas);color:var(--secondary);font-size:12px}
+@media(max-width:560px){.board{padding:12px}.specimen-grid{grid-template-columns:1fr}.specimen{padding:10px}.step-title{padding-inline:3px}.steps-horizontal .step-description{display:none}}
+@media(min-width:900px){.specimen-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.specimen-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:500px){.board{padding:8px 12px}.board-head{padding-bottom:6px}.group{padding:8px 0}.group-head{margin-bottom:6px}.specimen{padding:8px}.steps-horizontal{padding:4px 0}.steps-vertical{padding:2px 4px}.steps-vertical .step-content{padding-bottom:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="board" data-specimen-board="steps">
+<header class="board-head"><div><h1>Steps 步骤条</h1><div class="caption">状态推导、方向、内容与边界</div></div><span class="caption">Ant Design Mobile · V3</span></header>
+
+<section class="group" data-specimen-group="status">
+<div class="group-head"><h2>状态推导</h2><span class="caption">current 与显式 error</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>current = 1</span><code>derived</code></div>
+<ol class="steps-root steps-horizontal" data-specimen-id="derived" data-first-view-specimen data-state="horizontal" data-variant="dot" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="资料提交进度">
+<li class="step finish" data-state="finish" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">提交资料</div><span class="state-word">已完成</span></div></li>
+<li class="step process" data-state="process" data-component-anatomy="step" aria-current="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">内容审核</div><span class="state-word">进行中</span></div></li>
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">确认结果</div><span class="state-word">等待</span></div></li>
+</ol>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>显式错误</span><code>status=error</code></div>
+<ol class="steps-root steps-horizontal" data-specimen-id="error" data-first-view-specimen data-state="horizontal" data-variant="horizontal" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="错误处理进度">
+<li class="step finish" data-state="finish" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">填写信息</div><span class="state-word">已完成</span></div></li>
+<li class="step error" data-state="error" data-component-anatomy="step" aria-current="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">身份校验</div><span class="state-word">校验失败</span></div></li>
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">完成提交</div><span class="state-word">等待</span></div></li>
+</ol>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="direction">
+<div class="group-head"><h2>方向</h2><span class="caption">短步骤横向，复杂内容竖向</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>横向步骤</span><code>horizontal</code></div>
+<ol class="steps-root steps-horizontal" data-specimen-id="horizontal" data-first-view-specimen data-state="horizontal" data-variant="horizontal" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="三步处理流程">
+<li class="step finish" data-state="finish" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">创建</div></div></li>
+<li class="step process" data-state="process" data-component-anatomy="step" aria-current="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">处理</div></div></li>
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">完成</div></div></li>
+</ol>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>竖向步骤</span><code>vertical</code></div>
+<ol class="steps-root steps-vertical compact" data-specimen-id="vertical" data-first-view-specimen data-state="vertical" data-variant="vertical" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="竖向签署流程">
+<li class="step finish" data-state="finish" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">确认主体</div></div></li>
+<li class="step process" data-state="process" data-component-anatomy="step" aria-current="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">签署文件</div></div></li>
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">归档结果</div></div></li>
+</ol>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="content">
+<div class="group-head"><h2>内容与图标</h2><span class="caption">description / icon / CSS变量</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>带描述</span><code>description</code></div>
+<ol class="steps-root steps-vertical" data-specimen-id="description" data-state="vertical" data-variant="description" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="带说明的审核流程">
+<li class="step finish" data-state="finish" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">资料已提交</div><div class="step-description" data-component-anatomy="description">今天 09:30 完成</div></div></li>
+<li class="step process" data-state="process" data-component-anatomy="step" aria-current="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">内容复核</div><div class="step-description" data-component-anatomy="description">预计 1 个工作日内完成</div></div></li>
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">结果确认</div></div></li>
+</ol>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>自定义图标与字号</span><code>CSS vars</code></div>
+<ol class="steps-root steps-vertical custom-size" data-specimen-id="custom-icon" data-state="vertical" data-variant="custom-icon" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="自定义图标处理流程">
+<li class="step finish" data-state="finish" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">信息确认</div><div class="step-description" data-component-anatomy="description">自定义 22px 图标</div></div></li>
+<li class="step process" data-state="process" data-component-anatomy="step" aria-current="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">等待签署</div><div class="step-description" data-component-anatomy="description">标题与描述字号同步映射</div></div></li>
+</ol>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="boundary">
+<div class="group-head"><h2>边界</h2><span class="caption">负值 / 越界 / 覆盖 / 长文本</span></div>
+<div class="specimen-grid four">
+<article class="specimen">
+<div class="specimen-title"><span>current = -1</span><code>all wait</code></div>
+<ol class="steps-root steps-horizontal" data-specimen-id="negative-current" data-state="horizontal" data-variant="negative-current" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="尚未开始的流程">
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">步骤一</div></div></li>
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">步骤二</div></div></li>
+</ol>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>current = 9</span><code>all finish</code></div>
+<ol class="steps-root steps-horizontal" data-specimen-id="overflow-current" data-state="horizontal" data-variant="overflow-current" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="全部完成的流程">
+<li class="step finish" data-state="finish" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">步骤一</div></div></li>
+<li class="step finish" data-state="finish" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">步骤二</div></div></li>
+</ol>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>状态覆盖</span><code>override</code></div>
+<ol class="steps-root steps-horizontal" data-specimen-id="override" data-state="horizontal" data-variant="override" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="状态覆盖示例">
+<li class="step error" data-state="error" data-component-anatomy="step" aria-current="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">步骤一</div><span class="state-word">错误覆盖</span></div></li>
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">步骤二</div></div></li>
+</ol>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>长标题</span><code>vertical</code></div>
+<ol class="steps-root steps-vertical compact" data-specimen-id="long-title" data-state="vertical" data-variant="long-title" data-ant-mobile-component="steps" data-component-anatomy="steps-root" aria-label="长标题流程">
+<li class="step process" data-state="process" data-component-anatomy="step" aria-current="step"><div class="indicator" data-component-anatomy="indicator"><span class="connector" data-component-anatomy="connector"></span><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">核对跨部门联合提交的完整资料</div><div class="step-description" data-component-anatomy="description">标题和说明自然换行，不挤压指示器。</div></div></li>
+<li class="step wait" data-state="wait" data-component-anatomy="step"><div class="indicator" data-component-anatomy="indicator"><span class="icon-container" aria-hidden="true"><span class="dot"></span></span></div><div class="step-content" data-component-anatomy="content"><div class="step-title" data-component-anatomy="title">确认结果</div></div></li>
+</ol>
+</article>
+</div>
+</section>
+</main>
+</body>
+</html>

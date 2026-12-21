@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Tabs 内容页签组合</title>
+    <style>
+      :root {
+        --canvas: #f6f8fb;
+        --surface: #fff;
+        --surface-subtle: #fcfdfe;
+        --text: #2b3447;
+        --text-strong: #172033;
+        --text-2: #5f697c;
+        --disabled: #9aa7b8;
+        --border: #e3e8ef;
+        --divider: #e9edf3;
+        --control-border: #c9d2de;
+        --control-hover: #aab5c4;
+        --primary: #376fe6;
+        --primary-action: #376fe6;
+        --primary-text: #2f64d8;
+        --primary-hover: #2f64d8;
+        --primary-pressed: #2859c5;
+        --primary-soft: #f3f7ff;
+        --warning-text: #a15c00;
+        --warning-bg: #fff8e8;
+        --warning-border: #f4d995;
+        --danger-text: #b42318;
+        --danger-bg: #fff2f3;
+        --danger-border: #f5c2c9;
+        --success-text: #087f5b;
+        --info-text: #2f64d8;
+        --focus: rgba(55, 111, 230, 0.14);
+        --radius-control: 4px;
+        --radius-module: 6px;
+        --radius-overlay: 10px;
+        --shadow-overlay: 0 12px 32px rgba(16, 24, 40, 0.14);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--canvas);
+        color: var(--text);
+        font:
+          14px/22px system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+        letter-spacing: 0;
+      }
+      body {
+        padding: 20px;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        touch-action: manipulation;
+      }
+      .page {
+        width: min(1100px, 100%);
+        margin: 0 auto;
+      }
+      .page-header {
+        margin-bottom: 16px;
+      }
+      .page-header h1 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 600;
+      }
+      .page-header p {
+        margin: 4px 0 0;
+        color: var(--text-2);
+      }
+      .module {
+        margin-bottom: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-module);
+        background: var(--surface);
+        overflow: visible;
+      }
+      .module-head {
+        min-height: 44px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--divider);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .module-head h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+      }
+      .module-head span {
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .module-body {
+        padding: 16px;
+      }
+      .tablist {
+        display: flex;
+        align-items: stretch;
+        min-width: 0;
+        border-bottom: 1px solid var(--divider);
+      }
+      .tab {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 40px;
+        min-width: 0;
+        padding: 0 16px;
+        border: 0;
+        background: transparent;
+        color: var(--text-2);
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .tab:hover:not(:disabled):not([aria-disabled="true"]) {
+        color: var(--primary-hover);
+      }
+      .tab:active:not(:disabled):not([aria-disabled="true"]) {
+        color: var(--primary-pressed);
+      }
+      .tab:focus-visible,
+      .icon-button:focus-visible,
+      .action-button:focus-visible,
+      .field:focus-visible,
+      .overflow-option:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--focus);
+      }
+      .tab[aria-selected="true"] {
+        color: var(--primary-text);
+        font-weight: 500;
+      }
+      .tab[aria-selected="true"]::after {
+        position: absolute;
+        content: "";
+        height: 2px;
+        left: 12px;
+        right: 12px;
+        bottom: -1px;
+        background: var(--primary-action);
+      }
+      .tab[aria-disabled="true"],
+      .tab:disabled {
+        color: var(--disabled);
+        cursor: not-allowed;
+      }
+      .badge {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--divider);
+        color: var(--text-2);
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 400;
+      }
+      .tab[aria-selected="true"] .badge {
+        background: var(--primary-soft);
+        color: var(--info-text);
+      }
+      .panel {
+        padding: 16px;
+        min-height: 164px;
+      }
+      .panel[hidden] {
+        display: none;
+      }
+      .panel-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+      .panel-heading h3 {
+        margin: 0;
+        font-size: 14px;
+        line-height: 22px;
+        font-weight: 600;
+      }
+      .panel-heading p {
+        margin: 2px 0 0;
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--success-text);
+        white-space: nowrap;
+      }
+      .status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .metric {
+        padding: 12px;
+        border: 1px solid var(--divider);
+        border-radius: var(--radius-control);
+        background: var(--surface-subtle);
+      }
+      .metric-label,
+      .metric-note {
+        display: block;
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .metric-value {
+        display: block;
+        margin: 4px 0;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .state-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid var(--warning-border);
+        border-radius: var(--radius-control);
+        background: var(--warning-bg);
+      }
+      .state-box svg {
+        flex: 0 0 16px;
+        margin-top: 3px;
+        color: var(--warning-text);
+      }
+      .state-box strong {
+        display: block;
+        font-weight: 600;
+      }
+      .state-box p {
+        margin: 2px 0 0;
+        color: var(--text-2);
+      }
+      .state-box.error {
+        border-color: var(--danger-border);
+        background: var(--danger-bg);
+      }
+      .state-box.error svg {
+        color: var(--danger-text);
+      }
+      .state-box .action-button {
+        margin-top: 8px;
+      }
+      .skeleton {
+        display: grid;
+        gap: 10px;
+      }
+      .skeleton i {
+        display: block;
+        height: 12px;
+        border-radius: 3px;
+        background: var(--divider);
+      }
+      .skeleton i:nth-child(1) {
+        width: 72%;
+      }
+      .skeleton i:nth-child(2) {
+        width: 94%;
+      }
+      .skeleton i:nth-child(3) {
+        width: 58%;
+      }
+      .empty {
+        padding: 20px 16px;
+        text-align: center;
+        color: var(--text-2);
+        border: 1px dashed var(--control-border);
+        border-radius: var(--radius-control);
+      }
+      .empty strong {
+        display: block;
+        color: var(--text-strong);
+        font-weight: 600;
+      }
+      .vertical-layout {
+        display: grid;
+        grid-template-columns: 148px minmax(0, 1fr);
+        min-height: 250px;
+      }
+      .vertical-tabs {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        padding: 8px;
+        border-right: 1px solid var(--divider);
+      }
+      .vertical-tabs .tab {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 0 12px;
+        text-align: left;
+      }
+      .vertical-tabs .tab[aria-selected="true"] {
+        background: var(--primary-soft);
+      }
+      .vertical-tabs .tab[aria-selected="true"]::after {
+        width: 2px;
+        height: 24px;
+        left: auto;
+        right: -9px;
+        top: 8px;
+        bottom: auto;
+      }
+      .form-grid {
+        display: grid;
+        gap: 12px;
+        max-width: 440px;
+      }
+      .form-field {
+        display: grid;
+        gap: 4px;
+      }
+      .form-field label {
+        font-weight: 500;
+      }
+      .field {
+        width: 100%;
+        height: 32px;
+        padding: 4px 10px;
+        border: 1px solid var(--control-border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+      }
+      .field:focus-visible {
+        border-color: var(--primary-action);
+        box-shadow: 0 0 0 2px var(--focus);
+        outline: 0;
+      }
+      .field:hover:not(:focus) {
+        border-color: var(--control-hover);
+      }
+      .helper {
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .switch {
+        position: relative;
+        width: 40px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: var(--primary-action);
+        cursor: pointer;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: 20px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--surface);
+      }
+      .switch[aria-checked="false"] {
+        background: var(--control-border);
+      }
+      .switch[aria-checked="false"]::after {
+        left: 4px;
+      }
+      .card-tablist {
+        align-items: flex-end;
+        padding: 0 8px;
+        background: var(--surface-subtle);
+      }
+      .card-tablist .tab {
+        height: 40px;
+        margin: 0 2px -1px;
+        border: 1px solid transparent;
+        border-radius: 4px 4px 0 0;
+      }
+      .card-tablist .tab[aria-selected="true"] {
+        border-color: var(--border);
+        border-bottom-color: var(--surface);
+        background: var(--surface);
+      }
+      .card-tablist .tab[aria-selected="true"]::after {
+        display: none;
+      }
+      .task-list {
+        display: grid;
+      }
+      .task {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 110px 70px;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .task:last-child {
+        border-bottom: 0;
+      }
+      .task time {
+        color: var(--text-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .task-state {
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .overflow-shell {
+        position: relative;
+        display: grid;
+        width: 100%;
+        max-width: 760px;
+        grid-template-columns: 32px minmax(0, 1fr) 32px 32px;
+        align-items: stretch;
+        min-width: 0;
+      }
+      .overflow-viewport {
+        min-width: 0;
+        overflow: hidden;
+      }
+      .overflow-list {
+        display: flex;
+        width: max-content;
+        min-width: 100%;
+        border-bottom: 1px solid var(--divider);
+      }
+      .overflow-list .tab {
+        min-width: 112px;
+      }
+      .icon-button {
+        width: 32px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        background: var(--surface);
+        color: var(--text-2);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .icon-button:hover:not(:disabled) {
+        color: var(--primary-text);
+        background: var(--surface-subtle);
+      }
+      .icon-button:disabled {
+        color: var(--disabled);
+        cursor: not-allowed;
+      }
+      .icon-button svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .more-wrap {
+        position: relative;
+        z-index: 60;
+      }
+      .overflow-menu {
+        position: absolute;
+        top: 44px;
+        right: 0;
+        width: 190px;
+        max-height: 280px;
+        overflow: auto;
+        padding: 4px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-overlay);
+        background: var(--surface);
+        box-shadow: var(--shadow-overlay);
+        z-index: 60;
+      }
+      .overflow-menu[hidden] {
+        display: none;
+      }
+      .overflow-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 32px;
+        padding: 5px 8px;
+        border: 0;
+        border-radius: var(--radius-control);
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+      }
+      .overflow-option:hover:not(:disabled),
+      .overflow-option[aria-current="true"] {
+        background: var(--primary-soft);
+        color: var(--primary-text);
+      }
+      .overflow-option:disabled {
+        color: var(--disabled);
+        cursor: not-allowed;
+      }
+      .overflow-option kbd {
+        color: var(--text-2);
+        font-size: 12px;
+      }
+      .overflow-content {
+        padding: 16px;
+        color: var(--text-2);
+        border-top: 1px solid var(--divider);
+      }
+      .dialog-backdrop {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(16, 24, 40, 0.42);
+        z-index: 120;
+      }
+      .dialog-backdrop[hidden] {
+        display: none;
+      }
+      .dialog {
+        width: min(420px, 100%);
+        border-radius: var(--radius-overlay);
+        background: var(--surface);
+        box-shadow: var(--shadow-overlay);
+        overflow: hidden;
+      }
+      .dialog-header {
+        padding: 16px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .dialog-header h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .dialog-body {
+        padding: 16px;
+        color: var(--text-2);
+      }
+      .dialog-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 12px 16px;
+        border-top: 1px solid var(--divider);
+      }
+      .action-button {
+        height: 32px;
+        padding: 0 14px;
+        border: 1px solid var(--control-border);
+        border-radius: var(--radius-control);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .action-button:hover {
+        border-color: var(--primary-text);
+        color: var(--primary-text);
+      }
+      .action-button.primary {
+        border-color: var(--primary-text);
+        background: var(--primary-action);
+        color: var(--surface);
+      }
+      .action-button.primary:hover {
+        background: var(--primary-hover);
+      }
+      .announce {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      @media (max-width: 760px) {
+        body {
+          padding: 16px;
+        }
+        .module-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .vertical-layout {
+          display: block;
+        }
+        .vertical-tabs {
+          display: flex;
+          flex-direction: row;
+          overflow: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--divider);
+          padding: 0;
+        }
+        .vertical-tabs .tab {
+          width: auto;
+          flex: 0 0 auto;
+          justify-content: center;
+        }
+        .vertical-tabs .tab[aria-selected="true"]::after {
+          width: auto;
+          height: 2px;
+          left: 12px;
+          right: 12px;
+          top: auto;
+          bottom: -1px;
+        }
+        .metric-grid {
+          grid-template-columns: 1fr;
+        }
+        .task {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+        .task-state {
+          display: none;
+        }
+        .overflow-menu {
+          right: 0;
+        }
+        .overflow-content {
+          min-height: 72px;
+        }
+      }
+      @media (max-width: 390px) {
+        body {
+          padding: 12px;
+        }
+        .module-body {
+          padding: 12px;
+        }
+        .tab {
+          padding-inline: 12px;
+        }
+        .overflow-list .tab {
+          min-width: 104px;
+        }
+        .dialog-backdrop {
+          padding: 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-component="tab"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-presentation-archetype="navigation-hierarchy"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header class="page-header">
+        <h1>Tabs 内容页签</h1>
+        <p>在同一上下文中切换平级内容，标签、面板和焦点保持同步。</p>
+      </header>
+      <section class="module" data-ant-component="Tabs" data-ant-semantic="root" aria-labelledby="horizontal-title">
+        <div class="module-head">
+          <h2 id="horizontal-title">横向 Line</h2>
+          <span>默认内容切换 · Badge · 面板状态</span>
+        </div>
+        <div
+          class="tablist" data-ant-semantic="header"
+          role="tablist"
+          aria-label="内容视图"
+          data-tab-group="main"
+          data-orientation="horizontal"
+        >
+          <button
+            class="tab" data-ant-semantic="item"
+            type="button"
+            role="tab"
+            id="main-overview-tab"
+            aria-controls="main-overview-panel"
+            aria-selected="true"
+            tabindex="0"
+            data-key="overview"
+          >
+            概览</button
+          ><button
+            class="tab" data-ant-semantic="item"
+            type="button"
+            role="tab"
+            id="main-records-tab"
+            aria-controls="main-records-panel"
+            aria-selected="false"
+            tabindex="-1"
+            data-key="records"
+          >
+            处理记录 <span class="badge" data-ant-component="Badge">12</span></button
+          ><button
+            class="tab" data-ant-semantic="item"
+            type="button"
+            role="tab"
+            id="main-alerts-tab"
+            aria-controls="main-alerts-panel"
+            aria-selected="false"
+            tabindex="-1"
+            data-key="alerts"
+          >
+            提醒事项 <span class="badge" data-ant-component="Badge">3</span></button
+          ><button
+            class="tab" data-ant-semantic="item"
+            type="button"
+            role="tab"
+            id="main-history-tab"
+            aria-controls="main-history-panel"
+            aria-selected="false"
+            tabindex="-1"
+            data-key="history"
+          >
+            历史记录</button
+          ><button
+            class="tab" data-ant-semantic="item"
+            type="button"
+            role="tab"
+            id="main-disabled-tab"
+            aria-controls="main-disabled-panel"
+            aria-selected="false"
+            aria-disabled="true"
+            tabindex="-1"
+            data-key="disabled"
+          >
+            受限信息
+          </button>
+        </div>
+        <section
+          class="panel" data-ant-semantic="content"
+          role="tabpanel"
+          id="main-overview-panel"
+          aria-labelledby="main-overview-tab"
+          tabindex="0"
+          data-panel-group="main"
+          data-panel-key="overview"
+        >
+          <div class="panel-heading">
+            <div>
+              <h3>概览</h3>
+              <p>面板内容随当前标签更新，页面上下文保持不变。</p>
+            </div>
+            <span class="status">已同步</span>
+          </div>
+          <div class="metric-grid">
+            <div class="metric">
+              <span class="metric-label">待处理项目</span
+              ><strong class="metric-value">18</strong
+              ><span class="metric-note">较上一周期 +4</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">已完成项目</span
+              ><strong class="metric-value">128</strong
+              ><span class="metric-note">本周期累计</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">按时完成率</span
+              ><strong class="metric-value">96.4%</strong
+              ><span class="metric-note">近 30 天</span>
+            </div>
+          </div>
+        </section>
+        <section
+          class="panel" data-ant-semantic="content"
+          role="tabpanel"
+          id="main-records-panel"
+          aria-labelledby="main-records-tab"
+          tabindex="0"
+          data-panel-group="main"
+          data-panel-key="records"
+          hidden
+        >
+          <div class="panel-heading">
+            <div>
+              <h3>处理记录</h3>
+              <p>这里展示列表面板内容状态。</p>
+            </div>
+          </div>
+          <div class="skeleton" data-ant-component="Skeleton" aria-label="内容加载中" aria-busy="true">
+            <i></i><i></i><i></i>
+          </div>
+        </section>
+        <section
+          class="panel" data-ant-semantic="content"
+          role="tabpanel"
+          id="main-alerts-panel"
+          aria-labelledby="main-alerts-tab"
+          tabindex="0"
+          data-panel-group="main"
+          data-panel-key="alerts"
+          hidden
+        >
+          <div class="panel-heading">
+            <div>
+              <h3>提醒事项</h3>
+              <p>可执行的提醒使用语义文字表达，不只依赖颜色。</p>
+            </div>
+          </div>
+          <div class="state-box error" data-ant-component="Alert" role="alert">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <path
+                d="M12 7v6m0 4v.1"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div>
+              <strong data-alert-title>提醒数据加载失败</strong>
+              <p data-alert-copy>检查连接后重新加载，不会影响其他面板。</p>
+              <button class="action-button" data-ant-component="Button" type="button" data-alert-retry>
+                重新加载
+              </button>
+            </div>
+          </div>
+        </section>
+        <section
+          class="panel" data-ant-semantic="content"
+          role="tabpanel"
+          id="main-history-panel"
+          aria-labelledby="main-history-tab"
+          tabindex="0"
+          data-panel-group="main"
+          data-panel-key="history"
+          hidden
+        >
+          <div class="panel-heading">
+            <div>
+              <h3>历史记录</h3>
+              <p>按时间查看已归档的内容。</p>
+            </div>
+          </div>
+          <div class="empty" data-ant-component="Empty">
+            <strong>暂无历史记录</strong
+            ><span>完成一次处理后，记录会出现在这里。</span>
+          </div>
+        </section>
+        <section
+          class="panel" data-ant-semantic="content"
+          role="tabpanel"
+          id="main-disabled-panel"
+          aria-labelledby="main-disabled-tab"
+          tabindex="0"
+          data-panel-group="main"
+          data-panel-key="disabled"
+          hidden
+        >
+          <div class="empty" data-ant-component="Empty">
+            <strong>当前标签不可用</strong><span>请先完成必要配置。</span>
+          </div>
+        </section>
+      </section>
+      <section class="module" data-ant-component="Tabs" data-ant-semantic="root" aria-labelledby="vertical-title">
+        <div class="module-head">
+          <h2 id="vertical-title">纵向 Line</h2>
+          <span>配置分区 · 760px 以下回退横向 · 未保存确认</span>
+        </div>
+        <div class="vertical-layout">
+          <div
+            class="vertical-tabs" data-ant-semantic="header"
+            role="tablist"
+            aria-label="配置分区"
+            aria-orientation="vertical"
+            data-tab-group="settings"
+            data-orientation="vertical"
+          >
+            <button
+              class="tab" data-ant-semantic="item"
+              type="button"
+              role="tab"
+              id="settings-profile-tab"
+              aria-controls="settings-profile-panel"
+              aria-selected="true"
+              tabindex="0"
+              data-key="profile"
+            >
+              基础信息</button
+            ><button
+              class="tab" data-ant-semantic="item"
+              type="button"
+              role="tab"
+              id="settings-notice-tab"
+              aria-controls="settings-notice-panel"
+              aria-selected="false"
+              tabindex="-1"
+              data-key="notice"
+            >
+              消息通知</button
+            ><button
+              class="tab" data-ant-semantic="item"
+              type="button"
+              role="tab"
+              id="settings-access-tab"
+              aria-controls="settings-access-panel"
+              aria-selected="false"
+              tabindex="-1"
+              data-key="access"
+            >
+              访问权限</button
+            ><button
+              class="tab" data-ant-semantic="item"
+              type="button"
+              role="tab"
+              id="settings-disabled-tab"
+              aria-controls="settings-disabled-panel"
+              aria-selected="false"
+              aria-disabled="true"
+              tabindex="-1"
+              data-key="disabled"
+            >
+              受限配置
+            </button>
+          </div>
+          <section
+            class="panel" data-ant-semantic="content"
+            role="tabpanel"
+            id="settings-profile-panel"
+            aria-labelledby="settings-profile-tab"
+            tabindex="0"
+            data-panel-group="settings"
+            data-panel-key="profile"
+          >
+            <div class="panel-heading">
+              <div>
+                <h3>基础信息</h3>
+                <p>配置项标签较短，适合使用纵向页签。</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="display-name">显示名称</label
+                ><input class="field" data-ant-component="Input" id="display-name" value="示例名称" />
+              </div>
+              <span class="helper">修改只影响当前配置区。</span>
+            </div>
+          </section>
+          <section
+            class="panel" data-ant-semantic="content"
+            role="tabpanel"
+            id="settings-notice-panel"
+            aria-labelledby="settings-notice-tab"
+            tabindex="0"
+            data-panel-group="settings"
+            data-panel-key="notice"
+            hidden
+          >
+            <div class="panel-heading">
+              <div>
+                <h3>消息通知</h3>
+                <p>编辑字段后切换会先确认，取消可继续停留。</p>
+              </div>
+              <span class="status">未保存</span>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="notice-email">通知地址</label
+                ><input
+                  class="field" data-ant-component="Input"
+                  id="notice-email"
+                  value="person@example.test"
+                  aria-describedby="notice-help"
+                /><span class="helper" id="notice-help"
+                  >示例输入仅用于展示未保存状态。</span
+                >
+              </div>
+              <button
+                class="switch" data-ant-component="Switch"
+                type="button"
+                role="switch"
+                aria-label="启用消息通知"
+                aria-checked="true"
+              ></button>
+            </div>
+          </section>
+          <section
+            class="panel" data-ant-semantic="content"
+            role="tabpanel"
+            id="settings-access-panel"
+            aria-labelledby="settings-access-tab"
+            tabindex="0"
+            data-panel-group="settings"
+            data-panel-key="access"
+            hidden
+          >
+            <div class="panel-heading">
+              <div>
+                <h3>访问权限</h3>
+                <p>权限范围以文字说明，颜色不是唯一线索。</p>
+              </div>
+            </div>
+            <div class="state-box" data-ant-component="Alert" role="status">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-3Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <path
+                  d="m9 12 2 2 4-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <div>
+                <strong>当前范围可用</strong>
+                <p>配置项会在保存后生效。</p>
+              </div>
+            </div>
+          </section>
+          <section
+            class="panel" data-ant-semantic="content"
+            role="tabpanel"
+            id="settings-disabled-panel"
+            aria-labelledby="settings-disabled-tab"
+            tabindex="0"
+            data-panel-group="settings"
+            data-panel-key="disabled"
+            hidden
+          >
+            <div class="empty" data-ant-component="Empty">
+              <strong>当前配置不可用</strong><span>请联系管理员开通权限。</span>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section class="module" data-ant-component="Tabs" data-ant-semantic="root" aria-labelledby="card-title">
+        <div class="module-head">
+          <h2 id="card-title">卡片式 Tabs</h2>
+          <span>仅位于容器顶部 · 不承担页面生命周期</span>
+        </div>
+        <div
+          class="tablist card-tablist" data-ant-semantic="header"
+          role="tablist"
+          aria-label="任务状态"
+          data-tab-group="tasks"
+          data-orientation="horizontal"
+        >
+          <button
+            class="tab" data-ant-semantic="item"
+            type="button"
+            role="tab"
+            id="tasks-open-tab"
+            aria-controls="tasks-open-panel"
+            aria-selected="true"
+            tabindex="0"
+            data-key="open"
+          >
+            待处理</button
+          ><button
+            class="tab" data-ant-semantic="item"
+            type="button"
+            role="tab"
+            id="tasks-progress-tab"
+            aria-controls="tasks-progress-panel"
+            aria-selected="false"
+            tabindex="-1"
+            data-key="progress"
+          >
+            进行中</button
+          ><button
+            class="tab" data-ant-semantic="item"
+            type="button"
+            role="tab"
+            id="tasks-done-tab"
+            aria-controls="tasks-done-panel"
+            aria-selected="false"
+            tabindex="-1"
+            data-key="done"
+          >
+            已完成
+          </button>
+        </div>
+        <section
+          class="panel" data-ant-semantic="content"
+          role="tabpanel"
+          id="tasks-open-panel"
+          aria-labelledby="tasks-open-tab"
+          tabindex="0"
+          data-panel-group="tasks"
+          data-panel-key="open"
+        >
+          <div class="panel-heading">
+            <div>
+              <h3>待处理任务</h3>
+              <p>按截止时间排序。</p>
+            </div>
+          </div>
+          <div class="task-list">
+            <div class="task">
+              <span>整理待处理事项</span><time>今天 17:00</time
+              ><span class="task-state">待确认</span>
+            </div>
+            <div class="task">
+              <span>复核内容记录</span><time>明天 12:00</time
+              ><span class="task-state">待处理</span>
+            </div>
+          </div>
+        </section>
+        <section
+          class="panel" data-ant-semantic="content"
+          role="tabpanel"
+          id="tasks-progress-panel"
+          aria-labelledby="tasks-progress-tab"
+          tabindex="0"
+          data-panel-group="tasks"
+          data-panel-key="progress"
+          hidden
+        >
+          <div class="panel-heading">
+            <div>
+              <h3>进行中任务</h3>
+              <p>展示当前执行进度。</p>
+            </div>
+          </div>
+          <div class="task-list">
+            <div class="task">
+              <span>完善配置内容</span><time>今日 18:00</time
+              ><span class="task-state">处理中</span>
+            </div>
+          </div>
+        </section>
+        <section
+          class="panel" data-ant-semantic="content"
+          role="tabpanel"
+          id="tasks-done-panel"
+          aria-labelledby="tasks-done-tab"
+          tabindex="0"
+          data-panel-group="tasks"
+          data-panel-key="done"
+          hidden
+        >
+          <div class="panel-heading">
+            <div>
+              <h3>已完成任务</h3>
+              <p>本周期已完成的内容。</p>
+            </div>
+          </div>
+          <div class="empty" data-ant-component="Empty">
+            <strong>暂无更多已完成任务</strong
+            ><span>完成任务后会保留在此处。</span>
+          </div>
+        </section>
+      </section>
+      <section class="module" data-ant-component="Tabs" data-ant-semantic="root" aria-labelledby="overflow-title">
+        <div class="module-head">
+          <h2 id="overflow-title">Overflow 溢出</h2>
+          <span>局部横向滚动 · 前后按钮 · 全部页签菜单</span>
+        </div>
+        <div class="module-body">
+          <div class="overflow-shell" data-overflow-shell>
+            <button
+              class="icon-button" data-ant-component="Button"
+              type="button"
+              aria-label="向前滚动页签"
+              data-scroll="-1"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m14 18-6-6 6-6" />
+              </svg>
+            </button>
+            <div class="overflow-viewport" data-overflow-viewport>
+              <div
+                class="overflow-list" data-ant-semantic="header"
+                role="tablist"
+                aria-label="内容维度"
+                data-tab-group="overflow"
+                data-orientation="horizontal"
+              >
+                <button
+                  class="tab" data-ant-semantic="item"
+                  type="button"
+                  role="tab"
+                  id="overflow-summary-tab"
+                  aria-controls="overflow-summary-panel"
+                  aria-selected="true"
+                  tabindex="0"
+                  data-key="summary"
+                >
+                  内容概览</button
+                ><button
+                  class="tab" data-ant-semantic="item"
+                  type="button"
+                  role="tab"
+                  id="overflow-trend-tab"
+                  aria-controls="overflow-trend-panel"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-key="trend"
+                >
+                  访问趋势</button
+                ><button
+                  class="tab" data-ant-semantic="item"
+                  type="button"
+                  role="tab"
+                  id="overflow-channel-tab"
+                  aria-controls="overflow-channel-panel"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-key="channel"
+                >
+                  渠道表现</button
+                ><button
+                  class="tab" data-ant-semantic="item"
+                  type="button"
+                  role="tab"
+                  id="overflow-service-tab"
+                  aria-controls="overflow-service-panel"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-key="service"
+                >
+                  服务质量</button
+                ><button
+                  class="tab" data-ant-semantic="item"
+                  type="button"
+                  role="tab"
+                  id="overflow-risk-tab"
+                  aria-controls="overflow-risk-panel"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-key="risk"
+                >
+                  风险监控</button
+                ><button
+                  class="tab" data-ant-semantic="item"
+                  type="button"
+                  role="tab"
+                  id="overflow-archive-tab"
+                  aria-controls="overflow-archive-panel"
+                  aria-selected="false"
+                  tabindex="-1"
+                  data-key="archive"
+                >
+                  历史归档</button
+                ><button
+                  class="tab" data-ant-semantic="item"
+                  type="button"
+                  role="tab"
+                  id="overflow-disabled-tab"
+                  aria-controls="overflow-disabled-panel"
+                  aria-selected="false"
+                  aria-disabled="true"
+                  tabindex="-1"
+                  data-key="disabled"
+                >
+                  受限维度
+                </button>
+              </div>
+            </div>
+            <button
+              class="icon-button" data-ant-component="Button"
+              type="button"
+              aria-label="向后滚动页签"
+              data-scroll="1"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m10 18 6-6-6-6" />
+              </svg>
+            </button>
+            <div class="more-wrap">
+              <button
+                class="icon-button" data-ant-component="Button+Dropdown"
+                type="button"
+                aria-label="打开全部页签"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="overflow-menu"
+                data-more
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle
+                    cx="5"
+                    cy="12"
+                    r="1.3"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="1.3"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                  <circle
+                    cx="19"
+                    cy="12"
+                    r="1.3"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                </svg>
+              </button>
+              <div
+                class="overflow-menu" data-ant-component="Dropdown" data-ant-semantic="popup.root"
+                id="overflow-menu"
+                role="menu"
+                hidden
+              ></div>
+            </div>
+          </div>
+          <section
+            class="overflow-content" data-ant-semantic="content"
+            role="tabpanel"
+            id="overflow-summary-panel"
+            aria-labelledby="overflow-summary-tab"
+            tabindex="0"
+            data-panel-group="overflow"
+            data-panel-key="summary"
+          >
+            当前维度：内容概览。切换后只更新当前面板内容。
+          </section>
+          <section
+            class="overflow-content" data-ant-semantic="content"
+            role="tabpanel"
+            id="overflow-trend-panel"
+            aria-labelledby="overflow-trend-tab"
+            tabindex="0"
+            data-panel-group="overflow"
+            data-panel-key="trend"
+            hidden
+          >
+            访问趋势：查看访问量与关键路径变化。
+          </section>
+          <section
+            class="overflow-content" data-ant-semantic="content"
+            role="tabpanel"
+            id="overflow-channel-panel"
+            aria-labelledby="overflow-channel-tab"
+            tabindex="0"
+            data-panel-group="overflow"
+            data-panel-key="channel"
+            hidden
+          >
+            渠道表现：比较不同来源的有效贡献。
+          </section>
+          <section
+            class="overflow-content" data-ant-semantic="content"
+            role="tabpanel"
+            id="overflow-service-panel"
+            aria-labelledby="overflow-service-tab"
+            tabindex="0"
+            data-panel-group="overflow"
+            data-panel-key="service"
+            hidden
+          >
+            服务质量：查看响应效率与满意度。
+          </section>
+          <section
+            class="overflow-content" data-ant-semantic="content"
+            role="tabpanel"
+            id="overflow-risk-panel"
+            aria-labelledby="overflow-risk-tab"
+            tabindex="0"
+            data-panel-group="overflow"
+            data-panel-key="risk"
+            hidden
+          >
+            风险监控：聚合需要关注的异常状态。
+          </section>
+          <section
+            class="overflow-content" data-ant-semantic="content"
+            role="tabpanel"
+            id="overflow-archive-panel"
+            aria-labelledby="overflow-archive-tab"
+            tabindex="0"
+            data-panel-group="overflow"
+            data-panel-key="archive"
+            hidden
+          >
+            历史归档：查看已结束周期的内容。
+          </section>
+          <section
+            class="overflow-content" data-ant-semantic="content"
+            role="tabpanel"
+            id="overflow-disabled-panel"
+            aria-labelledby="overflow-disabled-tab"
+            tabindex="0"
+            data-panel-group="overflow"
+            data-panel-key="disabled"
+            hidden
+          >
+            当前维度不可用。
+          </section>
+        </div>
+      </section>
+    </main>
+    <div
+      class="dialog-backdrop"
+      role="presentation"
+      hidden
+      data-confirm-backdrop
+    >
+      <section
+        class="dialog"
+        data-ant-component="Modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-copy"
+      >
+        <div class="dialog-header" data-ant-semantic="header">
+          <h2 id="confirm-title">放弃未保存的修改？</h2>
+        </div>
+        <div class="dialog-body" data-ant-semantic="body" id="confirm-copy">
+          当前通知地址尚未保存。放弃后将恢复上一次保存的值，再切换到目标页签。
+        </div>
+        <div class="dialog-footer" data-ant-semantic="footer">
+          <button class="action-button" data-ant-component="Button" type="button" data-confirm-cancel>
+            继续编辑</button
+          ><button class="action-button primary" data-ant-component="Button" type="button" data-confirm-ok>
+            放弃并切换
+          </button>
+        </div>
+      </section>
+    </div>
+    <div class="announce" aria-live="polite" data-announcer></div>
+    <script>
+      (() => {
+        let pending = null;
+        let lastTrigger = null;
+        const pageRoot = document.querySelector('[data-component="tab"]');
+        const savedNoticeEmail = "person@example.test";
+        const announcer = document.querySelector("[data-announcer]");
+        const backdrop = document.querySelector("[data-confirm-backdrop]");
+        const confirmCancel = backdrop.querySelector("[data-confirm-cancel]");
+        const confirmOk = backdrop.querySelector("[data-confirm-ok]");
+        const tabsIn = (list) => [...list.querySelectorAll('[role="tab"]')];
+        const enabledTabs = (list) =>
+          tabsIn(list).filter(
+            (tab) => tab.getAttribute("aria-disabled") !== "true",
+          );
+        const panelsFor = (group) => [
+          ...document.querySelectorAll(`[data-panel-group="${group}"]`),
+        ];
+        const announce = (text) => {
+          announcer.textContent = "";
+          requestAnimationFrame(() => {
+            announcer.textContent = text;
+          });
+        };
+        const setPanel = (group, key) =>
+          panelsFor(group).forEach((panel) => {
+            const active = panel.dataset.panelKey === key;
+            panel.hidden = !active;
+            panel.setAttribute("aria-hidden", String(!active));
+          });
+        const groupDirty = (group) =>
+          group === "settings" &&
+          document.querySelector("#notice-email")?.value !== savedNoticeEmail;
+        function applyActivation(list, tab, moveFocus) {
+          const group = list.dataset.tabGroup;
+          tabsIn(list).forEach((item) => {
+            const selected = item === tab;
+            item.setAttribute("aria-selected", String(selected));
+            item.tabIndex = selected ? 0 : -1;
+          });
+          setPanel(group, tab.dataset.key);
+          if (group === "overflow") {
+            tab.scrollIntoView({
+              behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "auto"
+                : "smooth",
+              block: "nearest",
+              inline: "nearest",
+            });
+          }
+          if (moveFocus) tab.focus();
+          announce(`${tab.textContent.trim()}，已选中`);
+        }
+        function activate(list, tab, moveFocus = true) {
+          if (!tab || tab.getAttribute("aria-disabled") === "true") return;
+          const current = list.querySelector('[aria-selected="true"]');
+          if (current === tab) return;
+          if (groupDirty(list.dataset.tabGroup)) {
+            pending = { list, tab };
+            lastTrigger = current || tab;
+            backdrop.hidden = false;
+            pageRoot.setAttribute("inert", "");
+            document.body.style.overflow = "hidden";
+            confirmCancel.focus();
+            return;
+          }
+          applyActivation(list, tab, moveFocus);
+        }
+        function move(list, current, direction) {
+          const usable = enabledTabs(list);
+          if (!usable.length) return;
+          const index = usable.indexOf(current);
+          activate(
+            list,
+            usable[(index + direction + usable.length) % usable.length],
+            true,
+          );
+        }
+        function onKeydown(event) {
+          const tab = event.target.closest('[role="tab"]');
+          if (!tab) return;
+          const list = tab.closest('[role="tablist"]');
+          const vertical = list.dataset.orientation === "vertical";
+          if (event.key === "ArrowRight" && !vertical) {
+            event.preventDefault();
+            move(list, tab, 1);
+          } else if (event.key === "ArrowLeft" && !vertical) {
+            event.preventDefault();
+            move(list, tab, -1);
+          } else if (event.key === "ArrowDown" && vertical) {
+            event.preventDefault();
+            move(list, tab, 1);
+          } else if (event.key === "ArrowUp" && vertical) {
+            event.preventDefault();
+            move(list, tab, -1);
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            activate(list, enabledTabs(list)[0], true);
+          } else if (event.key === "End") {
+            event.preventDefault();
+            const items = enabledTabs(list);
+            activate(list, items[items.length - 1], true);
+          }
+        }
+        document.querySelectorAll('[role="tablist"]').forEach((list) => {
+          list.addEventListener("click", (event) => {
+            const tab = event.target.closest('[role="tab"]');
+            if (tab) activate(list, tab, true);
+          });
+          list.addEventListener("keydown", onKeydown);
+        });
+        const settingsTabs = document.querySelector(
+          '[data-tab-group="settings"]',
+        );
+        const narrowSettings = matchMedia("(max-width: 760px)");
+        function syncSettingsOrientation() {
+          const orientation = narrowSettings.matches
+            ? "horizontal"
+            : "vertical";
+          settingsTabs.dataset.orientation = orientation;
+          settingsTabs.setAttribute("aria-orientation", orientation);
+        }
+        narrowSettings.addEventListener("change", syncSettingsOrientation);
+        syncSettingsOrientation();
+        document.querySelectorAll(".switch").forEach((button) =>
+          button.addEventListener("click", () => {
+            const checked = button.getAttribute("aria-checked") === "true";
+            button.setAttribute("aria-checked", String(!checked));
+            announce(
+              `${button.getAttribute("aria-label")}，${checked ? "已关闭" : "已开启"}`,
+            );
+          }),
+        );
+        confirmCancel.addEventListener("click", () => {
+          backdrop.hidden = true;
+          pageRoot.removeAttribute("inert");
+          document.body.style.overflow = "";
+          pending = null;
+          if (lastTrigger) lastTrigger.focus();
+          lastTrigger = null;
+        });
+        confirmOk.addEventListener("click", () => {
+          if (!pending) return;
+          const task = pending;
+          pending = null;
+          document.querySelector("#notice-email").value = savedNoticeEmail;
+          backdrop.hidden = true;
+          pageRoot.removeAttribute("inert");
+          document.body.style.overflow = "";
+          applyActivation(task.list, task.tab, true);
+          lastTrigger = null;
+        });
+        document
+          .querySelector("[data-alert-retry]")
+          .addEventListener("click", (event) => {
+            document.querySelector("[data-alert-title]").textContent =
+              "提醒数据已重新加载";
+            document.querySelector("[data-alert-copy]").textContent =
+              "3 项提醒已恢复，可继续查看。";
+            event.currentTarget.hidden = true;
+            announce("提醒数据已重新加载");
+          });
+        backdrop.addEventListener("click", (event) => {
+          if (event.target === backdrop) confirmCancel.click();
+        });
+        document.addEventListener("keydown", (event) => {
+          if (backdrop.hidden) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            confirmCancel.click();
+          }
+          if (event.key === "Tab") {
+            const focusable = [confirmCancel, confirmOk];
+            const index = focusable.indexOf(document.activeElement);
+            if (event.shiftKey && index <= 0) {
+              event.preventDefault();
+              focusable[1].focus();
+            } else if (!event.shiftKey && index === 1) {
+              event.preventDefault();
+              focusable[0].focus();
+            }
+          }
+        });
+        const overflowList = document.querySelector(
+          '[data-tab-group="overflow"]',
+        );
+        const viewport = document.querySelector("[data-overflow-viewport]");
+        const prev = document.querySelector('[data-scroll="-1"]');
+        const next = document.querySelector('[data-scroll="1"]');
+        const more = document.querySelector("[data-more]");
+        const menu = document.querySelector("#overflow-menu");
+        function updateScrollButtons() {
+          prev.disabled = viewport.scrollLeft <= 0;
+          next.disabled =
+            viewport.scrollLeft + viewport.clientWidth >=
+            viewport.scrollWidth - 1;
+        }
+        function renderMenu() {
+          menu.innerHTML = "";
+          tabsIn(overflowList).forEach((tab) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "overflow-option";
+            item.setAttribute("role", "menuitem");
+            item.disabled = tab.getAttribute("aria-disabled") === "true";
+            item.setAttribute(
+              "aria-current",
+              tab.getAttribute("aria-selected") === "true" ? "true" : "false",
+            );
+            item.innerHTML = `<span>${tab.textContent.trim()}</span>${tab.getAttribute("aria-selected") === "true" ? "<kbd>当前</kbd>" : ""}`;
+            item.addEventListener("click", () => {
+              if (!item.disabled) {
+                activate(overflowList, tab, true);
+                closeMenu();
+              }
+            });
+            menu.appendChild(item);
+          });
+        }
+        function openMenu() {
+          renderMenu();
+          menu.hidden = false;
+          more.setAttribute("aria-expanded", "true");
+          menu.querySelector('[role="menuitem"]:not(:disabled)')?.focus();
+        }
+        function closeMenu(returnFocus = true) {
+          menu.hidden = true;
+          more.setAttribute("aria-expanded", "false");
+          if (returnFocus) more.focus();
+        }
+        prev.addEventListener("click", () =>
+          viewport.scrollBy({
+            left: -160,
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+          }),
+        );
+        next.addEventListener("click", () =>
+          viewport.scrollBy({
+            left: 160,
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+          }),
+        );
+        viewport.addEventListener("scroll", updateScrollButtons, {
+          passive: true,
+        });
+        more.addEventListener("click", () =>
+          menu.hidden ? openMenu() : closeMenu(),
+        );
+        more.addEventListener("keydown", (event) => {
+          if (["ArrowDown", "Enter", " "].includes(event.key)) {
+            event.preventDefault();
+            openMenu();
+          }
+        });
+        menu.addEventListener("keydown", (event) => {
+          const items = [
+            ...menu.querySelectorAll('[role="menuitem"]:not(:disabled)'),
+          ];
+          const current = items.indexOf(document.activeElement);
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeMenu();
+          } else if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+            event.preventDefault();
+            items[
+              (current + (event.key === "ArrowDown" ? 1 : -1) + items.length) %
+                items.length
+            ]?.focus();
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            items[0]?.focus();
+          } else if (event.key === "End") {
+            event.preventDefault();
+            items[items.length - 1]?.focus();
+          } else if (["Enter", " "].includes(event.key)) {
+            event.preventDefault();
+            document.activeElement?.click();
+          }
+        });
+        document.addEventListener("click", (event) => {
+          if (!event.target.closest(".more-wrap") && !menu.hidden)
+            closeMenu(false);
+        });
+        window.addEventListener("resize", updateScrollButtons);
+        updateScrollButtons();
+      })();
+    </script>
+  </body>
+</html>

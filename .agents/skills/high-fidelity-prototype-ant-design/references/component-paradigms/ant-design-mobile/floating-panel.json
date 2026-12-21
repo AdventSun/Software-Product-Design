@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.floating-panel",
+  "canonical_id": "floating-panel",
+  "name": "FloatingPanel 浮动面板",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./floating-panel.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["collapsed", "intermediate", "expanded", "dragging", "bottom", "top"],
+  "purpose": "在当前视图边缘提供可拖拽到离散高度的内容面板，常用于地图与上下文详情。",
+  "choose_when": ["底层内容需要持续可见，详情可以分档展开。", "内容高度有明确的少量吸附点。"],
+  "avoid_when": ["阻塞式任务使用Popup或Dialog。", "纯内容滚动不使用浮动面板。"],
+  "ownership": {
+    "panel": "负责anchors、placement、拖拽边界、吸附、内容滚动和onHeightChange。",
+    "host": "负责底层场景、合理高度和显式替代控制。"
+  },
+  "anatomy": {
+    "root": "固定边缘面板。",
+    "header": "拖拽头。",
+    "handle": "3px拖拽条。",
+    "content": "面板内部唯一滚动区。",
+    "anchor_controls": "显式高度替代操作。"
+  },
+  "props": {
+    "anchors": {"type": "number[]", "required": true},
+    "placement": {"type": "bottom | top", "default": "bottom"},
+    "handleDraggingOfContent": {"type": "boolean", "default": true},
+    "onHeightChange": {"type": "(height: number, animating: boolean) => void", "default": null}
+  },
+  "ref": {"setHeight": {"type": "(height: number, options?: { immediate?: boolean }) => void"}},
+  "value_model": {
+    "anchors": "拖拽结束吸附到距离最近的anchor，数组按升序提供。",
+    "height": "最大anchor决定面板本体高度，当前高度通过位移呈现。",
+    "content_drag": "最大高度且内容scrollTop大于0时优先滚动内容；回到顶部向下才拖面板。",
+    "placement": "bottom从底部出现，top从顶部出现，头部位置相反。",
+    "clamp": "setHeight超出边界时限制到最小或最大anchor。"
+  },
+  "states": {
+    "collapsed": "最小anchor。",
+    "intermediate": "中间anchor。",
+    "expanded": "最大anchor。",
+    "dragging": "拖拽中阻止背景手势。",
+    "bottom": "默认从底部出现。",
+    "top": "从顶部出现。"
+  },
+  "interaction": {
+    "drag": "头部始终可拖；内容是否可拖由handleDraggingOfContent决定。",
+    "snap": "松手吸附到最近高度。",
+    "setHeight": "显式按钮或ref指令式控制。",
+    "scroll": "展开到最大高度后内容独立纵向滚动。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "anchors按实际视口计算且不得超过可用高度；横屏采用紧凑锚点。"
+  },
+  "accessibility": {
+    "alternative": "提供展开、半开、收起按钮，拖拽不是唯一方式。",
+    "status": "高度变化通过live region说明。",
+    "focus": "面板高度变化不丢失焦点。",
+    "motion": "reduced-motion可以immediate切换。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "stage": "#EDF3FF",
+    "border": "#E3E8EF",
+    "handle": "#B6C0CF",
+    "primary": "#376FE6",
+    "radius_px": 10,
+    "header_px": 28,
+    "z_index": 90
+  },
+  "specimen_groups": [
+    {"id": "anchor", "purpose": "最小、中间和最大高度"},
+    {"id": "placement", "purpose": "bottom、top和拖动中"},
+    {"id": "content", "purpose": "内容滚动与仅头部拖动"},
+    {"id": "boundary", "purpose": "setHeight、越界限制和横屏锚点"}
+  ],
+  "required_variants": ["collapsed", "intermediate", "expanded", "bottom", "top", "dragging", "content-drag", "header-only-drag", "imperative", "clamped"],
+  "required_states": ["collapsed", "intermediate", "expanded", "dragging", "bottom", "top"],
+  "interaction_entry_points": [
+    {"id": "collapse", "selector": "button[data-interaction=panel-collapse]", "result": "吸附最小高度"},
+    {"id": "middle", "selector": "button[data-interaction=panel-middle]", "result": "吸附中间高度"},
+    {"id": "expand", "selector": "button[data-interaction=panel-expand]", "result": "吸附最大高度"}
+  ],
+  "boundary_cases": ["anchors至少一项", "最大值限制面板高度", "非法setHeight按边界限制", "内容滚动优先级", "top与bottom头部位置相反", "横屏锚点不超过视口"],
+  "json_to_html_coverage": [
+    {"capability_id": "collapsed", "json_path": "$.states.collapsed", "specimen_id": "collapsed", "dom_selector": "[data-state=collapsed]", "browser_assertion": "最小高度保留拖拽头"},
+    {"capability_id": "intermediate", "json_path": "$.states.intermediate", "specimen_id": "intermediate", "dom_selector": "[data-state=intermediate]", "browser_assertion": "中间高度显示摘要"},
+    {"capability_id": "expanded", "json_path": "$.states.expanded", "specimen_id": "expanded", "dom_selector": "[data-state=expanded]", "browser_assertion": "最大高度显示完整内容"},
+    {"capability_id": "bottom", "json_path": "$.value_model.placement", "specimen_id": "bottom", "dom_selector": "[data-state=bottom]", "browser_assertion": "头部位于底部面板上方"},
+    {"capability_id": "top", "json_path": "$.value_model.placement", "specimen_id": "top", "dom_selector": "[data-state=top]", "browser_assertion": "头部位于顶部面板下方"},
+    {"capability_id": "dragging", "json_path": "$.states.dragging", "specimen_id": "dragging", "dom_selector": "[data-state=dragging]", "browser_assertion": "面板处于两个锚点之间"},
+    {"capability_id": "content-drag", "json_path": "$.value_model.content_drag", "specimen_id": "content-drag", "dom_selector": "[data-variant=content-drag]", "browser_assertion": "展开后内容独立滚动"},
+    {"capability_id": "header-only-drag", "json_path": "$.props.handleDraggingOfContent", "specimen_id": "header-only", "dom_selector": "[data-variant=header-only-drag]", "browser_assertion": "内容手势不改变面板高度"},
+    {"capability_id": "imperative", "json_path": "$.ref.setHeight", "specimen_id": "imperative", "dom_selector": "[data-variant=imperative]", "browser_assertion": "显式按钮设置高度"},
+    {"capability_id": "clamped", "json_path": "$.value_model.clamp", "specimen_id": "clamped", "dom_selector": "[data-variant=clamped]", "browser_assertion": "越界高度限制到最大anchor"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=floating-panel]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=panel-root]", "[data-component-anatomy=header]", "[data-component-anatomy=handle]", "[data-component-anatomy=content]", "[data-component-anatomy=anchor-controls]"],
+    "state_selectors": ["[data-state=collapsed]", "[data-state=intermediate]", "[data-state=expanded]", "[data-state=dragging]", "[data-state=bottom]", "[data-state=top]"],
+    "interaction_selectors": ["button[data-interaction=panel-collapse]", "button[data-interaction=panel-middle]", "button[data-interaction=panel-expand]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.anchor-command"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 1, "844x390": 1, "1440x900": 3},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=panel-root]", "minimum": 10},
+      {"selector": "[data-component-anatomy=header]", "minimum": 10},
+      {"selector": "[data-component-anatomy=content]", "minimum": 10}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.floating-panel"],
+  "audit_components": ["floating-panel"],
+  "acceptance": [
+    "三锚点、两方向、拖动、内容滚动、仅头部拖动和setHeight均由真实FloatingPanel实物呈现。",
+    "拖拽具有按钮替代和live高度反馈。",
+    "面板高度不超过视口，越界值按anchors限制。",
+    "背景与内容滚动职责明确。"
+  ]
+}

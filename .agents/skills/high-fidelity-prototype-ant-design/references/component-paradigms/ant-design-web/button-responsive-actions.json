@@ -1,0 +1,226 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.button-responsive-actions",
+  "name": "Button 窄容器适配",
+  "platform": "web",
+  "category": "响应式动作组合",
+  "preview": "./button-responsive-actions.html",
+  "presentation_archetype": "atomic-control-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "wide-container",
+    "narrow-container",
+    "single-action",
+    "dual-action",
+    "overflow-menu",
+    "menu-open",
+    "loading",
+    "disabled",
+    "sticky-footer",
+    "safe-area",
+    "long-label",
+    "zoom",
+    "focus-visible",
+    "responsive",
+    "reduced-motion"
+  ],
+  "authority": {
+    "component_system": "Ant Design Web",
+    "verified_version": "6.6.1",
+    "verified_on": "2026-08-18",
+    "official_semantics": {
+      "button": "类型、颜色、状态、Loading、Disabled 和形状继承 Button。",
+      "dropdown": "触控场景使用 click 触发；open/onOpenChange 表达受控开关，autoAdjustOverflow 默认开启。",
+      "flex": "块级动作布局使用 Flex，不额外包裹子元素。",
+      "space": "Space 只负责内联间距；Space.Compact 仅用于需要合并边界的相连控件。",
+      "grid": "useBreakpoint 适合页面视口决策；局部动作区优先按容器可用宽度判断。"
+    }
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/actions",
+    "profile": "web-d",
+    "family": "actions",
+    "component_contracts": [
+      "./button.json",
+      "./dropdown.json",
+      "./input.json",
+      "./flex.json",
+      "./space.json",
+      "./grid.json"
+    ],
+    "rule": "这是 Web D 在窄内容区中的动作重排，页面框架继续读取 Web D App Shell。"
+  },
+  "routing": {
+    "kind": "conditional-composition",
+    "extends": [
+      "./button.json",
+      "./dropdown.json"
+    ],
+    "default_priority": 45,
+    "use_only_when": [
+      "平台是 Web",
+      "同一动作区需要覆盖小于 576px 的可用容器宽度",
+      "存在两个以上需按频率重排的操作",
+      "长表单或流程明确需要粘底操作"
+    ],
+    "fallback": "普通 Web 操作区只读取 Button 与页面布局合同。"
+  },
+  "purpose": "在 Web 分屏、平板浏览器、嵌入式面板或窄容器中稳定重排动作优先级、触控尺寸、溢出菜单和粘底操作。",
+  "width_decision": {
+    "basis": "优先使用动作容器的可用 inline-size，而不是设备名称。",
+    "wide": {
+      "condition": ">=576px",
+      "button_height_px": 32,
+      "input_height_px": 32,
+      "input_font_px": 14,
+      "behavior": "常用动作直接展示，操作区按任务层级对齐。"
+    },
+    "narrow": {
+      "condition": "<576px",
+      "button_height_px": 44,
+      "input_height_px": 44,
+      "editable_input_font_px": 16,
+      "behavior": "唯一主操作保持可见，低频次操作进入 Dropdown。"
+    },
+    "page_viewport": "只有页面级栅格变化才使用 Grid breakpoint/useBreakpoint。",
+    "local_container": "局部工具栏、Drawer 内表单和嵌入面板使用 CSS Container Query 或等价容器测量。"
+  },
+  "action_count_matrix": {
+    "one": "只有一个主任务时使用通栏 Primary，不补造第二个按钮。",
+    "two": "取消或返回在左，保存或下一步在右；DOM、视觉和 Tab 顺序一致。",
+    "three_or_more": "保留唯一 Primary，把低频次操作收入 Dropdown；危险动作位于菜单末尾并保留文字。",
+    "inline_low_risk": "低风险短动作可使用 Text/Link，不扩大为通栏按钮。",
+    "sticky_task": "持续滚动的长表单或流程可以使用粘底操作栏，正文必须预留等高空间。"
+  },
+  "fixed_contract": {
+    "collapse_below_px": 576,
+    "wide_button_height_px": 32,
+    "narrow_touch_target_px": 44,
+    "wide_font_px": 14,
+    "narrow_button_font_px": 14,
+    "narrow_editable_input_font_px": 16,
+    "gap_px": 8,
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "sticky_content_reserve_min_px": 76,
+    "sticky_padding": "10px 12px calc(10px + env(safe-area-inset-bottom))",
+    "message_duration_ms": 2400,
+    "gradient": false,
+    "token_source": "../../design-system-contract.json"
+  },
+  "component_composition": {
+    "button": "所有动作继续读取 Button 合同；同一任务区最多一个 Primary。",
+    "dropdown": "三个以上操作时收纳低频项；触控使用 click，不依赖 hover。",
+    "menu": "支持 ArrowUp/ArrowDown、Home/End、Escape，关闭后焦点返回触发器。",
+    "input": "字段使用 Input 语义；窄容器输入保持 16px，边界和 Focus 继承唯一控件状态合同。",
+    "flex": "宽容器动作区使用 Flex 的 align、justify、gap 和 wrap。",
+    "space": "简单并列动作可用 Space；只有边界真正相连时才用 Space.Compact。",
+    "grid": "页面级断点使用 Grid；局部容器不伪装成设备断点。"
+  },
+  "overflow_menu": {
+    "trigger": "纯图标 Button，至少 44×44px，提供 aria-label、aria-haspopup=menu 和 aria-expanded。",
+    "open": "点击、Enter、Space 或 ArrowDown 打开，焦点进入首个可用菜单项。",
+    "navigation": "ArrowUp/ArrowDown 循环移动；Home/End 定位首尾。",
+    "close": "Escape 关闭并回焦；点击外部关闭但不抢焦点。",
+    "danger": "危险动作位于末尾并由分隔线区分；选择后进入 Popconfirm 或 Modal，不直接执行。",
+    "placement": "靠近触发器并保持在视口内；依赖 Dropdown autoAdjustOverflow。"
+  },
+  "sticky_footer": {
+    "use_when": "持续滚动且提交动作需要一直可见的长任务。",
+    "reserve": "正文底部预留至少与操作栏等高的空间。",
+    "safe_area": "底部内边距叠加 env(safe-area-inset-bottom)。",
+    "focus": "操作栏不得遮挡输入、错误提示或键盘焦点。",
+    "zoom": "200% 缩放和长文案下允许重排，不裁切按钮文字。",
+    "avoid": "短页面、单屏表单和无需持续提交的普通内容不使用粘底栏。"
+  },
+  "states": {
+    "idle": "主次层级清楚，动作可操作。",
+    "menu_open": "aria-expanded=true，焦点进入菜单。",
+    "loading": "锁定宽度、aria-busy=true、原生 disabled、防止重复提交并显示进行态。",
+    "success_error": "恢复按钮并使用 2400ms Message；错误保留重试或关闭路径。",
+    "disabled": "原生 disabled，附近说明原因或恢复条件。",
+    "overflow": "只收纳次操作，不隐藏当前任务唯一 Primary。"
+  },
+  "content_rules": {
+    "primary": "使用提交、保存、下一步等具体动词，不使用含糊的确定。",
+    "menu": "使用预览资料、复制资料等动宾短语；危险动作置底。",
+    "long_label": "优先重排或收纳到菜单；不得缩小到 12px 以下，也不得仅用省略号隐藏关键动作。",
+    "loading": "使用保存中、提交中等进行态，并保持原按钮宽度。",
+    "status": "结果必须可见并通过 aria-live 播报。"
+  },
+  "accessibility": [
+    "窄容器主要触控目标至少 44×44px，相邻目标至少 8px。",
+    "Web 正文和按钮保持 14px；窄屏可编辑输入使用 16px 防止浏览器自动缩放。",
+    "纯图标更多按钮必须同时提供可访问名称和可见 Focus。",
+    "DOM、视觉和 Tab 顺序一致，不使用 CSS order 反转任务流程。",
+    "Loading 使用 aria-busy 和 disabled，结果通过 aria-live 提供。",
+    "固定或粘底 UI 不得遮挡聚焦元素、字段错误或最后一段内容。",
+    "状态和危险动作不得只靠颜色表达。"
+  ],
+  "responsive": {
+    "default_viewport": "1280x720",
+    "validation_scope": "responsive-pattern只验证动作组合实物、相关窄容器边界和核心交互，不承担application-shell的三档完整页面验收。",
+    "container_tests": [
+      "720px",
+      "575px",
+      "360px"
+    ],
+    "zoom": "验证 200% 文本缩放和长文案。",
+    "page_overflow": "页面无根横向滚动；菜单保持在可见视口内。",
+    "specimen_copy": "对比面板自身触发窄布局时，状态标签与尺寸说明必须同步反映44px目标和16px输入，不得继续声称处于32px宽容器状态。",
+    "rule": "字体和按钮不按视口缩放，只通过换行、收纳、通栏或粘底重排。"
+  },
+  "generation_sequence": [
+    "列出当前任务全部动作并按主、次、危险和频率分类。",
+    "判断是页面视口变化还是局部容器变窄，选择 Grid breakpoint 或容器查询。",
+    "一项使用通栏、两项保持左右顺序、三项以上保留 Primary 并收纳低频动作。",
+    "异步操作补齐稳定 Loading、重复提交防护和 2400ms 结果反馈。",
+    "长任务需要粘底时，为正文预留空间并叠加 safe-area。",
+    "验证菜单键盘、焦点返回、44px 触控、16px 窄容器输入、长文案、200% 缩放等价边界和标准组件视口。"
+  ],
+  "forbidden": [
+    "按手机、平板等设备名称猜测局部操作区布局。",
+    "把所有桌面按钮机械拉伸为全宽。",
+    "三个以上长文案按钮强制同排并缩小字号。",
+    "使用 CSS order 反转视觉顺序和键盘顺序。",
+    "Loading 改变按钮宽度或仍允许重复点击。",
+    "粘底栏覆盖最后一项表单、错误提示、焦点或安全区。",
+    "在触控场景只依赖 Dropdown hover。",
+    "使用胶囊、渐变、第二套 Token 或其他 UI 库。",
+    "引入 CDN、网络图片、外部字体、绝对路径、源码或开发证据。"
+  ],
+  "acceptance": {
+    "patterns": [
+      "宽容器直接操作",
+      "窄容器主操作和更多菜单",
+      "单一通栏",
+      "双操作",
+      "三项以上收纳",
+      "Loading 与禁用",
+      "粘底安全区"
+    ],
+    "interaction": [
+      "Dropdown click/ArrowDown 打开",
+      "菜单方向键、Home/End、Escape 回焦",
+      "Loading 防重复且宽度稳定",
+      "2400ms 结果 Message"
+    ],
+    "layout": [
+      "32px 宽容器控件",
+      "44px 窄容器目标",
+      "16px 窄容器输入",
+      "8px 触控间距",
+      "无根横向滚动",
+      "粘底无内容遮挡"
+    ],
+    "runtime": [
+      "单 HTML 离线自包含",
+      "0 Error",
+      "0 Warning",
+      "0 外部请求",
+      "无组织专属内容"
+    ]
+  }
+}

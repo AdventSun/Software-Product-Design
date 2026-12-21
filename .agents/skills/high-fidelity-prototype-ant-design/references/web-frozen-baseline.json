@@ -1,0 +1,1748 @@
+{
+  "schema_version": "1.0.0",
+  "algorithm": "SHA-256",
+  "path_base": "skill_root",
+  "file_count": 270,
+  "web_component_pairs": 100,
+  "web_component_directory_sha256": "979e3eaffefff89dd87da25088ad37154e201c9303be405bb369762dab53e4e2",
+  "semantic_snapshot": {
+    "allowed_component_system_web": "Ant Design Web 6.6.1",
+    "typography_web": {
+      "body_base_px": 14,
+      "roles": {
+        "page_title": {
+          "size": 18,
+          "line_height": 26,
+          "weight": 600
+        },
+        "section_title": {
+          "size": 16,
+          "line_height": 24,
+          "weight": 600
+        },
+        "subsection_title": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 600
+        },
+        "body": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 400
+        },
+        "control": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 400
+        },
+        "button": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 500
+        },
+        "navigation": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 400
+        },
+        "system_tab": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 400
+        },
+        "table_header": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 500
+        },
+        "table_cell": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 400
+        },
+        "form_label": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 500
+        },
+        "helper": {
+          "size": 12,
+          "line_height": 18,
+          "weight": 400
+        },
+        "metric_primary": {
+          "size": 24,
+          "line_height": 32,
+          "weight": 600,
+          "numeric": true
+        },
+        "metric_secondary": {
+          "size": 18,
+          "line_height": 26,
+          "weight": 600,
+          "numeric": true
+        },
+        "chart_axis": {
+          "size": 12,
+          "line_height": 18,
+          "weight": 400
+        },
+        "chart_legend": {
+          "size": 12,
+          "line_height": 18,
+          "weight": 400
+        },
+        "overlay_title": {
+          "size": 16,
+          "line_height": 24,
+          "weight": 600
+        },
+        "overlay_body": {
+          "size": 14,
+          "line_height": 22,
+          "weight": 400
+        }
+      },
+      "minimum_visible_text_px": 12,
+      "exceptions": [
+        "图形中的非必要装饰标记可不呈现文字",
+        "二维码内部不可读微字不作为正文",
+        "任何真实说明、状态、轴标签和图例不得低于 12px"
+      ]
+    },
+    "platform_web": {
+      "style_id": "web-d",
+      "style_name": "清亮高密度 Web D",
+      "token_sources": {
+        "colors": "#/shared",
+        "typography": "#/shared/typography/web_d",
+        "spacing": "#/shared/spacing",
+        "radius": "#/shared/radius",
+        "elevation": "#/shared/elevation",
+        "motion": "#/shared/motion",
+        "icons": "#/shared/icons",
+        "component_states": "#/shared/component_states"
+      },
+      "primary": {
+        "default": "#376FE6",
+        "hover": "#2F64D8",
+        "active": "#2859C5",
+        "solid_action": "#376FE6",
+        "text": "#2F64D8",
+        "soft": "#F3F7FF",
+        "focus": "#376FE6"
+      },
+      "gradient": {
+        "frame_allowed": false,
+        "component_local_allowed": true,
+        "allowed_regions": [
+          "component-border-effect",
+          "progress-local-fill",
+          "color-editor",
+          "media-local-overlay"
+        ],
+        "forbidden_regions": [
+          "page-background",
+          "workspace",
+          "module-surface",
+          "global-navigation",
+          "system-tabs",
+          "ordinary-control-surface"
+        ],
+        "functional_exceptions": [
+          "BorderBeam 等组件的 1～3px 窄边框轨迹",
+          "Progress 图形内部可使用合同声明的局部填充，并保留文本值。",
+          "ColorPicker 的色谱与透明度编辑",
+          "RichText 的颜色编辑",
+          "媒体像素范围内保证控制器可读的局部透明蒙层"
+        ],
+        "rule": "Web D 页面框架、导航、系统页签、内容模块和普通控件表面不使用大面积渐变；组件可在自身合同明确的局部功能区域使用浅色或受控渐变，不得扩散为页面背景或模块皮肤。"
+      },
+      "typography": {
+        "source": "#/shared/typography/web_d"
+      },
+      "radius_px": {
+        "small": 4,
+        "standard": 6,
+        "large": 8,
+        "overlay": 10,
+        "pill": 999
+      },
+      "control_height_px": {
+        "compact": 28,
+        "standard": 32,
+        "table_header": 40,
+        "table_row": 48,
+        "module_header": 44
+      },
+      "density": {
+        "body_px": 14,
+        "minimum_visible_text_px": 12,
+        "control_height_px": 32,
+        "compact_control_height_px": 28,
+        "table_header_height_px": 40,
+        "table_row_height_px": 48,
+        "module_header_height_px": 44
+      },
+      "pointer_target": {
+        "minimum_px": 24,
+        "rule": "独立控件命中区不小于 24×24px；Checkbox 和 Radio 可由关联 Label 扩大整体命中区。",
+        "exceptions_require_contract": true
+      },
+      "shell": {
+        "sider_expanded_px": 196,
+        "sider_collapsed_px": 56,
+        "sider_surface": "#FFFFFF",
+        "sider_text": "#/shared/surfaces/text",
+        "sider_selected_surface": "#/shared/interaction_roles/selection_surface",
+        "sider_selected_text": "#/shared/interaction_roles/link",
+        "topbar_px": 48,
+        "system_tabs_px": 40,
+        "content_padding_px": 20,
+        "menu_levels": 4,
+        "frame_gradients_allowed": false,
+        "component_local_gradients_allowed": true,
+        "main_scroll_owner": "workspace-content",
+        "body_scroll": false,
+        "nested_vertical_scroll_default": false
+      },
+      "navigation": {
+        "levels_supported": 4,
+        "collapsed_state": "icons-with-tooltips",
+        "active_state": "light-primary-surface-plus-primary-indicator",
+        "level_disclosure": "chevron-and-expanded-state",
+        "requirements": [
+          "左侧导航支持展开与收起",
+          "左侧导航固定纯白表面、轻边界和浅主色选中态，禁止深色或渐变侧栏",
+          "一至四级栏目具有稳定缩进、展开状态和当前位置",
+          "顶栏、侧栏和系统页签在所有页面保持相同几何与交互"
+        ]
+      },
+      "system_tabs": {
+        "home_pinned": true,
+        "commands": [
+          "switch",
+          "refresh-current",
+          "close-current",
+          "close-left",
+          "close-right",
+          "close-others",
+          "close-all-except-home",
+          "open-tab-list",
+          "fullscreen",
+          "open-in-new-window"
+        ],
+        "global_tools_location": "right-edge-of-system-tabbar",
+        "per_tab_actions": [
+          "close-when-allowed"
+        ],
+        "overflow": "horizontal-scroll-plus-tab-list",
+        "content_tab_confusion_forbidden": true,
+        "required": true,
+        "actions": [
+          "切换",
+          "刷新当前",
+          "关闭当前",
+          "关闭左侧",
+          "关闭右侧",
+          "关闭其他",
+          "关闭全部",
+          "页签列表",
+          "全屏",
+          "独立打开"
+        ]
+      },
+      "page_composition": {
+        "default": [
+          "page-header",
+          "optional-content-tabs",
+          "page-panel"
+        ],
+        "list": [
+          "page-header",
+          "query-region",
+          "list-toolbar",
+          "table",
+          "pagination"
+        ],
+        "detail": [
+          "page-header",
+          "summary",
+          "section-divider",
+          "detail-sections"
+        ],
+        "form": [
+          "page-header",
+          "error-summary-when-needed",
+          "form-sections",
+          "sticky-or-inline-actions"
+        ],
+        "rules": [
+          "普通页面不把每个分区都装进独立卡片",
+          "页面标题只出现一次",
+          "查询与重置固定在筛选区右侧",
+          "新增、导入、导出、批量等列表动作只进入列表工具栏",
+          "超宽表格只允许表格内部横向滚动，页面本身不得横向滚动"
+        ],
+        "light_metric": [
+          "page-header",
+          "statistic-or-progress",
+          "detail-content"
+        ]
+      },
+      "overlays": {
+        "message": {
+          "use_for": "brief result without decision",
+          "duration_ms": 2400,
+          "steals_focus": false
+        },
+        "notification": {
+          "use_for": "persistent contextual update or background event",
+          "duration_ms": 5000,
+          "manual_close": true
+        },
+        "popconfirm": {
+          "use_for": "short confirmation anchored to trigger",
+          "max_body_lines": 3
+        },
+        "modal": {
+          "use_for": "blocking decision or focused form",
+          "widths": [
+            420,
+            520,
+            760
+          ]
+        },
+        "drawer": {
+          "use_for": "detail or multi-section editing preserving page context",
+          "widths": [
+            420,
+            640
+          ]
+        },
+        "image_preview": {
+          "use_for": "full-screen inspection of image details or an image group",
+          "z_index": 120,
+          "color_source": "#/shared/surfaces/media_preview",
+          "required": [
+            "close route",
+            "focus trap",
+            "return focus",
+            "background scroll lock",
+            "current/total announcement",
+            "disabled boundaries",
+            "reduced-motion support"
+          ]
+        }
+      },
+      "overlay_universal": {
+        "required": [
+          "visible title when needed",
+          "single scrollable body",
+          "stable footer actions",
+          "initial focus",
+          "focus trap on Web blocking overlays",
+          "Escape or back behavior",
+          "close button or cancel route",
+          "return focus to trigger",
+          "background scroll lock",
+          "loading, error, long-content and unsaved-change behavior",
+          "reduced-motion support"
+        ],
+        "forbid": [
+          "using Toast for form validation",
+          "using Modal as primary navigation",
+          "duplicating page padding inside overlay body",
+          "same color for warning and danger",
+          "closing unsaved edits without confirmation"
+        ]
+      },
+      "z_index": {
+        "navigation": 20,
+        "dropdown": 60,
+        "drawer": 100,
+        "modal": 120,
+        "floating": 130,
+        "notification": 140,
+        "message": 160
+      },
+      "responsive": {
+        "required_viewports": [
+          {
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 1366,
+            "height": 768
+          },
+          {
+            "width": 1280,
+            "height": 720
+          }
+        ],
+        "minimum_supported_width_px": 1280,
+        "rule": "保持固定工作台骨架；窄桌面可收起侧栏和压缩辅助列，不缩小正文或控件。"
+      },
+      "reference_files": {
+        "components": "./paradigm-authoring-contract.html"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "assets/ant-design-web/video-viewer-flower-poster.jpg",
+      "bytes": 158301,
+      "sha256": "fb0e72ba50b1685043f025bbf3081ee20de11557516341011de77fca5784258b"
+    },
+    {
+      "path": "assets/ant-design-web/video-viewer-flower.mp4",
+      "bytes": 1128375,
+      "sha256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451"
+    },
+    {
+      "path": "assets/ant-design-web/video-viewer-headphones.jpg",
+      "bytes": 95605,
+      "sha256": "b2077c5ac31fa1008e952db00130a8866e6e04d747f8ecab1ec91c56c78a8b9f"
+    },
+    {
+      "path": "assets/generic-images/协作示例.png",
+      "bytes": 16696,
+      "sha256": "286f585a864f8ebff29a331371add97359a8ed6cab644e786d6c331796bd736e"
+    },
+    {
+      "path": "assets/generic-images/商品示例.png",
+      "bytes": 19207,
+      "sha256": "fd2eb67e4099c8cf893aa7a46f52548ba9017e7b576a5d0fbd53a5951c3cec9f"
+    },
+    {
+      "path": "assets/generic-images/空状态.png",
+      "bytes": 17539,
+      "sha256": "a26671815059b30bd46b61c213e56fa04bdee24b9b8d05f8cda432f717cc9a5d"
+    },
+    {
+      "path": "assets/official-references/ant-design-affix-cover.svg",
+      "bytes": 1687,
+      "sha256": "78eca7060fa43301d3a9abc848fc094fca37e15d7267fe6d53d02cfda3967cee"
+    },
+    {
+      "path": "assets/official-references/ant-design-app-cover.svg",
+      "bytes": 4548,
+      "sha256": "4b832d16bec67c8ae6608e219fd20d0616f9337523a249002d765807d54b2746"
+    },
+    {
+      "path": "assets/official-references/ant-design-config-provider-cover.svg",
+      "bytes": 2951,
+      "sha256": "4b676f067d5cb55faff0a19ed83e4b5af736942cc54a087d12e40e5a1c091e23"
+    },
+    {
+      "path": "assets/official-references/ant-design-drawer-cover.svg",
+      "bytes": 3681,
+      "sha256": "d6fc425185c7c2136052c1f65ff4ca090055b0e72f7bc1e9e123075e714e067b"
+    },
+    {
+      "path": "assets/official-references/ant-design-message-cover.svg",
+      "bytes": 5607,
+      "sha256": "42fcf1831db2ba83fa630796e6e1e33ed896cbb86496026df2ed1401973a42b1"
+    },
+    {
+      "path": "assets/official-references/ant-design-modal-cover.svg",
+      "bytes": 6094,
+      "sha256": "3a148f50f5a3f217f54adb2a5e69c7a3ffb8637fd988f97a7b5e65139d6fa201"
+    },
+    {
+      "path": "assets/official-references/ant-design-notification-cover.svg",
+      "bytes": 4999,
+      "sha256": "4c9f3f91c7fa319cf96e3f4184741fc32b2a7d52e8a8c5a00f860cc52d679e6d"
+    },
+    {
+      "path": "assets/official-references/ant-design-popconfirm-cover.svg",
+      "bytes": 5463,
+      "sha256": "ab7bda444ddf02f028a721576302851aab1b72e53f8639a6fb17b68dd15b67e4"
+    },
+    {
+      "path": "assets/official-references/ant-design-progress-cover.svg",
+      "bytes": 5286,
+      "sha256": "9f67fadaaa4f9d409e2073bc51eaec62d894985789fbc271f30aa1a80b270300"
+    },
+    {
+      "path": "assets/official-references/ant-design-result-403.svg",
+      "bytes": 10069,
+      "sha256": "0bdf5a7fd8c76cfea0eacf4873f939d554cdd74516bb248b7e635abfe1db08f2"
+    },
+    {
+      "path": "assets/official-references/ant-design-result-404.svg",
+      "bytes": 10423,
+      "sha256": "a9d5a9e5c3ab1dd99973b1a5aa25252b61fbf3e05a600c6d60452c969eda88e1"
+    },
+    {
+      "path": "assets/official-references/ant-design-result-500.svg",
+      "bytes": 12664,
+      "sha256": "ca5a9c9ecebce070225f4bf3f99e09b10ab190e6b0bdf8bde54a137f9fd3b905"
+    },
+    {
+      "path": "assets/official-references/ant-design-result-cover.svg",
+      "bytes": 2407,
+      "sha256": "add185b5c2d2a16fbe7c0f5d8b0e39ee8ffb404c8f6e5b01f3e8c0983f054ca4"
+    },
+    {
+      "path": "assets/official-references/ant-design-skeleton-avatar-0.svg",
+      "bytes": 4725,
+      "sha256": "385e27038ec6e6cd93752f607a10d9f18a162a1c9a09257fc9a091de0c5c37aa"
+    },
+    {
+      "path": "assets/official-references/ant-design-skeleton-avatar-1.svg",
+      "bytes": 5801,
+      "sha256": "61190243e0ffdd335ae15ce217ce9632c1962bc388e0abe329ca3b61b6b1d470"
+    },
+    {
+      "path": "assets/official-references/ant-design-skeleton-avatar-2.svg",
+      "bytes": 5455,
+      "sha256": "8bc5f499b57efd822a60bacea1695f5894f16ce2ddf7a3ef883d60adca49cfc8"
+    },
+    {
+      "path": "assets/official-references/ant-design-skeleton-cover.svg",
+      "bytes": 986,
+      "sha256": "86712d0885342314bf9e8fa095dbffd91d48f708a9b2ae343af895076f5f227f"
+    },
+    {
+      "path": "assets/official-references/ant-design-skeleton-list.png",
+      "bytes": 55020,
+      "sha256": "655247b3b23f1a29efce479f598412d72563b72ec02fa0494f8f5b0c8ef5eda5"
+    },
+    {
+      "path": "assets/official-references/ant-design-spin-cover.svg",
+      "bytes": 2140,
+      "sha256": "ec6ecefa1ad3516fd539d616002acdb0d8d6a6ef324dcf98b22792aaaa8ce1ec"
+    },
+    {
+      "path": "assets/official-references/ant-design-tour-cover-compact.jpg",
+      "bytes": 10897,
+      "sha256": "ca60777ff8171fc4e2f1a5f70a4f3c4263bc5753fc19e05b3d1cc4ab9a79362e"
+    },
+    {
+      "path": "assets/official-references/ant-design-tour-cover.png",
+      "bytes": 78504,
+      "sha256": "b933060cf1907c859c9b9b9794545a2c9b2d7f58b8c0ca5c6ac0bc9f87f35410"
+    },
+    {
+      "path": "assets/official-references/ant-design-watermark-cover.svg",
+      "bytes": 4389,
+      "sha256": "199a783d7de8e48bfa5f81658f270dbb4c423ef3fdd150fc37ae4c5a41adf0fa"
+    },
+    {
+      "path": "assets/official-references/ant-design-watermark-logo.svg",
+      "bytes": 8442,
+      "sha256": "5efe3ca10ed427aaf4137434fc846315948b9ce26d7adc91959da36c6de2a34b"
+    },
+    {
+      "path": "assets/official-references/ant-design-watermark-sample.png",
+      "bytes": 198916,
+      "sha256": "95bda344dd7e76b3df26a6eb24c1ac60ca77458766c78a0b177c5d1179adc610"
+    },
+    {
+      "path": "assets/web-d-list-starter.html",
+      "bytes": 41148,
+      "sha256": "42bda942afb93222e5136adb264875fc00268e306bbe20e29e1cff0a1efe2d80"
+    },
+    {
+      "path": "assets/web-d-starter.html",
+      "bytes": 18085,
+      "sha256": "d2f970d3796375358683a57a832f49f806b6343d1730a718ec2f5b6b8f0b66ea"
+    },
+    {
+      "path": "references/component-adoption-contract.md",
+      "bytes": 5513,
+      "sha256": "df12ae86f7d1562938be10ba6e3f3f58d0c1820e1c123593bc70f4d40d062607"
+    },
+    {
+      "path": "references/component-catalog-data.js",
+      "bytes": 104885,
+      "sha256": "070b4f689560ac3afcc9a53d19367b0af2db741b0ddff7c863d1a66bf99e5744"
+    },
+    {
+      "path": "references/component-catalog-index.md",
+      "bytes": 16270,
+      "sha256": "1c8c01e050066610afb36c86fbfe3056633770b7c6a4ee7a4be5d87c83c30ecc"
+    },
+    {
+      "path": "references/component-catalog.html",
+      "bytes": 88853,
+      "sha256": "d0dfb8c0550d2db82832bdffbb874fd2ba28878057a3fef4b97801ce3350654a"
+    },
+    {
+      "path": "references/component-family-contracts.md",
+      "bytes": 3262,
+      "sha256": "3d1af69f7fca6d67876e33e37752dbf43739f1bcd7280168ff7346a72eb47ce3"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/README.md",
+      "bytes": 6761,
+      "sha256": "84f4ae92fc2e0ee8db1b9d150c13f4daeb57f909e133a271dea52c30895db925"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/affix.html",
+      "bytes": 22843,
+      "sha256": "a988ea76c07e2e4c8a4a30a3b40e644b79ddbd79b450fab677012b1ef73fdcda"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/affix.json",
+      "bytes": 15279,
+      "sha256": "d1d89383be096bcaa691776ed4c1056122538d94044e4b9f9b4d4b554212a1cc"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/alert.html",
+      "bytes": 32927,
+      "sha256": "a6bcd2ab65a514ac652bc5dd6eb889729584410997b486596a16b83e44248350"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/alert.json",
+      "bytes": 16310,
+      "sha256": "fe280744f05395dd112f20140d8046dc0029be5ef394bb73bae4d277a1bfcbe7"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/anchor.html",
+      "bytes": 30866,
+      "sha256": "6e4bb6411fddbab8e0976278bd3ae9190d3724abedce074d99ccf9b4ecabfc72"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/anchor.json",
+      "bytes": 12897,
+      "sha256": "970e0e42e251cc31069df67463d451f8ad2556f90ff6ecdba374c32462bf6b87"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/app-shell.html",
+      "bytes": 57770,
+      "sha256": "0cce951085e424a0b3518294e03155e6755397fbfa6151f45ad3bfe65ed503ac"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/app-shell.json",
+      "bytes": 14810,
+      "sha256": "d27d305f3d8cec0fe0edfe42a7ad87656cf24ac6a99f82309cfc7528f670998b"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/app.html",
+      "bytes": 29756,
+      "sha256": "035b4a86b423ef568de1ce4afb52ef3cb4e1e3d9b4994545d72eda9281a0407e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/app.json",
+      "bytes": 13755,
+      "sha256": "4ec4134a5f20428d51d7a1b7bc6fa93bb1300e09f43163b21103e5dda17b7bd9"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/audio-viewer.html",
+      "bytes": 61828,
+      "sha256": "e3233a97a8c3c3c7e2020d1f58d43626c63b5f243968987d52f8596c8f5e9a3d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/audio-viewer.json",
+      "bytes": 9571,
+      "sha256": "bc8d3e02ed775542f9710a5f7b463deee81854cf4baede868cfbdd384d79620a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/auto-complete.html",
+      "bytes": 40700,
+      "sha256": "63cedd753ce7b03d60a3426625757145766a4f6bb90ec7d2f60b5c0ce0e0d617"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/auto-complete.json",
+      "bytes": 12523,
+      "sha256": "b1a0989b96dbc6da313a9d8eff8e15901955e25fd77fd2053bbfceaf7d4bda83"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/avatar.html",
+      "bytes": 41507,
+      "sha256": "07d280ce703f91c105ddf65878663bb14d24769a94b13cc7336bdb8ccf67d2c6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/avatar.json",
+      "bytes": 12530,
+      "sha256": "5beebb57a2f4c25c4cacf8ae8debb6032864ef7177d9ec0c200fce375a9fda49"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/back-to-top.html",
+      "bytes": 23052,
+      "sha256": "79635f8161332a24c1ac57a8dc4ecbdb1f79e0353184a427ffd2fa7f59baeed1"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/back-to-top.json",
+      "bytes": 8345,
+      "sha256": "3fb0d290cffc4d0a2f3455fac2bc46db29671dbe6fa917590e558b770bdfed2a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/badge.html",
+      "bytes": 32169,
+      "sha256": "715c0072eee04e87452ee440b2b86abdaee53021a7c1b7100d4274040228245b"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/badge.json",
+      "bytes": 10298,
+      "sha256": "1560662ac14cced460d1ff5f5a7e2e412e52b98d6c267a4cf979f4ae243cdcce"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/border-beam.html",
+      "bytes": 25380,
+      "sha256": "2414e980b674405a90dd06ac49c6614d5131d4605b56c00f3bb016b7b19440b0"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/border-beam.json",
+      "bytes": 8357,
+      "sha256": "853155416902844b5d4e8a525e6319ca40c267b0dcfb0c6c4a0d9dafcd00ea17"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/breadcrumb.html",
+      "bytes": 32912,
+      "sha256": "99e8ba6b60820b0bd7d4be8a5e0c316c9babbd1615e85928bebc63022b53e0ee"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/breadcrumb.json",
+      "bytes": 11474,
+      "sha256": "7b55286632b7570d794db13f6077f96e22d223901d95668726d207d2e703ec09"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/button-pill.html",
+      "bytes": 22200,
+      "sha256": "7bcd10232d21a2ad0b23e59cb78ef5e0466fa28ab5c96a06285975474d97981e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/button-pill.json",
+      "bytes": 8698,
+      "sha256": "447e623f09876bbe6f94f8b064d3f19e188473e54a0cccaba7d4a67ff9872c9a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/button-responsive-actions.html",
+      "bytes": 26351,
+      "sha256": "2a53007019ae00cdb916d866542b97a8d1db2c5c31f2c2fdbf230f6c26324545"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/button-responsive-actions.json",
+      "bytes": 10558,
+      "sha256": "d4e16ed27a90c751e31fcdb150890905f0075a43cd57d64573c0da32907697ee"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/button.html",
+      "bytes": 30116,
+      "sha256": "091aa4135543e241d68fab6696a30ceaccb9188433ab59968665a3031cda8340"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/button.json",
+      "bytes": 5146,
+      "sha256": "00297c84e9ab41ddd2dde00897e9068389b076b9e3eb997526d285adfb9b7cad"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/calendar.html",
+      "bytes": 69021,
+      "sha256": "d7af1b87632c59b73930c6e60fefeeb3ed2ab88d07fc4c62f76e0e510e1fa94b"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/calendar.json",
+      "bytes": 15929,
+      "sha256": "221ac279e1a3797c3bcdbb5f7424461e9563b33f18a481307e6e4c1562d02849"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/captcha.html",
+      "bytes": 31224,
+      "sha256": "74d926f81852298b3270434b3a4406c879161847c518e56d3eecd9950592db32"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/captcha.json",
+      "bytes": 8050,
+      "sha256": "f14578bfd1384b5c31783dc67b415d32d08d3c81f8bc51946a5ea4f6a674fd4a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/card.html",
+      "bytes": 56555,
+      "sha256": "b0c024c8330e20b351a623f6591c3f6c43861b39b5f06694cfd6a1e964a7e31d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/card.json",
+      "bytes": 18352,
+      "sha256": "d764570d4396258360f373804fef69a3dd26de0b594c3905b2ca92da697bca4a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/carousel.html",
+      "bytes": 141032,
+      "sha256": "623c901595ac04b0821783580eaa166ad7f152321c7b7712ec63b190550890e0"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/carousel.json",
+      "bytes": 17323,
+      "sha256": "192e44b4f4a4ef34f4cef68f10b3507ee2398aa4d1896c3a27029598092f610f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/cascader.html",
+      "bytes": 53422,
+      "sha256": "8f606c0d3315a8fb01d91b1824d0ddc3ef24e4520c42e6d9deec3628add58e1d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/cascader.json",
+      "bytes": 15203,
+      "sha256": "fd30699a00f872101be1766178e434671e47f436aaa8723ef55684465508cdaa"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/checkbox.html",
+      "bytes": 20210,
+      "sha256": "0c5851b3fad155c9a574a2482880533f89fc9942e4ed093362559ed8847dafdf"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/checkbox.json",
+      "bytes": 8791,
+      "sha256": "1dce7e1cb8ec600da240a0f3b2c2b35ebab04353cadb0eef4db155f363a31ac5"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/collapse.html",
+      "bytes": 44945,
+      "sha256": "3da2d9714044e79fa3db31f4f5c7a065b5ebca11923feecd4996fe7e3a551f9f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/collapse.json",
+      "bytes": 17380,
+      "sha256": "66ac644550879c595f0dc1c3b800b2b5915a2783857a7b8a5f3b1cf463a7b78f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/color-picker.html",
+      "bytes": 56968,
+      "sha256": "4ed4866f675d7ae421a95c203f84c1a5e9b0f91f65dfbfce96d6ba88a0e13c6d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/color-picker.json",
+      "bytes": 18111,
+      "sha256": "ed6b8e98e8ef904f846244455cbfd656a143c691b41d5cfa33f280e84d295a4e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/color-system.html",
+      "bytes": 37531,
+      "sha256": "366849eb4adaac37f581b6296f5878c56d7dce1e6c311c943ffe984211809bb3"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/color-system.json",
+      "bytes": 12370,
+      "sha256": "5c03dd67f96479f5743e5dc72721154ffcc83b2435da0d2df912fd238888648b"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/composite-inventory.json",
+      "bytes": 3370,
+      "sha256": "99a973b6cea49a7a225668eb396cce16c058dc1c64e3e06ea85fce0710ea1203"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/config-provider.html",
+      "bytes": 49390,
+      "sha256": "8665db97e39ddefb1734fc5c0c5ae83ed07fa57645f5ec4788214bef951cf855"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/config-provider.json",
+      "bytes": 17038,
+      "sha256": "c2434e691fe2d6dd207c6f6ebb124886b3ea2c4aedba85ae7430741f9bfcdbd1"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/date-picker.html",
+      "bytes": 81643,
+      "sha256": "63ce6cfa6dcc8c69054a0a7d501b0a9541d19b5d4c5f8893b9153bcfb2c979f9"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/date-picker.json",
+      "bytes": 18899,
+      "sha256": "87f7941718a56834145a73e50bea3a7ee48df6bab33a3849220d79eaffe0fc74"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/datepicker.html",
+      "bytes": 86689,
+      "sha256": "fd0f0e0d27257cf714f7f7e2207cccf7188decabb955bac743bbf126f86cc3fc"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/datepicker.json",
+      "bytes": 16907,
+      "sha256": "7689a60120cb1f5f4fc62ad88b0f4426e588eec1db3492b1870fc3fae7c9b1d9"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/descriptions.html",
+      "bytes": 41751,
+      "sha256": "0efa6e95f2dde5af984750aac52c96ece639ba8620bdc2004fa7db9a84a2b0ad"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/descriptions.json",
+      "bytes": 13558,
+      "sha256": "7d03d4292535cec153e20d1f1bde09d3510ff8e387e35308482781ca615cfcf5"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/divider.html",
+      "bytes": 17997,
+      "sha256": "eb6911b24337f6c921fa0b2b678ec1f8657de235222e4d1ff0a4afdd36c1a68e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/divider.json",
+      "bytes": 7621,
+      "sha256": "e5dd3c2311246a9d27230f47ec61d2cbe086e9cda405ef6b2bc3c0cda8ce343b"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/drawer.html",
+      "bytes": 64945,
+      "sha256": "6921b20d9e466762e4c850849d95484ee20863a3573862dcf844e62cf09f1a50"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/drawer.json",
+      "bytes": 15844,
+      "sha256": "dd26bc5cfd8b19bdbf6e6b4b9b07dc85306043e6a85eaac2866f4d6fc8da5b25"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/dropdown.html",
+      "bytes": 52212,
+      "sha256": "503cf4a427c8f5e77fd89212051e3cc0ef853a6d9864709f988562488c3bcc65"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/dropdown.json",
+      "bytes": 12078,
+      "sha256": "f15bcd15bcd35a9e0b0ea1292dfb1dc38913dd4e38b39dbf8bdef6e9d01ebd94"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/empty.html",
+      "bytes": 45498,
+      "sha256": "d2c22c92ff8147eea39a2c194d5e4fbf9b2913ce527020499101618fdf7a6f96"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/empty.json",
+      "bytes": 12430,
+      "sha256": "3f2991382ad3f158cbcce6e0334dd098edb255915434ae511971ae06a6a57f04"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/field-setting.html",
+      "bytes": 75762,
+      "sha256": "2027d87539795da375256a9c75f2366e34f63b4bbe8fa72c32bb2d862599f780"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/field-setting.json",
+      "bytes": 7207,
+      "sha256": "05982217a6611a4572ca8772453765aad974cc2eb60e24d211804965064ef1ea"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/flex.html",
+      "bytes": 28333,
+      "sha256": "384de6e80abf73095d28ab8b3e10ef1f502c3e76a76a3a5c628610ab10a26b5b"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/flex.json",
+      "bytes": 13987,
+      "sha256": "49c59d48fda142c2bde4ec0bbbf03794e66a5140a3b763fb24b8d41f75cdfa0a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/float-button.html",
+      "bytes": 32843,
+      "sha256": "60bb2b1f4a7d0f4deea2bbac71db0f381353edb7de9e652ce52e9268e166db24"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/float-button.json",
+      "bytes": 17238,
+      "sha256": "a2599494aadd254c7773ace4d0f9f5526a9fddcb6867e44276d84f03d9582ee1"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/form.html",
+      "bytes": 75507,
+      "sha256": "d526dca0d450767ccc6e0719342dfa3e05ebd18acb1e42a185330a94a2119ed9"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/form.json",
+      "bytes": 18924,
+      "sha256": "10b3a24c94b7ecbac27e61b517dc041699019807e9fb8a9c4c82888191d0794d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/formitem.html",
+      "bytes": 74689,
+      "sha256": "7f2ea6fa3dd27949f97acf0fd17919afea3a2e44b52715b77d72e427a4d53b63"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/formitem.json",
+      "bytes": 9095,
+      "sha256": "da00235e04187804591c6ebaa45b73367182e226a3bda5da28a507f5ad49482d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/global.html",
+      "bytes": 28935,
+      "sha256": "17319448d55c50a8dd1546a28b0f71231c62d25aa890f7cabd54e6543f87da1f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/global.json",
+      "bytes": 10340,
+      "sha256": "1dcbfc65dc6bbb529794dd8e5063ed90e1cf83d4cd7e90ff8ecae8d8cbbd16de"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/grid.html",
+      "bytes": 43018,
+      "sha256": "b0bfb6e95273af7383037030b93a4225ce4954be6877f86ee591e1171e5dca45"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/grid.json",
+      "bytes": 9933,
+      "sha256": "5ec5b9336f26b2e666d359669db30f57c6d50c686e57355185fda48e84a6bcd6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/icon.html",
+      "bytes": 52364,
+      "sha256": "ceedb2666cf9f5d9e1bff9f7fd4f882778a8f5feda6313b24847542981a48247"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/icon.json",
+      "bytes": 9796,
+      "sha256": "18c96a7350a2089d8e5cc2f8385012f82f5a9a5a5261d7989ff9e9ebb0564a05"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/image-viewer.html",
+      "bytes": 210466,
+      "sha256": "6174db2cade1eeefbec15b7dd37dea94f36f0f4111827d46ac20b7ba8dd1800a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/image-viewer.json",
+      "bytes": 10538,
+      "sha256": "69d8701b3d79c02fb978de1b2391af652013e91579aaa73163e1327bc6b847ef"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/image.html",
+      "bytes": 159534,
+      "sha256": "879396f0a681ef8cac6885fdf86e4d21e146f199b4a346dd0c1fc182348e2803"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/image.json",
+      "bytes": 14205,
+      "sha256": "d241edf12425c5b0b17295657471e3361617668d7439ab80671b8d8382341e00"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/input-number.html",
+      "bytes": 77667,
+      "sha256": "726f45767340bbc53d64dd9893b6ee7364d59ce15a79544305655b90ebfc36c6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/input-number.json",
+      "bytes": 13813,
+      "sha256": "b5c7b7b3640205d24a71e023e7786f47a2c243c7aee976cd0131447f51896ab3"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/input.html",
+      "bytes": 47858,
+      "sha256": "3121aa5602a2e1f0f647961609d95538e984c2304271438b9051991c91a6fa4f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/input.json",
+      "bytes": 16175,
+      "sha256": "58dd98e38c548278ec4174cbf275ccf6e3db95dc434280aa9ff20c7519e73e43"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/layout.html",
+      "bytes": 26394,
+      "sha256": "1f9e25a290c934d78a17403800910dc03c546bd2f18cefa0bb847531ea7ebb9c"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/layout.json",
+      "bytes": 13184,
+      "sha256": "60f043420f3c05e1bd39c429cbb90805fc717fe17ed8f0d029ae87d912e56d43"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/list.html",
+      "bytes": 37643,
+      "sha256": "38e91183ecf5f558c0be4e8f2b91a7f950eff0dc1c8ec1604148d091f109309a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/list.json",
+      "bytes": 13076,
+      "sha256": "2dc565724994026b4def61a766cd6688b43d6d60410bc10c0fc16740ba7b5979"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/listy.html",
+      "bytes": 51921,
+      "sha256": "1d9ef57a954cef068b26dc177066e0eb112be62dcf8db570d9224b2f5d341537"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/listy.json",
+      "bytes": 13939,
+      "sha256": "c1c48f46e16315b633cf9d069e799251e74bc98bdc71d88b97d1c4438ef72b78"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/main-sidenav.html",
+      "bytes": 32819,
+      "sha256": "128aad8e9d6ef2968cbd62bcb2ef0f08161a623ca307dac549ae36358e088017"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/main-sidenav.json",
+      "bytes": 11174,
+      "sha256": "d67598546717f850af5b9a99913c6376a04694cb7e0cf1467ce8304ca5f98561"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/masonry.html",
+      "bytes": 53749,
+      "sha256": "c01536d0329349dca262ffdeab20618f42764c6374ed99d0970084b864f31b67"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/masonry.json",
+      "bytes": 14102,
+      "sha256": "d71384b7dc78279af29d18d3e09a1aa14bf0fa0e45e7a48371af498034fece98"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/mentions.html",
+      "bytes": 66162,
+      "sha256": "b8cfd98d7b77c3f2d801240adfbe2aa9c32b3e94734bd4c38bcfb052d887c04b"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/mentions.json",
+      "bytes": 14980,
+      "sha256": "f5462b777952cd33b569c838ed52e3aa39bff72432ba12dd044678d03c014104"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/menu.html",
+      "bytes": 63487,
+      "sha256": "51a16d0bb0402e9b57cf737b0ecfc9004fab761bc743873c3c2d9667b0ede19d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/menu.json",
+      "bytes": 16957,
+      "sha256": "870c0cc684a172859949005c5500da630755481bd4108be74a7e4bcf47e2ced8"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/message.html",
+      "bytes": 33846,
+      "sha256": "e40ffbd454cf3301d5ab256b4d8969598f3dc5b8d2726dd7a375c1146dc1e7bf"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/message.json",
+      "bytes": 14061,
+      "sha256": "5e8e75ac9bea62bd74d24b7540098af902219b0460254de87a76455d3f174d64"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/metric-card.html",
+      "bytes": 33044,
+      "sha256": "1b627255daf93b71b98a5773b248edf0969167f494262885b26415847335bb75"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/metric-card.json",
+      "bytes": 9807,
+      "sha256": "6c4ba476a8f98f06f9fe3a24e6087fd73a50f70782c9336ea3151a106fd47bd5"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/modal.html",
+      "bytes": 35447,
+      "sha256": "84a7115b3371e40091fff1356e382819306aa50f6bf162b2c2c9d7d2040bfd39"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/modal.json",
+      "bytes": 14084,
+      "sha256": "6acb902b93d5ae545ece708cda4d5b12412c5cb5aeb0e31d7927a9435671dbd4"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/multiselect.html",
+      "bytes": 63281,
+      "sha256": "448d98bd7704afd76f5bcb4a1de6e448688e8e7ed899b3b90e6158d19f5bc844"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/multiselect.json",
+      "bytes": 10900,
+      "sha256": "b9fdcde51689a3e29577943aed95c5106cde2ecebd93a2f63bd6131877f1db5f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/notification.html",
+      "bytes": 44419,
+      "sha256": "1b14a64f1e3e2337812ca96827584bcfb34c7253d247736212b89d657487d29c"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/notification.json",
+      "bytes": 13677,
+      "sha256": "90735d450ac103e86e5e8b39c114279c7290ad9f07bec47e3784ab8c018bf6c8"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/number-input.html",
+      "bytes": 48299,
+      "sha256": "1d883611cd7441afee13c6a21ff6c2e3c907f0eae8414c69bdacf90797e50ed4"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/number-input.json",
+      "bytes": 10916,
+      "sha256": "9a25a469ec12b3d78731227a6253adac44d18dda41d810a0342bb24300f31f8c"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/official-inventory.json",
+      "bytes": 5579,
+      "sha256": "4bd87b0c17827de004b0c9e8adabd7d88e8819172667dad4b3f8a9c7ca1cb206"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/page-header.html",
+      "bytes": 32476,
+      "sha256": "7a72a20598b45bfcf21ea103b3c337bb7cf7230cea4049a76290c3d902128f9f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/page-header.json",
+      "bytes": 7799,
+      "sha256": "3a5c7d61ea34cb824412d259a2cf60f02ef57f65b31180ce78813c5d6d18511c"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/page-layout.html",
+      "bytes": 54220,
+      "sha256": "d755b2a1757ec234110a8a0e472d666071d16363bd1a64d36efff1dfc241ee27"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/page-layout.json",
+      "bytes": 14730,
+      "sha256": "ec1087529afb14ef34a87921a8b5af95086368e69aef02893fe848b6aa5f7a21"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/pagination.html",
+      "bytes": 57779,
+      "sha256": "f6c521e3e3a9f3529fdc2445d4c0632629da2508f59db87a9dd2961a6f22aee6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/pagination.json",
+      "bytes": 11326,
+      "sha256": "fab0c2ae8994cbf9c326fb34dfb292e51bc08edd14043291d78392018a0e91dd"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/popconfirm.html",
+      "bytes": 42406,
+      "sha256": "bb0ce831c8a07aa407320b3aeffb32101e94485c22e4c7ec725405f0c6eedfb9"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/popconfirm.json",
+      "bytes": 14868,
+      "sha256": "ccfad847a1b2fcd80d7474ae357e528469e8c3e7790b1cefdff51e338a9f745e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/popover.html",
+      "bytes": 41428,
+      "sha256": "27ac29b50c541dfae49709adeb8116fc5ba1e063bedc60232c21cbeb3057733b"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/popover.json",
+      "bytes": 11245,
+      "sha256": "3c6837a79d2c20b56bcb604237288a1f1e3547b5612184be777506729c106907"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/progress.html",
+      "bytes": 59234,
+      "sha256": "238670ac4950e3b1d4922e13dfcb2900c6778d9b82e4d02e2117e94c6a2754f2"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/progress.json",
+      "bytes": 14260,
+      "sha256": "3a61886dba51bd4620a8fadd9e19986d4f37b963e39de8e607058498ad969902"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/qr-code.html",
+      "bytes": 53822,
+      "sha256": "55330f655a52e77b67159206e8ca64b1578cefee5db56615e271e3705aefc015"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/qr-code.json",
+      "bytes": 8320,
+      "sha256": "d4f9abc30fb159c849d6bd2ff9cf1aa895a753a26296e03dc0b4d9bb011600b4"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/radio.html",
+      "bytes": 40242,
+      "sha256": "63f1f9fedac49ea4ca0944967206d4323330688ccd486e7319433b3f99e6940a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/radio.json",
+      "bytes": 9932,
+      "sha256": "8c85a884bca3f76a4a8cd9b25a4143a3571b18fb4c7225e0c433b1fc49f17b1d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/rate.html",
+      "bytes": 82349,
+      "sha256": "efd41c405f69dfe369f2a7654072ad0dc82774612c90dc81f524370ffd4d106a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/rate.json",
+      "bytes": 10308,
+      "sha256": "3509db24130c339f817b5ebdaae67b6e624ac666800ee3d5375612383ad435b6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/rating.html",
+      "bytes": 64626,
+      "sha256": "6e2592562dd95e0b2808a7d724d96212779ac4009be3fa148ee32681b0d69cd6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/rating.json",
+      "bytes": 11803,
+      "sha256": "a40ceda392b20b5b804e5e98fe5322e0b985a246559e25e25abc72591239c2fa"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/result.html",
+      "bytes": 29349,
+      "sha256": "eb29aa56238ca928124ca1e8867d2bccc16dd26e745a8ef82e93fe3b320cfefd"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/result.json",
+      "bytes": 10787,
+      "sha256": "fbfcb50f3db45a8b58b5b3664d4b9c7773b47062991cb4e0c43216bd04f4dd71"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/rich-text.html",
+      "bytes": 110182,
+      "sha256": "686c9f40b2f684168cf7b34e4a6997d13a01a934c7ea796bfbddd88d14e6a9f9"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/rich-text.json",
+      "bytes": 12478,
+      "sha256": "7243a62653a1c40fecdfbdfadd610293c18642afb8fc95ef4019f69a3be4ce3e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/scrollbar.html",
+      "bytes": 49546,
+      "sha256": "a9715008f833f0c8b8b9fe6940971ea3d5a1e593eda4295aad9d4b048826c22c"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/scrollbar.json",
+      "bytes": 12937,
+      "sha256": "28a136d553abd9d36e00d88654a8fddaa079d8025d05aa8b7b51f28cdd3d77b6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/segmented.html",
+      "bytes": 53899,
+      "sha256": "1be40faafecbf154b89c3068decfef16177d925a663a47ef23d8084df838f0df"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/segmented.json",
+      "bytes": 11578,
+      "sha256": "7098a570f851f298a7f6fd86d9c538562565a2ea97be259061e6501cc309ba7f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/select.html",
+      "bytes": 71757,
+      "sha256": "98ba2a962af539832b1dbadd8a39b8806fbd74ed76a5eadb0c60ecc923f3c8bf"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/select.json",
+      "bytes": 12222,
+      "sha256": "256c1b426bb108ffe281a6772dc68fe87a7384e4f88401047d022b4b076e4af7"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/sidenav.html",
+      "bytes": 33815,
+      "sha256": "1a29b96fcdc31adc936ac39e8fe687d28b13a578599c4d147a69c26cbb0b35c0"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/sidenav.json",
+      "bytes": 11961,
+      "sha256": "4692fe946c88ed1af84f13fbd9d332aaf922d09387d294be5866cc3bba72f972"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/skeleton.html",
+      "bytes": 22798,
+      "sha256": "2de8f0650941b46b571e8cf3f6d10bbae61ee90871b6e133f0b2485369bc5840"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/skeleton.json",
+      "bytes": 7200,
+      "sha256": "fd770f944aac232fcf79b1413aa3db67ab91e6781f79255e2b21d262a65a72f7"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/slider.html",
+      "bytes": 42717,
+      "sha256": "1d891683cc275bcfc6444312779e357e55c167c482f3a2eb3d7f8226ad3cfe22"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/slider.json",
+      "bytes": 13400,
+      "sha256": "98a64a31aca2ea00acd6c1f4306f49a227c12a604087088029066b0889cb04c5"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/space.html",
+      "bytes": 33612,
+      "sha256": "bd6ef797a4ee1a5f9db14ed75e193e28364b16f8d475498f9cc56edf9b983411"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/space.json",
+      "bytes": 9529,
+      "sha256": "e106062a3c671ed2024bbf548d3f7677ed81f6433af9fe0302ec5451cf6f344f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/spin.html",
+      "bytes": 33980,
+      "sha256": "db308fb28d37bf6a5ab60a8739515249376fba7d97829584ca2a3e0bb1912477"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/spin.json",
+      "bytes": 9550,
+      "sha256": "af50a759ee20c708ea56a2eb1a1625785e6c8c2f81b30ecdc55a89d973145bcb"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/splitter.html",
+      "bytes": 31019,
+      "sha256": "a0d8d5ce6d93b12c155654edf838254158c30ff2df60fcda9376e8614d70ab29"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/splitter.json",
+      "bytes": 8626,
+      "sha256": "6e2152ca58af261c4f239200edb3b8d5370605aafa1cbaaa21aa9d610505d041"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/statistic.html",
+      "bytes": 32347,
+      "sha256": "9a2f18c8b0190d9372fcb856be7db84f77a410ad8e2e1bffb117566bc7d1cec1"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/statistic.json",
+      "bytes": 10213,
+      "sha256": "be66e13e86e4c6dbbccacbd731a16f57fd848f2f16865925ddde02e82c6467f4"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/steps.html",
+      "bytes": 54854,
+      "sha256": "621aa400aced5929bab191a815c6f8dc99a3f7e7dbdd56e664224c71837b0614"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/steps.json",
+      "bytes": 8739,
+      "sha256": "1b4e3db201dc2fbc35ba3745524fc84caf2d10159d86cce14e89a86d661876cc"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/switch.html",
+      "bytes": 37474,
+      "sha256": "fac89cf6c416ac64efdd4c66cceb5a645c4d0b332165feccca3cf26dbc8f9cfe"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/switch.json",
+      "bytes": 9968,
+      "sha256": "c53e32cd56527b0fe5d60cbbb055f1e92e938850c223ee4b90cb92499bb7d75e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/system-spec.json",
+      "bytes": 4000,
+      "sha256": "6b14af320fccb95c3e6b8b278ebf0d148a7c4ccc6165301c6af7d0608a49ad0a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tab-bar.html",
+      "bytes": 53905,
+      "sha256": "3cd24cdedb32af7b3ad395a13bd8d486951eb37564eacaa2c1c5b5e40522bb15"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tab-bar.json",
+      "bytes": 12152,
+      "sha256": "95e418d53cd81d1bd2e751a942e7c3397a3f9b2669913fa68b8adece9077758a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tab.html",
+      "bytes": 56400,
+      "sha256": "d1dd541e405c148e8a0144077cde278f246dbafa1ff5289abecf1ea262a60d5a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tab.json",
+      "bytes": 13364,
+      "sha256": "b77991458c3b99c4a23c4c8778d774e3490dc7990acd6b021926618d383baec3"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/table-form.html",
+      "bytes": 122010,
+      "sha256": "274679dc7d308390e9f007ebd0ad859096a02ada5dac31e4aea4afa384377030"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/table-form.json",
+      "bytes": 13215,
+      "sha256": "f19dd6b5c5cc949adc5b42c3c0d9f2e7bb189f0dbd9401c72c5685406bd1f20c"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/table.html",
+      "bytes": 64096,
+      "sha256": "ec6a1e491ac138925b3c5265c521c2204921f4b4825fcf5f40c4987c470a8014"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/table.json",
+      "bytes": 8486,
+      "sha256": "11420f9478f64dfeafbf872a7c9945abb4b44c4ee470cd762cbe1da7818c185f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tabs.html",
+      "bytes": 64624,
+      "sha256": "04d3220cd1ba415061611fe272dad6c1c06b518d2d6a5f82b049ebfa35a24a0c"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tabs.json",
+      "bytes": 14568,
+      "sha256": "3d36b96244fb377e5ac7949ec98041380eff0dc7f9ca0006f3ac6982217d6d6f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tag.html",
+      "bytes": 29269,
+      "sha256": "85d34c96307220e6610bc89a266e56130afbae1da90d89ae83cda5265150f1e4"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tag.json",
+      "bytes": 11626,
+      "sha256": "eee0f1ee6f2e5f96d6aa4c135483c104d87da6c8fa0bfb773a4beb30a0087826"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/time-picker.html",
+      "bytes": 166085,
+      "sha256": "17f39aa5dc74a7ac79986e5052cc32834ce5da49615142325653dfda5f036563"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/time-picker.json",
+      "bytes": 14490,
+      "sha256": "9b0b1e4e39cf1dd586acc1cadfc39d7eda48e2d5a3de98703b9123846ab85c54"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/timeline.html",
+      "bytes": 45278,
+      "sha256": "002a3f64a09b57482d146fcf275527286dc2df10f1cc2d9317e51dec39b802b5"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/timeline.json",
+      "bytes": 14420,
+      "sha256": "abba7f888c66661c804718b5a7512f3b7faee126d743a6124bcf5d0cb746cbe6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/toolbar-search.html",
+      "bytes": 58297,
+      "sha256": "303817dc03d0f41986bd04ac5ae62766f6c9dda1f4fc69bd0c16e3cf67e6c7d2"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/toolbar-search.json",
+      "bytes": 12216,
+      "sha256": "f4c5fefb2270dbb892f2b8117d2adc1116e275f92dc411d9e1606d9b7e8ea89e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tooltip.html",
+      "bytes": 41525,
+      "sha256": "5b1d1aa3fe3ea37babb98f0262a37c78b542ee2251272f848d41d3097bf4232a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tooltip.json",
+      "bytes": 13578,
+      "sha256": "8a45fc85c16c39b43e8b6dbd5d42764ab9edb514703291e6cc82d07a27668b9e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tour.html",
+      "bytes": 52916,
+      "sha256": "75b254062a4578ef80f595163bcde670125bdef98ee76b299dd0e8b8c9a3574a"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tour.json",
+      "bytes": 13554,
+      "sha256": "12b7b1df7f5e4e9d77d4ee0c7107961886a8e8857243801c6befccb449af8153"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/transfer.html",
+      "bytes": 83741,
+      "sha256": "cea1a505fbb06cf164c87a6d2ec2db7dc3f2f43a3abc3cf02856c662eaf76b7d"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/transfer.json",
+      "bytes": 15612,
+      "sha256": "a6a3dc9dbc36f3aa45e5deaac1d86176927ea306ae75b5ee356c6dcfe4afadaf"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tree-select.html",
+      "bytes": 56178,
+      "sha256": "09d32b64ce70dea9c172e8295c6fff5a0989c3caa5cc9277287b32698e3f4b56"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tree-select.json",
+      "bytes": 12944,
+      "sha256": "362b3d2ca9a50094c28daf0dae058324d98f56e8d02f341f2c946ca8f27eb38f"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tree.html",
+      "bytes": 64247,
+      "sha256": "e77b45d5c12df246ed4152ca8f8234ceba3fa3acad5af8941e5a8eacfbfea486"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/tree.json",
+      "bytes": 12277,
+      "sha256": "09210f5e4893aba9f88f5375704c4b8c2bf0b236ed2efa0ce481074b89c10325"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/typography-system.html",
+      "bytes": 29920,
+      "sha256": "2953dc0ba44a55e2e7c537ce5776a0935f39542d46f7d5d132d65775d5ea2ac6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/typography-system.json",
+      "bytes": 12651,
+      "sha256": "3f41f6fa1f3d49315279ac523a10145bffb9f915a8ce7d798ecccba159b780a1"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/typography.html",
+      "bytes": 44348,
+      "sha256": "6325855d0424ec1877309db87be71065034d034be8727541370360130310870e"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/typography.json",
+      "bytes": 12395,
+      "sha256": "026bd48d9f34b6fb629e95a354d0a62e34cad0f60ae3835cc8a647a06dc43db6"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/upload.html",
+      "bytes": 44191,
+      "sha256": "9b9ac4656717653688a1ec3ac5b96ba23f186db959810c9a6653ca34de8ccbf4"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/upload.json",
+      "bytes": 12377,
+      "sha256": "bf0b9b5bcb1401c7e239fd13295a62b4bd76686c2706172af1a5fcbcb4e12015"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/video-viewer.html",
+      "bytes": 77139,
+      "sha256": "a5ca178fbe46349c3a406dad7e5cc13bc5e42cadc875715ee40935d9fc6654e5"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/video-viewer.json",
+      "bytes": 13997,
+      "sha256": "2c19fc39c5576f7f7ac6f7cfb8f55b75ba41ed763565cfdea99e72bdb18362c9"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/watermark.html",
+      "bytes": 50641,
+      "sha256": "4748f7d15459d1cfa5e53f0f6ec673b39ccdc2d6d99ac35647334c96002eeacb"
+    },
+    {
+      "path": "references/component-paradigms/ant-design-web/watermark.json",
+      "bytes": 10720,
+      "sha256": "14cda802b8730826dd9eba09acf01b7a066540c9f3bd81d0e1c8e07f1624c948"
+    },
+    {
+      "path": "references/design-system-component-derivation.json",
+      "bytes": 12073,
+      "sha256": "4befe5efa3c107b3401fcbacededf5f7e435c1cb17b460796f24375cd9d0b4cf"
+    },
+    {
+      "path": "references/design-system-index.md",
+      "bytes": 1898,
+      "sha256": "3fdccbe5fa6a4381489b89935882e13e6e584ad692c0f85fedc29436dff65213"
+    },
+    {
+      "path": "references/design-systems/profiles/ant-design.md",
+      "bytes": 1756,
+      "sha256": "039675c9a9664e1ad2656ddc98256adbf1873d71d3018ed4ca51d126a67e701e"
+    },
+    {
+      "path": "references/design-systems/profiles/ant-design.tokens.json",
+      "bytes": 304,
+      "sha256": "ef46791bd8dad563c682ec6f9aa716f04011299e6379f45a7f5e14f4f4032484"
+    },
+    {
+      "path": "references/image-assets.md",
+      "bytes": 754,
+      "sha256": "60a10010a0f68b3dfab7bfab64d650dc4659397d3267c01c812c50296773d723"
+    },
+    {
+      "path": "references/normative-architecture.md",
+      "bytes": 2630,
+      "sha256": "90699a5071d93b22289155ff818d53a0a10967b2c2997749a93e1d49944447c4"
+    },
+    {
+      "path": "references/paradigm-authoring-contract.html",
+      "bytes": 3016,
+      "sha256": "ab896dbcdf79a7cd92fd30274e6e11291f9dc17705689bb6b87cbbecfa5abf95"
+    },
+    {
+      "path": "references/paradigm-authoring-contract.json",
+      "bytes": 9352,
+      "sha256": "bfddca46f7e85f032bc57353f3cf663a54bbd34adac71f86aa2dad3f00004a3d"
+    },
+    {
+      "path": "references/paradigm-content-standard.md",
+      "bytes": 1019,
+      "sha256": "1b7208f003671230000017553cd9e0d7c1358cfae87b794eafbf611c713074e1"
+    },
+    {
+      "path": "references/prd-to-component-routing.md",
+      "bytes": 3260,
+      "sha256": "a898453438ad9f97e94a6a2c8da470fb8af6e5bb00eec33ac3716febefd0f4a2"
+    },
+    {
+      "path": "references/runtime-manifest.json",
+      "bytes": 98287,
+      "sha256": "594b5dedb21782cfdc3ed3d1b9999302648ff29ce6d8664684977abcc229f17b"
+    },
+    {
+      "path": "references/web-composition-contract.md",
+      "bytes": 6761,
+      "sha256": "d672ca02b73091062765c9b1c89cc5ed32dc682143fa9afe8a1e38975a30b575"
+    },
+    {
+      "path": "references/web-runtime-verification.json",
+      "bytes": 689,
+      "sha256": "099e1b0ea76c4db5c9b558b0dc8a7c5702d665aa9f46a663e76ca7b9b3b2eada"
+    },
+    {
+      "path": "scripts/audit-ant-component-usage.mjs",
+      "bytes": 21266,
+      "sha256": "c1e7e2f8e3bdd42bda3d13e65ba9c8b2d0afb496af2a9dc4f84d7f84af6f7ea4"
+    },
+    {
+      "path": "scripts/audit-component-v3-pair.mjs",
+      "bytes": 7106,
+      "sha256": "8b8e8e2c4fe3f4e8d2c2aa87af15efe2023f1168181184dd4a0d480164a3887a"
+    },
+    {
+      "path": "scripts/audit-generated-stability.mjs",
+      "bytes": 8832,
+      "sha256": "e1c1eb5d4e3f82128b930d7f81daee5164a4da04a6050311b41c29eb28c72c40"
+    },
+    {
+      "path": "scripts/audit-paradigm-authoring.mjs",
+      "bytes": 6178,
+      "sha256": "a7224761baaec94dd6d3a7b4b2292f06f43d1bc987c4371eda1bc4523ee8405c"
+    },
+    {
+      "path": "scripts/audit-shell-conformance.mjs",
+      "bytes": 6246,
+      "sha256": "c02603b6f7ba4a45cf424a1eaad7455330e09635f94ee506e34f4d355eb1b738"
+    },
+    {
+      "path": "scripts/audit-single-html.mjs",
+      "bytes": 14382,
+      "sha256": "79b540f2e51eab6bd5ffe1131e89aab53a0875b5fe25cadc6432c5bb530bbd2d"
+    },
+    {
+      "path": "scripts/audit-skill-neutrality.mjs",
+      "bytes": 6689,
+      "sha256": "09c907efdab218d57a7223596f8d8dc2f253bd29d7b71a13b856e40ff043123d"
+    },
+    {
+      "path": "scripts/audit-ui-quality.mjs",
+      "bytes": 17919,
+      "sha256": "7954f943165d2c4c57fc0c1ab439da4d22cbce90109870a60dd5ba36a8128c85"
+    },
+    {
+      "path": "scripts/audit-web-composition.mjs",
+      "bytes": 15443,
+      "sha256": "a435c51428c873945cf54f715ffd7022d11f0e967a0f5e07816856ee6b2e7368"
+    },
+    {
+      "path": "scripts/audit-web-skill-package.mjs",
+      "bytes": 16562,
+      "sha256": "812f306b6c0fe432f8b6d079f8249c11d529baaf2761f60010fa285976a077c1"
+    },
+    {
+      "path": "scripts/build-runtime-index.mjs",
+      "bytes": 8032,
+      "sha256": "8ff0e5408f93b735f8555b60faeb92495240f392f283acab59495c63e4c92742"
+    },
+    {
+      "path": "scripts/build-runtime-manifest.mjs",
+      "bytes": 2545,
+      "sha256": "575e7bf32c7aef2d60cff20893a7fd29e6abd9e7b9a7542eecdfa5c01c7da591"
+    },
+    {
+      "path": "scripts/embed-image.mjs",
+      "bytes": 6541,
+      "sha256": "b9d8bd1dba9ca811d53de0ed127bfeef35dfd5ce6bb2346abe8fdb78cd699f09"
+    },
+    {
+      "path": "scripts/init-web-prototype.mjs",
+      "bytes": 1798,
+      "sha256": "c154914f6682d3ba4a45dd34c52bd25cbfb322e5c41a4c3dc9783478331ac696"
+    },
+    {
+      "path": "scripts/query-runtime-catalog.mjs",
+      "bytes": 18678,
+      "sha256": "192cf443814302635dec70cd27d5315b67a06240f741d4637e06e881999c7661"
+    },
+    {
+      "path": "scripts/serve-single-html.mjs",
+      "bytes": 2834,
+      "sha256": "d408dacda9b683fd99a6c5cc8b0fb90445b81ed6e3a096264691a903a396e893"
+    }
+  ]
+}

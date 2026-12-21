@@ -1,0 +1,262 @@
+{
+  "schema_version": "10.1.0",
+  "id": "ant-design-web.statistic",
+  "name": "Statistic 统计数值",
+  "platform": "web",
+  "family": "data-visualization",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "preview": "./statistic.html",
+  "presentation_archetype": "data-visualization-content",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "number",
+    "string",
+    "precision",
+    "group-separator",
+    "decimal-separator",
+    "formatter",
+    "prefix",
+    "suffix",
+    "title",
+    "value-render",
+    "loading",
+    "semantic-dom",
+    "timer-countdown",
+    "timer-countup",
+    "timer-finish",
+    "timer-change",
+    "rtl",
+    "aria-data",
+    "long-value",
+    "empty-value"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-visualization",
+    "profile": "web-d",
+    "rule": "Statistic 统计数值 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-visualization 组件族规则派生。",
+    "family": "data-visualization"
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "defaults": {
+      "value": 0,
+      "decimalSeparator": ".",
+      "groupSeparator": ",",
+      "loading": false
+    },
+    "current_props": [
+      "prefixCls",
+      "className",
+      "classNames",
+      "styles",
+      "rootClassName",
+      "style",
+      "value",
+      "valueRender",
+      "title",
+      "prefix",
+      "suffix",
+      "loading",
+      "formatter",
+      "precision",
+      "decimalSeparator",
+      "groupSeparator",
+      "onMouseEnter",
+      "onMouseLeave",
+      "role",
+      "aria-*",
+      "data-*"
+    ],
+    "formatter_type": "false | 'number' | 'countdown' | function",
+    "semantic_dom": [
+      "root",
+      "header",
+      "title",
+      "content",
+      "prefix",
+      "value",
+      "suffix"
+    ],
+    "ref": "nativeElement",
+    "timer": {
+      "component": "Statistic.Timer",
+      "types": [
+        "countup",
+        "countdown"
+      ],
+      "props": [
+        "type",
+        "value",
+        "format",
+        "formatter",
+        "onChange",
+        "onFinish"
+      ]
+    },
+    "deprecated_replacements": {
+      "valueStyle": "styles.content",
+      "Statistic.Countdown": "Statistic.Timer"
+    }
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=statistic 标识范式，不把整张预览页声明成单个 Statistic。",
+    "statistic_instances": "每个实际数值实例独立声明 Statistic，并落 root、header、title、content、value、prefix、suffix 中实际存在的 Semantic DOM。",
+    "timer_instances": "倒计时和正计时实例声明 Statistic.Timer；不继续声明为普通 Statistic 或已废弃的 Statistic.Countdown。",
+    "supporting_components": [
+      "Card",
+      "Skeleton",
+      "Button"
+    ]
+  },
+  "purpose": "突出一个或一组带标题、单位、格式和计时含义的核心数值。",
+  "selection": {
+    "statistic": "用户需要快速读取一个结果或一组同层级结果。",
+    "progress": "重点是目标完成比例、过程位置或剩余进度。",
+    "chart": "重点是趋势、分布、构成或多维比较。"
+  },
+  "anatomy": [
+    "root",
+    "header",
+    "title",
+    "content",
+    "value",
+    "prefix",
+    "suffix"
+  ],
+  "value_model": {
+    "accepted": [
+      "number",
+      "numeric string",
+      "placeholder string"
+    ],
+    "default": 0,
+    "integer_decimal": "合法数值拆为整数与小数节点；非法字符串和单独 '-' 原样显示。",
+    "direction": "value 始终使用 LTR；外围 root 可跟随 RTL。",
+    "title": "title 为真值时生成 header；不在标题中放长段口径说明。"
+  },
+  "formatting": {
+    "group_separator_default": ",",
+    "decimal_separator_default": ".",
+    "precision": "先补零再截断，不负责四舍五入；业务需要舍入时先处理数据或使用 formatter。",
+    "formatter": {
+      "accepted": [
+        "false",
+        "number",
+        "countdown",
+        "function"
+      ],
+      "rule": "完全接管 value 输出，之后不再叠加内置 precision、分组符或小数符。number 与 countdown 为外部格式化适配语义，function 返回最终展示节点。"
+    },
+    "compact": "大数紧凑展示必须保留可理解单位，并可用 Tooltip 提供完整值。"
+  },
+  "content": {
+    "prefix": "货币符号、简短图标或方向标记，距离 value 4px。",
+    "suffix": "单位、百分号或分母，距离 value 4px，视觉层级低于核心数字。",
+    "loading": "active Skeleton 完全替换 content；保留 title 和稳定内容槽位，不让旧数值继续被读取或造成 Loading→Ready 几何跳动。",
+    "trend": "Card 属于外围组合；趋势至少同时使用方向、文字或正负号，不只依赖颜色。",
+    "value_render": "valueRender 可包装最终 value 节点；styles.content 替代已废弃的 valueStyle。"
+  },
+  "timer": {
+    "component": "Statistic.Timer",
+    "types": [
+      "countdown",
+      "countup"
+    ],
+    "value": "毫秒时间戳；countdown 表示目标时间，countup 表示开始时间。",
+    "default_format": "HH:mm:ss",
+    "format_tokens": [
+      "Y",
+      "M",
+      "D",
+      "H",
+      "m",
+      "s",
+      "S",
+      "[literal]"
+    ],
+    "first_render": "服务端首帧为 '-'，挂载后开始计算。",
+    "countdown": "使用 max(target-now,0)，到期后停止并只触发一次 onFinish。",
+    "countup": "使用 max(now-start,0)，持续增加且不触发 onFinish。",
+    "onChange": "接收当前毫秒差值；高频变化不默认放入 aria-live。",
+    "onFinish": "仅 countdown 使用，到期后只调用一次。",
+    "deprecated": "Statistic.Countdown 仅作兼容迁移说明，新代码使用 Statistic.Timer。"
+  },
+  "composition": {
+    "card": "使用 Card 提供边框、内边距和排列，Statistic 本身不虚构 Card anatomy。",
+    "animation": "通过 formatter 接入外部 CountUp 类能力；Statistic 没有内置动画开关。",
+    "tooltip": "空间不足时紧凑显示，悬停说明完整数值或口径。",
+    "grid": "同层级指标使用一致列宽、标题层级和数字基线。"
+  },
+  "visual": {
+    "title_font_px": 14,
+    "content_font_px": 24,
+    "title_gap_px": 4,
+    "prefix_suffix_gap_px": 4,
+    "content_weight": 600,
+    "number_style": "tabular-nums",
+    "value_render_wrapper_radius_px": 4,
+    "token_source": "../../design-system-contract.json",
+    "surfaces": "../../design-system-contract.json#/shared/surfaces",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "data_palette": "../../design-system-contract.json#/shared/data_palette",
+    "application_default": "Statistic组件默认核心数值24px；只有上层数据范式明确高强调角色时才使用32px。"
+  },
+  "states": [
+    "default",
+    "loading",
+    "positive",
+    "negative",
+    "counting",
+    "finished",
+    "rtl"
+  ],
+  "accessibility": [
+    "趋势同时提供方向符号和文字，不能只用红绿颜色。",
+    "loading 替换旧 content，并为加载状态提供可理解名称。",
+    "Timer 不默认逐帧播报；只在完成或关键阈值时提供低频反馈。",
+    "倒计时完成消息使用唯一、初始为空的原子 status 区域；可见计时值不设置 aria-live。",
+    "value 保持 LTR，确保 RTL 页面中的负号、小数和单位顺序稳定。",
+    "紧凑数值的完整值可通过可聚焦 Tooltip 或邻近说明取得。",
+    "root 接收 aria-* 与 data-* 透传，ref.nativeElement 指向根原生元素。",
+    "Semantic DOM 固定为 root、header、title、content、prefix、value、suffix；空 title 不生成 header。"
+  ],
+  "generation_rules": [
+    "标题只说明指标含义，组件默认核心数值保持24px/32px行高/600；32px字号只由上层数据范式明确高强调角色时使用。",
+    "金额、比例和数量统一定义分组、精度与单位，不在同一指标组混用格式。",
+    "同层级指标成行或等宽排列；窄空间换列，不连续缩放字号。",
+    "趋势卡同时使用方向、文字和固定语义色；Card 是外围组合。",
+    "格式化动画必须标记为 formatter 外部适配，不得描述成 Statistic 内置属性。",
+    "倒计时只使用 Statistic.Timer，不使用已废弃的 Statistic.Countdown。",
+    "Loading 使用真实 Skeleton，指标卡使用真实 Card，演示操作使用真实 Button；预览页根不能冒充 Statistic。",
+    "新样式使用 styles.content，不继续采用已废弃的 valueStyle。",
+    "页面只展示真实统计组件，不生成 API 表、算法测试卡、计时日志或源码说明。",
+    "最终原型为自包含单 HTML，不依赖网络资源或外部运行时。"
+  ],
+  "forbidden": [
+    "把 Statistic 用作趋势图或复杂分布图",
+    "precision 需要四舍五入时直接依赖内置截断",
+    "formatter 接管后仍期待内置分隔符生效",
+    "用颜色作为趋势唯一编码",
+    "Timer 每一帧都通过 aria-live 播报",
+    "使用已废弃的 Countdown 或 valueStyle",
+    "把参数全集、内部边界测试或开发证据放进正式页面"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "600px窄容器验证指标换列、长值与RTL，不按完整系统页面验收",
+      "Timer使用加速或逻辑断言验证onChange/onFinish，不要求等待真实业务时长"
+    ],
+    "browser": [
+      "loading隐藏旧content并同步aria-busy",
+      "loading与ready使用同一稳定内容槽位，切换前后外围几何不跳动",
+      "precision截断、分隔符、formatter与valueRender符合合同",
+      "Timer countup持续增加，countdown归零、停止更新并只完成一次",
+      "静态指标不注册高频live region，唯一完成反馈初始为空且保持低频",
+      "数值始终LTR且RTL容器不改变负号、小数和单位顺序"
+    ]
+  }
+}

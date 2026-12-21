@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "b8700227776baa9a66af3719c33a73788f6246654e5277e80904a81421e0d2e3",
+  "source": "agent",
+  "createdAt": "2026-12-09T06:32:48.207Z",
+  "pages": [
+    {
+      "id": "page:settings",
+      "key": "settings",
+      "title": "客房设置",
+      "scope": "page:settings",
+      "selector": "[data-page-scope=\"page:settings\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "客房管理",
+      "rootSelector": "[data-page-scope=\"page:settings\"]",
+      "activeSelector": "body[data-page=\"settings\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:settings-account",
+      "title": "切换员工账号",
+      "kind": "modal",
+      "pageId": "page:settings",
+      "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+      "openSelector": "[data-proto-route=\"modal:account\"]"
+    },
+    {
+      "id": "surface:settings-alerts",
+      "title": "当班提醒",
+      "kind": "modal",
+      "pageId": "page:settings",
+      "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+      "openSelector": "[data-proto-route=\"modal:alerts\"]"
+    },
+    {
+      "id": "surface:settings-new-type",
+      "title": "新增房型",
+      "kind": "modal",
+      "pageId": "page:settings",
+      "rootSelector": "body:has([data-proto-route=\"modal:new-type\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:new-type\"]",
+      "openSelector": "[data-proto-route=\"modal:new-type\"]"
+    },
+    {
+      "id": "surface:settings-edit-type",
+      "title": "编辑房型与挂牌价",
+      "kind": "modal",
+      "pageId": "page:settings",
+      "rootSelector": "body:has([data-proto-route=\"modal:edit-type\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:edit-type\"]",
+      "openSelector": "[data-proto-route=\"modal:edit-type\"]"
+    },
+    {
+      "id": "surface:settings-new-room",
+      "title": "新增并启用房号",
+      "kind": "modal",
+      "pageId": "page:settings",
+      "rootSelector": "body:has([data-proto-route=\"modal:new-room\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:new-room\"]",
+      "openSelector": "[data-proto-route=\"modal:new-room\"]"
+    },
+    {
+      "id": "surface:settings-disable-room",
+      "title": "确认停用房号",
+      "kind": "modal",
+      "pageId": "page:settings",
+      "rootSelector": "body:has([data-proto-route=\"modal:disable-room\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:disable-room\"]",
+      "openSelector": "[data-proto-route=\"modal:disable-room\"]"
+    },
+    {
+      "id": "surface:settings-enable-room",
+      "title": "确认启用房号",
+      "kind": "modal",
+      "pageId": "page:settings",
+      "rootSelector": "body:has([data-proto-route=\"modal:enable-room\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:enable-room\"]",
+      "openSelector": "[data-proto-route=\"modal:enable-room\"]"
+    }
+  ]
+}

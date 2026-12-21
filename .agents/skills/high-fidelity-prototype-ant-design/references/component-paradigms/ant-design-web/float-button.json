@@ -1,0 +1,394 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.float-button",
+  "name": "FloatButton 悬浮按钮",
+  "component": "FloatButton",
+  "platform": "web",
+  "library": "Ant Design Web 6.6.1",
+  "presentation_archetype": "atomic-control-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "default",
+    "primary",
+    "circle",
+    "square",
+    "content",
+    "tooltip",
+    "disabled",
+    "link",
+    "badge-dot",
+    "badge-count",
+    "group-static",
+    "group-menu",
+    "controlled-open",
+    "placement-top",
+    "placement-right",
+    "placement-bottom",
+    "placement-left",
+    "back-top-hidden",
+    "back-top-visible",
+    "progress-ring",
+    "rtl",
+    "semantic-dom",
+    "responsive",
+    "reduced-motion"
+  ],
+  "preview": "./float-button.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/actions",
+    "profile": "web-d",
+    "rule": "FloatButton 的组件语义与 API 服从 Ant Design 6.6.1；色彩、字体、边界、圆角、阴影、层级和动效只从唯一 V3 Web D 合同及 actions 组件族规则派生。",
+    "contract": "../../design-system-contract.json",
+    "platform_node": "platforms.web",
+    "style_id": "web-d",
+    "family": "actions",
+    "body": "14px/22px 400",
+    "helper": "12px/18px 400",
+    "square_radius": "platforms.web.radius_px.standard = 6px",
+    "canvas": "shared.surfaces.canvas = #F6F8FB",
+    "surface": "shared.surfaces.module = #FFFFFF",
+    "primary": "platforms.web.primary.default = #376FE6",
+    "z_index": "platforms.web.z_index.floating = 130",
+    "gradient": "页面、模块和普通按钮表面禁用；BackTop showProgress 的局部环形进度允许使用受控 conic-gradient"
+  },
+  "current_api": {
+    "common": [
+      "icon",
+      "content",
+      "tooltip",
+      "type",
+      "shape",
+      "classNames",
+      "styles",
+      "onClick",
+      "href",
+      "target",
+      "htmlType",
+      "badge",
+      "disabled"
+    ],
+    "group": [
+      "open",
+      "closeIcon",
+      "placement",
+      "shape",
+      "trigger",
+      "onOpenChange",
+      "onClick"
+    ],
+    "back_top": [
+      "duration",
+      "showProgress",
+      "target",
+      "visibilityHeight",
+      "onClick"
+    ],
+    "deprecated": "description 已废弃，必须使用 content。",
+    "version_notes": {
+      "classNames_styles": "6.0.0",
+      "disabled": "6.4.0",
+      "back_top_show_progress": "6.6.0"
+    }
+  },
+  "purpose": "在用户滚动或浏览当前页面时持续提供少量全局入口、快捷操作或回到顶部能力。",
+  "decision_boundary": {
+    "use_float_button": [
+      "帮助、反馈、快捷创建等需要跨内容区域持续可见的站点级入口",
+      "长页面或局部滚动工作区达到阈值后的回到顶部",
+      "二至四个强相关的全局快捷动作，可用 Group 组织"
+    ],
+    "use_button_instead": [
+      "保存、取消、查询、删除等只作用于当前表单、列表或模块的操作",
+      "需要与标题、筛选或表格行保持空间关系的动作",
+      "同屏有多个同等级主要操作，不能都悬浮在页面角落"
+    ],
+    "use_dropdown_or_menu_instead": [
+      "需要完整菜单角色、方向键导航、选中态或复杂层级",
+      "操作数量超过四个，或每项需要较长文字说明"
+    ],
+    "use_back_navigation_instead": [
+      "返回上一业务层级或关闭详情页；BackTop 只改变滚动位置，不改变页面层级"
+    ],
+    "forbidden": [
+      "把普通表单提交动作做成全局悬浮按钮",
+      "同一视口角落堆叠多个相互独立的 FloatButton",
+      "把第三方拖拽、完整 Menu 键盘行为或内部 PurePanel 描述成 FloatButton 内建能力"
+    ]
+  },
+  "fixed_contract": {
+    "width_px": 40,
+    "minimum_height_px": 40,
+    "content_height": "auto；带 content 的 square 可高于 40px，不能强制裁切为 40px",
+    "position": "fixed",
+    "logical_inset_inline_end_px": 24,
+    "inset_block_end_px": 48,
+    "z_index": 130,
+    "safe_area_rule": "相同页面只有一个权威悬浮入口或一个 Group；不得遮挡分页、表格横向滚动条、提交按钮、移动边缘工具或系统消息。",
+    "collision_order": [
+      "先合并为同一 Group",
+      "再调整 placement 朝页面内部展开",
+      "最后由页面合同增加与固定底栏或辅助工具的安全距离"
+    ],
+    "scroll_rule": "FloatButton 不创建新的页面主滚动区；BackTop 只监听页面已有的唯一主滚动区或明确的局部滚动容器。"
+  },
+  "single_button": {
+    "type": {
+      "values": [
+        "default",
+        "primary"
+      ],
+      "default": "default",
+      "selection": "普通全局入口使用 default；同一页面最多一个 primary 悬浮入口。"
+    },
+    "shape": {
+      "values": [
+        "circle",
+        "square"
+      ],
+      "default": "circle",
+      "circle": "只放图标；不生成 content。",
+      "square": "可放图标、短 content 或二者组合，Web D 方形按钮圆角固定 6px。"
+    },
+    "content": {
+      "property": "content",
+      "deprecated": "description",
+      "font": "12px/18px",
+      "length": "优先 2 个汉字，最多 4 个汉字；不得放说明句或长英文。",
+      "empty_fallback": "无 icon 且无 content 时官方回退 FileText 图标；通用原型必须主动选择有业务语义的图标。"
+    },
+    "tooltip": {
+      "when": "图标含义不够熟悉或需要补充动作范围时使用。",
+      "content": "短动词或名词，避免重复按钮可见文字。",
+      "accessibility": "Tooltip 同时响应 hover 和 focus，但不能替代 aria-label。"
+    },
+    "native_root": {
+      "button": "无 href 时使用 button，htmlType 默认 button。",
+      "link": "有 href 时使用 anchor；新窗口必须明确告知用户并保留可访问名称。",
+      "disabled": "button disabled 后不能点击；链接态如需禁用必须移除 href 并使用按钮语义。"
+    }
+  },
+  "badge": {
+    "allowed": [
+      "dot",
+      "count",
+      "color",
+      "overflowCount",
+      "showZero"
+    ],
+    "forbidden": [
+      "status",
+      "text",
+      "title",
+      "children"
+    ],
+    "placement": "按钮逻辑右上角；count 使用半宽高外移，dot 根据 circle/square 圆角贴合角点。",
+    "content_rule": "只表达新状态或待处理数量；超过阈值显示 99+ 等简写，不承载业务文案。",
+    "rtl": "数值 Badge 的水平 translate 随方向反转，不能继续向物理右侧偏移。",
+    "accessible_name": "按钮名称包含数量语义，例如‘12 条待处理消息’；装饰性 dot 使用 aria-hidden。"
+  },
+  "group": {
+    "modes": {
+      "static": "没有 trigger，全部子按钮持续可见。",
+      "menu": "有 click 或 hover trigger，增加独立触发按钮并按 placement 展开。"
+    },
+    "shape": {
+      "circle": "子按钮独立，按 16px 间距排列。",
+      "square": "子按钮使用 Compact 连续拼接；Group shape 覆盖内部按钮 shape。"
+    },
+    "trigger": {
+      "values": [
+        "click",
+        "hover"
+      ],
+      "recommended": "跨桌面、触控与键盘场景默认 click。",
+      "hover_boundary": "仅用于明确的桌面高频入口，并同时保留点击或焦点路径。",
+      "disabled": "实例或全局 disabled 时不能改变 open。"
+    },
+    "open": {
+      "default": false,
+      "controlled": "open 必须与 trigger 一起使用，onOpenChange 只报告变化意图。",
+      "click_close_paths": [
+        "再次点击触发器",
+        "点击组外",
+        "选择具体动作后由业务关闭"
+      ],
+      "trigger_icon": "展开时使用 closeIcon，收起时恢复业务图标。"
+    },
+    "placement": {
+      "values": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "default": "top",
+      "selection": "优先朝页面内部和空白区域展开；列表、触发器、Badge 与 Tooltip 均不能越出视口。",
+      "axis": "top/bottom 为纵向列表，left/right 为横向列表。"
+    },
+    "quantity": "推荐 2 至 4 个子动作；超过 4 个或内容复杂时改用 Dropdown/Menu 或固定工具栏。",
+    "native_limit": "FloatButton.Group 源码未提供完整 Menu 的 Escape、焦点归还、菜单角色或方向键导航。"
+  },
+  "application_enhancements": {
+    "purpose": "以下是通用原型为可访问性补充的外层行为，不是 FloatButton.Group 原生 API。",
+    "click_group": [
+      "触发器同步 aria-expanded 和 aria-controls",
+      "Escape 关闭后把焦点归还触发器",
+      "每个图标子按钮都有独立 aria-label",
+      "如需求要求完整菜单键盘行为，改用 Dropdown/Menu 而不是继续扩展 Group"
+    ],
+    "reduced_motion": "用户偏好 reduced motion 时取消展开位移和 BackTop 平滑滚动。"
+  },
+  "back_top": {
+    "component": "FloatButton.BackTop",
+    "default_visibility_height_px": 400,
+    "default_duration_ms": 450,
+    "default_target": "window / 当前 ownerDocument",
+    "local_target": "target 返回真实 HTMLElement、Window 或 Document；必须监听与回顶同一对象。",
+    "visibility": "scrollTop >= visibilityHeight 时出现；阈值前不占用可点击状态。",
+    "action": "点击滚动到 target 顶部，再执行 onClick。",
+    "show_progress": "6.6.0 起可用 showProgress 在按钮边缘显示当前滚动进度；它是局部功能图形，不扩散为页面或模块渐变。",
+    "name": "图标按钮必须命名为‘回到顶部’。",
+    "not_for": "不用于返回上一页、关闭弹层、回到列表或切换栏目。"
+  },
+  "semantic_dom": {
+    "FloatButton": [
+      "root",
+      "icon",
+      "content"
+    ],
+    "FloatButtonGroup": [
+      "root",
+      "list",
+      "item",
+      "itemIcon",
+      "itemContent",
+      "trigger",
+      "triggerIcon",
+      "triggerContent"
+    ],
+    "styling_rule": "classNames/styles 可使用对象或函数，但所有默认颜色、圆角、尺寸、阴影和间距必须先从 Web D 合同派生。"
+  },
+  "token_derivation": {
+    "public_component_tokens": "无公开 FloatButton Component Token。",
+    "official_internal": {
+      "size": "controlHeightLG = 40px",
+      "icon_size": "fontSizeIcon × 1.5 = 18px",
+      "inset_block_end": "marginXXL = 48px",
+      "inset_inline_end": "marginLG = 24px",
+      "content_font": "fontSizeSM = 12px",
+      "circle_group_gap": "padding = 16px",
+      "motion": "motionDurationSlow = 0.3s"
+    },
+    "web_d_override": {
+      "square_radius": "6px",
+      "floating_z_index": 130,
+      "page_canvas": "#F6F8FB",
+      "module_surface": "#FFFFFF",
+      "primary": "#376FE6",
+      "primary_hover": "#2F64D8",
+      "primary_active": "#2859C5",
+      "control_border": "#C9D2DE",
+      "gradient": "普通表面 none；showProgress 环形进度可在组件局部使用"
+    }
+  },
+  "responsive_and_rtl": {
+    "desktop_min_width_px": 1280,
+    "responsive": "FloatButton 没有 breakpoint API；页面需要根据固定底栏、侧边工具和业务遮挡调整安全区，不能整体缩放按钮和字体。",
+    "touch_target": "宽度与最小高度保持 40px，这是 FloatButton 相对 Web D 普通 32px 控件的显式组件例外；带 content 时高度可自动增长，不得机械改成 32px 或裁切为 40px。",
+    "rtl": "使用逻辑 inset-inline-end，DOM 与操作顺序不反转；Badge 数值位移随方向翻转。"
+  },
+  "stable_patterns": [
+    {
+      "id": "global-help",
+      "root": "default + circle + fixed 24/48",
+      "icon": "问号或帮助图标",
+      "tooltip": "帮助中心",
+      "action": "打开帮助抽屉、帮助中心或上下文支持"
+    },
+    {
+      "id": "feedback-entry",
+      "root": "primary + square + fixed 24/48",
+      "content": "反馈",
+      "rule": "只在该入口是页面唯一高优先级悬浮动作时使用 primary"
+    },
+    {
+      "id": "quick-action-group",
+      "root": "circle + click + top + 2~4 items",
+      "trigger": "业务图标，展开时 closeIcon",
+      "close": "触发器、组外点击、动作完成；原型增强可支持 Escape"
+    },
+    {
+      "id": "scroll-back-top",
+      "root": "BackTop + default/primary，可按需求启用 showProgress",
+      "target": "唯一主滚动区或明确局部滚动区",
+      "visibility": "400px",
+      "duration": "450ms / reduced motion 时 auto"
+    },
+    {
+      "id": "attention-count",
+      "root": "circle + badge.count",
+      "name": "可访问名称同时包含动作与数量",
+      "overflow": "按产品上限显示 99+ 等简写"
+    }
+  ],
+  "third_party_extension": {
+    "draggable": "官方文档通过 @dnd-kit 组合实现，FloatButton 自身没有 draggable API。",
+    "requirements": [
+      "成熟拖拽库",
+      "至少 10px 误触阈值",
+      "限制在允许容器内",
+      "保留键盘替代路径",
+      "不得引入外部运行时到最终单 HTML"
+    ],
+    "default_generation": "没有明确拖拽需求时不生成。"
+  },
+  "generation_recipe": [
+    "先判断动作是全局持续可见、当前页面操作、回到顶部还是完整菜单。",
+    "只为全局持续动作选择 FloatButton；普通操作回到页面工具栏或表单操作区。",
+    "选择单按钮、普通 Group、click Group 或 BackTop，同一角落只保留一个权威入口。",
+    "按图标/短 content 选择 circle 或 square；content 只使用 2 至 4 个汉字。",
+    "按强调层级选择 default/primary，同页最多一个 primary 悬浮入口。",
+    "Group 默认 click，数量 2 至 4，placement 朝页面内部且不越界。",
+    "需要数量提示时只使用 Badge 安全子集，并把数量写入可访问名称。",
+    "固定宽度与最小高度 40px、右 24px、底 48px、z-index 130；带 content 时允许高度自动增长，并检查分页、滚动条、底栏和消息层碰撞。",
+    "BackTop 绑定真实滚动目标，按 400px 阈值和 450ms 回顶，支持 reduced motion；需要可视化滚动位置时启用 showProgress。",
+    "检查 disabled、RTL、长文案、焦点名称、外部点击关闭、窄内容和最终单 HTML 离线运行。"
+  ],
+  "known_pitfalls": [
+    "把 FloatButton 范式做成 API、Semantic 或状态调试器，真实悬浮入口不突出",
+    "使用随机底部/右侧距离，导致不同原型的悬浮位置不稳定",
+    "给 circle 添加 content 或继续生成已废弃 description",
+    "一个页面出现多个独立 FloatButton，互相遮挡并争夺主要操作",
+    "Group 超过四项仍使用纯图标，用户无法快速理解",
+    "只实现 hover 展开，触控和键盘没有等价入口",
+    "把 Group 描述成具有完整 Menu 的 Escape、焦点和方向键能力",
+    "Badge 使用 status/text/title/children 或遮住图标",
+    "BackTop 从加载开始常驻，或监听对象与回顶对象不一致",
+    "把第三方拖拽写成 FloatButton 原生 API",
+    "覆盖 z-index 后压过 Message，或被业务内容裁切",
+    "把 showProgress 的局部环形渐变扩散为页面、模块或普通按钮皮肤",
+    "使用第二套颜色、字体、边界、圆角或阴影体系破坏唯一 V3 Web D"
+  ],
+  "generation_checks": [
+    "name/component/platform/library/preview 与同名 HTML 一致",
+    "design_mapping 只指向 ../../design-system-contract.json 的 Web D",
+    "HTML 直接展示单按钮、类型、形状、content、disabled、link、Group、四向 placement、Badge、RTL、BackTop 和边界",
+    "按钮宽度与最小高度 40px；图标按钮为 40×40px，带 content 的 square 高度可自动增长；右 24px、底 48px、z-index 130",
+    "方形圆角 6px，正文 14px，辅助说明和 content 12px；只有 showProgress 环形进度可使用局部受控渐变",
+    "所有纯图标按钮有 aria-label 或明确可见名称",
+    "circle 不含 content，JSON 不开放 description 或 Badge 禁止字段",
+    "click Group 支持触发器和组外关闭；应用增强与原生能力明确分层",
+    "BackTop 阈值前隐藏、阈值后显示并回到同一 target 顶部；showProgress 样本具有可访问滚动进度名称",
+    "1280x720 标准视口与 390x844 固定安全区边界无页面横向溢出、越界或层级冲突",
+    "最终单 HTML 无 CDN、网络图片、外部字体、外部运行时、绝对路径或组织专属标识、业务或路径"
+  ],
+  "design_guidance": [
+    "固定元素必须预留安全区并检查与分页、滚动条、底栏和其他固定工具的碰撞",
+    "所有纯图标按钮必须具备可访问名称和清晰的 focus-visible 状态",
+    "Group 展开后的 DOM、视觉与键盘顺序一致，Escape 关闭并归还焦点",
+    "动效受控且支持 reduced-motion；BackTop 平滑回顶在减少动态效果时切换为即时",
+    "悬浮层只使用克制阴影表达层级，普通表面保持纯色和清晰边界"
+  ]
+}

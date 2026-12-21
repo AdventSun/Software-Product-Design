@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Ant Design Web - AutoComplete 自动完成范式</title>
+  <style>
+    :root {
+      --action:#376FE6;
+      --action-hover:#2F64D8;
+      --action-pressed:#2859C5;
+      --action-text:#FFFFFF;
+      --selection:#F3F7FF;
+      --focus-ring:rgba(55,111,230,0.14);
+      --canvas:#F6F8FB;
+      --module:#FFFFFF;
+      --module-subtle:#FCFDFE;
+      --sunken:#F2F5F9;
+      --text:#2B3447;
+      --text-strong:#172033;
+      --secondary:#5F697C;
+      --supporting:#667085;
+      --placeholder:#667085;
+      --disabled:#9AA7B8;
+      --border:#E3E8EF;
+      --divider:#E9EDF3;
+      --control-border:#C9D2DE;
+      --control-hover:#AAB5C4;
+      --warning:#F2A51A;
+      --warning-text:#A15C00;
+      --warning-surface:#FFF8E8;
+      --warning-ring:rgba(242,165,26,0.14);
+      --danger:#F04455;
+      --danger-text:#B42318;
+      --danger-surface:#FFF2F3;
+      --danger-ring:rgba(240,68,85,0.12);
+      --radius-sm:4px;
+      --radius:4px;
+      --radius-lg:10px;
+      --shadow-popup:0 6px 20px rgba(16,24,40,0.10);
+      --motion-fast:120ms;
+      --motion-base:180ms;
+      --z-dropdown:60;
+    }
+
+    * { box-sizing:border-box; }
+    html, body { min-width:320px; margin:0; }
+    body {
+      overflow-x:hidden;
+      color:var(--text);
+      background:var(--canvas);
+      font:14px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+      letter-spacing:0;
+      -webkit-font-smoothing:antialiased;
+    }
+    h1, h2, h3, p { margin:0; }
+    button, input, textarea { font:inherit; }
+    button { color:inherit; }
+    button, [role="option"] { touch-action:manipulation; }
+
+    .page { width:min(1280px,calc(100% - 40px)); margin:0 auto; padding:20px 0 40px; }
+    .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:16px; }
+    .page-head-copy { min-width:0; }
+    .eyebrow { display:block; margin-bottom:4px; color:var(--action-hover); font-size:12px; line-height:18px; font-weight:600; }
+    h1 { color:var(--text-strong); font-size:18px; line-height:26px; font-weight:600; }
+    .lead { margin-top:4px; color:var(--secondary); }
+    .token-list { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+    .token { min-height:28px; display:inline-flex; align-items:center; padding:2px 8px; border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--secondary); background:var(--module); font-size:12px; line-height:18px; white-space:nowrap; }
+
+    .spec-section { margin-bottom:16px; overflow:visible; border:1px solid var(--border); border-radius:6px; background:var(--module); }
+    .section-head { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:10px 14px; border-bottom:1px solid var(--divider); }
+    .section-head h2 { color:var(--text-strong); font-size:14px; line-height:22px; font-weight:600; }
+    .section-note { color:var(--supporting); font-size:12px; line-height:18px; text-align:right; }
+    .specimen-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .suggestion-grid .autocomplete { min-height:252px; }
+    .popup-reserve { min-height:160px; }
+    .specimen { position:relative; min-width:0; padding:14px; }
+    .specimen + .specimen { border-left:1px solid var(--divider); }
+    .specimen-title { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    .specimen-title h3 { color:var(--text-strong); font-size:14px; line-height:22px; font-weight:600; }
+    .specimen-title span { color:var(--supporting); font-size:12px; line-height:18px; text-align:right; }
+    .field { min-width:0; }
+    .field-label { display:block; margin-bottom:6px; color:var(--text); font-size:14px; line-height:22px; }
+    .field-help { min-height:18px; margin-top:5px; color:var(--supporting); font-size:12px; line-height:18px; }
+    .field-help.warning { color:var(--warning-text); }
+    .field-help.error { color:var(--danger-text); }
+
+    .autocomplete { --control-height:32px; position:relative; width:100%; min-width:0; }
+    .autocomplete-control { position:relative; display:flex; min-width:0; height:32px; align-items:center; border:1px solid var(--control-border); border-radius:var(--radius); background:var(--module); transition:border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,background-color var(--motion-fast) ease; }
+    .autocomplete-control:hover { border-color:var(--control-hover); }
+    .autocomplete:focus-within .autocomplete-control,
+    .autocomplete.is-focused .autocomplete-control,
+    .autocomplete.is-open .autocomplete-control { border-color:var(--action); box-shadow:0 0 0 2px var(--focus-ring); }
+    .autocomplete.is-warning .autocomplete-control { border-color:var(--warning); }
+    .autocomplete.is-warning:focus-within .autocomplete-control,
+    .autocomplete.is-warning.is-focused .autocomplete-control { border-color:var(--warning); box-shadow:0 0 0 2px var(--warning-ring); }
+    .autocomplete.is-error .autocomplete-control { border-color:var(--danger); }
+    .autocomplete.is-error:focus-within .autocomplete-control,
+    .autocomplete.is-error.is-focused .autocomplete-control { border-color:var(--danger); box-shadow:0 0 0 2px var(--danger-ring); }
+    .autocomplete.is-disabled .autocomplete-control { border-color:var(--border); background:var(--sunken); }
+    .autocomplete.is-filled .autocomplete-control { border-color:transparent; background:var(--sunken); }
+    .autocomplete.is-borderless .autocomplete-control { border-color:transparent; background:transparent; }
+    .autocomplete.is-underlined .autocomplete-control { border-width:0 0 1px; border-radius:0; box-shadow:none; }
+    .autocomplete.size-small { --control-height:24px; }
+    .autocomplete.size-large { --control-height:40px; }
+    .autocomplete.size-small .autocomplete-control { height:var(--control-height); }
+    .autocomplete.size-large .autocomplete-control { height:var(--control-height); }
+    .autocomplete-prefix { width:30px; height:100%; flex:none; display:inline-flex; align-items:center; justify-content:center; color:var(--supporting); }
+    .autocomplete-input { min-width:0; height:100%; flex:1 1 auto; padding:0 10px; border:0; outline:0; color:var(--text); background:transparent; font-size:14px; line-height:22px; }
+    .has-prefix .autocomplete-input { padding-left:0; }
+    .autocomplete-input::placeholder { color:var(--placeholder); opacity:1; }
+    .autocomplete-input:disabled { color:var(--disabled); cursor:not-allowed; }
+    .autocomplete-clear { width:28px; height:28px; flex:none; display:inline-flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:var(--radius-sm); color:var(--supporting); background:transparent; cursor:pointer; }
+    .autocomplete-clear:hover { color:var(--danger-text); background:var(--danger-surface); }
+    .autocomplete-clear:focus-visible { outline:0; box-shadow:0 0 0 2px var(--focus-ring); }
+    .autocomplete-clear[hidden] { display:none; }
+    .icon { width:16px; height:16px; display:block; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+
+    .autocomplete-popup { position:absolute; z-index:var(--z-dropdown); top:calc(var(--control-height) + 4px); left:0; width:max(100%,260px); max-height:208px; overflow:auto; padding:4px; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--module); box-shadow:var(--shadow-popup); scrollbar-gutter:stable; }
+    .autocomplete-popup { scrollbar-color:var(--control-hover) transparent; scrollbar-width:thin; }
+    .autocomplete-popup::-webkit-scrollbar { width:8px; }
+    .autocomplete-popup::-webkit-scrollbar-track { background:transparent; }
+    .autocomplete-popup::-webkit-scrollbar-thumb { border:2px solid transparent; border-radius:999px; background:var(--control-hover); background-clip:padding-box; }
+    .autocomplete-popup::-webkit-scrollbar-button { display:none; width:0; height:0; }
+    .autocomplete-popup[hidden] { display:none; }
+    .option-group + .option-group { margin-top:4px; padding-top:4px; border-top:1px solid var(--divider); }
+    .group-label { min-height:28px; display:flex; align-items:center; padding:3px 10px; color:var(--supporting); font-size:12px; line-height:18px; font-weight:600; }
+    .autocomplete-option { min-height:36px; display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:var(--radius); color:var(--text); cursor:pointer; }
+    .autocomplete-option[hidden] { display:none; }
+    .autocomplete-option:hover,
+    .autocomplete-option.is-active { background:var(--module-subtle); }
+    .autocomplete-option[aria-selected="true"] { color:var(--action-hover); background:var(--selection); font-weight:600; }
+    .autocomplete-option[aria-disabled="true"] { color:var(--disabled); cursor:not-allowed; background:transparent; }
+    .option-copy { min-width:0; flex:1 1 auto; }
+    .option-main { display:block; overflow:hidden; color:inherit; text-overflow:ellipsis; white-space:nowrap; }
+    .option-meta { display:block; margin-top:1px; overflow:hidden; color:var(--supporting); font-size:12px; line-height:18px; text-overflow:ellipsis; white-space:nowrap; font-weight:400; }
+    .option-count { flex:none; color:var(--supporting); font-size:12px; font-weight:400; }
+    .option-mark { color:var(--action-hover); background:transparent; font-weight:600; }
+
+    .state-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .state-cell { min-width:0; padding:14px; border-top:1px solid var(--divider); }
+    .state-cell + .state-cell { border-left:1px solid var(--divider); }
+    .state-cell h3 { margin-bottom:8px; color:var(--text-strong); font-size:14px; line-height:22px; font-weight:600; }
+    .variant-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--divider); }
+    .variant-cell { min-width:0; padding:14px; }
+    .variant-cell + .variant-cell { border-left:1px solid var(--divider); }
+    .variant-cell > span { display:block; margin-bottom:8px; color:var(--supporting); font-size:12px; }
+    .size-line { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+    .size-line .autocomplete { width:180px; }
+
+    .textarea-input { min-height:84px; resize:vertical; padding:8px 10px; line-height:22px; }
+    .textarea-control { height:auto; min-height:84px; align-items:stretch; }
+    .textarea-control .autocomplete-clear { margin-top:2px; }
+
+    .semantic-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+    .semantic-table th,
+    .semantic-table td { padding:9px 14px; border-bottom:1px solid var(--divider); text-align:left; vertical-align:top; }
+    .semantic-table th { color:var(--secondary); background:var(--module-subtle); font-size:12px; font-weight:600; }
+    .semantic-table td:first-child { color:var(--action-hover); font-weight:600; }
+    .semantic-table tr:last-child td { border-bottom:0; }
+    .boundary { padding:10px 14px; border-top:1px solid var(--divider); color:var(--secondary); font-size:12px; line-height:20px; }
+    .boundary strong { color:var(--text); }
+    .value-preview { margin-top:8px; padding:7px 9px; border:1px solid var(--divider); border-radius:var(--radius-sm); color:var(--secondary); background:var(--module-subtle); font-size:12px; line-height:18px; }
+    .value-preview strong { color:var(--text); font-weight:600; }
+    .searching-note { display:flex; align-items:center; gap:8px; color:var(--secondary); font-size:12px; line-height:18px; }
+    .spin-root { width:14px; height:14px; flex:none; display:inline-flex; }
+    .spin-indicator { position:relative; width:14px; height:14px; animation:spin 900ms linear infinite; }
+    .spin-indicator > i { position:absolute; width:5px; height:5px; border-radius:50%; background:var(--action); transform:scale(.75); }
+    .spin-indicator > i:nth-child(1) { top:0; left:0; }
+    .spin-indicator > i:nth-child(2) { top:0; right:0; opacity:.75; }
+    .spin-indicator > i:nth-child(3) { right:0; bottom:0; opacity:.5; }
+    .spin-indicator > i:nth-child(4) { bottom:0; left:0; opacity:.3; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    @media (max-width:900px) {
+      .specimen-grid { grid-template-columns:1fr; }
+      .specimen + .specimen { border-left:0; border-top:1px solid var(--divider); }
+      .state-strip, .variant-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .state-cell:nth-child(odd), .variant-cell:nth-child(odd) { border-left:0; }
+      .state-cell:nth-child(n+3), .variant-cell:nth-child(n+3) { border-top:1px solid var(--divider); }
+    }
+    @media (max-width:620px) {
+      .page { width:calc(100% - 24px); padding-top:12px; }
+      .page-head { align-items:flex-start; }
+      .token-list { display:none; }
+      .section-head { display:block; }
+      .section-note { margin-top:2px; text-align:left; }
+      .state-strip, .variant-strip { grid-template-columns:1fr; }
+      .state-cell + .state-cell, .variant-cell + .variant-cell { border-left:0; border-top:1px solid var(--divider); }
+      .autocomplete-popup { width:100%; min-width:0; }
+      .semantic-table th:nth-child(3), .semantic-table td:nth-child(3) { display:none; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; animation-iteration-count:1!important; }
+      .spin-indicator { animation:none; }
+    }
+  </style>
+</head>
+<body data-style-id="web-d" data-design-system-version="3.0.0">
+  <main class="page" data-ant-component="AutoComplete" data-ant-official-name="AutoComplete" data-platform="web" data-style="web-d" data-design-system="web-d-v3">
+    <header class="page-head">
+      <div class="page-head-copy">
+        <span class="eyebrow">DATA ENTRY · AUTOCOMPLETE</span>
+        <h1>AutoComplete 自动完成</h1>
+        <p class="lead">允许保留自由文本；候选项只辅助补全，不把输入限制在固定集合。</p>
+      </div>
+      <div class="token-list" aria-label="关键视觉约束">
+        <span class="token">正文 14px</span>
+        <span class="token">控件 32px</span>
+        <span class="token">控件 4px · 弹层 10px</span>
+        <span class="token">弹层 60</span>
+      </div>
+    </header>
+
+    <section class="spec-section" aria-labelledby="common-heading">
+      <header class="section-head">
+        <h2 id="common-heading">常用输入建议</h2>
+        <p class="section-note">默认无下拉箭头；输入、筛选、键盘选择和清空均在原控件完成</p>
+      </header>
+      <div class="specimen-grid suggestion-grid">
+        <article class="specimen">
+          <div class="specimen-title"><h3>自由输入</h3><span>空查询不展开</span></div>
+          <label class="field-label" for="keyword-input">搜索短语</label>
+          <div class="autocomplete has-prefix is-open is-focused" id="live-autocomplete" data-ant-component="AutoComplete" data-backfill="true">
+            <div class="autocomplete-control">
+              <span class="autocomplete-prefix" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>
+              </span>
+              <input data-ant-component="AutoComplete+Input" id="keyword-input" class="autocomplete-input" type="text" value="表格" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="keyword-options" aria-expanded="true" aria-activedescendant="keyword-option-1" autocomplete="off">
+              <button class="autocomplete-clear" type="button" aria-label="清空搜索短语">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle><path d="m5.7 5.7 4.6 4.6m0-4.6-4.6 4.6"></path></svg>
+              </button>
+            </div>
+            <div class="autocomplete-popup" id="keyword-options" role="listbox" aria-label="搜索短语建议">
+              <div class="autocomplete-option is-active" id="keyword-option-1" role="option" aria-selected="false" data-value="表格筛选">
+                <span class="option-copy"><span class="option-main"><mark class="option-mark">表格</mark>筛选</span><span class="option-meta">按内容匹配</span></span>
+                <span class="option-count">示例</span>
+              </div>
+              <div class="autocomplete-option" id="keyword-option-2" role="option" aria-selected="false" data-value="表格导出">
+                <span class="option-copy"><span class="option-main"><mark class="option-mark">表格</mark>导出</span><span class="option-meta">按格式匹配</span></span>
+                <span class="option-count">示例</span>
+              </div>
+              <div class="autocomplete-option" id="keyword-option-3" role="option" aria-selected="false" data-value="表格布局">
+                <span class="option-copy"><span class="option-main"><mark class="option-mark">表格</mark>布局</span><span class="option-meta">按结构匹配</span></span>
+                <span class="option-count">示例</span>
+              </div>
+            </div>
+          </div>
+          <p class="field-help" id="live-status" aria-live="polite">方向键移动，Enter 选择，Escape 收起；自由文本始终可保留。</p>
+          <div class="value-preview" id="value-preview" aria-live="polite"><strong>当前值：</strong>表格</div>
+        </article>
+
+        <article class="specimen">
+          <div class="specimen-title"><h3>后缀补全</h3><span>options 动态更新</span></div>
+          <label class="field-label" for="mail-input">地址文本</label>
+          <div class="autocomplete is-open is-focused" data-ant-component="AutoComplete" data-static-sample inert>
+            <div class="autocomplete-control">
+              <input data-ant-component="AutoComplete+Input" id="mail-input" class="autocomplete-input" type="text" value="sample" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="mail-options" aria-expanded="true" aria-activedescendant="mail-option-1" aria-readonly="true" readonly tabindex="-1" autocomplete="off">
+            </div>
+            <div class="autocomplete-popup" id="mail-options" role="listbox" aria-label="邮箱后缀建议">
+              <div class="autocomplete-option is-active" id="mail-option-1" role="option" aria-selected="false"><span class="option-main">sample@alpha.test</span></div>
+              <div class="autocomplete-option" role="option" aria-selected="false"><span class="option-main">sample@beta.test</span></div>
+              <div class="autocomplete-option" role="option" aria-selected="false"><span class="option-main">sample@gamma.test</span></div>
+            </div>
+          </div>
+          <p class="field-help">使用 options 提供候选；选择时回填完整地址。</p>
+        </article>
+
+        <article class="specimen">
+          <div class="specimen-title"><h3>分组建议</h3><span>label + options</span></div>
+          <label class="field-label" for="group-input">内容查找</label>
+          <div class="autocomplete is-open is-focused" data-ant-component="AutoComplete" data-static-sample inert>
+            <div class="autocomplete-control">
+              <input data-ant-component="AutoComplete+Input" id="group-input" class="autocomplete-input" type="text" value="设计" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="group-options" aria-expanded="true" aria-activedescendant="group-option-1" aria-readonly="true" readonly tabindex="-1" autocomplete="off">
+            </div>
+            <div class="autocomplete-popup" id="group-options" role="listbox" aria-label="全局检索建议">
+              <div class="option-group" role="group" aria-labelledby="group-components">
+                <div class="group-label" id="group-components">组件</div>
+                <div class="autocomplete-option is-active" id="group-option-1" role="option" aria-selected="false"><span class="option-copy"><span class="option-main">设计系统</span><span class="option-meta">组件 · 示例</span></span></div>
+                <div class="autocomplete-option" role="option" aria-selected="false"><span class="option-copy"><span class="option-main">设计规范</span><span class="option-meta">组件 · 示例</span></span></div>
+              </div>
+              <div class="option-group" role="group" aria-labelledby="group-notes">
+                <div class="group-label" id="group-notes">文档</div>
+                <div class="autocomplete-option" role="option" aria-selected="false"><span class="option-copy"><span class="option-main">设计记录</span><span class="option-meta">文档 · 示例</span></span></div>
+              </div>
+            </div>
+          </div>
+          <p class="field-help">组标题只分类，不参与选择；丰富 label 保留来源信息。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="states-heading">
+      <header class="section-head">
+        <h2 id="states-heading">状态与边界</h2>
+        <p class="section-note">Warning、Error、searching、disabled 与 readonly 均保留输入语义</p>
+      </header>
+      <div class="state-strip">
+        <article class="state-cell">
+          <h3>默认</h3>
+          <label class="field-label" for="idle-input">搜索词</label>
+          <div class="autocomplete" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="idle-input" class="autocomplete-input" type="text" placeholder="输入关键词或短语" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false"></div></div>
+          <p class="field-help">无内容时不出现清除按钮。</p>
+        </article>
+        <article class="state-cell">
+          <h3>Warning</h3>
+          <label class="field-label" for="warning-input">暂存文本</label>
+          <div class="autocomplete is-warning" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="warning-input" class="autocomplete-input" type="text" value="待确认" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-describedby="warning-help"></div></div>
+          <p class="field-help warning" id="warning-help">当前文本尚未确认，但可以继续输入。</p>
+        </article>
+        <article class="state-cell">
+          <h3>Error</h3>
+          <label class="field-label" for="error-input">输入内容</label>
+          <div class="autocomplete is-error" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="error-input" class="autocomplete-input" type="text" value="无效示例" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-invalid="true" aria-describedby="error-help"></div></div>
+          <p class="field-help error" id="error-help">未找到匹配建议，可以保留自由文本或修改。</p>
+        </article>
+        <article class="state-cell">
+          <h3>Disabled</h3>
+          <label class="field-label" for="disabled-input">不可编辑值</label>
+          <div class="autocomplete is-disabled" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="disabled-input" class="autocomplete-input" type="text" value="不可修改" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" disabled></div></div>
+          <p class="field-help">禁用态保留当前值，不响应键盘和指针。</p>
+        </article>
+        <article class="state-cell">
+          <h3>Searching</h3>
+          <label class="field-label" for="searching-input">动态建议</label>
+          <div class="autocomplete is-focused" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="searching-input" class="autocomplete-input" type="text" value="查" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-busy="true"></div></div>
+          <p class="field-help searching-note"><span class="spin-root" data-ant-component="Spin" aria-label="正在加载"><span class="spin-indicator" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>正在查找建议；完成后更新 options。</p>
+        </article>
+        <article class="state-cell">
+          <h3>Readonly</h3>
+          <label class="field-label" for="readonly-input">只读文本</label>
+          <div class="autocomplete" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="readonly-input" class="autocomplete-input" type="text" value="仅供查看" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" readonly aria-readonly="true"></div></div>
+          <p class="field-help">readonly 保留可聚焦语义，但不接受文本修改。</p>
+        </article>
+      </div>
+      <div class="variant-strip">
+        <div class="variant-cell"><span>outlined · 默认</span><div class="autocomplete" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" class="autocomplete-input" type="text" value="标准描边" aria-label="标准描边示例"></div></div></div>
+        <div class="variant-cell"><span>filled · 弱层级</span><div class="autocomplete is-filled" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" class="autocomplete-input" type="text" value="填充背景" aria-label="填充背景示例"></div></div></div>
+        <div class="variant-cell"><span>borderless · 嵌入容器</span><div class="autocomplete is-borderless" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" class="autocomplete-input" type="text" value="无边框" aria-label="无边框示例"></div></div></div>
+        <div class="variant-cell"><span>underlined · 紧凑编辑</span><div class="autocomplete is-underlined" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" class="autocomplete-input" type="text" value="下划线" aria-label="下划线示例"></div></div></div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="sizes-heading">
+      <header class="section-head">
+        <h2 id="sizes-heading">尺寸、RTL 与自定义输入</h2>
+        <p class="section-note">small 24px / medium 32px / large 40px；自定义输入自行控制尺寸</p>
+      </header>
+      <div class="specimen-grid">
+        <article class="specimen">
+          <div class="specimen-title"><h3>三种尺寸</h3><span>保持 14px 可读文字</span></div>
+          <div class="size-line">
+            <div class="autocomplete size-small" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" class="autocomplete-input" type="text" value="Small" aria-label="小尺寸自动完成"></div></div>
+            <div class="autocomplete" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" class="autocomplete-input" type="text" value="Medium" aria-label="中尺寸自动完成"></div></div>
+            <div class="autocomplete size-large" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" class="autocomplete-input" type="text" value="Large" aria-label="大尺寸自动完成"></div></div>
+          </div>
+        </article>
+        <article class="specimen">
+          <div class="specimen-title"><h3>RTL</h3><span>方向与弹层同步</span></div>
+          <label class="field-label" for="rtl-input">بحث</label>
+          <div class="autocomplete" data-ant-component="AutoComplete" dir="rtl"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="rtl-input" class="autocomplete-input" type="text" value="تقارير" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false"></div></div>
+          <p class="field-help">输入、选项和键盘顺序遵循所在语言方向。</p>
+        </article>
+        <article class="specimen">
+          <div class="specimen-title"><h3>TextArea 输入</h3><span>custom input</span></div>
+          <label class="field-label" for="textarea-input">常用回复</label>
+          <div class="autocomplete" data-ant-component="AutoComplete"><div class="autocomplete-control textarea-control"><textarea data-ant-component="AutoComplete+Input.TextArea" id="textarea-input" class="autocomplete-input textarea-input" rows="3" placeholder="输入回复内容" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false"></textarea></div></div>
+          <p class="field-help">替换默认输入时保留 ref、focus、blur 和可访问名称。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="boundary-heading">
+      <header class="section-head">
+        <h2 id="boundary-heading">空结果、长内容与受控边界</h2>
+        <p class="section-note">options 为空时不展示空白弹层；长候选只在 popup 内滚动</p>
+      </header>
+      <div class="specimen-grid">
+        <article class="specimen">
+          <div class="specimen-title"><h3>Not found</h3><span>open=true 仍关闭</span></div>
+          <label class="field-label" for="empty-input">未命中词</label>
+          <div class="autocomplete is-focused" data-ant-component="AutoComplete"><div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="empty-input" class="autocomplete-input" type="text" value="未匹配" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-describedby="empty-help"></div></div>
+          <p class="field-help" id="empty-help">options 为空，不创建空白 popup；用户仍可保留当前文本。</p>
+        </article>
+        <article class="specimen">
+          <div class="specimen-title"><h3>Long option</h3><span>popup 内滚动</span></div>
+          <label class="field-label" for="long-input">长文本建议</label>
+          <div class="autocomplete is-open popup-reserve" data-ant-component="AutoComplete" data-static-sample inert>
+            <div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="long-input" class="autocomplete-input" type="text" value="长文本" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="long-options" aria-expanded="true" aria-activedescendant="long-option-1" aria-readonly="true" readonly tabindex="-1"></div>
+            <div class="autocomplete-popup" id="long-options" role="listbox" aria-label="长文本建议">
+              <div class="autocomplete-option is-active" id="long-option-1" role="option" aria-selected="false"><span class="option-main">长文本建议用于验证候选项在窄容器中的截断与滚动行为</span></div>
+              <div class="autocomplete-option" role="option" aria-selected="false"><span class="option-main">第二条较长的候选内容保持单行省略并可通过键盘定位</span></div>
+              <div class="autocomplete-option" role="option" aria-selected="false"><span class="option-main">第三条候选内容仍保留稳定 value 供 onSelect 回填</span></div>
+            </div>
+          </div>
+          <p class="field-help">popupMatchSelectWidth 默认不小于输入框宽度。</p>
+        </article>
+        <article class="specimen">
+          <div class="specimen-title"><h3>受控 value / open</h3><span>状态由外部同步</span></div>
+          <label class="field-label" for="controlled-input">当前值</label>
+          <div class="autocomplete is-open popup-reserve" data-ant-component="AutoComplete" data-static-sample inert>
+            <div class="autocomplete-control"><input data-ant-component="AutoComplete+Input" id="controlled-input" class="autocomplete-input" type="text" value="受控值" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="controlled-options" aria-expanded="true" aria-activedescendant="controlled-option-1" aria-readonly="true" readonly tabindex="-1"></div>
+            <div class="autocomplete-popup" id="controlled-options" role="listbox" aria-label="受控建议"><div class="autocomplete-option is-active" id="controlled-option-1" role="option" aria-selected="true"><span class="option-main">受控建议</span></div></div>
+          </div>
+          <p class="field-help">value 由 onChange 更新，open 由 onOpenChange 同步。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="semantic-heading">
+      <header class="section-head">
+        <h2 id="semantic-heading">Semantic DOM 与生成约束</h2>
+        <p class="section-note">只列可稳定控制的语义节点；clear 与默认 suffix 不属于 Semantic DOM</p>
+      </header>
+      <table data-ant-component="Table" class="semantic-table">
+        <thead><tr><th style="width:22%">节点</th><th style="width:38%">用途</th><th>生成时必须满足</th></tr></thead>
+        <tbody>
+          <tr><td>root / content</td><td>组件根与单值内容容器</td><td>承载 size、variant、status、disabled 与 RTL</td></tr>
+          <tr><td>prefix / input</td><td>可选前缀与真实输入</td><td>input 使用 combobox 语义并保留自由文本</td></tr>
+          <tr><td>placeholder</td><td>空值提示</td><td>不能替代可见 label 或 aria-label</td></tr>
+          <tr><td>popup.root / list</td><td>弹层根与候选列表</td><td>仅候选非空时显示；长列表只在弹层内部滚动</td></tr>
+          <tr><td>popup.listItem</td><td>可选候选项</td><td>维护 active、selected、disabled 与稳定 value</td></tr>
+        </tbody>
+      </table>
+      <p class="boundary"><strong>选择边界：</strong>必须限定在固定集合时改用 Select；只提交搜索且不提供建议时改用 Input.Search。当前合同使用 options、showSearch.onSearch、onChange、onSelect、onOpenChange 与 popupRender。</p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const root = document.getElementById('live-autocomplete');
+      const input = document.getElementById('keyword-input');
+      const popup = document.getElementById('keyword-options');
+      const clear = root.querySelector('.autocomplete-clear');
+      const status = document.getElementById('live-status');
+      const valuePreview = document.getElementById('value-preview');
+      const options = Array.from(popup.querySelectorAll('[role="option"]'));
+      let activeIndex = 0;
+      let composing = false;
+      let committedValue = input.value;
+
+      function updateValuePreview(value, prefix = '当前值') {
+        const label = document.createElement('strong');
+        label.textContent = `${prefix}：`;
+        valuePreview.replaceChildren(label, document.createTextNode(value || '空'));
+      }
+
+      function visibleOptions() {
+        return options.filter(option => !option.hidden && option.getAttribute('aria-disabled') !== 'true');
+      }
+
+      function setOpen(open) {
+        const hasOptions = visibleOptions().length > 0;
+        const next = Boolean(open && hasOptions);
+        root.classList.toggle('is-open', next);
+        popup.hidden = !next;
+        input.setAttribute('aria-expanded', String(next));
+        if (!next) input.removeAttribute('aria-activedescendant');
+      }
+
+      function setActive(index, backfill = false) {
+        const visible = visibleOptions();
+        if (!visible.length) return;
+        activeIndex = (index + visible.length) % visible.length;
+        options.forEach(option => option.classList.remove('is-active'));
+        const active = visible[activeIndex];
+        active.classList.add('is-active');
+        input.setAttribute('aria-activedescendant', active.id);
+        if (backfill) {
+          input.value = active.dataset.value;
+          updateValuePreview(input.value, '键盘预览');
+          status.textContent = `正在预览“${input.value}”，按 Enter 确认，按 Escape 恢复。`;
+        }
+        active.scrollIntoView({ block:'nearest' });
+      }
+
+      function filterOptions() {
+        if (composing) return;
+        const query = input.value.trim().toLowerCase();
+        options.forEach(option => { option.hidden = query.length > 0 && !option.dataset.value.toLowerCase().includes(query); });
+        const visible = visibleOptions();
+        clear.hidden = input.value.length === 0;
+        if (!query) {
+          setOpen(false);
+          status.textContent = '空查询不展开；输入后显示匹配建议。';
+          return;
+        }
+        if (visible.length) {
+          setOpen(true);
+          setActive(0, false);
+          status.textContent = `找到 ${visible.length} 条建议；也可以保留当前自由文本。`;
+        } else {
+          setOpen(false);
+          status.textContent = '没有匹配建议，按 Enter 保留当前文本。';
+        }
+      }
+
+      function choose(option) {
+        input.value = option.dataset.value;
+        committedValue = input.value;
+        options.forEach(item => item.setAttribute('aria-selected', String(item === option)));
+        clear.hidden = false;
+        setOpen(false);
+        input.focus();
+        status.textContent = `已选择“${option.dataset.value}”。`;
+        updateValuePreview(option.dataset.value);
+      }
+
+      root.addEventListener('focusin', () => root.classList.add('is-focused'));
+      root.addEventListener('focusout', event => {
+        if (!root.contains(event.relatedTarget)) {
+          root.classList.remove('is-focused');
+          setOpen(false);
+        }
+      });
+      input.addEventListener('compositionstart', () => { composing = true; });
+      input.addEventListener('compositionend', () => { composing = false; filterOptions(); });
+      input.addEventListener('input', () => {
+        committedValue = input.value;
+        updateValuePreview(input.value);
+        filterOptions();
+      });
+      input.addEventListener('keydown', event => {
+        const visible = visibleOptions();
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          const wasOpen = input.getAttribute('aria-expanded') === 'true';
+          setOpen(true);
+          setActive(wasOpen ? activeIndex + 1 : 0, true);
+        }
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          const wasOpen = input.getAttribute('aria-expanded') === 'true';
+          setOpen(true);
+          setActive(wasOpen ? activeIndex - 1 : visible.length - 1, true);
+        }
+        if (event.key === 'Enter' && input.getAttribute('aria-expanded') === 'true' && visible[activeIndex]) { event.preventDefault(); choose(visible[activeIndex]); }
+        if (event.key === 'Escape') { event.preventDefault(); input.value = committedValue; updateValuePreview(committedValue); setOpen(false); status.textContent = '已收起建议，当前自由文本保持不变。'; }
+      });
+      options.forEach(option => {
+        option.addEventListener('pointerdown', event => event.preventDefault());
+        option.addEventListener('click', () => choose(option));
+      });
+      clear.addEventListener('click', () => {
+        input.value = '';
+        committedValue = '';
+        options.forEach(option => { option.hidden = false; option.setAttribute('aria-selected','false'); });
+        clear.hidden = true;
+        setOpen(false);
+        input.focus();
+        status.textContent = '已清空任务关键词。';
+        updateValuePreview('');
+      });
+      document.addEventListener('pointerdown', event => {
+        if (!root.contains(event.target)) setOpen(false);
+      });
+    })();
+  </script>
+</body>
+</html>

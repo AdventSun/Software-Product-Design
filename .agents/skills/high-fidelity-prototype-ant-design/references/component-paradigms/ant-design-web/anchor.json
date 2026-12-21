@@ -1,0 +1,339 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.anchor",
+  "name": "Anchor 锚点",
+  "platform": "web",
+  "presentation_archetype": "navigation-hierarchy",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "horizontal",
+    "affix",
+    "bounds",
+    "offset",
+    "current-link",
+    "replace",
+    "custom-container",
+    "long-label",
+    "keyboard",
+    "responsive",
+    "rtl"
+  ],
+  "library": {
+    "name": "Ant Design",
+    "version": "6.6.1",
+    "component": "Anchor"
+  },
+  "purpose": "在同一页面或一个明确的纵向滚动容器中跳转章节，并同步当前章节、活动指示器、目标偏移和浏览器历史。",
+  "preview": "./anchor.html",
+  "design_mapping": {
+    "profile": "web-d",
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/navigation",
+    "rule": "Anchor 只继承唯一 Web D 的字体、交互色、表面、边界、层级、滚动、焦点和动效规则，不在组件文件内创造第二套默认视觉。",
+    "platform": "web-d",
+    "family": "navigation",
+    "master_tokens": [
+      "shared.interaction_roles",
+      "shared.surfaces",
+      "shared.typography.web_d",
+      "shared.spacing",
+      "shared.radius",
+      "shared.motion",
+      "platforms.web.pointer_target",
+      "platforms.web.responsive"
+    ],
+    "component_specific_tokens": {
+      "link_padding_block_px": 4,
+      "link_padding_inline_start_px": 16,
+      "indicator_thickness_px": 2,
+      "horizontal_row_height_px": 44
+    }
+  },
+  "routing": {
+    "kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100,
+    "read_after": [
+      "../../design-system-contract.json",
+      "../../design-system-component-derivation.json"
+    ],
+    "do_not_confuse_with": {
+      "Menu": "跨模块或跨页面主导航。",
+      "Breadcrumb": "当前位置路径，不控制连续正文滚动。",
+      "Tabs": "切换互斥内容面板，不定位同一连续页面中的章节。",
+      "Affix": "只负责固定元素；章节登记、滚动定位和活动项由 Anchor 负责。"
+    }
+  },
+  "current_api": {
+    "props": [
+      "affix",
+      "bounds",
+      "classNames",
+      "getContainer",
+      "getCurrentAnchor",
+      "items",
+      "offsetTop",
+      "onChange",
+      "onClick",
+      "replace",
+      "showInkInFixed",
+      "styles",
+      "targetOffset",
+      "direction"
+    ],
+    "item_props": [
+      "key",
+      "href",
+      "title",
+      "target",
+      "children",
+      "replace",
+      "targetOffset"
+    ],
+    "semantic_nodes": [
+      "root",
+      "item",
+      "itemTitle",
+      "indicator"
+    ],
+    "deprecated": {
+      "children": "改用 items 数据形式。",
+      "Anchor.Link": "仅保留旧 JSX 兼容，不作为新原型默认写法。"
+    }
+  },
+  "selection": {
+    "use_when": [
+      "长详情、设置页、帮助文档或分析页需要同页章节定位",
+      "内容位于一个局部纵向滚动容器，并需要同步当前位置",
+      "短标题章节适合用水平 Anchor 快速跳转"
+    ],
+    "do_not_use_when": [
+      "跨页面或跨模块导航，改用 Menu 或 Breadcrumb",
+      "系统内已打开页面切换，改用系统页签",
+      "同级内容视图切换且内容不会纵向连续排列，改用 Tabs",
+      "横向模式需要二级或更深层级，改用纵向 Anchor 或重新组织信息"
+    ]
+  },
+  "official_baseline": {
+    "default_direction": "vertical",
+    "default_affix": true,
+    "default_bounds": 5,
+    "default_offset_top": 0,
+    "default_container": "window",
+    "target_offset_fallback": "targetOffset 未设置时回退到 offsetTop，再回退到 0",
+    "data_form": "优先使用 items；旧 Anchor.Link JSX 仅用于兼容",
+    "horizontal_nesting": "不支持；只渲染第一层",
+    "component_tokens": {
+      "linkPaddingBlock": 4,
+      "linkPaddingInlineStart": 16
+    }
+  },
+  "anatomy": {
+    "root": "根容器，承载方向、最大高度、固定边界和语义样式合并。",
+    "item": "单个链接项；纵向模式可递归嵌套并表达目录层级。",
+    "itemTitle": "原生 a[href]，承载标题、目标、焦点和 aria-current。",
+    "indicator": "活动指示器；纵向使用 top/height，水平使用 left/width。",
+    "dom_order": [
+      "root",
+      "anchor",
+      "indicator",
+      "item",
+      "itemTitle",
+      "nested item"
+    ]
+  },
+  "item_contract": {
+    "required": [
+      "key",
+      "href",
+      "title"
+    ],
+    "optional": [
+      "target",
+      "children",
+      "replace",
+      "targetOffset"
+    ],
+    "key": "同一 Anchor 内稳定且唯一。",
+    "href": "页内目标使用 #id；目标 id 必须真实存在。",
+    "title": "保持短而可扫描；超长文本省略但原生 title 保留完整内容。",
+    "children": "只在 vertical 中递归渲染；horizontal 中禁止输出。",
+    "targetOffset": "覆盖当前链接的全局 targetOffset，同时用于点击滚动和 active 检测。"
+  },
+  "direction_contract": {
+    "vertical": {
+      "rail": "2px 中性分隔线",
+      "indicator": "2px 主色线，中心与活动 itemTitle 对齐，高度等于活动标题高度",
+      "item_padding": "block 4px、inline-start 16px",
+      "nested_padding": "子级 block 2px、继续增加 16px 起始缩进",
+      "levels": "可表达多级目录，但标题层级必须与正文真实结构一致"
+    },
+    "horizontal": {
+      "rail": "底部 1px 中性分隔线",
+      "indicator": "底部 2px 主色线，left 与 width 跟随活动标题",
+      "item_height": 44,
+      "overflow": "只在 Anchor 自身内部横向滚动并隐藏滚动条，页面不得横向溢出",
+      "levels": 1
+    },
+    "rtl": "轨道、缩进和指示器跟随文字方向；链接文本与业务语义不做镜像。"
+  },
+  "affix_contract": {
+    "default": "官方默认 affix=true，可复用 Affix 保持目录可见。",
+    "static": "affix=false 时目录不固定；默认隐藏 indicator。",
+    "showInkInFixed": "仅在静态目录仍需要明确当前项时开启。",
+    "container": "Affix target 与 Anchor getContainer 必须指向同一个真实滚动上下文。",
+    "web_d_boundary": "页面只有一个主滚动区；组件演示或业务确有局部长内容时才允许一个局部纵向滚动容器。"
+  },
+  "measurement_contract": {
+    "target_lookup": "从 href 最后一个 # 后取得 id；目标缺失时不崩溃，也不伪造位置。",
+    "relative_top": "Window 使用目标相对视口的位置；局部容器使用目标 top 减容器 top。",
+    "active_candidate": "目标 top 小于等于该链接有效偏移 + bounds 时进入候选，选择 top 最大的链接。",
+    "offset_priority": [
+      "item.targetOffset",
+      "Anchor.targetOffset",
+      "Anchor.offsetTop",
+      "0"
+    ],
+    "reachable_offset": "目标容器需要为末尾章节保留足够尾部空间，才能让 targetOffset 精确到达；空间不足时滚动位置夹到容器最大值，不制造越界或额外页面滚动。",
+    "consistency": "点击滚动和滚动检测必须使用同一条偏移优先级。",
+    "zero_size": "目标零宽高或暂不可见时保持稳定，不抛错。"
+  },
+  "active_state_contract": {
+    "raw_link": "滚动或点击得到的原始 href。",
+    "display_link": "getCurrentAnchor 可映射为另一个视觉高亮 href。",
+    "onChange": "只在原始链接变化时触发，并交付原始 href。",
+    "classes": [
+      "item active",
+      "itemTitle active",
+      "indicator visible"
+    ],
+    "aria": "活动 itemTitle 设置 aria-current=location，其他链接移除。",
+    "indicator_update": "初始、active 变化、方向变化、尺寸变化和窗口 resize 后重新测量。"
+  },
+  "scroll_contract": {
+    "click_order": [
+      "触发 onClick",
+      "更新 active",
+      "计算目标与偏移",
+      "取消旧动画",
+      "启动新滚动",
+      "按策略写入 history"
+    ],
+    "animation": "默认短距离平滑滚动；prefers-reduced-motion 时立即定位。",
+    "rapid_click": "快速点击不同链接先取消上一段动画；同一 active link 在动画中不重复启动。",
+    "listener_guard": "程序滚动期间暂停 active 检测，结束后统一计算，避免 onChange 抖动。",
+    "horizontal_visibility": "活动水平链接只在超出 Anchor 可视范围时调整组件自身 scrollLeft。"
+  },
+  "history_contract": {
+    "push": "默认内部 hash 使用 history.pushState，适合用户需要逐章节后退的页面。",
+    "replace": "replace=true 使用 history.replaceState，适合后退应直接离开当前页面的场景。",
+    "item_override": "单 item.replace 优先于 Anchor.replace。",
+    "prevent_default": "业务 onClick 调用 preventDefault 后不写 history，但组件的 active 与滚动行为仍可继续。",
+    "external": "外部 http/https 链接不调用内部 pushState 或 replaceState。",
+    "target_pseudo_class": "pushState/replaceState 不会自动触发浏览器 :target；不得把 :target 作为核心状态来源。"
+  },
+  "semantic_customization": {
+    "nodes": [
+      "root",
+      "item",
+      "itemTitle",
+      "indicator"
+    ],
+    "input": "classNames 与 styles 均支持对象或根据 props 返回对象的函数。",
+    "merge": "ConfigProvider 语义配置先合并，组件级明确覆盖后合并；root 的普通 style 遵循统一优先级。",
+    "limit": "局部覆盖只能改变明确节点，不得改写 Web D 全局字体、主色、边框或滚动体系。"
+  },
+  "accessibility": {
+    "navigation_name": "每个 Anchor 根节点必须有描述用途的 aria-label。",
+    "native_link": "itemTitle 使用原生 a[href]，不能用 div 模拟。",
+    "current": "活动链接设置 aria-current=location。",
+    "focus": "键盘焦点使用 Web D 主色焦点环且不被 overflow 裁剪。",
+    "keyboard": "Tab 可依次聚焦链接，Enter 激活与鼠标点击相同行为。",
+    "motion": "reduced motion 下关闭平滑滚动与 indicator 过渡。",
+    "target_focus": "默认不强制移动焦点到正文；只有任务流程明确需要时才聚焦章节标题。"
+  },
+  "generation_contract": {
+    "required_decisions": [
+      "滚动容器",
+      "vertical 或 horizontal",
+      "目录层级",
+      "是否固定",
+      "全局偏移",
+      "单链接偏移",
+      "history 策略"
+    ],
+    "required_html": [
+      "真实目标 id",
+      "原生链接",
+      "活动 indicator",
+      "aria-current",
+      "局部滚动时的唯一 scroller"
+    ],
+    "required_interactions": [
+      "点击定位",
+      "滚动联动",
+      "快速连续点击稳定",
+      "history 行为",
+      "reduced motion"
+    ],
+    "forbidden": [
+      "配置器首屏",
+      "整份 API 表",
+      "第二套 Token",
+      "横向嵌套目录",
+      "外部运行时"
+    ]
+  },
+  "coverage_presentation": [
+    "真实纵向局部滚动舞台，含三级目录和单链接偏移",
+    "真实水平滚动舞台，含内部横向溢出",
+    "静态隐藏 indicator、静态保留 indicator、RTL 和自定义高亮",
+    "push、replace 与 preventDefault 三种 history 策略",
+    "root、item、itemTitle、indicator 四类 Semantic DOM"
+  ],
+  "acceptance_contract": {
+    "viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "visual": [
+      "H1 18px",
+      "正文与导航 14px",
+      "辅助文字 12px",
+      "控件圆角 4px",
+      "模块圆角 6px",
+      "无渐变",
+      "页面无横向溢出"
+    ],
+    "structure": [
+      "每个根节点只有一个 indicator",
+      "水平无嵌套 item",
+      "活动链接唯一",
+      "id 无重复"
+    ],
+    "interaction": [
+      "纵向和水平点击/滚动联动",
+      "单链接偏移优先",
+      "快速点击取消旧滚动",
+      "history 三态",
+      "RTL",
+      "reduced motion"
+    ],
+    "runtime": [
+      "单个自包含 HTML",
+      "无网络图片、外部字体、外部脚本或其他网络加载资源",
+      "控制台零错误零警告"
+    ]
+  },
+  "design_guidance": [
+    "当前章节必须有颜色之外的 2px 指示器和 aria-current。",
+    "固定目录必须为顶栏或滚动偏移预留空间，不能遮挡目标标题。",
+    "局部滚动只允许发生在明确组件舞台，业务页面仍遵守 Web D 唯一主滚动区。",
+    "键盘必须按视觉顺序访问原生链接，焦点轮廓不可被 overflow 裁切。",
+    "动画遵守 prefers-reduced-motion，禁止 Scroll-jacking、Parallax 或持续装饰动画。",
+    "水平模式自身可横向滚动，但页面根不得产生横向溢出。"
+  ]
+}

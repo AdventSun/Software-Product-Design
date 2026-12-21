@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209093115-5b27cf94",
+  "prototypeKey": "ee0a42928a2613bb",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/verify-phone.html",
+  "sourceHash": "49715019c87349508d327324114b5164e0fa5efac08e8e502c31d59417da58f9",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:verify",
+      "key": "verify",
+      "title": "验证手机号",
+      "scope": "page:verify",
+      "selector": "[data-screen-id=\"verify\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "rootSelector": "[data-screen-id=\"verify\"]",
+      "activeSelector": "[data-screen-id=\"verify\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:front-desk",
+      "title": "联系酒店前台",
+      "kind": "modal",
+      "pageId": "page:verify",
+      "rootSelector": "#dialog-layer",
+      "contentSelector": "#dialog-layer .decision",
+      "openSelector": "#mobile-action[data-act=\"contact\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T09:31:15.826Z",
+  "updatedAt": "2026-12-09T12:59:06.517Z",
+  "server": null
+}

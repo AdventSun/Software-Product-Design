@@ -1,0 +1,316 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.scrollbar",
+  "name": "滚动区域组合",
+  "version": "6.6.1",
+  "platform": "web",
+  "category": "布局 / 数据展示 / 业务组合",
+  "family": "layout",
+  "preview": "./scrollbar.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "authoring": "../../paradigm-authoring-contract.json#/presentation_archetypes/data-structure-scenario",
+    "content_standard": "../../paradigm-content-standard.md",
+    "profile": "web-d",
+    "family": "layout",
+    "rule": "普通滚动区域与 Table 滚动只从唯一 Web D 母规范和 layout 组件族规则派生。"
+  },
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "vertical-auto",
+    "vertical-stable",
+    "table-bidirectional",
+    "virtual-list",
+    "top",
+    "middle",
+    "bottom",
+    "horizontal-start",
+    "horizontal-end",
+    "sticky-header",
+    "fixed-columns",
+    "focused-region",
+    "programmatic-scroll",
+    "reduced-motion",
+    "responsive",
+    "semantic-dom"
+  ],
+  "artifact_role_note": "本范式是局部滚动组合，不承担应用侧栏、顶栏、系统页签或页面主框架。",
+  "purpose": "统一普通滚动区域、宽表与虚拟列表的结构、归属、固定上下文、虚拟化、可访问性和边界反馈，避免页面出现多个不明确的滚动源。",
+  "authority": {
+    "component_semantics": "Ant Design Web 6.6.1",
+    "visual_system": "Web D V3",
+    "official_component": "Table",
+    "official_composition": [
+      "Table",
+      "Switch",
+      "InputNumber",
+      "Button"
+    ],
+    "rule": "普通滚动使用浏览器 overflow；表格滚动使用 Table 的 scroll、sticky、virtual、onScroll 与 ref.scrollTo。",
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+      "./table.json",
+      "./button.json",
+      "./input-number.json",
+      "./switch.json"
+    ]
+  },
+  "selection": {
+    "default": "页面正文保持唯一主滚动；只有受限列表、宽表、日志或虚拟数据需要独立视口时才创建局部滚动区域。",
+    "use_when": [
+      "受限高度列表需要保留页面上下文",
+      "宽表需要固定表头、关键首列和操作末列",
+      "大量等高数据需要虚拟渲染",
+      "任务需要程序化回到起点、终点或指定记录"
+    ],
+    "avoid_when": [
+      "内容可自然随页面滚动且没有固定上下文要求",
+      "用多个同方向滚动区域压缩页面",
+      "把完整宽表强行缩小到窄屏",
+      "为了装饰而隐藏原生滚动条或改造非必要轨道"
+    ]
+  },
+  "official_boundary": {
+    "table_props": [
+      "scroll.x",
+      "scroll.y",
+      "scroll.scrollToFirstRowOnChange",
+      "sticky",
+      "virtual",
+      "onScroll"
+    ],
+    "table_ref": [
+      "scrollTo"
+    ],
+    "browser_capabilities": [
+      "overflow-x",
+      "overflow-y",
+      "scrollbar-gutter",
+      "scrollbar-width",
+      "scrollbar-color",
+      "scrollTop",
+      "scrollLeft",
+      "scrollTo",
+      "overscroll-behavior"
+    ],
+    "forbidden_fictitious_component": "Scrollbar"
+  },
+  "anatomy": [
+    {
+      "part": "viewport",
+      "label": "可视区域",
+      "rule": "具有明确尺寸、滚动轴和可访问名称。"
+    },
+    {
+      "part": "content",
+      "label": "滚动内容",
+      "rule": "只在选定轴向超出视口，不能撑宽页面。"
+    },
+    {
+      "part": "track_thumb",
+      "label": "轨道与滑块",
+      "rule": "默认可发现，悬停、滚动和拖拽时增强对比，不改变外部布局。"
+    },
+    {
+      "part": "fixed_context",
+      "label": "固定上下文",
+      "rule": "宽表按需固定表头、业务标识列和操作末列。"
+    },
+    {
+      "part": "position_feedback",
+      "label": "位置反馈",
+      "rule": "按钮、百分比或边缘阴影用于补充滚动条，不取代滚动条。"
+    }
+  ],
+  "variant_contract": [
+    {
+      "id": "vertical-auto",
+      "label": "纵向内容叠放",
+      "css": "overflow-y:auto; overflow-x:hidden; scrollbar-gutter:auto",
+      "use": "列表宽度变化可接受，优先减少固定留白。"
+    },
+    {
+      "id": "vertical-stable",
+      "label": "纵向稳定槽位",
+      "css": "overflow-y:auto; overflow-x:hidden; scrollbar-gutter:stable",
+      "use": "需要避免滚动条出现时产生宽度跳动。"
+    },
+    {
+      "id": "table-bidirectional",
+      "label": "Table 双向滚动",
+      "mapping": "Table scroll.x + scroll.y + fixed + sticky",
+      "use": "列多且行数较多的数据表。"
+    },
+    {
+      "id": "virtual-list",
+      "label": "虚拟列表",
+      "mapping": "Table virtual 或成熟虚拟列表 + scrollTo",
+      "use": "大量且行高可稳定计算的数据。"
+    }
+  ],
+  "visual_contract": {
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "primary": "#376FE6",
+    "text": "#2B3447",
+    "muted_text": "#5F697C",
+    "supporting_text": "#667085",
+    "border": "#E3E8EF",
+    "control_border": "#C9D2DE",
+    "control_border_hover": "#AAB5C4",
+    "control_border_focus": "#376FE6",
+    "focus_ring": "rgba(55, 111, 230, 0.14)",
+    "focus_ring_width_px": 2,
+    "divider": "#E9EDF3",
+    "body_font_px": 14,
+    "page_title_px": 18,
+    "section_title_px": 16,
+    "module_title_px": 14,
+    "control_height_px": 32,
+    "module_header_height_px": 44,
+    "table_header_height_px": 40,
+    "table_row_height_px": 48,
+    "radius_px": 4,
+    "module_radius_px": 6,
+    "track_px": 8,
+    "thumb_visual_px": 4,
+    "thumb_default": "#B6C0CF",
+    "thumb_hover": "#8490A3",
+    "thumb_drag": "#667085",
+    "gradient": "forbidden",
+    "alignment": "表格表头和所有字段内容统一左对齐。"
+  },
+  "vertical_contract": {
+    "height": "由业务内容密度确定并明确设置，不使用无限高度。",
+    "axis": "overflow-y:auto 与 overflow-x:hidden 成对出现。",
+    "auto_gutter": "滚动槽按浏览器和系统策略出现，适合普通列表。",
+    "stable_gutter": "使用 scrollbar-gutter:stable 预留槽位，不宣称为 Ant Design 变体。",
+    "position": "提供顶部、中部、底部和百分比状态；操作后焦点留在滚动区域。"
+  },
+  "table_contract": {
+    "ownership": "只有表格数据区横向和纵向滚动，模块标题、工具栏与状态栏固定在外部。",
+    "minimum_content_width": "根据列宽求和设置 scroll.x 或 min-width；不能让单元格压缩到不可读。",
+    "fixed_columns": "仅固定最重要的业务标识列和操作末列；固定列使用分隔线提示层级。",
+    "sticky_header": "纵向滚动时表头固定在数据视口顶端。",
+    "alignment": "所有字段左对齐，包括金额、数量和日期。",
+    "mask_layer": "弹层遮罩必须高于固定列，不能被 fixed 层级穿透。",
+    "narrow_screen": "仍需保留表格时只滚动表格区域；优先隐藏次要列或转为详情展开。"
+  },
+  "virtual_contract": {
+    "threshold": "大量数据且 DOM 节点造成明显性能压力时启用，不以固定条数替代性能判断。",
+    "row_height": "同一虚拟区使用可预测行高；可变高度使用支持动态测量的成熟方案。",
+    "window": "只渲染可视范围及少量 overscan，不重复创建完整数据节点。",
+    "positioning": "远距离 scrollTo 定位使用 auto，立即更新可见范围文本并把焦点移回列表，避免跨越大量记录的长动画。",
+    "set_semantics": "可见窗口使用 list/listitem，并通过 aria-posinset 与 aria-setsize 说明当前记录在完整集合中的位置。",
+    "table_requirement": "Ant Design Table virtual 模式下 scroll.x 与 scroll.y 使用数值。"
+  },
+  "interaction_contract": {
+    "wheel_touchpad": "滚轮和触控板只改变当前聚焦或指针所在的明确滚动区域。",
+    "keyboard": "可独立滚动区域支持 Arrow、PageUp、PageDown、Home 和 End。",
+    "jump_actions": "回到顶部、跳到底部、左右移动和记录定位不得改变区域尺寸。",
+    "programmatic_focus": "程序化滚动后滚动容器获得焦点，用户可继续键盘操作。",
+    "locator_input": "记录定位使用 InputNumber 语义；输入过程中只过滤非数字，不把空值立即改为 1，失焦、方向键、Enter 或定位时再归一到 1–10000。",
+    "scroll_feedback": "位置文本按有意义的阶段更新，不以每像素播报干扰辅助技术。",
+    "live_region": "只有按钮跳转和定位完成通过单一 aria-live 区域播报。",
+    "reduced_motion": "prefers-reduced-motion 时所有程序化滚动使用 auto，取消平滑过渡。"
+  },
+  "responsive_contract": {
+    "viewports": [
+      "1280x720",
+      "900x720",
+      "390x844"
+    ],
+    "rules": [
+      "桌面视口不得出现页面级横向滚动。",
+      "Flex/Grid 中的滚动子项必须设置 min-width:0。",
+      "900px 以下示例转为单列，但局部滚动归属不变。",
+      "390px 只允许宽表数据区横向滚动，页面自身不得横向溢出。"
+    ]
+  },
+  "accessibility": [
+    "滚动区域使用 tabindex=0、role=region 和可访问名称。",
+    "Table 使用 caption、thead、tbody、th、td，表头和字段统一左对齐。",
+    "位置文本不设置逐像素 aria-live；按钮跳转和定位完成使用单一 live region。",
+    "表格固定列层级低于 Drawer 与 Modal，焦点保持在可见滚动区域内。",
+    "定位输入使用文本 spinbutton 语义并支持上下键，不显示原生数字 spinner。",
+    "尊重 prefers-reduced-motion，程序化滚动在该模式下使用 auto。"
+  ],
+  "application_override": {
+    "rule": "按唯一 Web D V3 合同派生本组合的尺寸和色彩；官方 Table 滚动语义不改写。",
+    "applied_values": {
+      "body_font_px": 14,
+      "page_title_px": 18,
+      "module_header_height_px": 44,
+      "control_height_px": 32,
+      "module_radius_px": 6,
+      "control_radius_px": 4,
+      "motion_standard_ms": 180
+    },
+    "basis": "Web D V3 density、typography、radius、motion 与组件状态合同。"
+  },
+  "generation_rules": [
+    "先确定页面唯一主滚动源，再决定是否建立局部滚动。",
+    "普通滚动使用浏览器能力，不生成不存在的 Ant Design Scrollbar 组件。",
+    "纵向局部滚动必须同时指定高度、overflow-y:auto 和 overflow-x:hidden。",
+    "宽表把横向滚动限制在数据区，并根据任务固定关键列。",
+    "所有表格字段统一左对齐，不因字段类型随机改变对齐方式。",
+    "虚拟列表只渲染可见窗口与 overscan，定位后同步反馈与焦点。",
+    "滚动区域在 Flex/Grid 中设置 min-width:0，父级不能裁切必需滚动条。",
+    "单 HTML 交付不依赖 CDN、外部字体、网络图片或外部运行时。",
+    "使用 Web D Token：正文 14px、页面标题 18px、模块头 44px、控件 32px、圆角 4/6px。",
+    "运行 HTML 只呈现真实滚动示例；边界、选型和陷阱由本 JSON 承担。"
+  ],
+  "pitfalls": [
+    {
+      "issue": "页面与内容区同时纵向滚动",
+      "fix": "明确唯一主滚动源；局部区域只在受限高度任务中使用。"
+    },
+    {
+      "issue": "一个轴 auto、另一个轴 visible",
+      "fix": "水平滚动时明确 overflow-y:hidden，避免浏览器把 visible 归一为 auto。"
+    },
+    {
+      "issue": "Flex/Grid 子项撑开页面",
+      "fix": "给滚动子项设置 min-width:0 和 max-width:100%。"
+    },
+    {
+      "issue": "完全隐藏滑块",
+      "fix": "保持滑块可发现，悬停和滚动时增强对比。"
+    },
+    {
+      "issue": "固定过多列",
+      "fix": "只固定业务标识和操作列，剩余列允许横向滚动。"
+    },
+    {
+      "issue": "虚拟行高不稳定",
+      "fix": "使用可预测行高或支持动态测量的成熟方案。"
+    },
+    {
+      "issue": "固定列穿透弹层",
+      "fix": "统一 z-index 层级，Modal、Drawer 和遮罩高于 Table fixed。"
+    },
+    {
+      "issue": "把 scrollbar-gutter 当作组件变体",
+      "fix": "只表述为是否预留槽位，覆盖式或占位式由浏览器与系统决定。"
+    }
+  ],
+  "content_boundary": {
+    "forbidden_regions": [
+      "application shell",
+      "company identity",
+      "external runtime",
+      "development notes"
+    ],
+    "required_component_roots": [
+      "Table",
+      "Switch",
+      "InputNumber",
+      "Button"
+    ],
+    "preview_root_must_not_claim": "Scrollbar"
+  }
+}

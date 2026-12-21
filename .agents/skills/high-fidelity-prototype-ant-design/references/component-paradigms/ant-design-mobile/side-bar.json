@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.side-bar",
+  "canonical_id": "side-bar",
+  "name": "SideBar 侧边导航",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./side-bar.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["default", "active", "disabled", "badged", "scrollable", "controlled"],
+  "purpose": "在局部双栏内容中垂直切换分类，并可显示短徽标。",
+  "choose_when": ["分类较多且右侧内容需要保持同屏。", "移动端分类内容需要快速纵向切换。"],
+  "avoid_when": ["页面全局导航使用NavBar或TabBar。", "分类很少时使用Tabs。", "不把Web侧栏直接缩小到移动端。"],
+  "ownership": {
+    "sidebar": "负责activeKey、默认项、onChange、宽高和局部滚动。",
+    "item": "负责title、disabled、badge和key。",
+    "host": "负责右侧内容与选中分类同步。"
+  },
+  "anatomy": {
+    "root": "固定宽度局部侧栏与宿主内容组合。",
+    "items": "可滚动分类集合。",
+    "item": "分类操作。",
+    "highlight": "选中侧边标记。",
+    "badge": "短徽标。",
+    "content": "宿主右侧内容。"
+  },
+  "props": {
+    "activeKey": {"type": "string | null", "default": null},
+    "defaultActiveKey": {"type": "string | null", "default": "first key"},
+    "onChange": {"type": "(key: string) => void", "default": null},
+    "width": {"type": "CSS length", "default": "105px"},
+    "height": {"type": "CSS length", "default": "100%"},
+    "itemBorderRadius": {"type": "CSS length", "default": "8px"}
+  },
+  "item_props": {
+    "title": {"type": "ReactNode", "default": null},
+    "disabled": {"type": "boolean", "default": false},
+    "badge": {"type": "Badge content", "default": null}
+  },
+  "value_model": {
+    "selection": "首项默认选中，禁用项不触发onChange。",
+    "null": "activeKey为null时允许没有选中项。",
+    "scroll": "仅侧栏items纵向滚动。",
+    "badge": "复用Badge，数字0必须显示。",
+    "pairing": "右侧内容由宿主根据activeKey更新。",
+    "scroll_sync": "右侧长内容滚动时可由宿主同步activeKey。"
+  },
+  "states": {
+    "default": "浅灰分类项。",
+    "active": "白色表面、主色文字和2px标记。",
+    "disabled": "弱化且不可选择。",
+    "badged": "徽标不挤压标题。",
+    "scrollable": "固定高度局部滚动。",
+    "controlled": "activeKey由宿主控制。"
+  },
+  "interaction": {
+    "select": "点击、Enter或Space选择。",
+    "keyboard": "上下方向、Home和End跳过禁用项。",
+    "focus": "当前项进入Tab序列并滚入可视区。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "侧栏宽96至120px，右侧min-width:0；横屏仍为局部双栏。"
+  },
+  "accessibility": {
+    "tabs": "使用垂直tablist、tab和tabpanel语义。",
+    "badge": "数量含义并入可访问名称。",
+    "disabled": "使用原生disabled与aria-disabled。",
+    "scroll": "焦点项滚入侧栏可视区。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "fill": "#F2F4F7",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "primary": "#376FE6",
+    "badge": "#F04455",
+    "width_px": 100,
+    "item_min_height_px": 52,
+    "radius_px": 6
+  },
+  "specimen_groups": [
+    {"id": "basic", "purpose": "默认、选中和内容联动"},
+    {"id": "state", "purpose": "徽标、禁用和无选中"},
+    {"id": "scroll", "purpose": "侧栏局部滚动与右侧内容滚动同步"},
+    {"id": "boundary", "purpose": "受控值、长标题和自定义宽度"}
+  ],
+  "required_variants": ["default", "badge", "disabled", "null-active", "scrollable", "scroll-sync", "controlled", "long-title", "custom-width"],
+  "required_states": ["default", "active", "disabled", "badged", "scrollable", "controlled"],
+  "interaction_entry_points": [
+    {"id": "select", "selector": "button[data-interaction=side-select]", "result": "切换分类与右侧内容"},
+    {"id": "controlled", "selector": "button[data-interaction=side-controlled]", "result": "宿主更新activeKey"}
+  ],
+  "boundary_cases": ["Badge 0显示", "禁用项跳过", "activeKey null", "长标题两行", "侧栏局部滚动", "右侧min-width:0", "自定义宽度"],
+  "json_to_html_coverage": [
+    {"capability_id": "default", "json_path": "$.value_model.selection", "specimen_id": "basic", "dom_selector": "[data-variant=default]", "browser_assertion": "选择分类后tabpanel联动"},
+    {"capability_id": "badge", "json_path": "$.value_model.badge", "specimen_id": "badge", "dom_selector": "[data-state=badged]", "browser_assertion": "Badge 8和Badge 0均显示"},
+    {"capability_id": "disabled", "json_path": "$.item_props.disabled", "specimen_id": "disabled", "dom_selector": "[data-state=disabled]", "browser_assertion": "禁用项点击和键盘均跳过"},
+    {"capability_id": "null-active", "json_path": "$.value_model.null", "specimen_id": "null-active", "dom_selector": "[data-variant=null-active]", "browser_assertion": "允许无选中项"},
+    {"capability_id": "scrollable", "json_path": "$.value_model.scroll", "specimen_id": "scrollable", "dom_selector": "[data-state=scrollable]", "browser_assertion": "仅侧栏items局部滚动"},
+    {"capability_id": "scroll-sync", "json_path": "$.value_model.scroll_sync", "specimen_id": "scroll-sync", "dom_selector": "[data-variant=scroll-sync]", "browser_assertion": "右侧滚动同步activeKey"},
+    {"capability_id": "controlled", "json_path": "$.states.controlled", "specimen_id": "controlled", "dom_selector": "[data-state=controlled]", "browser_assertion": "宿主按钮更新activeKey"},
+    {"capability_id": "long-title", "json_path": "$.responsive.layout", "specimen_id": "long-title", "dom_selector": "[data-variant=long-title]", "browser_assertion": "长标题两行且徽标不重叠"},
+    {"capability_id": "custom-width", "json_path": "$.props.width", "specimen_id": "custom-width", "dom_selector": "[data-variant=custom-width]", "browser_assertion": "120px宽度与右侧内容保持稳定"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=side-bar]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=sidebar-root]", "[data-component-anatomy=items]", "[data-component-anatomy=item]", "[data-component-anatomy=highlight]", "[data-component-anatomy=badge]", "[data-component-anatomy=content]"],
+    "state_selectors": ["[data-state=default]", "[data-state=active]", "[data-state=disabled]", "[data-state=badged]", "[data-state=scrollable]", "[data-state=controlled]"],
+    "interaction_selectors": ["button[data-interaction=side-select]", "button[data-interaction=side-controlled]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.side-item", "button.host-command"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 9,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 1, "844x390": 1, "1440x900": 3},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=sidebar-root]", "minimum": 9},
+      {"selector": "[data-component-anatomy=item]", "minimum": 25},
+      {"selector": "[data-component-anatomy=content]", "minimum": 9}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.side-bar", "mobile.badge"],
+  "audit_components": ["side-bar", "badge"],
+  "acceptance": [
+    "选择、徽标、禁用、无选中、滚动、受控和内容联动均由真实SideBar实物呈现。",
+    "SideBar只作为局部内容分类，不形成页面全局侧栏。",
+    "键盘选择跳过禁用项并与tabpanel关联。",
+    "横竖屏保持局部双栏且无页面横向滚动。"
+  ]
+}

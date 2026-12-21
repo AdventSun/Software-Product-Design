@@ -1,0 +1,299 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.image-viewer",
+  "name": "Image.PreviewGroup 图片预览器",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "media",
+  "presentation_archetype": "media-gesture-stage",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "gallery",
+    "single-entry-album",
+    "preview-group",
+    "loading",
+    "error",
+    "open",
+    "current",
+    "boundary",
+    "preview-only",
+    "downloadable",
+    "transformed",
+    "zoom-min",
+    "zoom-max",
+    "rotate",
+    "flip-x",
+    "flip-y",
+    "drag",
+    "keyboard-pan",
+    "reset",
+    "fullscreen",
+    "focus-trap",
+    "focus-return",
+    "body-lock",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "category": "数据展示组合",
+  "preview": "./image-viewer.html",
+  "routing_status": {
+    "canonical": false,
+    "component_kind": "business-composition",
+    "runtime_default": true,
+    "default_priority": 40,
+    "extends": "./image.json",
+    "selection_mode": "conditional-append",
+    "use_only_when": "需求明确要求成组图片审阅、缩放旋转、下载权限、全屏或完整查看工作流；必须与 image.json 一起读取。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/media",
+    "profile": "web-d",
+    "rule": "这是基于 Image.PreviewGroup 的查看组合；媒体边界、控件视觉和反馈只从官方合同与 Web D 派生。"
+  },
+  "purpose": "在不离开当前任务的前提下检查单张或成组图片的细节，并稳定处理切换、变换、权限、加载与失败恢复。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "official_components": [
+      "Image",
+      "Image.PreviewGroup",
+      "Button",
+      "Tooltip",
+      "Message"
+    ],
+    "boundary": "本文件定义基于 Image.PreviewGroup 的查看工作流；单图加载、裁切与基础 Preview 属性继续读取 image.json。",
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/media",
+      "./image.json",
+      "./button.json",
+      "./tooltip.json",
+      "./message.json"
+    ]
+  },
+  "anatomy": {
+    "trigger": "可聚焦的缩略图入口，保留标题、文件信息和权限状态。",
+    "mask": "全视口纯色压暗层；点击非内容区域可关闭，但不是唯一退出路径。",
+    "header": "当前图片名称、文件名、全屏和关闭。",
+    "stage": "唯一主图舞台，按 contain 展示并承载缩放、旋转和拖动。",
+    "navigation": "多图时提供上一张、下一张和当前计数；边界按钮禁用。",
+    "actions": "恢复、缩小、放大、左旋、右旋、水平/垂直翻转、全屏和下载。",
+    "thumbnail_list": "图片较多且需要非相邻定位时提供；当前项持续可见。",
+    "metadata": "只展示需求或数据源中存在的文件名、尺寸和权限。"
+  },
+  "variants": [
+    {
+      "variant": "single",
+      "mapping": "Image preview",
+      "use_when": "只有一张图片；隐藏切换、计数和无意义缩略图列表。"
+    },
+    {
+      "variant": "group",
+      "mapping": "Image.PreviewGroup",
+      "use_when": "同一对象包含多张图片，需要连续浏览。"
+    },
+    {
+      "variant": "controlled",
+      "mapping": "preview.open/current/onOpenChange/onChange",
+      "use_when": "列表或附件区需要决定起始图片并同步当前项。"
+    },
+    {
+      "variant": "custom_actions",
+      "mapping": "preview.actionsRender",
+      "use_when": "保留基础操作后增加下载、审批或标注入口。"
+    },
+    {
+      "variant": "custom_content",
+      "mapping": "preview.imageRender",
+      "use_when": "确需水印或标注层；变换仍作用于图片主体。"
+    }
+  ],
+  "state_contract": {
+    "loading": "固定图片容器尺寸，使用纯色 Skeleton 和 aria-busy；禁止渐变骨架。",
+    "loaded": "真实图片替换占位，容器宽高不变。",
+    "error": "显示简短原因、文件识别信息和重试动作，不暴露破图图标。",
+    "open": "锁定 body 滚动，焦点进入关闭按钮，并启用 focus trap。",
+    "transformed": "缩放、旋转和位移实时反馈；切图或关闭时清零。",
+    "preview_only": "允许打开和切换，但下载按钮禁用并通过 title/aria-label 说明。",
+    "boundary": "首张禁用 previous，末张禁用 next；缩放边界同步禁用按钮。"
+  },
+  "transform_contract": {
+    "fit_mode": "contain",
+    "scale": {
+      "min": 1,
+      "max": 3,
+      "step": 0.5
+    },
+    "rotation_step_deg": 90,
+    "movable_when": "scale > 1",
+    "reset_on": [
+      "image change",
+      "close",
+      "reset action"
+    ],
+    "reset_fields": [
+      "scale",
+      "rotate",
+      "flipX",
+      "flipY",
+      "x",
+      "y"
+    ],
+    "wheel": "预览舞台内滚轮按 0.5 步长缩放，并受同一边界约束。"
+  },
+  "interaction_contract": {
+    "open": "点击、Enter 或 Space 从对应 current 打开，不闪回第一张。",
+    "close": [
+      "关闭按钮",
+      "Escape",
+      "点击舞台空白区域"
+    ],
+    "keyboard": {
+      "ArrowLeft": "上一张",
+      "ArrowRight": "下一张",
+      "+/-": "放大/缩小",
+      "R": "向右旋转 90 度",
+      "Shift+Arrow": "放大后平移图片",
+      "Tab": "焦点只在预览器可用操作内循环"
+    },
+    "focus": "打开后聚焦关闭按钮；关闭后返回实际触发缩略图。",
+    "download": "保留原文件名；无权限时不触发下载并说明原因。",
+    "fullscreen": "使用浏览器 Fullscreen API；不可用时保持预览器可用并给出反馈。"
+  },
+  "official_contract": {
+    "version": "Ant Design Web 6.6.1",
+    "entry": "Image.PreviewGroup",
+    "props": [
+      "open",
+      "current",
+      "onOpenChange",
+      "onChange",
+      "actionsRender",
+      "imageRender",
+      "countRender",
+      "focusTrap",
+      "mask",
+      "movable",
+      "minScale",
+      "maxScale",
+      "scaleStep",
+      "wheel"
+    ],
+    "defaults": {
+      "minScale": 1,
+      "maxScale": 50,
+      "scaleStep": 0.5,
+      "focusTrap": true,
+      "movable": true
+    },
+    "deprecated_excluded": [
+      "visible",
+      "onVisibleChange",
+      "toolbarRender",
+      "maskClassName",
+      "forceRender",
+      "destroyOnClose"
+    ]
+  },
+  "application_override": {
+    "maxScale": {
+      "value": 3,
+      "reason": "Web D V3 通用图片检查限制，避免普通图片预览过度放大。"
+    },
+    "scaleStep": {
+      "value": 0.5,
+      "reason": "沿用官方6.6.1默认，并与V3图片合同保持一致。"
+    }
+  },
+  "visual_contract": {
+    "body_font_px": 14,
+    "page_title_px": 18,
+    "module_title_px": 16,
+    "module_header_height_px": 44,
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "overlay_radius_px": 10,
+    "canvas": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "primary": "#376FE6",
+    "gradient": "forbidden",
+    "thumbnail_gap_px": 12,
+    "viewer_side_width_px": 304,
+    "viewer_action_height_px": 32,
+    "page_scroll": "single",
+    "viewer_scroll": "metadata-side-only"
+  },
+  "asset_contract": {
+    "delivery": "所有图片以内嵌 data URI 交付，不依赖 CDN、网络或本地路径。",
+    "deduplication": "每个唯一资源只在 JavaScript 常量中保存一次，再分配给缩略图与主图。",
+    "optimization": "按原型检查所需分辨率压缩，不把超大原图重复写入 HTML。",
+    "alt": "描述画面内容或用途，不使用文件名或‘图片’作为替代文本。"
+  },
+  "responsive_contract": {
+    "supported_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "layout": "主图舞台占剩余空间，304px 信息侧栏固定；页面无横向滚动。",
+    "toolbar": "基础动作始终单行可见，不压缩到不可点击尺寸。"
+  },
+  "accessibility": [
+    "缩略图使用真实 button，并提供序号与内容名称。",
+    "预览根使用 role=dialog、aria-modal=true 和可读标题。",
+    "所有图标按钮提供 aria-label、title、disabled 和可见焦点环。",
+    "当前图片、计数与变换通过 aria-live=polite 播报。",
+    "关闭后焦点回到实际打开预览器的缩略图。",
+    "错误状态提供文字原因和可执行恢复路径，颜色不是唯一线索。"
+  ],
+  "generation_rules": [
+    "先读取 image.json 决定图片容器、加载和错误状态，再在确需检查细节时组合本预览器。",
+    "单图不生成切换和缩略图列表；多图按真实顺序生成 PreviewGroup。",
+    "切换图片必须重置 scale、rotate、x、y，避免继承上一张视角。",
+    "只在图片数量较多或需要跨项定位时增加缩略图侧栏，不把它当作官方默认结构。",
+    "只使用 Ant Design 组件语义和 Web D token，不引入第二套 UI 库或页面级渐变。",
+    "图片数据只嵌入一次，缩略图和主图引用同一资源常量。"
+  ],
+  "pitfalls": [
+    "同一大图在缩略图、主图和预览列表中重复 Base64，导致单页异常膨胀。",
+    "自定义 actions 时移除关闭、切换或缩放等基础操作。",
+    "切图后继承上一张缩放、旋转和位移。",
+    "预览打开后页面仍可滚动或关闭后焦点丢失。",
+    "无下载权限仍保留可点击下载按钮。",
+    "图片失败只显示破图图标，没有文件信息或恢复路径。"
+  ],
+  "acceptance_contract": {
+    "static": [
+      "JSON 可解析",
+      "路径全部相对",
+      "无外部资源",
+      "无组织专属标识、业务或路径",
+      "无渐变",
+      "3 张唯一内嵌图片且无重复 Base64",
+      "HTML 小于 350KB"
+    ],
+    "interaction": [
+      "从对应图片打开",
+      "焦点约束与返回",
+      "切图重置全部变换",
+      "缩放 1-3",
+      "90 度旋转",
+      "水平/垂直翻转",
+      "放大后拖动与键盘平移",
+      "键盘切换与关闭",
+      "下载权限边界"
+    ],
+    "visual": [
+      "三个 Web 视口无横向溢出",
+      "正文 14px",
+      "页面标题 18px",
+      "模块标题 16px",
+      "模块圆角 6px",
+      "控件圆角 4px",
+      "304px 信息侧栏",
+      "无双主滚动区"
+    ]
+  }
+}

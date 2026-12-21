@@ -1,0 +1,228 @@
+{
+  "schema_version": "13.0.0",
+  "id": "ant-design-web.radio",
+  "name": "Radio 单选框",
+  "platform": "web",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "family": "data-entry",
+  "preview": "./radio.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "unchecked",
+    "checked",
+    "hover",
+    "focus-visible",
+    "disabled",
+    "group",
+    "controlled-value",
+    "default-value",
+    "options-string-number-object",
+    "option-disabled",
+    "horizontal",
+    "vertical",
+    "block",
+    "button-outline",
+    "button-solid",
+    "card-composition",
+    "large",
+    "medium",
+    "small",
+    "name",
+    "semantic-dom",
+    "keyboard",
+    "rtl",
+    "long-label",
+    "responsive",
+    "reduced-motion"
+  ],
+  "purpose": "在少量、互斥且需要同时比较的选项中选择唯一值。",
+  "selection": {
+    "use_when": [
+      "选项通常为 2–5 项，用户需要同时看见并直接比较",
+      "每次只能选择一个值，且当前选择需要立即可见",
+      "少量短标签需要切换视图、周期或模式时使用 Radio.Button"
+    ],
+    "avoid_when": [
+      "选项很多、需要搜索或需要节省纵向空间时使用 Select",
+      "允许选择多个值时使用 Checkbox",
+      "只有开启和关闭两个状态时优先使用 Switch"
+    ]
+  },
+  "anatomy": {
+    "group": "使用 role=radiogroup 的选项容器，并提供可访问名称。",
+    "item": "可点击 label，包含原生 input、视觉圆点或按钮面、可见标签。",
+    "nativeInput": "同组共享 name 的 input[type=radio]，负责互斥、键盘和表单提交。",
+    "label": "短文本或简洁复合说明；长说明优先纵向排列。"
+  },
+  "defaults": {
+    "orientation": "horizontal",
+    "optionType": "default",
+    "buttonStyle": "outline",
+    "buttonHeight": 32,
+    "size": "medium",
+    "radioSize": 16,
+    "dotSize": 6,
+    "gap": 16,
+    "focusRing": "2px rgba(55,111,230,.14)",
+    "radius": 4
+  },
+  "variants": [
+    {
+      "name": "standard",
+      "useWhen": "常规表单和直接比较；标签可带简短说明。"
+    },
+    {
+      "name": "vertical",
+      "useWhen": "标签较长、包含说明或需要联动附加输入。"
+    },
+    {
+      "name": "button-outline",
+      "useWhen": "中性模式切换，默认选中仅使用主色边框与文字。"
+    },
+    {
+      "name": "button-solid",
+      "useWhen": "需要更明确的当前模式反馈；同一组只保留一个实色选中项。"
+    },
+    {
+      "name": "block",
+      "useWhen": "选项数量少且需要等宽铺满容器；每项使用 flex:1。"
+    },
+    {
+      "name": "card-composition",
+      "useWhen": "每个互斥选项需要标题、说明或元信息时，组合 Card + Radio.Group + Radio；整张卡片可点击，但值和键盘语义仍由原生 Radio 承担。"
+    }
+  ],
+  "button_sizes": [
+    {
+      "name": "large",
+      "height": 40,
+      "useWhen": "独立的重要模式选择。"
+    },
+    {
+      "name": "medium",
+      "height": 32,
+      "useWhen": "Web D 默认尺寸。"
+    },
+    {
+      "name": "small",
+      "height": 24,
+      "useWhen": "紧凑工具区的短标签切换。"
+    }
+  ],
+  "states": [
+    {
+      "name": "unchecked",
+      "visual": "白底、标准边框、无中心圆点。"
+    },
+    {
+      "name": "checked",
+      "visual": "主色外圆与白色中心点；Button 使用主色边框或实色背景。"
+    },
+    {
+      "name": "hover",
+      "visual": "仅可用项改变边框或文字为主色。"
+    },
+    {
+      "name": "focus-visible",
+      "visual": "显示唯一 2px 柔和焦点环。"
+    },
+    {
+      "name": "disabled",
+      "visual": "浅灰表面、弱化文字和边框，并保留原生 disabled。"
+    },
+    {
+      "name": "checked-disabled",
+      "visual": "保留已选事实，但使用禁用色，不表现为可操作。"
+    }
+  ],
+  "interaction": {
+    "selection": "选择新值后更新当前组；再次点击当前值不产生第二次业务变更。",
+    "keyboard": "Tab 进入组，方向键在同名原生 Radio 间切换；焦点始终可见。",
+    "controlled": "受控组由业务层回写 value；不得在点击后同时保留两个选中项。",
+    "options": "优先使用 Radio.Group options；支持 string、number 与对象。对象边界为 label/value/disabled/title/id/required/onChange；复杂复合标签才使用 children。",
+    "defaultValue": "defaultValue 只提供初始值；value 由业务层控制。value 与 defaultValue 同时存在时，运行逻辑按受控 value 回写。",
+    "name": "Group name 传递给同组全部 input[type=radio]，保证浏览器把它们视为同一组。",
+    "orientation": "默认 horizontal；orientation=vertical 优先于兼容迁移属性 vertical。",
+    "repeatSelection": "原生 change 只在值改变时进入业务回调；重复点击当前值不重复提交。",
+    "semanticDom": "Radio 的语义结构为 root、icon、label；focus/blur 方法属于 Radio 实例，optionType 只在 Group 边界生效。",
+    "rtl": "使用 direction=rtl 时只改变布局方向，保留原生互斥和键盘语义。",
+    "otherOption": "选择“其他”后才启用并聚焦补充输入；切换离开后清空并禁用。",
+    "block": "整组宽度为 100%，每个选项等分，不按文案长度产生不规则宽度。"
+  },
+  "composition": {
+    "form": [
+      "Group 与表单字段使用一致 name；标签、必填、帮助和错误沿同一阅读路径排列。",
+      "单项 disabled 与整组 disabled 都必须真实落到 input。",
+      "提交结果使用业务文案，不展示事件对象或调试日志。"
+    ],
+    "filter": [
+      "少量状态筛选可位于表格工具栏并紧邻结果数量。",
+      "所有表头、单元格和操作统一左对齐；筛选变化不得改变列宽。"
+    ],
+    "card_choice": [
+      "外层使用 Card 视觉容器，内层保留 Radio.Group、同名原生 Radio 和可见圆点，不用普通卡片点击事件模拟互斥。",
+      "卡片选中态使用主色边界、浅色选择面和圆点共同表达；Disabled 保留内容可读性但不可交互。",
+      "卡片布局按容器自适应，不复制固定 200px/320px 业务尺寸。"
+    ]
+  },
+  "content_rules": [
+    "普通横向选项使用短标签；长标签或说明改用纵向布局。",
+    "Radio.Button 保持标签简短，不在按钮内放第二行描述；buttonStyle 仅为 outline 或 solid。",
+    "选项值必须稳定且类型一致，不用可见文案充当长期业务 ID。",
+    "一组选择项必须有明确问题或字段标签，不能只展示孤立圆点。"
+  ],
+  "accessibility": [
+    "使用原生 input[type=radio]，不得用 div 或普通 button 模拟互斥语义。",
+    "同组 input 共享 name，Group 使用 fieldset/legend 或 role/radiogroup 与可访问名称。",
+    "禁用使用原生 disabled；可见标签通过 label 与 input 建立点击关系。",
+    "颜色不是唯一线索，选中态同时保留圆点、边框或实色面变化。",
+    "键盘焦点不得被 outline:none 移除而没有等价 focus-visible 样式。"
+  ],
+  "responsive": {
+    "reference": "1280x720",
+    "conditionalBoundary": "390x844 用于验证长说明、block 与表单组合重排；Radio 不承担 application-shell 三视口责任。",
+    "narrowContainer": "长说明使用纵向选项；文本可换行，圆点保持顶部对齐。",
+    "overflow": "Radio.Button 标签过多时改用其他导航或筛选组件，不在页面制造横向滚动条。"
+  },
+  "avoid": [
+    "把 Checkbox、Tag 或普通按钮当作 Radio 使用。",
+    "将每个 Radio.Button 做成互相独立的按钮状态。",
+    "重复点击当前选项仍重复提交、刷新或请求。",
+    "使用超过 5 个复杂选项横向挤压工具栏。",
+    "在可视范式中展示 API 表、源码、开发版本标识、测试统计或黑底事件日志。"
+  ],
+  "generation_rules": [
+    "先判断是常规选项、纵向长说明还是 Radio.Button，不随机改变外观。",
+    "每一组必须使用唯一且稳定的 name，并保留原生 input[type=radio]。",
+    "标准控件高度 32px、正文 14px、控件圆角 4px、模块圆角 6px。",
+    "默认至少覆盖未选、选中、禁用和选中禁用；真实业务页按需出现，不堆砌状态演示。",
+    "Radio.Button 的 large/medium/small 固定为 40/32/24px，block 选项等宽。",
+    "需要标题与说明的互斥选项使用 Card + Radio.Group + Radio 组合，整卡可点但不移除原生 Radio。",
+    "联动输入、表单摘要和表格筛选必须就近更新，不输出开发日志。",
+    "最终 HTML 必须自包含，不依赖 CDN、在线图片、外部字体或外部运行时。"
+  ],
+  "acceptance": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "390x844 长标签、block、表单与筛选重排"
+    ],
+    "checks": [
+      "第一屏可直接看见基础 Radio 与完整状态",
+      "原生互斥、键盘方向键、禁用和焦点样式工作正常",
+      "其他选项联动输入、表单摘要和表格状态筛选可操作",
+      "Button outline/solid、40/32/24px 和 block 等宽准确",
+      "无横向页面溢出、嵌套纵向滚动、渐变、外部资源和控制台错误"
+    ]
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "family": "data-entry",
+    "rule": "Radio 单选框 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。",
+    "style_id": "web-d"
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "schema_version": "6.0.0",
+  "id": "ant-design-web.cascader",
+  "name": "Cascader 级联选择",
+  "platform": "web",
+  "category": "数据录入",
+  "family": "data-entry",
+  "preview": "./cascader.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "single",
+    "multiple",
+    "search",
+    "change-on-select",
+    "load-data",
+    "custom-field-names",
+    "show-checked-strategy",
+    "display-render",
+    "expand-trigger",
+    "open",
+    "clear",
+    "disabled",
+    "warning",
+    "error",
+    "keyboard",
+    "long-path"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Cascader 级联选择 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。"
+  },
+  "official_contract": {
+    "component": "Cascader",
+    "current_apis": [
+      "allowClear",
+      "changeOnSelect",
+      "classNames",
+      "defaultOpen",
+      "displayRender",
+      "expandIcon",
+      "expandTrigger",
+      "fieldNames",
+      "getPopupContainer",
+      "loadData",
+      "loadingIcon",
+      "maxTagCount",
+      "multiple",
+      "notFoundContent",
+      "onChange",
+      "onClear",
+      "onOpenChange",
+      "open",
+      "optionRender",
+      "options",
+      "placement",
+      "popupRender",
+      "prefix",
+      "removeIcon",
+      "showCheckedStrategy",
+      "showSearch",
+      "size",
+      "status",
+      "styles",
+      "suffixIcon",
+      "tagRender",
+      "value",
+      "variant"
+    ],
+    "methods": [
+      "blur()",
+      "focus()"
+    ],
+    "deprecated_replacements": {
+      "bordered": "variant",
+      "dropdownClassName": "classNames.popup.root",
+      "dropdownRender": "popupRender",
+      "dropdownStyle": "styles.popup.root",
+      "onDropdownVisibleChange": "onOpenChange",
+      "popupClassName": "classNames.popup.root",
+      "showArrow": "suffixIcon",
+      "top_level_searchValue/onSearch": "showSearch.searchValue/onSearch",
+      "readonly": "不属于 Cascader 6.6.1 API；需要不可交互展示时使用 disabled 或普通文本"
+    },
+    "incompatibility": "loadData 与 showSearch 不能同时工作；生成时必须二选一。"
+  },
+  "purpose": "在一个浮层内逐级浏览 2–4 级关联数据，并提交单条或多条完整路径。",
+  "decision": {
+    "use_when": [
+      "主题、目录、商品类目、内容集合等选项之间存在明确父子关系",
+      "用户需要在上下级语境中定位一个或多个结果",
+      "层级数据过多，不适合把多个 Select 串联铺在页面中"
+    ],
+    "do_not_use_when": [
+      "选项没有层级关系，此时使用 Select",
+      "步骤具有先后流程含义，此时使用 Steps",
+      "用于页面栏目、侧边导航或页签切换"
+    ],
+    "default_choice": "常规表单使用 single；批量权限或资源范围使用 multiple；本地完整树使用 search；远程大树使用 lazy；固定筛选区才使用 panel。"
+  },
+  "recipes": {
+    "single": {
+      "label": "标准单选",
+      "value_shape": [
+        "level_1",
+        "level_2",
+        "level_3"
+      ],
+      "submit_rule": "默认只在叶节点提交；父节点只展开下一列。",
+      "display_rule": "回填完整可读路径，默认使用“ / ”分隔。",
+      "default": true,
+      "required_states": [
+        "placeholder",
+        "hover",
+        "focus",
+        "open",
+        "active_path",
+        "selected_leaf",
+        "clear",
+        "disabled",
+        "error",
+        "warning"
+      ]
+    },
+    "multiple": {
+      "label": "层级多选",
+      "value_shape": [
+        [
+          "level_1",
+          "level_2",
+          "leaf_a"
+        ],
+        [
+          "level_1",
+          "level_2",
+          "leaf_b"
+        ]
+      ],
+      "submit_rule": "每次勾选返回路径数组；父子选中、半选和未选必须有明确视觉状态。",
+      "display_rule": "Tag 保留路径辨识度；默认显示有限数量，超出后使用 +N。",
+      "checked_strategy": "默认 SHOW_PARENT；只有明确需要逐个叶子回填时使用 SHOW_CHILD。",
+      "disable_rule": "disabled 禁用整条分支；disableCheckbox 只禁用当前节点的勾选入口。",
+      "select_all_composition": "Ant Cascader 没有 selectAll prop；只有需求明确要求当前列批量选择时，才通过 popupRender 组合标准 Checkbox 全选行，并同步 true/mixed/false、Tag 与 +N。",
+      "required_states": [
+        "checked",
+        "mixed",
+        "unchecked",
+        "disable_checkbox",
+        "tag",
+        "tag_remove",
+        "overflow_count"
+      ]
+    },
+    "search": {
+      "label": "路径搜索",
+      "data_requirement": "完整树已在客户端可用。",
+      "result_rule": "按完整路径匹配，命中词高亮，结果仍显示从根节点开始的路径。",
+      "keyboard_rule": "ArrowDown 激活第一项，Enter 提交，Escape 关闭；清空搜索后再次 Backspace 可关闭。",
+      "empty_rule": "无匹配结果显示不可选择的空状态。",
+      "limit_rule": "默认最多显示 50 条；结果较多时提供明确的更多结果反馈。",
+      "forbidden_with": [
+        "lazy"
+      ]
+    },
+    "lazy": {
+      "label": "按需加载",
+      "data_requirement": "子节点需要按父路径远程获取。",
+      "trigger_rule": "isLeaf=false 且尚无 children 时，展开节点触发加载。",
+      "loading_rule": "当前节点显示 loading，保留已展开路径，并阻止同一节点重复请求。",
+      "failure_rule": "加载失败时在当前列提供重试，不清空之前的路径。",
+      "forbidden_with": [
+        "search"
+      ]
+    },
+    "panel": {
+      "label": "常驻级联面板",
+      "container_rule": "直接显示菜单列，不创建触发器和浮层定位。",
+      "use_limit": "只用于空间稳定的固定筛选、分类预览或范围配置区。",
+      "scroll_rule": "每列独立纵向滚动；组件可以在窄容器中横向滚动，但不得产生第二个页面主滚动。"
+    }
+  },
+  "anatomy": {
+    "trigger": {
+      "required": true,
+      "parts": [
+        "prefix_optional",
+        "value_or_placeholder",
+        "tags_optional",
+        "clear_optional",
+        "suffix"
+      ],
+      "rule": "控件本身负责回填、焦点、展开状态和清除入口。"
+    },
+    "popup": {
+      "required": "single、multiple、search、lazy 需要",
+      "parts": [
+        "column_1",
+        "column_2_optional",
+        "column_3_optional",
+        "column_4_optional",
+        "footer_optional"
+      ],
+      "rule": "相邻列以分隔线区分；已选路径从左到右连续高亮。"
+    },
+    "menu_item": {
+      "parts": [
+        "checkbox_multiple_only",
+        "label",
+        "expand_or_loading_icon"
+      ],
+      "rule": "标签单行省略，但通过 title 或可访问名称保留全文。"
+    },
+    "search_result": {
+      "parts": [
+        "readable_path",
+        "optional_value_path"
+      ],
+      "rule": "一条结果对应一条可提交的完整路径。"
+    }
+  },
+  "dimensions": {
+    "trigger": {
+      "large": 40,
+      "default": 32,
+      "small": 24,
+      "default_width": 240,
+      "radius": 4
+    },
+    "popup": {
+      "column_width": 164,
+      "column_min_width": 111,
+      "column_height": 180,
+      "column_padding": 4,
+      "item_min_height": 32,
+      "item_padding": "4px 8px",
+      "radius": 10,
+      "layer": 60
+    },
+    "multiple": {
+      "checkbox_size": 16,
+      "tag_height": 22,
+      "tag_gap": 4,
+      "default_visible_tags": 2
+    }
+  },
+  "variants": {
+    "outlined": "默认表单形态，白底和完整边框。",
+    "filled": "用于密集筛选区，浅灰底且不与白色模块混淆。",
+    "borderless": "只在边界清晰的容器或只读工具区使用。",
+    "underlined": "只在行内编辑语境使用，不作为常规表单默认。"
+  },
+  "states": {
+    "closed": "触发器显示占位或回填路径，aria-expanded=false。",
+    "open": "触发器保持 focus 边框，popup 按可用空间定位，aria-expanded=true。",
+    "path_progress": "父节点 active，下一列显示其 children，不触发默认单选提交。",
+    "selected_leaf": "叶节点选中并回填完整路径。",
+    "searching": "输入框保留关键字，结果扁平展示完整路径。",
+    "loading": "仅正在请求的父节点显示 loading，其他列仍可阅读。",
+    "empty": "保留浮层或 Panel 边界，显示不可选择的空状态。",
+    "disabled": "触发器或节点不可操作，仍保持可读名称。",
+    "error": "红色边框与邻近错误说明同时出现。",
+    "warning": "橙色边框与邻近风险说明同时出现。",
+    "rtl": "默认 popup 对齐右侧，列顺序和展开图标方向随阅读方向调整。"
+  },
+  "interaction": {
+    "mouse": [
+      "点击触发器切换 popup",
+      "点击父节点推进下一列",
+      "点击叶节点提交 single 并关闭",
+      "multiple 点击 Checkbox 切换路径选择但保持 popup 打开",
+      "清除入口同时清空值、Tag 和搜索词"
+    ],
+    "keyboard": [
+      "Enter 或 ArrowDown 打开并聚焦第一个可用选项",
+      "ArrowUp 和 ArrowDown 在当前列移动",
+      "ArrowRight 进入子列，ArrowLeft 返回父列",
+      "Enter 选择当前项，Escape 关闭并把焦点返回触发器"
+    ],
+    "hover": "expandTrigger=hover 仅用于桌面低风险浏览；悬停只展开，不提交父节点。",
+    "outside_click": "点击组件外关闭 popup，不清空当前值。",
+    "controlled_value": "外部 value 更新后，触发器回填和 popup 激活路径必须同步。"
+  },
+  "data_contracts": {
+    "option": {
+      "required": [
+        "value"
+      ],
+      "optional": [
+        "label",
+        "children",
+        "disabled",
+        "disableCheckbox",
+        "isLeaf",
+        "title",
+        "aria-label"
+      ],
+      "value_type": "string | number",
+      "children_type": "option[] | null"
+    },
+    "single_value": "(string | number)[]",
+    "multiple_value": "(string | number)[][]",
+    "field_mapping": {
+      "purpose": "只适配 label、value、children 的真实字段名。",
+      "rule": "映射后，显示、搜索、选中和回调全部使用同一映射，HTML 不展示字段配置面板。"
+    }
+  },
+  "popup_rules": {
+    "default_placement": "bottomLeft",
+    "rtl_default_placement": "bottomRight",
+    "allowed_placements": [
+      "bottomLeft",
+      "bottomRight",
+      "topLeft",
+      "topRight"
+    ],
+    "collision_rule": "靠近视口边缘时优先自动调整，不允许 popup 被窗口裁切。",
+    "container_rule": "位于滚动容器时可挂载到最近定位容器，防止滚动后漂移。",
+    "footer_rule": "只允许短操作或管理入口，并以分隔线与选项区区分。"
+  },
+  "accessibility": {
+    "trigger": "必须有可读字段标签或 aria-label，并公开展开状态。",
+    "columns": "每列提供层级名称；当前路径、选中和禁用状态不能只靠颜色。",
+    "multiple": "Checkbox 公开 true、false 或 mixed；Tag 移除按钮必须有包含对象名的可访问名称。",
+    "search": "搜索输入有名称，无结果使用 aria-live 或等价状态反馈。",
+    "validation": "aria-invalid 与邻近说明关联；warning 也提供可读原因。",
+    "nested_control": "触发器包含清除或 Tag 移除按钮时，外层必须使用可聚焦 role=combobox 容器，不得用 button 包裹 button；清除与移除操作阻止冒泡并保留独立名称。",
+    "ellipsis": "视觉省略时使用 title 或 aria-label 保留完整节点名称。"
+  },
+  "generation_rules": [
+    "先判断数据是否真正分层，再决定是否使用 Cascader。",
+    "默认生成 outlined、32px、click 展开、叶节点提交的 single。",
+    "同一实例最多展示 4 列；更深层级增加搜索和路径治理，不无限扩列。",
+    "每个 HTML 中直接写出代表性触发器、菜单列、选项和状态，禁止只留空容器等待 JavaScript 生成。",
+    "说明文字只保留场景、提交时机、互斥条件和边界，不展示 API、源码、开发证据或事件日志。",
+    "search 与 lazy 二选一；multiple 默认 SHOW_PARENT；Panel 不再套触发器。",
+    "所有颜色、字体、间距、圆角、边框、层级和滚动规则只读取 Web D 唯一规范源。"
+  ],
+  "anti_patterns": [
+    "无层级选项仍使用 Cascader",
+    "点击父节点就错误提交默认 single",
+    "搜索结果只显示末级名称",
+    "同时启用搜索与懒加载",
+    "把 disableCheckbox 当成整条分支 disabled",
+    "多选 Tag 隐去路径导致同名节点不可辨认",
+    "把内部 Panel、Semantic 调试或 Token 配置器放进组件范式",
+    "让 popup 或 Panel 的滚动泄漏为页面横向滚动",
+    "把 popupRender 扩展的全选行伪装成 Ant Cascader 官方 selectAll API"
+  ],
+  "html_mapping": {
+    "preview": "./cascader.html",
+    "sections": [
+      "基础、尺寸与状态",
+      "标准单选",
+      "多选与回填",
+      "路径搜索与按需加载",
+      "常驻面板与边界"
+    ],
+    "self_contained": true,
+    "external_runtime_dependencies": []
+  },
+  "library": {
+    "name": "Ant Design",
+    "version": "6.6.1",
+    "component": "Cascader"
+  },
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json",
+    "surface_roles": "../../design-system-contract.json#/shared/surfaces",
+    "control_states": "../../design-system-contract.json#/shared/control_states",
+    "semantic_states": "../../design-system-contract.json#/shared/semantic_surfaces",
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "radius": "../../design-system-contract.json#/shared/radius",
+    "popup_shadow": "../../design-system-contract.json#/shared/elevation/floating",
+    "popup_layer": "../../design-system-contract.json#/platforms/web/z_index/dropdown",
+    "rule": "HTML只使用唯一合同派生角色，不保存第二套色卡或临时Token。"
+  },
+  "design_guidance": [
+    "每个可操作控件必须有完整可见的 focus ring，不能只移除 outline",
+    "键盘 Tab 顺序与视觉顺序一致，菜单列支持上下移动及左右跨列",
+    "长路径和用户内容不得撑破容器；触发器省略、菜单列独立滚动并保留完整名称",
+    "输入必须有可见字段标签，不能只依赖 placeholder",
+    "错误必须使用邻近说明并通过 aria-invalid/aria-describedby 关联，不能只显示红框",
+    "异步分支保留布局与既有路径，公开 aria-busy；失败后在原节点提供重试"
+  ]
+}

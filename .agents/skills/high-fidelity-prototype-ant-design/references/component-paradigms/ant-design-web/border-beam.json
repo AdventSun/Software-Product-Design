@@ -1,0 +1,182 @@
+{
+  "schema_version": "6.0.0",
+  "id": "ant-design-web.border-beam",
+  "name": "BorderBeam 边框流光",
+  "platform": "web",
+  "presentation_archetype": "atomic-control-matrix",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "color",
+    "count",
+    "duration",
+    "lineWidth",
+    "outset",
+    "size",
+    "hover",
+    "focus",
+    "disabled-decoration",
+    "reduced-motion",
+    "unsupported-fallback"
+  ],
+  "library": {
+    "name": "Ant Design",
+    "version": "6.6.1",
+    "component": "BorderBeam"
+  },
+  "purpose": "沿少量重点容器的边框显示持续移动的装饰性高亮；不改变宿主内容、布局、状态或业务语义。",
+  "preview": "./border-beam.html",
+  "design_mapping": {
+    "profile": "web-d",
+    "family": "utilities",
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/utilities",
+    "rule": "页面画布、模块、正文、控件和状态继续使用 Web D 纯色表面；只有 BorderBeam 的窄边框轨迹允许使用 V3 角色之间的局部渐变，这是组件功能例外，不是页面背景或内容表面。"
+  },
+  "official_semantics": {
+    "supported_since": "6.4.0",
+    "host": "children 通过 ref 绑定到有效 HTMLElement 或 SVG 子节点；宿主需 position:relative。没有可解析宿主时保留原内容并静默降级。",
+    "props": {
+      "children": "原生 HTMLElement 或 SVG 子节点，作为边框效果的真实宿主。",
+      "color": "单一颜色或 {color, percent}[]；percent 限制在 0..100，最终轨迹尾部透明。",
+      "count": "不小于 1 的光束数量，默认 1。",
+      "duration": "大于 0 的循环秒数，默认 6。",
+      "lineWidth": "数字或 CSS 长度；默认跟随宿主 1px 边界。",
+      "outset": "数字或 CSS 长度；裁剪宿主使用 0，默认按宿主边界宽度内缩。",
+      "size": "数字或 CSS 长度；默认 100px，用于控制可见光束段的长度，需小于宿主短边两倍以避免自遮挡。"
+    },
+    "effect_layer": "效果层 pointer-events:none、aria-hidden=true；不可作为焦点、命令、状态或校验反馈。",
+    "radius_sync": "效果层继承真实宿主的 border-radius；响应式或变量改变宿主圆角时继续保持同步。",
+    "fallback": "不支持 mask-composite、offset-path、SVG/HTMLElement 宿主或用户减少动态效果时，隐藏效果层并保持宿主完整可用。"
+  },
+  "selection": {
+    "use_for": [
+      "新功能、智能助手、精选推荐或升级入口等少量重点容器",
+      "需求明确提出边框流光且关闭装饰后内容仍完整可用的区域",
+      "需要强调注意力但没有业务状态含义的卡片或 CTA 宿主"
+    ],
+    "default_policy": "不在普通业务页面主动批量使用；同一视口通常只强调 1～2 个重点容器。",
+    "do_not_use": [
+      "替代 focus-visible 焦点环、键盘反馈或可访问名称",
+      "替代表单校验、Alert、Badge、Tag、Toast 或状态文字",
+      "给列表、表格、指标卡全部持续加光",
+      "铺满页面背景、模块表面或导航区域",
+      "用深色或高饱和轨迹制造与业务状态相混淆的警告"
+    ]
+  },
+  "implementation_contract": {
+    "host_contract": [
+      "宿主 position:relative 且保持原有尺寸、border-radius、overflow 和滚动归属。",
+      "效果层位于装饰层级，不遮挡标题、数字、按钮和表单说明。",
+      "lineWidth 与宿主边界保持一致；非均匀圆角和 outset 0 必须有对应实物。"
+    ],
+    "color_contract": {
+      "source": "../../design-system-contract.json#/shared",
+      "allowed_roles": [
+        "interaction_roles.action_default",
+        "data_palette.categorical"
+      ],
+      "palette_roles": [
+        "blue",
+        "teal",
+        "purple",
+        "orange",
+        "rose",
+        "sky"
+      ],
+      "mapping": "每条轨迹使用一个分类色的 stroke、fill 与 transparent 尾部；不保存 Ant 官方色阶，不创建组件私有色卡。",
+      "surface_rule": "轨迹只能出现在 1～3px 的窄边框效果层，禁止将同一渐变铺到页面、模块或按钮表面。",
+      "state_rule": "装饰轨迹不得命名为 Info、Success、Warning、Danger，也不得表示任何业务状态；真实状态必须由 Alert、Badge、Tag、文字或对应语义组件表达。"
+    },
+    "motion_contract": {
+      "default_duration": "6s",
+      "allowed_range": "3s–12s，仅用于展示官方 duration 语义，不作为页面全局动效规则。",
+      "reduced_motion": "prefers-reduced-motion: reduce 时隐藏轨迹并停止动画；宿主内容、焦点和操作不变。",
+      "interaction": "hover/focus-within 只能作为装饰显隐增强，不能成为唯一反馈；触屏不依赖 hover。"
+    },
+    "responsive": {
+      "web": "桌面组件可用 56–160px size；窄视口不产生横向溢出，模块降为单列，控件命中区保持规范。",
+      "scroll": "不创建第二条页面纵向滚动；效果层 pointer-events:none 且不参与尺寸计算。"
+    }
+  },
+  "state_matrix": [
+    {
+      "state": "default",
+      "required": true,
+      "evidence": "真实 HTMLElement 宿主与官方默认 6s、100px、1px 轨迹"
+    },
+    {
+      "state": "color",
+      "required": true,
+      "evidence": "单一颜色与 {color, percent}[] 的 0、58、100% stops 可观察样本"
+    },
+    {
+      "state": "count",
+      "required": true,
+      "evidence": "1、2、3 条光束均匀分布且不增加布局尺寸"
+    },
+    {
+      "state": "duration-size-lineWidth-outset",
+      "required": true,
+      "evidence": "duration、size、lineWidth 与裁剪宿主 outset=0 的可观察样本"
+    },
+    {
+      "state": "hover-focus",
+      "required": true,
+      "evidence": "hover 与 focus-within 同步显示，按钮仍可操作"
+    },
+    {
+      "state": "disabled-decoration",
+      "required": true,
+      "evidence": "可关闭流光且内容不变化"
+    },
+    {
+      "state": "reduced-motion",
+      "required": true,
+      "evidence": "媒体查询隐藏轨迹并保持宿主"
+    },
+    {
+      "state": "unsupported-fallback",
+      "required": true,
+      "evidence": "无装饰层时宿主、文字和操作完整"
+    },
+    {
+      "state": "boundary",
+      "required": true,
+      "evidence": "适合/不适合/生成原则列表"
+    }
+  ],
+  "accessibility": {
+    "decorative_layer": "aria-hidden=true、pointer-events:none，不放置交互或文本。",
+    "focus": "宿主内真实按钮和链接保留可见 focus-visible；流光不得替代焦点环。",
+    "motion": "尊重 prefers-reduced-motion；关闭效果后不影响信息和操作。",
+    "contrast": "所有文本使用 V3 语义文字；轨迹不承载文本，颜色不作为唯一信息线索。",
+    "keyboard": "color、duration、size、lineWidth、outset、toggle 控件可 Tab 到达并有 aria-pressed 状态；Escape 不被装饰层拦截。"
+  },
+  "prototype_scenarios": [
+    "重点功能卡片",
+    "智能助手入口",
+    "少量升级或精选推荐容器",
+    "无动效和不支持浏览器的降级展示"
+  ],
+  "acceptance": {
+    "static": [
+      "JSON 可解析，preview 与 HTML 存在，所有 design_mapping 使用相对 JSON Pointer。",
+      "HTML 无外部资源、无旧 Ant 色值、无语义状态色冒充装饰色、无大面积渐变、无动态默认空挂载、无重复 ID。",
+      "正文 14px、可见文字最低 12px、模块圆角 6px、控件高度 32px；Web可操作入口命中区不小于24px。"
+    ],
+    "browser": [
+      "1440×900、1366×768、1280×720 无根横溢、裁切、重叠、Console/Page error 或外部请求。",
+      "轨迹只在宿主边框，不能遮挡文字和按钮；hover/focus、color、duration、size、lineWidth、outset、关闭效果均可观察。",
+      "reduced-motion 隐藏轨迹并保持内容，unsupported fallback 保持宿主完整。"
+    ]
+  },
+  "family": "utilities",
+  "routing_status": {
+    "canonical": true,
+    "component_kind": "official-atomic",
+    "runtime_default": true,
+    "default_priority": 100
+  }
+}

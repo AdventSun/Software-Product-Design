@@ -1,0 +1,283 @@
+{
+  "schema_version": "10.0.0",
+  "id": "ant-design-web.result",
+  "name": "Result 结果页",
+  "platform": "web",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "purpose": "呈现已结束流程的最终状态，并提供清晰、可恢复的下一步动作。",
+  "preview": "./result.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/feedback-overlays",
+    "profile": "web-d",
+    "platform": "web-d",
+    "family": "feedback-overlays",
+    "rule": "所有颜色、字体、间距、圆角、边界和动效只从唯一 Web D Design System 派生；组件专属尺寸只描述官方 Result 结构。",
+    "master_tokens": [
+      "shared.font_family",
+      "shared.spacing_px",
+      "shared.surfaces",
+      "shared.semantic_colors",
+      "shared.semantic_surfaces",
+      "shared.typography.web_d",
+      "shared.radius",
+      "shared.motion",
+      "platforms.web.primary",
+      "platforms.web.responsive"
+    ],
+    "component_specific_tokens": {
+      "icon_size_px": 64,
+      "compact_icon_size_px": 48,
+      "title_font_size_px": 20,
+      "compact_title_font_size_px": 16,
+      "subtitle_font_size_px": 14,
+      "content_padding_block_px": 32,
+      "content_padding_inline_px": 24,
+      "extra_margin_top_px": 20,
+      "body_margin_top_px": 20,
+      "body_padding_block_px": 16,
+      "body_padding_inline_px": 20,
+      "exception_image_width_px": 220,
+      "exception_image_height_px": 180,
+      "action_gap_px": 8
+    },
+    "state_coverage": [
+      "success",
+      "error",
+      "info",
+      "warning",
+      "403",
+      "404",
+      "500",
+      "custom-icon",
+      "no-icon",
+      "title",
+      "subtitle",
+      "extra",
+      "children",
+      "semantic-dom",
+      "rtl",
+      "long-content",
+      "single-action",
+      "multi-action",
+      "focus-visible"
+    ],
+    "responsive_behavior": "Result 是 content-only 组件；在 1280px 以上按 Web D 密度展示，在较窄容器中状态网格降为单列，文字保持 14px，长文本由宿主主滚动区承载。"
+  },
+  "presentation_archetype": "feedback-state-board",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default-info",
+    "success",
+    "error",
+    "warning",
+    "403",
+    "404",
+    "500",
+    "custom-icon",
+    "no-icon",
+    "title-subTitle-extra-children",
+    "semantic-dom",
+    "rtl",
+    "long-content",
+    "focus-visible"
+  ],
+  "official_contract": {
+    "version": "6.6.1",
+    "default_status": "info",
+    "status": [
+      "success",
+      "error",
+      "info",
+      "warning",
+      "403",
+      "404",
+      "500"
+    ],
+    "props": {
+      "icon": "ReactNode; null 或 false 时普通状态省略 icon 节点",
+      "title": "ReactNode",
+      "subTitle": "ReactNode",
+      "extra": "ReactNode",
+      "children": "ReactNode",
+      "status": "ResultStatusType",
+      "classNames": "Semantic root/icon/title/subTitle/extra/body",
+      "styles": "Semantic root/icon/title/subTitle/extra/body",
+      "aria_data": "仅 aria-* 与 data-* 透传至 root",
+      "ref": "ResultRef.nativeElement 为 HTMLDivElement"
+    },
+    "static_members": [
+      "PRESENTED_IMAGE_403",
+      "PRESENTED_IMAGE_404",
+      "PRESENTED_IMAGE_500"
+    ],
+    "exception_rule": "403、404、500 使用内置异常图，优先于普通 custom icon。"
+  },
+  "preview_supporting_components": [
+    "Button",
+    "Message"
+  ],
+  "application_override": {
+    "reason": "Web D 组件范式需要在 1280x720 首屏同时比较状态，保留可读正文并与母规范正文 14px 对齐。",
+    "values": {
+      "title_font_size_px": 20,
+      "content_padding_block_px": 32,
+      "content_padding_inline_px": 24,
+      "exception_image_size_px": [
+        220,
+        180
+      ]
+    },
+    "rule": "这些是 Result 局部结构尺寸，不创建第二套颜色、字体或全局 Token。"
+  },
+  "anatomy": {
+    "root": "承载 status、direction、ARIA/data 透传与 Result 局部样式的唯一根节点。",
+    "icon": "语义状态图标、自定义 ReactNode，或 403/404/500 的 PRESENTED_IMAGE；icon 为 null/false 时省略。",
+    "title": "直接表达终态结论；可渲染值才创建节点，数字 0 仍有效。",
+    "subTitle": "补充原因、影响或下一步；与 title 不重复。",
+    "extra": "一个或两个明确的 Button/Link 动作；为空时省略节点与间距。",
+    "body": "承载错误明细或可复制摘要；长内容不在 Result 内创建第二条纵向滚动。"
+  },
+  "selection": {
+    "use_result": [
+      "完整流程已经结束",
+      "结果需要独立说明和下一步",
+      "异常阻断当前流程且有恢复路径"
+    ],
+    "use_message_or_notification_instead": "保存、复制等轻量反馈使用 Message；需要持续说明但不阻断工作使用 Notification。",
+    "use_empty_instead": "仅表示没有数据且页面仍可用时使用 Empty。",
+    "use_modal_instead": "需要确认、输入或选择时使用 Modal；Result 不承担二次确认。",
+    "result_boundary": "Result 只表示终态，不替代 Loading、Spin 或 Empty。"
+  },
+  "content_contract": {
+    "title": "结论优先，建议 4 至 16 个中文字符。",
+    "subTitle": "说明原因、影响或下一步之一，常规控制在两行内。",
+    "extra": "主动作在前、次动作在后，最多两个；危险操作必须另行确认，不直接放入 Result。",
+    "children": "仅放错误条目、处理编号或简短技术摘要，不嵌入完整表单或无关推荐。",
+    "long_content": "允许 overflow-wrap:anywhere；正文段落不使用 break-all，宿主负责主滚动。"
+  },
+  "status_contract": {
+    "403": {
+      "meaning": "身份已识别但无资源权限",
+      "presented_image": "PRESENTED_IMAGE_403",
+      "recovery": "返回安全落点或申请权限"
+    },
+    "404": {
+      "meaning": "页面或资源不存在",
+      "presented_image": "PRESENTED_IMAGE_404",
+      "recovery": "返回上一页或安全入口"
+    },
+    "500": {
+      "meaning": "服务无法完成请求",
+      "presented_image": "PRESENTED_IMAGE_500",
+      "recovery": "重新加载或提交反馈"
+    },
+    "info": {
+      "meaning": "流程结束后的中性结果",
+      "icon": "info-circle",
+      "color": "#/shared/semantic_colors/info"
+    },
+    "success": {
+      "meaning": "流程按预期完成",
+      "icon": "check-circle",
+      "color": "#/shared/semantic_colors/success"
+    },
+    "warning": {
+      "meaning": "流程结束但仍有风险或限制",
+      "icon": "warning",
+      "color": "#/shared/semantic_colors/warning"
+    },
+    "error": {
+      "meaning": "流程失败或需要修正",
+      "icon": "close-circle",
+      "color": "#/shared/semantic_colors/danger"
+    }
+  },
+  "semantic_customization": {
+    "slots": [
+      "root",
+      "icon",
+      "title",
+      "subTitle",
+      "extra",
+      "body"
+    ],
+    "classNames_and_styles": "允许按六个稳定节点追加 classNames/styles 对象或函数，不改变节点职责。",
+    "root_attributes": "只透传必要的 aria-* 与 data-* 至 root；不把任意属性扩散到内部节点。"
+  },
+  "interaction": {
+    "result_itself": "Result 不自动跳转、关闭或重试。",
+    "actions": "extra 的原生 Button/Link 必须产生可见反馈、真实导航或明确恢复动作。",
+    "retry": "重试期间禁用重复触发并稳定按钮宽度；成功或失败都更新终态。",
+    "focus": "结果替换已消失的表单后，焦点移动至结果标题或结果区；关闭任何反馈后回到触发器。",
+    "rtl": "dir=rtl 时文字和动作按逻辑方向排列，异常图不镜像失真。"
+  },
+  "accessibility": {
+    "role": "静态结果使用普通区域；刚完成的结果可在稳定容器使用 role=status 与 aria-live=polite；阻断性错误谨慎使用 role=alert。",
+    "heading": "范式页标题使用 h3；真实页面按宿主 heading 层级使用 h1 或 h2。",
+    "icon": "普通图标为装饰时 aria-hidden；异常图传达状态并提供 aria-label，文字仍表达完整含义。",
+    "actions": "使用原生 Button/Link、明确名称和 focus-visible，不使用可点击 div。",
+    "color": "状态必须同时通过图标、标题和说明表达，不依赖颜色。",
+    "focus_indicator": "Button 与 Link 使用唯一 2px 主色 outline 和 2px offset，不再叠加 box-shadow；目标不被宿主固定区域遮挡。"
+  },
+  "responsive": {
+    "primary_viewport": "1280x720",
+    "conditional_boundary": "Result 涉及多列状态、异常插画与长内容，因此增加 390px 容器边界验证；不承担 application-shell 三视口责任。",
+    "container_rule": "组件不拥有应用壳层或主滚动；状态和异常成组比较，容器变窄时降列。"
+  },
+  "boundaries": [
+    "不复制 Web D app-shell、系统页签、全局导航或页面主滚动。",
+    "Result 普通表面不使用渐变；Web D 只限制页面框架与普通表面的大面积渐变，不把限制扩展到其他功能性组件。",
+    "不把 403/404/500 做成同一个图形或只显示错误码。",
+    "不把危险动作直接执行；需要确认时交给 Popconfirm 或 Modal。"
+  ],
+  "coverage_presentation": {
+    "static_specimens": [
+      "info",
+      "success",
+      "warning",
+      "error",
+      "403",
+      "404",
+      "500",
+      "custom-icon",
+      "no-icon",
+      "children"
+    ],
+    "contract_only": [
+      "ReactNode renderability including 0",
+      "ref.nativeElement",
+      "classNames/styles function form",
+      "PRESENTED_IMAGE members"
+    ],
+    "rule": "HTML 以直接可读的 Result 实物为主；低频公开 API 与生成边界只写入本 JSON。"
+  },
+  "acceptance_contract": {
+    "static": [
+      "JSON 可解析且 preview 相对指向同名 HTML",
+      "无外部请求、绝对路径和第二 Token 源",
+      "10 个 Result 静态实物",
+      "六个 Semantic 节点",
+      "403/404/500 图形与说明各不相同"
+    ],
+    "browser": [
+      "1280x720 首屏可读，390px 仅验证真实窄容器边界",
+      "按钮键盘可达且只有一组焦点指示",
+      "动作产生可见状态",
+      "重试期间按钮禁用且终态可恢复",
+      "RTL 可切换",
+      "长文本不横溢",
+      "reduced-motion 下不位移"
+    ],
+    "official_capabilities_checked": [
+      "status default info",
+      "four semantic icons",
+      "exception maps",
+      "ReactNode icon/title/subTitle/extra/children",
+      "ARIA/data passthrough",
+      "ResultRef.nativeElement"
+    ]
+  }
+}

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ant Design Web · Typography 排版</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23376FE6'/%3E%3Cpath d='M8 9h16M16 9v15M11 24h10' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-soft: #F3F7FF;
+      --canvas: #F6F8FB;
+      --module: #FFFFFF;
+      --module-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --text-strong: #172033;
+      --text: #2B3447;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --text-disabled: #9AA7B8;
+      --success: #12A06A;
+      --warning: #F2A51A;
+      --danger: #F04455;
+      --neutral: #8490A3;
+      --mark-bg: var(--primary-soft);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-float: 10px;
+      --shadow-float: 0 6px 20px rgba(16, 24, 40, 0.10);
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --focus-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    a { color: var(--primary-hover); text-underline-offset: 3px; }
+    a:hover { color: var(--primary-active); }
+    :focus-visible { outline: 0; box-shadow: var(--focus-shadow); }
+    [hidden] { display: none !important; }
+
+    .page { width: min(1200px, calc(100% - 40px)); margin: 0 auto; padding: 20px 0 40px; }
+    .back-link {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      background: var(--module);
+      text-decoration: none;
+    }
+    .back-link:hover { border-color: var(--control-border-hover); color: var(--primary-hover); }
+    .back-link:focus-visible, .icon-button:focus-visible, .button:focus-visible { border-color: var(--primary); }
+    .icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+    .page-header { display: flex; justify-content: space-between; gap: 24px; margin: 16px 0; }
+    .page-header h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .page-header p { max-width: 720px; margin: 4px 0 0; color: var(--text-secondary); }
+    .page-meta { flex: none; color: var(--text-supporting); font-size: 12px; line-height: 18px; text-align: right; }
+
+    .section { margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--module); overflow: clip; }
+    .section-header {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+    .section-header h2 { margin: 0; color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .section-header p { margin: 0; color: var(--text-supporting); font-size: 12px; line-height: 18px; text-align: right; }
+    .section-body { padding: 16px; }
+    .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .demo { min-width: 0; }
+    .demo-title { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 8px; color: var(--text-strong); font-weight: 600; }
+    .demo-title span { color: var(--text-supporting); font-size: 12px; font-weight: 400; text-align: right; }
+    .sample { min-width: 0; padding: 14px; border: 1px solid var(--divider); border-radius: var(--radius-md); background: var(--module-subtle); }
+    .sample + .sample { margin-top: 12px; }
+    .rule { margin: 8px 0 0; color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+
+    .type-list { margin: 0; padding: 0; list-style: none; }
+    .type-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 96px; align-items: center; gap: 16px; min-height: 48px; border-bottom: 1px solid var(--divider); }
+    .type-row:last-child { border-bottom: 0; }
+    .type-row > :is(h2, h3, h4, h5) { margin: 0; }
+    .type-label, .type-spec { color: var(--text-supporting); font-size: 12px; }
+    .type-spec { text-align: right; font-variant-numeric: tabular-nums; }
+    .title-one { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .title-two { color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .title-three { color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .title-four { color: var(--text); font-size: 14px; line-height: 22px; font-weight: 500; }
+    .title-five { color: var(--text); font-size: 14px; line-height: 22px; font-weight: 400; }
+
+    .semantic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--divider); border-radius: var(--radius-md); overflow: hidden; }
+    .semantic-row { min-width: 0; min-height: 44px; display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--divider); }
+    .semantic-row:nth-child(odd) { border-right: 1px solid var(--divider); }
+    .semantic-row:nth-last-child(-n+2) { border-bottom: 0; }
+    .semantic-label { color: var(--text-supporting); font-size: 12px; }
+    .status-text { min-width: 0; display: inline-flex; align-items: center; gap: 7px; color: var(--text); }
+    .status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--neutral); }
+    .status-dot.info { background: var(--primary); }
+    .status-dot.success { background: var(--success); }
+    .status-dot.warning { background: var(--warning); }
+    .status-dot.danger { background: var(--danger); }
+    .disabled-text { color: var(--text-disabled); }
+    mark { padding: 1px 4px; border-radius: 3px; color: var(--text); background: var(--mark-bg); }
+    code, kbd { font: 12px/18px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    code { padding: 2px 5px; border: 1px solid var(--border); border-radius: 3px; color: var(--text); background: var(--sunken); }
+    kbd { padding: 2px 6px; border: 1px solid var(--control-border); border-bottom-width: 2px; border-radius: 3px; color: var(--text); background: var(--module); }
+
+    .action-card { min-width: 0; padding: 14px; border: 1px solid var(--divider); border-radius: var(--radius-md); background: var(--module-subtle); }
+    .action-card + .action-card { margin-top: 12px; }
+    .action-row { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .action-row-start .action-content { order: 2; }
+    .action-row-start .typography-actions { order: 1; }
+    .action-content { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .action-content p { margin: 0; }
+    .typography-actions { display: inline-flex; flex: none; align-items: center; gap: 6px; }
+    .helper { margin-top: 3px !important; color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+    .icon-button {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      padding: 0;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-sm);
+      color: var(--primary-hover);
+      background: var(--module);
+    }
+    .icon-button:hover { border-color: var(--control-border-hover); background: var(--primary-soft); }
+    .icon-button:active { color: var(--primary-active); }
+    .icon-button:disabled { color: var(--text-disabled); background: var(--sunken); }
+    .spinner { width: 15px; height: 15px; border: 2px solid #B6CDFF; border-top-color: var(--primary); border-radius: 50%; animation: spin .7s linear infinite; }
+    .feedback { min-height: 18px; margin-top: 6px; color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+    .feedback.success { color: var(--text); }
+    .feedback.error { color: var(--text); }
+    .feedback .feedback-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--neutral); }
+    .feedback.success .feedback-dot { background: var(--success); }
+    .feedback.error .feedback-dot { background: var(--danger); }
+
+    .edit-view { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .edit-text { min-width: 0; flex: 1; margin: 0; overflow-wrap: anywhere; }
+    .edit-form label { display: block; margin-bottom: 6px; color: var(--text); font-weight: 500; }
+    .edit-form textarea { width: 100%; min-height: 92px; resize: vertical; padding: 8px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); color: var(--text); background: var(--module); }
+    .edit-form textarea:hover { border-color: var(--control-border-hover); }
+    .edit-form textarea:focus { outline: 0; border-color: var(--primary); box-shadow: var(--focus-shadow); }
+    .edit-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+    .edit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .button { min-height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); color: var(--text); background: var(--module); }
+    .button:hover { border-color: var(--control-border-hover); color: var(--primary-hover); }
+    .button.primary { border-color: var(--primary); color: #FFFFFF; background: var(--primary); font-weight: 500; }
+    .button.primary:hover { border-color: var(--primary-hover); color: #FFFFFF; background: var(--primary-hover); }
+    .button.primary:active { border-color: var(--primary-active); background: var(--primary-active); }
+
+    .state-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .state-sample { min-width: 0; padding: 10px; border: 1px solid var(--divider); border-radius: var(--radius-sm); background: var(--module); }
+    .state-sample strong { display: block; color: var(--text); font-size: 12px; line-height: 18px; font-weight: 500; }
+    .state-sample span { display: block; margin-top: 2px; color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+
+    .ellipsis-list { display: grid; gap: 12px; }
+    .ellipsis-item { min-width: 0; padding-bottom: 12px; border-bottom: 1px solid var(--divider); }
+    .ellipsis-item:last-child { padding-bottom: 0; border-bottom: 0; }
+    .ellipsis-label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 5px; }
+    .ellipsis-label strong { color: var(--text); font-size: 14px; font-weight: 500; }
+    .ellipsis-label span { color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+    .ellipsis-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .constrained-name { max-width: 420px; }
+    .ellipsis-multi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .ellipsis-multi.expanded { display: block; overflow: visible; }
+    .ellipsis-actions { margin-top: 5px; }
+    .text-button { min-height: 24px; padding: 0; border: 0; color: var(--primary-hover); background: transparent; }
+    .text-button:hover { color: var(--primary-active); text-decoration: underline; text-underline-offset: 3px; }
+    .middle-value { min-width: 0; max-width: 420px; display: flex; }
+    .middle-value-start { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .middle-value-end { flex: none; white-space: nowrap; }
+    .suffix-row { min-width: 0; max-width: 360px; display: flex; align-items: baseline; gap: 6px; }
+    .suffix-row .ellipsis-line { min-width: 0; flex: 1; }
+    .suffix { flex: none; color: var(--text-secondary); }
+
+    .document-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 20px; }
+    .document-block { min-width: 0; }
+    .document-block h3 { margin: 0 0 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .document-block p { margin: 0; max-width: 72ch; }
+    .document-block ol { margin: 8px 0 0; padding-left: 22px; }
+    .document-block li + li { margin-top: 4px; }
+    blockquote { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid #8DAEFF; color: var(--text-secondary); background: var(--primary-soft); }
+    pre { max-width: 100%; margin: 12px 0 0; padding: 12px; overflow: auto; border: 1px solid var(--divider); border-radius: var(--radius-sm); color: var(--text); background: var(--sunken); font: 12px/20px "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    pre code { padding: 0; border: 0; background: transparent; }
+    .table-wrap { max-width: 100%; margin-top: 12px; overflow-x: auto; border: 1px solid var(--divider); border-radius: var(--radius-sm); }
+    table { width: 100%; min-width: 460px; border-collapse: collapse; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--divider); text-align: left; white-space: nowrap; }
+    th { height: 40px; color: var(--text); background: var(--sunken); font-weight: 500; }
+    td { height: 48px; }
+    tr:last-child td { border-bottom: 0; }
+    .boundary-list { margin: 0; padding: 0; list-style: none; }
+    .boundary-list li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--divider); }
+    .boundary-list li:first-child { padding-top: 0; }
+    .boundary-list li:last-child { padding-bottom: 0; border-bottom: 0; }
+    .boundary-list strong { color: var(--text); font-size: 12px; font-weight: 600; }
+    .boundary-list span { min-width: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+
+    .tooltip { position: absolute; z-index: 130; width: max-content; max-width: 250px; pointer-events: none; }
+    .tooltip-container { max-width: 250px; min-height: 30px; padding: 4px 8px; border-radius: var(--radius-float); color: #FFFFFF; background: var(--text-strong); box-shadow: var(--shadow-float); font-size: 12px; line-height: 22px; overflow-wrap: anywhere; }
+    .tooltip-arrow { position: absolute; left: 16px; bottom: -4px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--text-strong); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 860px) {
+      .page { width: min(100% - 28px, 1200px); }
+      .page-header, .section-header { display: block; }
+      .page-meta, .section-header p { margin-top: 4px; text-align: left; }
+      .two-column, .document-grid { grid-template-columns: 1fr; }
+      .semantic-grid { grid-template-columns: 1fr; }
+      .semantic-row:nth-child(odd) { border-right: 0; }
+      .semantic-row:nth-last-child(2) { border-bottom: 1px solid var(--divider); }
+      .state-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .type-row { grid-template-columns: 86px minmax(0, 1fr); gap: 10px; }
+      .type-spec { grid-column: 2; margin-top: -8px; text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-component="typography" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="foundation-board" data-artifact-role="foundation-specimen" data-validation-profile="foundation-reference">
+    <header class="page-header">
+      <div>
+        <h1 data-ant-component="Typography.Title" data-ant-semantic="root" data-ant-title-level="1" data-typography-specimen>Typography 排版</h1>
+        <p>统一应用内标题、正文、状态与文档内容，并完整演示复制、编辑和省略行为。</p>
+      </div>
+      <div class="page-meta">Ant Design Web 6.6.1<br>Web D · 基础范式</div>
+    </header>
+
+    <section class="section" aria-labelledby="type-heading">
+      <div class="section-header">
+        <h2 id="type-heading">标题与正文角色</h2>
+        <p>标题级别表达语义结构；应用默认字号只从 Web D 字体角色派生</p>
+      </div>
+      <div class="section-body two-column">
+        <div class="demo">
+          <p class="demo-title">Title 层级 <span>level 1–5</span></p>
+          <div class="sample" aria-label="Title level 1 至 5 字号映射">
+            <ul class="type-list">
+              <li class="type-row"><span class="type-label">Level 1 · h1</span><span class="title-one">页首“Typography 排版”</span><span class="type-spec">18 / 26 · 600</span></li>
+              <li class="type-row"><span class="type-label">Level 2 · h2</span><h2 class="title-two" data-ant-component="Typography.Title" data-ant-semantic="root" data-typography-specimen data-ant-title-level="2">本月重点事项</h2><span class="type-spec">16 / 24 · 600</span></li>
+              <li class="type-row"><span class="type-label">Level 3 · h3</span><h3 class="title-three" data-ant-component="Typography.Title" data-ant-semantic="root" data-typography-specimen data-ant-title-level="3">渠道表现分析</h3><span class="type-spec">14 / 22 · 600</span></li>
+              <li class="type-row"><span class="type-label">Level 4 · h4</span><h4 class="title-four" data-ant-component="Typography.Title" data-ant-semantic="root" data-typography-specimen data-ant-title-level="4">异常记录</h4><span class="type-spec">14 / 22 · 500</span></li>
+              <li class="type-row"><span class="type-label">Level 5 · h5</span><h5 class="title-five" data-ant-component="Typography.Title" data-ant-semantic="root" data-typography-specimen data-ant-title-level="5">补充说明</h5><span class="type-spec">14 / 22 · 400</span></li>
+            </ul>
+          </div>
+          <p class="rule">生成真实页面时使用连续 h1–h5；不得为了放大文字跳过标题级别。</p>
+        </div>
+        <article class="demo">
+          <p class="demo-title">Paragraph 与 Text <span>正文 14px</span></p>
+          <div class="sample">
+            <h3 class="title-three" data-ant-component="Typography.Title" data-ant-semantic="root" data-ant-title-level="3">服务质量周报</h3>
+            <p data-ant-component="Typography.Paragraph" data-ant-semantic="root">本周共处理 2,846 个服务事项，按时完成率保持稳定。咨询类事项较上周增加 12%，主要集中在活动规则与订单进度。</p>
+            <p class="helper" data-ant-component="Typography.Text" data-ant-semantic="root">更新时间：2026-08-12 10:30 · 数据范围：最近 7 天</p>
+          </div>
+          <p class="rule">正文、控件和表格内容保持 14px；12px 只用于来源、时间与辅助说明。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="semantic-heading">
+      <div class="section-header">
+        <h2 id="semantic-heading">文本语义与修饰</h2>
+        <p>常规状态使用中性文字；颜色通过圆点与明确状态词共同传达含义</p>
+      </div>
+      <div class="section-body">
+        <div class="semantic-grid" data-typography-specimen>
+          <div class="semantic-row"><span class="semantic-label">常规</span><span data-ant-component="Typography.Text" data-ant-semantic="root">待处理事项 18 项</span></div>
+          <div class="semantic-row"><span class="semantic-label">辅助</span><span class="helper" data-ant-component="Typography.Text" data-ant-semantic="root" data-ant-text-type="secondary">数据更新于 10:30</span></div>
+          <div class="semantic-row"><span class="semantic-label">处理中</span><span class="status-text" data-ant-component="Typography.Text" data-ant-semantic="root"><i class="status-dot info" aria-hidden="true"></i>处理中</span></div>
+          <div class="semantic-row"><span class="semantic-label">成功</span><span class="status-text" data-ant-component="Typography.Text" data-ant-semantic="root" data-ant-text-type="success"><i class="status-dot success" aria-hidden="true"></i>校验通过</span></div>
+          <div class="semantic-row"><span class="semantic-label">警告</span><span class="status-text" data-ant-component="Typography.Text" data-ant-semantic="root" data-ant-text-type="warning"><i class="status-dot warning" aria-hidden="true"></i>即将达到上限</span></div>
+          <div class="semantic-row"><span class="semantic-label">危险</span><span class="status-text" data-ant-component="Typography.Text" data-ant-semantic="root" data-ant-text-type="danger"><i class="status-dot danger" aria-hidden="true"></i>存在 3 项异常</span></div>
+          <div class="semantic-row"><span class="semantic-label">禁用</span><span class="disabled-text" data-ant-component="Typography.Text" data-ant-semantic="root" aria-disabled="true">暂不可编辑</span></div>
+          <div class="semantic-row"><span class="semantic-label">强调</span><span data-ant-component="Typography.Text" data-ant-semantic="root"><strong>关键指标</strong> 与 <mark>命中内容</mark></span></div>
+          <div class="semantic-row"><span class="semantic-label">修饰</span><span data-ant-component="Typography.Text" data-ant-semantic="root"><u>下划线</u>、<del>已废弃</del>、<em>术语</em></span></div>
+          <div class="semantic-row"><span class="semantic-label">代码与键盘</span><span data-ant-component="Typography.Text" data-ant-semantic="root"><code>status: active</code>　按 <kbd>Enter</kbd> 保存</span></div>
+          <div class="semantic-row"><span class="semantic-label">站内链接</span><a data-ant-component="Typography.Link" href="#document-content">查看内容规范</a></div>
+          <div class="semantic-row"><span class="semantic-label">新窗口</span><a data-ant-component="Typography.Link" href="about:blank" target="_blank" rel="noopener noreferrer">打开帮助</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="action-heading">
+      <div class="section-header">
+        <h2 id="action-heading">复制与行内编辑</h2>
+        <p>入口紧邻内容；异步状态稳定占位，结束后恢复到原触发控件</p>
+      </div>
+      <div class="section-body two-column">
+        <div class="demo">
+          <p class="demo-title">Copyable <span>同步 / 异步 / 失败</span></p>
+          <div class="action-card" data-ant-component="Typography.Paragraph" data-ant-semantic="root" data-typography-specimen data-copy-block data-copy-placement="end">
+            <div class="action-row">
+              <div class="action-content"><p data-copy-source>客户服务流程优化方案</p><p class="helper">复制标题文本</p></div>
+              <div class="typography-actions" data-ant-semantic="actions"><button class="icon-button" type="button" data-copy data-ant-semantic="action" aria-label="复制方案标题">
+                <svg class="icon" data-icon-idle data-ant-icon="CopyOutlined" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                <span class="spinner" data-icon-loading hidden aria-hidden="true"></span>
+                <svg class="icon" data-icon-success data-ant-icon="CheckOutlined" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+                <svg class="icon" data-icon-error data-ant-icon="CloseOutlined" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+              </button></div>
+            </div>
+            <div class="feedback" data-copy-feedback><i class="feedback-dot" aria-hidden="true"></i>尚未复制</div>
+          </div>
+          <div class="action-card" data-ant-component="Typography.Paragraph" data-ant-semantic="root" data-typography-specimen data-copy-block data-async-copy data-copy-placement="start">
+            <div class="action-row action-row-start">
+              <div class="typography-actions" data-ant-semantic="actions"><button class="icon-button" type="button" data-copy data-ant-semantic="action" aria-label="复制记录编号">
+                <svg class="icon" data-icon-idle data-ant-icon="CopyOutlined" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0 2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                <span class="spinner" data-icon-loading hidden aria-hidden="true"></span>
+                <svg class="icon" data-icon-success data-ant-icon="CheckOutlined" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+                <svg class="icon" data-icon-error data-ant-icon="CloseOutlined" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+              </button></div>
+              <div class="action-content"><p data-copy-source>REC-20260812-018</p><p class="helper">异步获取记录编号后复制</p></div>
+            </div>
+            <div class="feedback" data-copy-feedback><i class="feedback-dot" aria-hidden="true"></i>尚未复制</div>
+          </div>
+          <div class="action-card" data-ant-component="Typography.Paragraph" data-ant-semantic="root" data-typography-specimen data-copy-block data-copy-fails data-copy-placement="end" data-contract-scope="web-d-accessibility-override">
+            <div class="action-row">
+              <div class="action-content"><p data-copy-source>受限环境中的内容</p><p class="helper">失败后提供可执行的后续动作</p></div>
+              <div class="typography-actions" data-ant-semantic="actions"><button class="icon-button" type="button" data-copy data-ant-semantic="action" aria-label="测试复制失败反馈">
+                <svg class="icon" data-icon-idle data-ant-icon="CopyOutlined" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0 2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                <span class="spinner" data-icon-loading hidden aria-hidden="true"></span>
+                <svg class="icon" data-icon-success data-ant-icon="CheckOutlined" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+                <svg class="icon" data-icon-error data-ant-icon="CloseOutlined" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+              </button></div>
+            </div>
+            <div class="feedback" data-copy-feedback><i class="feedback-dot" aria-hidden="true"></i>尚未复制</div>
+          </div>
+          <div class="state-strip" aria-label="复制状态总览">
+            <div class="state-sample"><strong>Idle</strong><span>入口可用</span></div>
+            <div class="state-sample"><strong>Loading</strong><span>仅锁定当前按钮</span></div>
+            <div class="state-sample"><strong>Copied</strong><span>文字确认结果</span></div>
+            <div class="state-sample"><strong>Error</strong><span>说明重试路径</span></div>
+          </div>
+        </div>
+
+        <div class="demo" data-editable>
+          <p class="demo-title">Editable <span>Enter / Shift+Enter / Escape</span></p>
+          <div class="action-card" data-ant-component="Typography.Paragraph" data-ant-semantic="root" data-typography-specimen>
+            <div class="edit-view" data-edit-view>
+              <p class="edit-text" data-edit-text>每周一上午同步项目进度，并记录风险与待决事项。</p>
+              <div class="typography-actions" data-ant-semantic="actions"><button class="text-button edit-text-trigger" type="button" data-edit-text-trigger data-ant-semantic="action" aria-label="编辑协作说明">编辑</button>
+              <button class="icon-button" type="button" data-edit-trigger data-ant-semantic="action" aria-label="编辑协作说明">
+                <svg class="icon" data-ant-icon="EditOutlined" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+              </button></div>
+            </div>
+            <div class="edit-form" data-edit-form data-contract-scope="web-d-accessibility-override" hidden>
+              <label for="editable-content">协作说明</label>
+              <textarea id="editable-content" maxlength="120" data-edit-input data-ant-component="Input.TextArea" data-ant-semantic="textarea" aria-describedby="edit-hint edit-count"></textarea>
+              <div class="edit-meta"><span id="edit-hint">Enter 保存；Shift+Enter 不保存且不保留换行；Esc 取消</span><span id="edit-count" data-edit-count>0 / 120</span></div>
+              <div class="edit-actions"><button class="button primary" type="button" data-ant-component="Button" data-edit-save>保存</button><button class="button" type="button" data-ant-component="Button" data-edit-cancel>取消</button></div>
+            </div>
+            <div class="feedback" data-edit-feedback><i class="feedback-dot" aria-hidden="true"></i>可在当前上下文直接修改</div>
+          </div>
+          <p class="rule">官方 Editable 会清除换行；多行编辑改用独立 Input.TextArea。显式保存/取消、空值保留和焦点恢复属于 Web D accessibility/product override。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="ellipsis-heading">
+      <div class="section-header">
+        <h2 id="ellipsis-heading">内容省略</h2>
+        <p>只在真实溢出时提供 Tooltip；关键含义和操作入口始终可达</p>
+      </div>
+      <div class="section-body two-column">
+        <div class="demo">
+          <p class="demo-title">单行与多行 <span>ellipsis / rows</span></p>
+          <div class="sample ellipsis-list" data-ant-component="Typography.Paragraph" data-ant-semantic="root" data-typography-specimen>
+            <div class="ellipsis-item">
+              <div class="ellipsis-label"><strong>单行名称</strong><span>悬停或聚焦查看完整值</span></div>
+              <div class="ellipsis-line constrained-name" tabindex="0" data-overflow-tooltip>客户服务与问题闭环分析工作台配置方案（跨区域协作与多渠道统一运营版本）</div>
+            </div>
+            <div class="ellipsis-item">
+              <div class="ellipsis-label"><strong>两行摘要</strong><span>显示展开与收起入口</span></div>
+              <div class="ellipsis-multi" id="ellipsis-summary" data-expand-content>本期重点处理渠道数据延迟、任务负责人缺失和异常记录未闭环三类问题。问题处理完成后，需要重新执行校验并确认看板指标已经恢复更新。</div>
+              <div class="ellipsis-actions"><button class="text-button" type="button" data-expand data-ant-semantic="action" aria-controls="ellipsis-summary" aria-expanded="false">展开</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo">
+          <p class="demo-title">中间与后缀省略 <span>middle / suffix</span></p>
+          <div class="sample ellipsis-list" data-ant-component="Typography.Paragraph" data-ant-semantic="root" data-typography-specimen>
+            <div class="ellipsis-item">
+              <div class="ellipsis-label"><strong>中间省略</strong><span>保留文件名首尾</span></div>
+              <div class="middle-value" aria-label="attachment-customer-service-review-20260812-final-version.xlsx"><span class="middle-value-start">attachment-customer-service-review-20260812-final</span><span class="middle-value-end">-version.xlsx</span></div>
+            </div>
+            <div class="ellipsis-item">
+              <div class="ellipsis-label"><strong>固定后缀</strong><span>关键状态不被截断</span></div>
+              <div class="suffix-row"><span class="ellipsis-line" tabindex="0" data-overflow-tooltip>跨区域客户服务处理记录、核验结果与后续改进跟踪说明</span><span class="suffix">· 已归档</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="document-content" aria-labelledby="document-heading">
+      <div class="section-header">
+        <h2 id="document-heading">文档内容与生成边界</h2>
+        <p>使用原生标题、段落、列表、引用、代码和表格语义</p>
+      </div>
+      <div class="section-body document-grid">
+        <article class="document-block" data-ant-component="Typography" data-ant-semantic="root" data-typography-specimen data-native-document-content="true">
+          <h3>发布前检查</h3>
+          <p>提交变更前，请依次完成以下检查：</p>
+          <ol><li>确认影响范围与负责人。</li><li>验证主要流程和异常状态。</li><li>补充变更记录并通知相关成员。</li></ol>
+          <blockquote>无法确认影响范围时，应先暂停发布并完成风险评估。</blockquote>
+          <pre><code>status: ready
+owner: customer-success
+updated_at: 2026-08-12</code></pre>
+          <div class="table-wrap"><table data-native-document-table="true"><thead><tr><th scope="col">状态</th><th scope="col">含义</th><th scope="col">下一步</th></tr></thead><tbody><tr><td>待确认</td><td>信息尚未完整</td><td>补充材料</td></tr><tr><td>已就绪</td><td>检查已经通过</td><td>提交发布</td></tr></tbody></table></div>
+        </article>
+        <div class="document-block">
+          <h3>生成边界</h3>
+          <ul class="boundary-list">
+            <li><strong>语义优先</strong><span>标题、段落、列表、引用和代码使用对应 HTML 元素。</span></li>
+            <li><strong>操作克制</strong><span>只有确实需要复用或修改的内容才显示复制、编辑入口。</span></li>
+            <li><strong>省略有因</strong><span>截断只用于空间受限场景，详情正文不默认折叠。</span></li>
+            <li><strong>链接可预期</strong><span>新窗口链接明确目的，并使用安全的 rel 属性。</span></li>
+            <li><strong>长内容安全</strong><span>超长路径和编号允许断行或局部滚动，不撑破页面。</span></li>
+            <li><strong>状态可理解</strong><span>成功、警告和危险必须有文字含义，不能只依赖颜色。</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="tooltip" data-ant-component="Tooltip" data-ant-semantic="root" hidden><div class="tooltip-container" role="tooltip" id="overflow-tooltip" data-ant-semantic="container"></div><span class="tooltip-arrow" data-ant-semantic="arrow" aria-hidden="true"></span></div>
+  <div class="visually-hidden" id="interaction-status" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (()=>{
+    const wait = (duration) => new Promise((resolve) => setTimeout(resolve, duration));
+
+    async function writeClipboard(text) {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const focusOwner = document.activeElement;
+      const temporary = document.createElement('textarea');
+      temporary.value = text;
+      temporary.style.position = 'fixed';
+      temporary.style.opacity = '0';
+      document.body.append(temporary);
+      temporary.select();
+      document.execCommand('copy');
+      temporary.remove();
+      focusOwner?.focus({ preventScroll: true });
+    }
+
+    function setCopyState(block, state, message) {
+      const button = block.querySelector('[data-copy]');
+      const feedback = block.querySelector('[data-copy-feedback]');
+      button.querySelector('[data-icon-idle]').hidden = state !== 'idle';
+      button.querySelector('[data-icon-loading]').hidden = state !== 'loading';
+      button.querySelector('[data-icon-success]').hidden = state !== 'success';
+      button.querySelector('[data-icon-error]').hidden = state !== 'error';
+      button.disabled = state === 'loading';
+      button.toggleAttribute('aria-busy', state === 'loading');
+      feedback.className = `feedback ${state === 'success' ? 'success' : state === 'error' ? 'error' : ''}`;
+      feedback.lastChild.textContent = message;
+      if (state !== 'idle') document.getElementById('interaction-status').textContent = `${sourceLabel(block)}：${message}`;
+    }
+
+    function sourceLabel(block) {
+      return block.querySelector('[data-copy-source]')?.textContent.trim() || '文本';
+    }
+
+    document.querySelectorAll('[data-copy-block]').forEach((block) => {
+      const button = block.querySelector('[data-copy]');
+      const source = block.querySelector('[data-copy-source]');
+      let restoreTimer;
+      button.addEventListener('click', async () => {
+        clearTimeout(restoreTimer);
+        setCopyState(block, 'loading', '正在复制');
+        try {
+          if (block.hasAttribute('data-async-copy')) await wait(360);
+          if (block.hasAttribute('data-copy-fails')) throw new Error('demonstration');
+          await writeClipboard(source.textContent.trim());
+          setCopyState(block, 'success', '已复制到剪贴板');
+        } catch (error) {
+          setCopyState(block, 'error', '复制失败，请选择文本后重试');
+        }
+        restoreTimer = setTimeout(() => setCopyState(block, 'idle', '可再次复制'), 3000);
+      });
+    });
+
+    const editable = document.querySelector('[data-editable]');
+    const editView = editable.querySelector('[data-edit-view]');
+    const editForm = editable.querySelector('[data-edit-form]');
+    const editText = editable.querySelector('[data-edit-text]');
+    const editInput = editable.querySelector('[data-edit-input]');
+    const editTrigger = editable.querySelector('[data-edit-trigger]');
+    const editTextTrigger = editable.querySelector('[data-edit-text-trigger]');
+    const editFeedback = editable.querySelector('[data-edit-feedback]');
+    const editCount = editable.querySelector('[data-edit-count]');
+    let originalValue = '';
+    let composing = false;
+    let closing = false;
+    let lastEditTrigger = editTrigger;
+
+    function updateCount() { editCount.textContent = `${editInput.value.length} / 120`; }
+    function setEditFeedback(state, message) {
+      editFeedback.className = `feedback ${state}`;
+      editFeedback.lastChild.textContent = message;
+      document.getElementById('interaction-status').textContent = message;
+    }
+    function openEditor(event) {
+      lastEditTrigger = event?.currentTarget || editTrigger;
+      originalValue = editText.textContent;
+      editInput.value = originalValue;
+      updateCount();
+      editView.hidden = true;
+      editForm.hidden = false;
+      setEditFeedback('', '正在编辑');
+      requestAnimationFrame(() => {
+        editInput.focus();
+        editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+      });
+    }
+    function closeEditor(save, reason) {
+      if (closing || editForm.hidden) return;
+      closing = true;
+      const nextValue = editInput.value.trim();
+      if (save && nextValue) {
+        editText.textContent = nextValue;
+        setEditFeedback('success', reason === 'blur' ? '已自动保存' : '修改已保存');
+      } else if (save) {
+        setEditFeedback('error', '内容不能为空，已保留原值');
+      } else {
+        setEditFeedback('', '已取消修改');
+      }
+      editForm.hidden = true;
+      editView.hidden = false;
+      requestAnimationFrame(() => {
+        lastEditTrigger.focus();
+        closing = false;
+      });
+    }
+    editTrigger.addEventListener('click', openEditor);
+    editTextTrigger.addEventListener('click', openEditor);
+    editable.querySelector('[data-edit-save]').addEventListener('click', () => closeEditor(true, 'save-button'));
+    editable.querySelector('[data-edit-cancel]').addEventListener('click', () => closeEditor(false, 'cancel'));
+    editInput.addEventListener('input', () => {
+      editInput.value = editInput.value.replace(/[\n\r]/g, '');
+      updateCount();
+    });
+    editInput.addEventListener('compositionstart', () => { composing = true; });
+    editInput.addEventListener('compositionend', () => { composing = false; });
+    editInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeEditor(false, 'escape');
+      } else if (event.key === 'Enter' && !composing) {
+        event.preventDefault();
+        if (event.shiftKey) setEditFeedback('', 'Typography.Editable 不保留换行；多行内容请使用 Input.TextArea');
+        else closeEditor(true, 'enter');
+      }
+    });
+    editInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (!editForm.hidden && !editForm.contains(document.activeElement)) closeEditor(true, 'blur');
+      }, 0);
+    });
+
+    const expandButton = document.querySelector('[data-expand]');
+    const expandContent = document.querySelector('[data-expand-content]');
+    expandButton.addEventListener('click', () => {
+      const expanded = expandButton.getAttribute('aria-expanded') === 'true';
+      expandButton.setAttribute('aria-expanded', String(!expanded));
+      expandButton.textContent = expanded ? '展开' : '收起';
+      expandContent.classList.toggle('expanded', !expanded);
+    });
+
+    const tooltipRoot = document.querySelector('.tooltip');
+    const tooltip = document.getElementById('overflow-tooltip');
+    let tooltipOwner = null;
+    function isOverflowing(node) { return node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1; }
+    function showTooltip(node) {
+      if (!isOverflowing(node)) return;
+      tooltipOwner = node;
+      tooltip.textContent = node.textContent.trim();
+      tooltipRoot.hidden = false;
+      node.setAttribute('aria-describedby', tooltip.id);
+      const rect = node.getBoundingClientRect();
+      const tip = tooltipRoot.getBoundingClientRect();
+      tooltipRoot.style.left = `${scrollX + Math.max(8, Math.min(rect.left, innerWidth - tip.width - 8))}px`;
+      tooltipRoot.style.top = `${scrollY + Math.max(8, rect.top - tip.height - 7)}px`;
+    }
+    function hideTooltip(node) {
+      if (tooltipOwner !== node) return;
+      tooltipRoot.hidden = true;
+      node.removeAttribute('aria-describedby');
+      tooltipOwner = null;
+    }
+    document.querySelectorAll('[data-overflow-tooltip]').forEach((node) => {
+      let hovered = false;
+      let focused = false;
+      node.addEventListener('mouseenter', () => { hovered = true; showTooltip(node); });
+      node.addEventListener('mouseleave', () => { hovered = false; if (!focused) hideTooltip(node); });
+      node.addEventListener('focus', () => { focused = true; showTooltip(node); });
+      node.addEventListener('blur', () => { focused = false; if (!hovered) hideTooltip(node); });
+    });
+    window.addEventListener('resize', () => { if (tooltipOwner) hideTooltip(tooltipOwner); });
+    })();
+  </script>
+</body>
+</html>

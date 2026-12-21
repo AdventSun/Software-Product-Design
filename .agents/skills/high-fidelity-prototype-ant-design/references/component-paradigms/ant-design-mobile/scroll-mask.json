@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.scroll-mask",
+  "canonical_id": "scroll-mask",
+  "name": "ScrollMask 滚动两侧遮罩",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./scroll-mask.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["none", "right", "both", "left", "resized"],
+  "purpose": "根据局部横向滚动位置显示左右渐隐边缘，提示仍有内容。",
+  "choose_when": ["Tabs或横向内容条需要提示两侧可滚动。"],
+  "avoid_when": ["内容没有溢出时不显示。", "不得用于页面级遮罩或纯装饰。"],
+  "ownership": {
+    "mask": "追踪scrollTrackRef并计算左右透明度。",
+    "host": "负责position:relative、局部overflow-x和实际滚动交互。"
+  },
+  "anatomy": {
+    "host": "定位宿主。",
+    "track": "被追踪滚动容器。",
+    "left_mask": "左侧渐隐。",
+    "right_mask": "右侧渐隐。"
+  },
+  "props": {"scrollTrackRef": {"type": "RefObject<HTMLElement>", "required": true}},
+  "value_model": {
+    "left": "scrollLeft大于0时显示。",
+    "right": "scrollLeft加offsetWidth小于scrollWidth时显示。",
+    "resize": "内容或容器尺寸变化后重新计算。",
+    "pointer": "遮罩pointer-events为none。",
+    "throttle": "滚动状态以100ms节流更新。"
+  },
+  "states": {
+    "none": "无溢出或内容完整可见。",
+    "right": "位于起点，仅右侧显示。",
+    "both": "位于中间，两侧显示。",
+    "left": "位于终点，仅左侧显示。",
+    "resized": "尺寸变化后重新计算。"
+  },
+  "interaction": {
+    "scroll": "宿主滚动触发节流更新。",
+    "controls": "预览按钮验证起点、中间和终点，实际交互仍属于track。",
+    "resize": "尺寸变化后调用相同计算。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "遮罩宽30px，不改变scrollWidth和页面宽度。"
+  },
+  "accessibility": {
+    "decorative": "遮罩aria-hidden。",
+    "pointer": "不拦截触控。",
+    "content": "被遮内容仍可滚动和聚焦。",
+    "motion": "reduced-motion时透明度立即更新。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "transparent": "rgba(255, 255, 255, 0)",
+    "width_px": 30,
+    "throttle_ms": 100
+  },
+  "specimen_groups": [
+    {"id": "position", "purpose": "无溢出、起点、中间和终点"},
+    {"id": "track", "purpose": "Tabs与横向内容条"},
+    {"id": "behavior", "purpose": "pointer透传与100ms节流"},
+    {"id": "boundary", "purpose": "内容尺寸变化后重新计算"}
+  ],
+  "required_variants": ["no-overflow", "tabs", "content-strip", "pointer-through", "throttle", "responsive"],
+  "required_states": ["none", "right", "both", "left", "resized"],
+  "interaction_entry_points": [
+    {"id": "start", "selector": "button[data-interaction=mask-start]", "result": "滚动到起点"},
+    {"id": "middle", "selector": "button[data-interaction=mask-middle]", "result": "滚动到中间"},
+    {"id": "end", "selector": "button[data-interaction=mask-end]", "result": "滚动到终点"},
+    {"id": "resize", "selector": "button[data-interaction=mask-resize]", "result": "改变内容宽度并重新计算"}
+  ],
+  "boundary_cases": ["无溢出两侧透明", "起点仅右侧", "中间两侧", "终点仅左侧", "遮罩不增加滚动宽度", "遮罩不截获指针"],
+  "json_to_html_coverage": [
+    {"capability_id": "none", "json_path": "$.states.none", "specimen_id": "none", "dom_selector": "[data-state=none]", "browser_assertion": "无溢出时两侧透明"},
+    {"capability_id": "right", "json_path": "$.states.right", "specimen_id": "right", "dom_selector": "[data-state=right]", "browser_assertion": "起点仅右侧显示"},
+    {"capability_id": "both", "json_path": "$.states.both", "specimen_id": "both", "dom_selector": "[data-state=both]", "browser_assertion": "中间两侧显示"},
+    {"capability_id": "left", "json_path": "$.states.left", "specimen_id": "left", "dom_selector": "[data-state=left]", "browser_assertion": "终点仅左侧显示"},
+    {"capability_id": "tabs", "json_path": "$.specimen_groups[1]", "specimen_id": "tabs", "dom_selector": "[data-variant=tabs]", "browser_assertion": "Tabs轨道局部滚动"},
+    {"capability_id": "content-strip", "json_path": "$.specimen_groups[1]", "specimen_id": "content-strip", "dom_selector": "[data-variant=content-strip]", "browser_assertion": "内容条局部滚动"},
+    {"capability_id": "pointer-through", "json_path": "$.value_model.pointer", "specimen_id": "pointer", "dom_selector": "[data-variant=pointer-through]", "browser_assertion": "遮罩下按钮仍可点击"},
+    {"capability_id": "throttle", "json_path": "$.value_model.throttle", "specimen_id": "throttle", "dom_selector": "[data-variant=throttle]", "browser_assertion": "滚动更新次数受节流控制"},
+    {"capability_id": "responsive", "json_path": "$.value_model.resize", "specimen_id": "responsive", "dom_selector": "[data-state=resized]", "browser_assertion": "尺寸变化后重新计算遮罩"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=scroll-mask]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=host]", "[data-component-anatomy=track]", "[data-component-anatomy=left-mask]", "[data-component-anatomy=right-mask]"],
+    "state_selectors": ["[data-state=none]", "[data-state=right]", "[data-state=both]", "[data-state=left]", "[data-state=resized]"],
+    "interaction_selectors": ["button[data-interaction=mask-start]", "button[data-interaction=mask-middle]", "button[data-interaction=mask-end]", "button[data-interaction=mask-resize]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.command", "button.track-item"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 9,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 2, "844x390": 3, "1440x900": 4},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=host]", "minimum": 9},
+      {"selector": "[data-component-anatomy=left-mask]", "minimum": 9},
+      {"selector": "[data-component-anatomy=right-mask]", "minimum": 9}
+    ]
+  },
+  "local_functional_colors": [
+    {"value": "rgba(255, 255, 255, 0)", "role": "渐隐透明端", "reason": "表达局部滚动边缘", "scope": "仅左右ScrollMask"}
+  ],
+  "required_component_ids": ["mobile.scroll-mask"],
+  "audit_components": ["scroll-mask"],
+  "acceptance": [
+    "无溢出、起点、中间、终点、尺寸变化均由真实ScrollMask宿主呈现。",
+    "Tabs、内容条和pointer透传具有可操作实物。",
+    "遮罩不截获触控或增加滚动宽度。",
+    "滚动只发生在局部track。"
+  ]
+}

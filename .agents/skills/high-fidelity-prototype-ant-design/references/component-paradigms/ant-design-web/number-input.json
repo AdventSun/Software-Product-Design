@@ -1,0 +1,283 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.number-input",
+  "name": "Number field patterns 数值业务字段",
+  "platform": "web",
+  "version": "6.6.1",
+  "family": "data-entry",
+  "category": "数据录入组合",
+  "preview": "./number-input.html",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "currency",
+    "percentage",
+    "fixed-unit",
+    "selectable-unit",
+    "spinner",
+    "string-mode",
+    "empty-null",
+    "controlled-out-of-range",
+    "default",
+    "hover",
+    "focus",
+    "read-only",
+    "disabled",
+    "warning",
+    "error",
+    "at-min",
+    "at-max",
+    "formatter-parser",
+    "keyboard",
+    "unit-popup",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "routing_status": {
+    "canonical": false,
+    "component_kind": "business-composition",
+    "runtime_default": true,
+    "default_priority": 40,
+    "extends": "./input-number.json",
+    "selection_mode": "conditional-append",
+    "use_only_when": "需求明确包含金额、百分比、固定或可切换单位、数量步进或高精度业务字段；必须与 input-number.json 一起读取。"
+  },
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "Number field patterns 数值业务字段 的视觉、尺寸、状态与交互边界必须从唯一 Web D 母规范及 data-entry 组件族规则派生。"
+  },
+  "purpose": "把 InputNumber 原子能力组合为金额、百分比、固定单位、可切换单位、数量步进和高精度字段，并固化显示值、真实值、范围、精度与提交规则。",
+  "authority": {
+    "design_system": "Ant Design Web D",
+    "references": [
+      "../../design-system-contract.json#/platforms/web",
+      "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+      "./input-number.json",
+      "./select.json",
+      "./space.json",
+      "./form.json"
+    ],
+    "preview_supporting_components": [
+      "InputNumber",
+      "Space.Compact",
+      "Select",
+      "Switch",
+      "Button"
+    ],
+    "rule": "InputNumber 原子属性以 input-number.json 为准；本合同只决定业务字段如何组合、解释和提交。"
+  },
+  "selection_matrix": [
+    {
+      "need": "普通整数或小数",
+      "use": "InputNumber",
+      "example": "库存阈值、重量、时长"
+    },
+    {
+      "need": "固定显示单位",
+      "use": "InputNumber suffix",
+      "example": "kg、件、天"
+    },
+    {
+      "need": "用户切换单位",
+      "use": "Space.Compact + InputNumber + Select",
+      "example": "cm/mm/m"
+    },
+    {
+      "need": "小范围高频加减",
+      "use": "InputNumber mode=spinner",
+      "example": "购买数量、重试次数"
+    },
+    {
+      "need": "金额或百分比格式",
+      "use": "InputNumber formatter + parser",
+      "example": "价格、预算、折扣"
+    },
+    {
+      "need": "超长整数或高精度小数",
+      "use": "InputNumber stringMode",
+      "example": "外部编号、利率参数"
+    },
+    {
+      "need": "快速估值且允许拖动",
+      "use": "Slider + InputNumber",
+      "example": "明确范围的权重或阈值"
+    }
+  ],
+  "official_boundary": {
+    "official": [
+      "prefix",
+      "suffix",
+      "formatter",
+      "parser",
+      "min",
+      "max",
+      "step",
+      "precision",
+      "stringMode",
+      "controls",
+      "mode=spinner",
+      "keyboard",
+      "changeOnBlur",
+      "changeOnWheel",
+      "disabled",
+      "readOnly",
+      "status",
+      "variant",
+      "classNames/styles",
+      "onChange",
+      "onStep"
+    ],
+    "composite": {
+      "selectable_unit": "通过 Space.Compact + Select 组合；不是 InputNumber 内置单位下拉。",
+      "form_feedback": "通过 Form.Item 关联 label、help、error 和 required。",
+      "unit_conversion": "由业务层明确换算、精度和舍入，不是组件默认行为。"
+    },
+    "forbidden_props": [
+      "unit",
+      "unitOptions",
+      "unitSelect"
+    ]
+  },
+  "field_anatomy": {
+    "label": "字段名称及必填标识，不能用单位代替。",
+    "control": "32px Web D InputNumber；必要时与 Select 紧凑组合。",
+    "prefix_suffix": "只承载货币符号、固定单位或短标识。",
+    "handlers": "input 模式为右侧上下步进；spinner 模式为左右减加。",
+    "help": "说明范围、精度、单位换算或当前提交值。",
+    "error": "紧邻控件，明确错误原因和恢复方式。"
+  },
+  "visual_contract": {
+    "body_font_px": 14,
+    "control_font_px": 14,
+    "helper_font_px": 12,
+    "control_height_px": 32,
+    "spinner_action_width_px": 32,
+    "radius_px": 4,
+    "module_radius_px": 6,
+    "dropdown_radius_px": 10,
+    "field_gap_px": 16,
+    "control_border": "#C9D2DE",
+    "control_border_hover": "#AAB5C4",
+    "control_border_focus": "#376FE6",
+    "focus_ring": "rgba(55, 111, 230, 0.14)",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "primary": "#376FE6",
+    "gradient": "forbidden"
+  },
+  "value_contract": {
+    "empty": "空输入返回 null，不能自动替换为 0。",
+    "raw_editing": "编辑时保留负号、小数点、尾零等临时字符串，避免每次按键都格式化导致光标跳动。",
+    "submission": "Enter 或失焦后解析、校验并提交；业务值从 onChange 获取，不从 DOM 展示字符串读取。",
+    "controlled_out_of_range": "受控越界值允许显示并报错，不擅自改写，也不静默触发 onChange。",
+    "high_precision": "stringMode 返回字符串，禁止转 Number。",
+    "server_validation": "服务端仍校验范围、精度、权限和币种。"
+  },
+  "format_contract": {
+    "currency": "formatter 显示千分位和两位小数，parser 移除分隔符；币种独立提交。",
+    "percentage": "可见值 0-100 时真实值口径必须写清是 0-100 还是 0-1。",
+    "precision": "step、precision、formatter/parser 使用同一精度口径。",
+    "negative": "是否允许负值由业务语义决定，不因 InputNumber 可输入就默认允许。"
+  },
+  "unit_contract": {
+    "fixed": "不可切换单位使用 suffix，提交值不包含单位文本。",
+    "selectable": "单位 Select 与数值分别受控，并一起校验和提交。",
+    "switch_only": "只切换单位标识时保持数值不变，并在帮助文字说明。",
+    "convert": "同步换算时固化基准单位、公式、precision、舍入方向和切换回原单位的误差。",
+    "forbidden": "不得未经说明在切换单位时静默改变业务值。"
+  },
+  "step_contract": {
+    "step": "整数、小数或 stringMode 字符串；必须与 precision 对齐。",
+    "boundary": "到达 min/max 时只禁用对应方向，反向操作和直接修正仍可用。",
+    "keyboard": "ArrowUp/ArrowDown 与按钮使用同一步长。",
+    "wheel": "默认关闭；确需开启时只在控件聚焦后响应，避免页面滚动误改值。",
+    "spinner": "用于高频小范围调整，不代替自由范围精确输入。"
+  },
+  "state_contract": {
+    "default": "中性边框与可见当前值。",
+    "focus": "主色边框和轻焦点环，不改变尺寸。",
+    "empty": "placeholder + null，不伪装为 0。",
+    "disabled": "disabled 属性，不能编辑或步进。",
+    "read_only": "readOnly 允许选择复制，不显示步进按钮。",
+    "warning": "保留值并说明风险。",
+    "error": "aria-invalid=true 并关联错误说明。",
+    "min_max": "对应 handler 禁用，aria-valuemin/max/now 同步。"
+  },
+  "accessibility": [
+    "数值输入使用 spinbutton，并维护 aria-valuemin、aria-valuemax 和 aria-valuenow。",
+    "增加、减少和单位选择都有包含字段名与步长的可访问名称。",
+    "数值框内部上下步进器可保持 Ant Design 官方紧凑几何，但必须标记 data-uiux-target-exception=equivalent-keyboard-input，并由同一 spinbutton 提供 ArrowUp/ArrowDown 等价操作。",
+    "错误通过 aria-invalid 与 aria-describedby 关联文字。",
+    "单位不能替代字段 label；状态不能只靠颜色。",
+    "滚轮步进开关使用 Switch 并维护 aria-checked；关闭时页面滚轮不得改值。",
+    "单位 Popup 使用 listbox/option，Escape 和外部点击关闭后焦点回到触发器。"
+  ],
+  "responsive_contract": {
+    "formal_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "grid": "四列字段组在空间不足时降为两列或一列，不压缩控件文字。",
+    "compact": "数值输入 min-width:0，单位 Select 保持可读最小宽度。",
+    "overflow": "单位 Popup 不超出视口；页面不产生横向滚动。"
+  },
+  "generation_rules": [
+    "先定义真实值、空值、范围和精度，再选择显示格式。",
+    "普通输入直接引用 input-number.json，不在组合页重复造原子变体。",
+    "固定单位用 suffix；可切换单位用 Space.Compact + Select。",
+    "金额 formatter/parser 成对，币种与数值分别提交。",
+    "百分比明确 0-100 与 0-1 的换算口径。",
+    "高精度使用 stringMode 并保持字符串到服务端。",
+    "单位换算明确公式、舍入和误差；默认不静默换算。",
+    "最终单 HTML 自包含，并在三个正式 Web 视口验证控件、Popup、焦点和溢出。"
+  ],
+  "pitfalls": [
+    "把 unit、unitOptions 或 unitSelect 写成 InputNumber Props。",
+    "只写 formatter 不写 parser，真实值无法恢复。",
+    "空值自动变成 0，无法区分未填写和真实零。",
+    "把 stringMode 结果转成 Number，重新引入精度损失。",
+    "百分比显示 85 却不说明提交 85 还是 0.85。",
+    "单位切换时未经说明自动换算或不换算。",
+    "达到边界后禁用整个字段，用户无法反向恢复。",
+    "依赖前端范围限制而不做服务端校验。",
+    "把原子 API、源码和测试统计塞进运行 HTML。"
+  ],
+  "acceptance_contract": {
+    "visual": [
+      "32px 控件",
+      "4px 圆角",
+      "14px 正文",
+      "纯白模块",
+      "无渐变",
+      "无横向溢出"
+    ],
+    "interaction": [
+      "金额编辑/格式化",
+      "步进",
+      "范围边界",
+      "单位选择",
+      "Spinner",
+      "空值",
+      "越界",
+      "键盘",
+      "外部关闭"
+    ],
+    "content": [
+      "真实组件优先",
+      "原子与组合职责清楚",
+      "无整份 API",
+      "HTML 与 JSON 一致"
+    ],
+    "static": [
+      "相对路径",
+      "无外部资源",
+      "无组织专属标识、业务或路径",
+      "无虚假 Prop"
+    ]
+  }
+}

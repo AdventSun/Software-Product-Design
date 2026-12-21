@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209142634-e07b71e1",
+  "prototypeKey": "6165fc6110fd2e66",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/实验室管理系统/界面原型/projects.html",
+  "sourceHash": "092ca1016f15cc85cc749ee718eb447ac5bcf37ddf8a42c95aedf57a7f8a196e",
+  "platform": "web",
+  "pages": [
+    {
+      "id": "page:projects",
+      "key": "projects",
+      "title": "研发项目",
+      "scope": "page:projects",
+      "selector": "[data-page-scope=\"projects\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "研发协作",
+      "rootSelector": "[data-page-scope=\"projects\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:projects-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:projects",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:projects-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:projects",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    },
+    {
+      "id": "surface:projects-newproject",
+      "title": "新建研发项目",
+      "kind": "modal",
+      "pageId": "page:projects",
+      "rootSelector": "body:has([data-proto-route=\"modal:newproject\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:newproject\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:newproject\"]"
+    }
+  ],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 1440,
+    "viewportHeight": 900,
+    "zoom": 0.7,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T14:26:34.253Z",
+  "updatedAt": "2026-12-09T16:30:10.545Z",
+  "server": {
+    "pid": 33406,
+    "url": "http://127.0.0.1:53360/"
+  }
+}

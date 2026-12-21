@@ -1,0 +1,344 @@
+{
+  "schema_version": "12.1.0",
+  "id": "ant-design-web.timeline",
+  "name": "Timeline 时间轴",
+  "platform": "web",
+  "family": "data-display",
+  "library": "Ant Design",
+  "version": "6.6.1",
+  "preview": "./timeline.html",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "items",
+    "vertical",
+    "horizontal",
+    "outlined",
+    "filled",
+    "start",
+    "end",
+    "alternate",
+    "title-span",
+    "item-placement",
+    "loading",
+    "reverse",
+    "preset-color",
+    "custom-color",
+    "custom-icon",
+    "semantic-dom",
+    "rtl",
+    "long-content",
+    "component-overflow",
+    "reduced-motion"
+  ],
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "shared": "../../design-system-contract.json#/shared",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "rule": "Timeline 的结构、状态和公开 API 遵循 Ant Design Web 6.6.1；字体、表面、边界、语义色、圆角和动效从唯一 V3 合同派生。"
+  },
+  "purpose": "按时间或阶段顺序呈现已经发生、正在进行和等待开始的事件，并通过节点与轨道强化先后关系。",
+  "token_sources": {
+    "typography": "../../design-system-contract.json#/shared/typography/web_d",
+    "page_surface": "../../design-system-contract.json#/shared/surfaces",
+    "module_radius": "../../design-system-contract.json#/shared/radius/medium",
+    "rail_color": "../../design-system-contract.json#/shared/neutral_scale/300",
+    "primary": "../../design-system-contract.json#/shared/interaction_roles/action_default",
+    "success": "../../design-system-contract.json#/shared/semantic_colors/success",
+    "warning": "../../design-system-contract.json#/shared/semantic_colors/warning",
+    "danger": "../../design-system-contract.json#/shared/semantic_colors/danger",
+    "neutral": "../../design-system-contract.json#/shared/semantic_colors/neutral",
+    "custom_color_example": "../../design-system-contract.json#/shared/data_palette/categorical/3/stroke",
+    "motion": "../../design-system-contract.json#/shared/motion"
+  },
+  "selection_logic": [
+    {
+      "need": "展示历史事件、操作轨迹、审批记录或版本变化",
+      "use": "Timeline vertical",
+      "reason": "事件正文可以多行，轨道承担明确先后关系。"
+    },
+    {
+      "need": "展示 3 至 5 个文案较短的阶段概览",
+      "use": "Timeline horizontal",
+      "reason": "横向比较更紧凑；空间不足时由组件容器局部横向滚动。"
+    },
+    {
+      "need": "强调当前任务处于第几步以及下一步操作",
+      "use": "Steps",
+      "reason": "Steps 更适合用户驱动的步骤流程和当前步骤反馈。"
+    },
+    {
+      "need": "只需浏览并列记录，不强调先后连接关系",
+      "use": "List",
+      "reason": "普通列表不需要轨道和节点。"
+    }
+  ],
+  "official_contract": {
+    "version": "6.6.1",
+    "defaults": {
+      "mode": "start",
+      "orientation": "vertical",
+      "variant": "outlined",
+      "titleSpan": 12,
+      "reverse": false,
+      "item_color": "blue",
+      "item_loading": false
+    },
+    "timeline_props": [
+      "items",
+      "mode",
+      "orientation",
+      "variant",
+      "titleSpan",
+      "reverse",
+      "classNames",
+      "styles"
+    ],
+    "item_props": [
+      "key",
+      "title",
+      "content",
+      "icon",
+      "loading",
+      "placement",
+      "color",
+      "className",
+      "style",
+      "classNames",
+      "styles"
+    ],
+    "mode": [
+      "start",
+      "end",
+      "alternate"
+    ],
+    "orientation": [
+      "vertical",
+      "horizontal"
+    ],
+    "variant": [
+      "outlined",
+      "filled"
+    ],
+    "preset_colors": [
+      "blue",
+      "red",
+      "green",
+      "gray"
+    ],
+    "semantic_customization": "Timeline 与 items 均支持 classNames/styles 通过公开 Semantic DOM 槽位定制。",
+    "implementation_note": "Ant Design 6.6.1 的 Timeline 基于 Steps 渲染，但 Steps 的内部 status/current 不是 Timeline 的公开生成 API。"
+  },
+  "component_adoption": {
+    "preview_root": "只使用 data-component=timeline 标识范式，不把整张预览页声明成 Timeline。",
+    "timeline_instances": "每个实际 ol 独立声明 Timeline，并落 root/item/itemWrapper/itemIcon/itemSection/itemHeader/itemTitle/itemContent/itemRail 中实际存在的 Semantic DOM。",
+    "supporting_components": [
+      "Segmented",
+      "Radio",
+      "Button"
+    ],
+    "mode_control": "模式选择使用 Segmented radiogroup/radio；RTL 与 Reverse 使用独立 Button 和 aria-pressed。"
+  },
+  "anatomy": {
+    "timeline": [
+      "root",
+      "item",
+      "itemWrapper",
+      "itemIcon",
+      "itemSection",
+      "itemHeader?",
+      "itemTitle?",
+      "itemContent",
+      "itemRail"
+    ],
+    "item": [
+      "root",
+      "wrapper",
+      "icon",
+      "section",
+      "header?",
+      "title?",
+      "content",
+      "rail"
+    ],
+    "semantic_rule": "样式定制使用公开语义槽位；生成业务原型时不得依赖易变的内部层级或调试类名。"
+  },
+  "layout_contract": {
+    "vertical": {
+      "default": true,
+      "use_when": "正文较长、节点较多、需要展示时间标签或异常说明。",
+      "content": "正文自然换行，不裁切关键信息，不创建内部纵向滚动。"
+    },
+    "horizontal": {
+      "use_when": "节点较少且内容简短的阶段概览。",
+      "item_count": "通常 3 至 5 项；更多节点或长正文改用 vertical。",
+      "overflow": "空间不足时仅 Timeline 外层容器 overflow-x:auto，页面不得横向溢出。"
+    },
+    "mode_start": "节点内容位于逻辑起始侧的默认位置。",
+    "mode_end": "节点内容移动到逻辑结束侧。",
+    "mode_alternate": "节点按索引交替分布；items[].placement 可覆盖单项位置。",
+    "rtl": "使用逻辑方向和 dir=rtl 验证起止方向，不通过复制另一套 DOM 实现。"
+  },
+  "title_span_contract": {
+    "default": "数值 12，代表 24 栅格中的一半。",
+    "number": "数字按 24 栅格比例计算到节点中心，例如 18 表示 75%；不能解释为像素。",
+    "string": "CSS 长度或百分比直接控制标题区域到节点中心的距离，例如 100px 或 25%。",
+    "alternate": "mode=alternate 时忽略 titleSpan，轨道保持居中。",
+    "content_boundary": "title 只放短时间或阶段标签，长说明放入 content。"
+  },
+  "item_contract": {
+    "content": "事件正文；必须说明发生了什么，状态不得只靠节点颜色。",
+    "title": "可选时间或阶段标签；同一时间轴格式一致。",
+    "color": "支持 blue、red、green、gray 和合法 CSS 自定义颜色；自定义值属于当前数据实例，不得改写应用主题。",
+    "icon": "关键里程碑可使用 Ant Design 图标语义的内联 SVG；图标只作辅助时隐藏于无障碍树。",
+    "loading": "自动使用加载图标语义；同时提供进行中文字并标记 aria-current=step。",
+    "placement": "使用 start/end 覆盖单项位置，主要用于 alternate 或明确的局部强调。",
+    "rail": "连接相邻节点，最后一项不继续延伸；loading 对应的过程轨道可使用点状或虚线。"
+  },
+  "variant_contract": {
+    "outlined": {
+      "default": true,
+      "use_when": "常规历史记录和过程追踪。",
+      "visual": "白色节点表面与有色边界。"
+    },
+    "filled": {
+      "use_when": "需要强化清晰阶段状态的紧凑时间轴。",
+      "visual": "节点使用实心状态色，不改变正文结构或轨道位置。"
+    }
+  },
+  "ordering_contract": {
+    "items": "按传入顺序生成 DOM；业务决定默认最新在上还是最早在上。",
+    "reverse": "reverse=true 复制并逆序 items，DOM 顺序与视觉顺序同时变化；禁止只用 CSS 翻转。",
+    "loading": "进行中条目随数据一同倒序，不固定在视觉底部。",
+    "last_item": "倒序后重新以当前最后一项为轨道终点。"
+  },
+  "legacy_migration": {
+    "Timeline.Item_or_children": "迁移为 items。",
+    "pending_and_pendingDot": "迁移为 items 中的 loading 与 icon。",
+    "mode_left_and_right": "迁移为 start 和 end。",
+    "item_label_children_dot_position": "分别迁移为 title、content、icon、placement。",
+    "rule": "旧字段只用于识别和迁移，不进入新原型的默认示例或生成代码。"
+  },
+  "visual_contract": {
+    "body_text": "14px / 22px",
+    "helper_text": "12px / 18px",
+    "item_padding_bottom": "20px",
+    "dot_size": "10px",
+    "rail_width": "2px",
+    "module_radius": "6px",
+    "letter_spacing": "0",
+    "status": "状态颜色必须配合可读状态词或图标；Warning 与 Danger 不得混用。",
+    "custom_color_scope": "范式中的紫色来自唯一 V3 数据色卡，仅用于演示官方 custom color 输入，不构成第二套应用 Token。"
+  },
+  "states": {
+    "default": "Outlined 蓝色节点，轨道使用 neutral-300。",
+    "success": "使用 Success 节点并写明已完成。",
+    "warning": "使用 Warning 节点并写明风险或待确认原因。",
+    "error": "使用 Danger 节点并写明异常和恢复方向。",
+    "neutral": "使用 Neutral 节点并写明未开始或已归档。",
+    "loading": "使用旋转加载节点、aria-current=step 和进行中文字。",
+    "custom": "自定义颜色或图标只用于关键里程碑，并保留文字含义。"
+  },
+  "interaction_contract": {
+    "mode_switch": "使用具名 button 与 aria-pressed；切换后只改变布局类，不重建条目内容。",
+    "rtl_switch": "更新 dir、可见按钮文案和当前状态，不改变条目顺序。",
+    "reverse": "将现有 item 节点按相反顺序重新插入 DOM，并更新 aria-pressed 与状态反馈。",
+    "horizontal_scroll": "滚动容器可获得键盘焦点并有准确名称；滚动只属于组件。",
+    "live_region": "整页只保留一个动态播报区；静态状态样本不在加载时注册多个 live region。"
+  },
+  "responsive": {
+    "reference": "1280x720",
+    "conditional_boundary": "Timeline 含 horizontal 与 alternate 的真实容器边界，因此增加 390px 窄容器验证。",
+    "narrow": "标题、end 和 alternate 统一收敛为单侧纵向轨道；正文和辅助文字字号不缩小。",
+    "horizontal": "保持稳定节点最小宽度并由组件容器局部横向滚动。",
+    "long_content": "正文使用 overflow-wrap:anywhere，普通段落不使用 word-break:break-all。"
+  },
+  "accessibility": [
+    "根使用 ol，条目使用 li；reverse 后 DOM 与视觉顺序一致。",
+    "模式、方向和倒序控制使用原生 button、准确名称、aria-pressed 与可见焦点。",
+    "颜色不是唯一状态线索；状态正文明确写出完成、异常、等待或进行中。",
+    "loading 条目使用 aria-current=step，并在 Reduced Motion 下停止持续旋转。",
+    "自定义装饰图标使用 aria-hidden=true；必要含义写入正文。",
+    "水平滚动区可获得焦点，并且不会造成页面级横向滚动。"
+  ],
+  "generation_rules": [
+    "先判断信息重点是历史顺序还是任务进度；任务步骤优先 Steps。",
+    "包含长正文、操作意见或异常原因时默认使用 vertical。",
+    "3 至 5 个短阶段可使用 horizontal；更多节点改用 vertical。",
+    "默认使用 outlined；filled 仅用于需要强化节点状态的场景。",
+    "同一时间轴的日期格式、标题宽度和正文密度保持一致。",
+    "异常、完成、等待和进行中同时使用文字与节点状态。",
+    "reverse 必须改变数据和 DOM 顺序，不使用 transform 或 flex-direction 伪造。",
+    "alternate 仅在两侧空间充分且信息具有比较价值时使用。",
+    "所有离线交互由当前 HTML 内联实现，不依赖 React、CDN 或远程资源。"
+  ],
+  "examples": [
+    {
+      "id": "timeline-states",
+      "shows": [
+        "outlined",
+        "filled",
+        "preset colors",
+        "custom color",
+        "custom icon",
+        "loading"
+      ]
+    },
+    {
+      "id": "timeline-layout",
+      "shows": [
+        "start",
+        "end",
+        "alternate",
+        "titleSpan",
+        "item placement",
+        "RTL"
+      ]
+    },
+    {
+      "id": "timeline-horizontal",
+      "shows": [
+        "horizontal start",
+        "horizontal end",
+        "horizontal alternate",
+        "component-local overflow"
+      ]
+    },
+    {
+      "id": "timeline-order",
+      "shows": [
+        "reverse DOM order",
+        "loading item",
+        "last rail"
+      ]
+    }
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "390x844 用于验证 alternate 单侧收敛和 horizontal 组件内部滚动；Timeline 不承担 application-shell 三视口责任。"
+    ],
+    "browser": [
+      "默认、语义色、自定义色、自定义图标、loading、outlined 与 filled 均为静态可见实物。",
+      "start、end、alternate、RTL 和 reverse 交互真实改变布局或 DOM 顺序。",
+      "titleSpan 的 100px 与 25% 示例实际改变轨道位置；数字语义不得解释为 px。",
+      "窄容器无页面横向溢出，horizontal 只在组件容器内部滚动。",
+      "页面只保留一个动态 live region，Console 无错误且无外部请求。"
+    ]
+  },
+  "anti_patterns": [
+    "使用无轨道的普通列表冒充 Timeline。",
+    "把 titleSpan 数字解释为像素。",
+    "reverse 只通过 CSS 视觉倒序。",
+    "horizontal 三种 mode 只换标签而不改变内容位置。",
+    "titleSpan 只写说明而不改变实际轨道位置。",
+    "最后一项仍显示越过节点的连接轨道。",
+    "用颜色作为唯一状态表达。",
+    "继续生成 Timeline.Item、pending、pendingDot、left/right 或 item 旧字段。",
+    "使用空挂载容器由 JavaScript 动态拼出全部组件实物。",
+    "把整份官方 API、源码或开发审计进度塞入 HTML。",
+    "为 Timeline 创建第二套页面 Token。"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "531a08b41a0a0e799d67c4b7af110e69632611266d45588392e3c88fa68d2a7a",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T13:37:59.670Z",
+  "pages": [
+    {
+      "id": "page:room-detail",
+      "title": "填写预订信息",
+      "scope": "page:room-detail",
+      "selector": "[data-proto-scope^=\"page:room-detail\"]",
+      "key": "room-detail",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": []
+}

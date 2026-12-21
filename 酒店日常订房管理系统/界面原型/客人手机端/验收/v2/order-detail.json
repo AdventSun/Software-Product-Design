@@ -1,0 +1,35 @@
+{
+  "required_component_ids": [
+    "mobile.app-shell",
+    "mobile.nav-bar",
+    "mobile.tab-bar",
+    "mobile.safe-area",
+    "mobile.dialog",
+    "mobile.toast",
+    "mobile.auto-center",
+    "mobile.button",
+    "mobile.center-popup",
+    "mobile.mask",
+    "mobile.image"
+  ],
+  "audit_components": [
+    "app-shell",
+    "nav-bar",
+    "tab-bar",
+    "safe-area",
+    "dialog",
+    "toast",
+    "auto-center",
+    "button",
+    "center-popup",
+    "mask",
+    "image"
+  ],
+  "required_screens": [
+    "detail"
+  ],
+  "required_flows": [
+    "read-order",
+    "cancel-stay"
+  ]
+}

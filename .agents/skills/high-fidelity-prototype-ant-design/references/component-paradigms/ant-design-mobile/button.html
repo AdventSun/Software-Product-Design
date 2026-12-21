@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Button 按钮实物范式</title>
+  <style>
+    :root {
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --secondary: #5F697C;
+      --disabled-text: #9AA7B8;
+      --border: #E3E8EF;
+      --control-border: #C9D2DE;
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-pressed: #2859C5;
+      --primary-soft: #F3F7FF;
+      --primary-soft-pressed: #E7EFFF;
+      --success: #12A06A;
+      --success-text: #087F5B;
+      --success-surface: #F0FBF6;
+      --warning: #F2A51A;
+      --warning-text: #A15C00;
+      --warning-surface: #FFF8E8;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-surface: #FFF2F3;
+      --disabled-surface: #F2F4F7;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --radius: 4px;
+      --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font-size: 14px; line-height: 22px; }
+    button { font: inherit; }
+    .board { width: min(100%, 920px); margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-left)) 28px max(16px, env(safe-area-inset-right)); }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 10px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .specimen-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+    .specimen { min-width: 104px; display: grid; gap: 5px; align-content: start; }
+    .specimen.wide { flex: 1 1 260px; }
+    .specimen-label { color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .adm-button {
+      position: relative;
+      min-width: 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: color var(--motion), background-color var(--motion), border-color var(--motion), opacity var(--motion);
+    }
+    .adm-button:hover:not(:disabled) { border-color: var(--primary-hover); }
+    .adm-button:active:not(:disabled), .adm-button[data-state="pressed"] { background: var(--primary-soft-pressed); border-color: var(--primary-pressed); color: var(--primary-pressed); }
+    .adm-button:focus { outline: none; }
+    .adm-button:focus-visible, .adm-button[data-state="focus-visible"] { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .adm-button[data-color="primary"] { color: #FFFFFF; background: var(--primary); border-color: var(--primary); }
+    .adm-button[data-color="primary"]:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .adm-button[data-color="primary"]:active:not(:disabled) { background: var(--primary-pressed); border-color: var(--primary-pressed); }
+    .adm-button[data-color="success"] { color: #FFFFFF; background: var(--success-text); border-color: var(--success-text); }
+    .adm-button[data-color="warning"] { color: var(--text-strong); background: var(--warning); border-color: var(--warning); }
+    .adm-button[data-color="danger"] { color: #FFFFFF; background: var(--danger-text); border-color: var(--danger-text); }
+    .adm-button[data-fill="outline"] { color: var(--primary); background: var(--surface); border-color: var(--primary); }
+    .adm-button[data-fill="none"] { color: var(--primary); background: transparent; border-color: transparent; }
+    .button-touch-envelope { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .button-touch-envelope.block { width: 100%; }
+    .adm-button[data-size] { min-height: 0; padding-block: 0; }
+    .adm-button[data-size="mini"] { width: auto; height: 28px; padding-inline: 8px; font-size: 12px; line-height: 18px; }
+    .adm-button[data-size="small"] { height: 36px; padding-inline: 10px; font-size: 13px; line-height: 20px; }
+    .adm-button[data-size="middle"] { height: 44px; padding-inline: 14px; }
+    .adm-button[data-size="large"] { height: 52px; padding-inline: 20px; font-size: 16px; line-height: 24px; }
+    .adm-button[data-size="mini"]::after, .adm-button[data-size="small"]::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+    .adm-button[data-block="true"] { width: 100%; }
+    .adm-button:disabled, .adm-button[data-state="disabled"], .adm-button[aria-busy="true"] { color: var(--disabled-text); background: var(--disabled-surface); border-color: var(--border); cursor: not-allowed; }
+    .loading-indicator { width: 16px; height: 16px; flex: 0 0 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 800ms linear infinite; }
+    .long-button { max-width: 220px; white-space: normal; overflow-wrap: anywhere; }
+    [data-static-state] { pointer-events: none; }
+    .async-result { min-height: 36px; padding: 7px 10px; border-left: 3px solid var(--border); background: var(--surface-subtle); color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .async-result[data-kind="success"] { border-left-color: var(--success); background: var(--success-surface); color: var(--success-text); }
+    .async-result[data-kind="error"] { border-left-color: var(--danger); background: var(--danger-surface); color: var(--danger-text); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 430px) {
+      .board { padding-top: 12px; }
+      .specimen { min-width: calc(50% - 4px); }
+      .specimen.compact { min-width: auto; flex: 1 1 72px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .board { padding-top: 10px; padding-bottom: 16px; }
+      .specimen-group { padding: 12px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="button">
+    <header class="board-head"><h1>Button 按钮</h1><span>颜色 · 填充 · 尺寸 · 状态 · 异步</span></header>
+
+    <section class="specimen-group" data-specimen-group="colors">
+      <h2>颜色 / solid</h2>
+      <div class="specimen-row">
+        <div class="specimen" data-specimen-id="color-default" data-first-view-specimen><span class="specimen-label">Default</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-color="default" data-variant="solid" data-state="default">默认按钮</button></div>
+        <div class="specimen" data-specimen-id="color-primary" data-first-view-specimen><span class="specimen-label">Primary</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-color="primary" data-variant="solid" data-state="default">主要操作</button></div>
+        <div class="specimen" data-specimen-id="color-success" data-first-view-specimen><span class="specimen-label">Success</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-color="success" data-variant="solid" data-state="default">完成</button></div>
+        <div class="specimen" data-specimen-id="color-warning" data-first-view-specimen><span class="specimen-label">Warning</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-color="warning" data-variant="solid" data-state="default">需注意</button></div>
+        <div class="specimen" data-specimen-id="color-danger" data-first-view-specimen><span class="specimen-label">Danger</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-color="danger" data-variant="solid" data-state="default">删除</button></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="fills">
+      <h2>填充层级</h2>
+      <div class="specimen-row">
+        <div class="specimen" data-specimen-id="fill-solid" data-first-view-specimen><span class="specimen-label">solid</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-color="primary" data-fill="solid" data-state="default">提交</button></div>
+        <div class="specimen" data-specimen-id="fill-outline" data-first-view-specimen><span class="specimen-label">outline</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-fill="outline" data-state="default">稍后</button></div>
+        <div class="specimen" data-specimen-id="fill-none" data-first-view-specimen><span class="specimen-label">none</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-fill="none" data-state="default">查看详情</button></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="sizes">
+      <h2>尺寸</h2>
+      <div class="specimen-row">
+        <div class="specimen compact" data-specimen-id="size-mini"><span class="specimen-label">mini</span><span class="button-touch-envelope" data-touch-envelope data-component-anatomy="touch-envelope"><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-size="mini" data-state="default">迷你</button></span></div>
+        <div class="specimen compact" data-specimen-id="size-small"><span class="specimen-label">small</span><span class="button-touch-envelope" data-touch-envelope data-component-anatomy="touch-envelope"><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-size="small" data-state="default">小号</button></span></div>
+        <div class="specimen compact" data-specimen-id="size-middle"><span class="specimen-label">middle</span><span class="button-touch-envelope" data-touch-envelope data-component-anatomy="touch-envelope"><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-size="middle" data-state="default">中号</button></span></div>
+        <div class="specimen compact" data-specimen-id="size-large"><span class="specimen-label">large</span><span class="button-touch-envelope" data-touch-envelope data-component-anatomy="touch-envelope"><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-size="large" data-state="default">大号</button></span></div>
+        <div class="specimen wide" data-specimen-id="block"><span class="specimen-label">block</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-color="primary" data-block="true" data-state="default">占满当前容器</button></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="states">
+      <h2>状态与边界</h2>
+      <div class="specimen-row">
+        <div class="specimen" data-specimen-id="pressed"><span class="specimen-label">Pressed</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-state="pressed">按下状态</button></div>
+        <div class="specimen" data-specimen-id="focus"><span class="specimen-label">Focus</span><button class="adm-button" type="button" tabindex="-1" aria-disabled="true" inert data-static-state data-ant-mobile-component="button" data-component-anatomy="button-control" data-state="focus-visible">键盘焦点</button></div>
+        <div class="specimen" data-specimen-id="disabled"><span class="specimen-label">Disabled</span><button class="adm-button" type="button" disabled data-ant-mobile-component="button" data-component-anatomy="button-control" data-state="disabled">不可操作</button></div>
+        <div class="specimen" data-specimen-id="loading"><span class="specimen-label">Loading</span><button class="adm-button" type="button" disabled aria-busy="true" data-ant-mobile-component="button" data-component-anatomy="button-control" data-state="loading"><span class="loading-indicator" data-component-anatomy="loading-indicator" aria-hidden="true"></span>处理中</button></div>
+        <div class="specimen wide" data-specimen-id="long-label"><span class="specimen-label">长文案</span><button class="adm-button long-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-state="long-label">确认并提交本次巡检结果与全部附件</button></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="async">
+      <h2>loading=auto</h2>
+      <div class="specimen-row">
+        <div class="specimen wide" data-specimen-id="auto-success"><span class="specimen-label">Promise resolve</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-color="primary" data-interaction="auto-success" aria-busy="false">异步成功</button><div class="async-result" data-result="auto-success" role="status" aria-live="polite">等待操作</div></div>
+        <div class="specimen wide" data-specimen-id="auto-failure"><span class="specimen-label">Promise reject</span><button class="adm-button" type="button" data-ant-mobile-component="button" data-component-anatomy="button-control" data-interaction="auto-failure" aria-busy="false">异步失败</button><div class="async-result" data-result="auto-failure" role="status" aria-live="polite">等待操作</div></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const run = (button, succeeds) => {
+        if (button.disabled) return;
+        const result = document.querySelector(`[data-result="${button.dataset.interaction}"]`);
+        const original = button.textContent;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.innerHTML = '<span class="loading-indicator" data-component-anatomy="loading-indicator" aria-hidden="true"></span>处理中';
+        result.dataset.kind = '';
+        result.textContent = '操作进行中';
+        window.setTimeout(() => {
+          button.disabled = false;
+          button.setAttribute('aria-busy', 'false');
+          button.textContent = original;
+          result.dataset.kind = succeeds ? 'success' : 'error';
+          result.textContent = succeeds ? '操作成功，按钮已恢复' : '操作失败，按钮已恢复并可重试';
+        }, 520);
+      };
+      document.querySelector('[data-interaction="auto-success"]').addEventListener('click', event => run(event.currentTarget, true));
+      document.querySelector('[data-interaction="auto-failure"]').addEventListener('click', event => run(event.currentTarget, false));
+    })();
+  </script>
+</body>
+</html>

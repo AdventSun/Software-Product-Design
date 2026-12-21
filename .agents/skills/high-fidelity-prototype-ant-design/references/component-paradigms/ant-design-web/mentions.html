@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Ant Design Web - Mentions 提及输入范式</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-text: #2F64D8;
+      --primary-soft: #F3F7FF;
+      --selection-border: #A8C0FF;
+      --text-strong: #172033;
+      --text: #2B3447;
+      --secondary: #5F697C;
+      --supporting: #667085;
+      --disabled: #9AA7B8;
+      --canvas: #F6F8FB;
+      --module: #FFFFFF;
+      --module-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --disabled-surface: #F2F4F7;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --success: #12A06A;
+      --success-text: #087F5B;
+      --success-soft: #F0FBF6;
+      --success-border: #B8ECD6;
+      --warning: #F2A51A;
+      --warning-text: #A15C00;
+      --warning-soft: #FFF8E8;
+      --warning-border: #F4D995;
+      --danger: #F04455;
+      --danger-text: #B42318;
+      --danger-soft: #FFF2F3;
+      --danger-border: #F5C2C9;
+      --radius-control: 4px;
+      --radius-module: 6px;
+      --radius-overlay: 10px;
+      --focus: 0 0 0 2px rgba(55, 111, 230, .14);
+      --danger-focus: 0 0 0 2px rgba(240, 68, 85, .12);
+      --shadow-popup: 0 6px 20px rgba(16, 24, 40, 0.10);
+      --shadow-overlay: 0 12px 32px rgba(16, 24, 40, .14);
+    }
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; margin: 0; }
+    body {
+      overflow-x: hidden;
+      color: var(--text);
+      background: var(--canvas);
+      font: 14px/22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button, textarea, input { font: inherit; letter-spacing: 0; }
+    button { touch-action: manipulation; }
+    button:focus-visible, .error-link:focus-visible {
+      outline: 0;
+      border-color: var(--primary);
+      box-shadow: var(--focus);
+    }
+    textarea:focus-visible, input:focus-visible { outline: 0; }
+    h1, h2, h3, p { margin: 0; }
+    .page { width: min(1480px, calc(100% - 40px)); margin: 0 auto; padding: 20px 0 40px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .eyebrow { display: block; margin-bottom: 4px; color: var(--primary-text); font-size: 12px; line-height: 18px; font-weight: 600; }
+    h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .lead { margin-top: 4px; color: var(--secondary); }
+    .token-strip { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .token { padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--secondary); background: var(--module); font-size: 12px; line-height: 18px; }
+    .spec-block { margin-bottom: 16px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--module); }
+    .spec-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .spec-head h2 { color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .spec-note { color: var(--secondary); font-size: 12px; line-height: 18px; text-align: right; }
+    .stage { padding: 16px; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, .75fr); }
+    .split > div + div { border-left: 1px solid var(--divider); }
+    .panel { min-width: 0; padding: 16px; }
+    .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .panel-title h3, .form-summary h3 { color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .panel-title span { color: var(--secondary); font-size: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .field { min-width: 0; }
+    .field-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 14px; line-height: 22px; font-weight: 500; }
+    .field-label small { color: var(--secondary); font-size: 12px; line-height: 18px; font-weight: 400; }
+    .required::before { margin-right: 4px; color: var(--danger-text); content: "*"; }
+    .field-help { min-height: 18px; margin-top: 4px; color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .field-help.error { color: var(--danger-text); }
+    .field-help.warning { color: var(--warning-text); }
+    .field-help.success { color: var(--success-text); }
+    .mentions {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-height: 32px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-control);
+      background: var(--module);
+      transition: border-color 120ms, box-shadow 120ms, background 120ms;
+    }
+    .mentions:hover:not(.disabled):not(.readonly):not(.static-preview) { border-color: var(--control-border-hover); }
+    .mentions.focused:not(.disabled):not(.readonly):not(.static-preview),
+    .mentions.focused.static-preview,
+    .mentions.readonly:focus-within { border-color: var(--primary); box-shadow: var(--focus); }
+    .mentions textarea {
+      display: block;
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      min-height: 30px;
+      margin: 0;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: inherit;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 22px;
+      resize: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    .mentions textarea::placeholder { color: var(--supporting); }
+    .mentions.has-suffix textarea { padding-inline-end: 42px; }
+    .mentions.large { min-height: 36px; }
+    .mentions.large textarea { min-height: 34px; padding-block: 6px; }
+    .mentions.small { min-height: 28px; }
+    .mentions.small textarea { min-height: 26px; padding: 2px 8px; font-size: 14px; line-height: 22px; }
+    .mentions.filled { border-color: transparent; background: var(--sunken); }
+    .mentions.filled.focused { border-color: var(--primary); background: var(--module); }
+    .mentions.borderless { border-color: transparent; }
+    .mentions.borderless.focused { border-color: var(--primary); box-shadow: var(--focus); }
+    .mentions.underlined { border-width: 0 0 1px; border-radius: 0; }
+    .mentions.warning { border-color: var(--warning); }
+    .mentions.warning.focused { box-shadow: 0 0 0 2px var(--warning-soft); }
+    .mentions.error { border-color: var(--danger); }
+    .mentions.error.focused { box-shadow: var(--danger-focus); }
+    .mentions.success { border-color: var(--success); }
+    .mentions.validating { border-color: var(--primary); }
+    .mentions.readonly { border-color: var(--control-border); background: var(--module-subtle); }
+    .mentions.disabled { border-color: var(--border); background: var(--disabled-surface); color: var(--disabled); cursor: not-allowed; }
+     .mentions textarea:disabled { color: var(--disabled); cursor: not-allowed; }
+     .input-textarea { position: relative; display: flex; min-width: 0; border: 1px solid var(--control-border); border-radius: var(--radius-control); background: var(--module); }
+     .input-textarea textarea { display: block; width: 100%; min-height: 30px; margin: 0; padding: 4px 10px; border: 0; border-radius: inherit; outline: 0; background: transparent; color: var(--text); font: inherit; line-height: 22px; resize: none; }
+     .input-textarea textarea:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); }
+    .mentions.static-preview { pointer-events: none; }
+    .suffix { position: absolute; z-index: 2; top: 50%; inset-inline-end: 4px; display: inline-flex; align-items: center; gap: 4px; line-height: 0; transform: translateY(-50%); }
+    .clear { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-control); color: var(--supporting); background: transparent; cursor: pointer; }
+    .clear svg, .feedback svg { display: block; width: 16px; height: 16px; }
+    .clear:hover { color: var(--text); background: var(--sunken); }
+    .clear:active { color: var(--primary-active); background: var(--primary-soft); }
+    .clear[hidden] { display: none; }
+    .feedback { box-sizing: border-box; width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--module); }
+    .feedback.success { color: var(--success-text); }
+    .feedback.warning { color: var(--warning-text); }
+    .feedback.error { color: var(--danger-text); }
+    .feedback.validating { color: var(--primary-text); }
+    .feedback.validating svg { animation: spin 800ms linear infinite; }
+    .popup { position: absolute; z-index: 60; inset-inline-start: 0; display: none; min-width: 200px; width: min(320px, 100%); max-height: 250px; padding: 4px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-overlay); background: var(--module); box-shadow: var(--shadow-overlay); }
+    .popup.open { display: block; }
+    .popup.bottom { top: calc(100% + 4px); }
+    .popup.top { bottom: calc(100% + 4px); }
+    .option { width: 100%; min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: var(--radius-control); color: var(--text); background: var(--module); text-align: left; cursor: pointer; }
+    .option:hover, .option.active { background: var(--primary-soft); }
+    .option:active { background: var(--primary-soft); color: var(--primary-active); }
+    .option[aria-disabled="true"] { color: var(--disabled); background: var(--module); cursor: not-allowed; }
+    .avatar { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--primary-text); background: var(--primary-soft); font-size: 12px; line-height: 18px; font-weight: 600; }
+    .option-main { min-width: 0; flex: 1; }
+    .option-label, .option-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .option-label { font-size: 14px; line-height: 20px; }
+    .option-meta { color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .option[aria-disabled="true"] .avatar { color: var(--disabled); background: var(--disabled-surface); }
+    .popup-state { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; color: var(--secondary); font-size: 12px; line-height: 18px; text-align: center; }
+    .popup-error { display: block; text-align: left; }
+    .popup-error b { display: block; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+     .popup-error span { display: block; margin: 2px 0 8px; }
+     .popup-custom-header { display: flex; min-height: 32px; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-bottom: 1px solid var(--divider); color: var(--text-strong); font-size: 12px; font-weight: 600; }
+     .popup-custom-header span { color: var(--supporting); font-size: 12px; font-weight: 400; }
+    .spinner { width: 14px; height: 14px; flex: none; border: 2px solid var(--selection-border); border-top-color: var(--primary); border-radius: 50%; animation: spin 800ms linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn { height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--control-border); border-radius: var(--radius-control); color: var(--text); background: var(--module); font-size: 14px; line-height: 22px; font-weight: 500; cursor: pointer; }
+    .btn:hover { color: var(--primary-text); border-color: var(--control-border-hover); }
+    .btn:active { color: var(--primary-active); border-color: var(--primary-active); background: var(--primary-soft); }
+    .btn.primary { color: var(--module); border-color: var(--primary); background: var(--primary); }
+    .btn.primary:hover { color: var(--module); border-color: var(--primary-hover); background: var(--primary-hover); }
+    .btn.primary:active { color: var(--module); border-color: var(--primary-active); background: var(--primary-active); }
+    .btn.text { height: 28px; padding: 0 8px; color: var(--primary-text); border-color: transparent; background: transparent; }
+    .btn:disabled { color: var(--disabled); border-color: var(--border); background: var(--disabled-surface); cursor: not-allowed; }
+    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .selection-summary { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--module-subtle); }
+    .summary-row { display: flex; align-items: center; gap: 8px; min-height: 24px; flex-wrap: wrap; }
+    .summary-row + .summary-row { margin-top: 4px; }
+    .summary-key { width: 56px; flex: none; color: var(--secondary); font-size: 12px; }
+    .tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border: 1px solid var(--selection-border); border-radius: 999px; color: var(--primary-text); background: var(--primary-soft); font-size: 12px; }
+    .tag.topic { color: var(--text); border-color: var(--border); background: var(--sunken); }
+    .muted { color: var(--supporting); font-size: 12px; }
+    .boundary-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+    .boundary-grid > div + div { border-left: 1px solid var(--divider); }
+    .async-status { min-height: 32px; display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--secondary); background: var(--module-subtle); font-size: 12px; line-height: 18px; }
+    .async-status.success { color: var(--success-text); border-color: var(--success-border); background: var(--success-soft); }
+    .async-status.error { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-soft); }
+    .async-status.loading { color: var(--primary-text); border-color: var(--selection-border); background: var(--primary-soft); }
+    .matrix { display: grid; gap: 12px; }
+    .size-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .variant-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sample-cell { min-width: 0; }
+    .sample-name { display: block; margin-bottom: 4px; color: var(--secondary); font-size: 12px; }
+    .sample-cell .popup { display: none !important; }
+    .behavior-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .behavior-grid > div + div { border-left: 1px solid var(--divider); }
+    .placement-box { min-height: 176px; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 116px; }
+    .placement-box.bottom-box { justify-content: flex-start; padding-top: 0; padding-bottom: 116px; }
+    .rtl-box { direction: rtl; }
+    .rtl-box .field-label, .rtl-box .field-help { text-align: right; }
+    .resize-readout { margin-top: 8px; color: var(--secondary); font-size: 12px; }
+    .form-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); }
+    .form-grid > div + div { border-left: 1px solid var(--divider); }
+    .form-summary { height: 100%; padding: 16px; background: var(--module-subtle); }
+    .form-summary dl { margin: 12px 0 0; }
+    .form-summary dt { margin-top: 8px; color: var(--secondary); font-size: 12px; }
+    .form-summary dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+    .form-summary .empty-copy { color: var(--supporting); }
+    .form-result { min-height: 32px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--secondary); background: var(--module-subtle); font-size: 12px; line-height: 18px; }
+    .form-result.error { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-soft); }
+    .form-result.success { color: var(--success-text); border-color: var(--success-border); background: var(--success-soft); }
+    .error-summary { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--danger-border); border-radius: var(--radius-module); color: var(--danger-text); background: var(--danger-soft); }
+    .error-summary strong { display: block; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .error-summary ul { margin: 4px 0 0; padding-left: 18px; }
+    .error-summary li + li { margin-top: 2px; }
+    .error-link { padding: 0; border: 0; color: var(--danger-text); background: transparent; text-decoration: underline; cursor: pointer; }
+    .inline-error[hidden], .error-summary[hidden] { display: none; }
+    .state-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 16px; }
+    .state-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-module); background: var(--module); }
+    .state-card h3 { margin-bottom: 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .state-card p { margin-top: 6px; color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .live { position: fixed; z-index: 160; top: 20px; left: 50%; min-width: 220px; max-width: calc(100vw - 32px); padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--text); background: var(--module); box-shadow: var(--shadow-popup); text-align: center; font-size: 14px; line-height: 22px; transform: translateX(-50%); }
+    .live[hidden] { display: none; }
+    @media (max-width: 1050px) {
+      .page { width: calc(100% - 32px); }
+      .split, .boundary-grid, .form-grid { grid-template-columns: 1fr; }
+      .split > div + div, .boundary-grid > div + div, .form-grid > div + div { border-top: 1px solid var(--divider); border-left: 0; }
+      .behavior-grid { grid-template-columns: 1fr; }
+      .behavior-grid > div + div { border-top: 1px solid var(--divider); border-left: 0; }
+      .size-grid { grid-template-columns: 1fr; }
+      .variant-grid, .state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .placement-box, .placement-box.bottom-box { min-height: 164px; }
+      .form-summary { height: auto; }
+    }
+    @media (max-width: 700px) {
+      .page { width: 100%; padding: 16px 0; }
+      .page-head { display: block; padding: 0 16px; }
+      .token-strip { justify-content: flex-start; margin-top: 8px; }
+      .spec-block { border-right: 0; border-left: 0; border-radius: 0; }
+      .spec-head { align-items: flex-start; }
+      .spec-note { max-width: 52%; text-align: left; }
+      .panel, .stage { padding: 12px 16px; }
+      .variant-grid, .state-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-paradigm-root data-component="mentions" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="form-state-matrix" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-head">
+      <div>
+        <span class="eyebrow">DATA ENTRY · MENTIONS</span>
+        <h1>提及输入</h1>
+        <p class="lead">在自由文本中插入成员与主题，保留输入、候选、异步和表单的完整闭环。</p>
+      </div>
+      <div class="token-strip" aria-label="当前样式规范">
+        <span class="token">正文 14px</span><span class="token">控件 32px</span><span class="token">控件圆角 4px</span><span class="token">框架无大面积渐变</span>
+      </div>
+    </header>
+
+    <section class="spec-block" data-section="composer">
+      <header class="spec-head"><h2>协作输入与多触发符</h2><span class="spec-note">@ 选择成员，# 选择主题；鼠标与键盘共用提交逻辑</span></header>
+      <div class="split">
+        <div class="panel">
+          <div class="field">
+            <label class="field-label" for="compose-input"><span>讨论内容</span><small>输入 @ 或 #</small></label>
+            <div data-compose-control>
+              <div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample>
+                <textarea rows="2" readonly tabindex="-1" aria-label="讨论内容示例">请 @林然 关注 #需求评审 </textarea>
+              </div>
+            </div>
+            <div class="field-help">ArrowUp / ArrowDown 移动，Enter 选择，Escape 关闭。</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>已识别对象</h3><span data-compose-count>0 项</span></div>
+          <div class="selection-summary" data-compose-summary>
+            <div class="summary-row"><span class="summary-key">成员</span><span class="muted">尚未提及</span></div>
+            <div class="summary-row"><span class="summary-key">主题</span><span class="muted">尚未选择</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="candidate-boundaries">
+      <header class="spec-head"><h2>候选与异步边界</h2><span class="spec-note">加载、空结果、失败重试和过期结果保护使用同一浮层</span></header>
+      <div class="boundary-grid">
+        <div class="panel">
+          <div class="field">
+            <label class="field-label" for="async-input"><span>查找协作者</span><small>离线模拟异步</small></label>
+            <div data-async-control>
+              <div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="查找协作者示例" placeholder="输入 @ 与关键词查找协作者"></textarea></div>
+            </div>
+            <div class="async-status" data-async-status>输入 @加关键词开始查询；“空”返回空结果，“失败”首次查询失败。</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="field">
+            <label class="field-label" for="disabled-option-input"><span>候选可用性</span><small>第一项不可选</small></label>
+            <div data-disabled-option-control>
+              <div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="候选可用性示例">@可用成员 </textarea></div>
+            </div>
+            <div class="field-help" data-disabled-option-help>输入 @ 后按 Enter，将自动跳过禁用项。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="popup-clear-boundaries">
+      <header class="spec-head"><h2>弹层扩展与清除边界</h2><span class="spec-note">popupRender 只扩展候选层结构；allowClear.disabled 只隐藏清除动作，不改变输入值</span></header>
+      <div class="boundary-grid">
+        <div class="panel">
+          <div class="field">
+            <label class="field-label" for="popup-render-input"><span>自定义候选头部</span><small>popupRender</small></label>
+            <div data-popup-render-control></div>
+            <div class="field-help">候选项仍由 Mentions 管理，扩展内容不抢占 option 语义。</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="field">
+            <label class="field-label" for="clear-disabled-input"><span>清除动作保护</span><small>allowClear.disabled</small></label>
+            <div data-clear-disabled-control></div>
+            <div class="field-help" data-clear-disabled-help>当前值保留；清除按钮按权限隐藏。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="sizes-variants">
+      <header class="spec-head"><h2>尺寸与视觉变体</h2><span class="spec-note">外观变化不改变触发、候选、选择和清除行为</span></header>
+      <div class="panel">
+        <div class="panel-title"><h3>尺寸</h3><span>Web D：Large 36px · Medium 32px · Small 28px</span></div>
+        <div class="matrix size-grid">
+          <div class="sample-cell"><span class="sample-name">Large</span><div class="mentions large static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Large 尺寸 Mentions" placeholder="输入 @ 选择"></textarea></div></div>
+          <div class="sample-cell"><span class="sample-name">Medium</span><div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Medium 尺寸 Mentions" placeholder="输入 @ 选择"></textarea></div></div>
+          <div class="sample-cell"><span class="sample-name">Small</span><div class="mentions small static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Small 尺寸 Mentions" placeholder="输入 @ 选择"></textarea></div></div>
+        </div>
+      </div>
+      <div class="panel" style="border-top:1px solid var(--divider)">
+        <div class="panel-title"><h3>变体</h3><span>Outlined · Filled · Borderless · Underlined</span></div>
+        <div class="matrix variant-grid">
+          <div class="sample-cell"><span class="sample-name">Outlined</span><div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Outlined Mentions" placeholder="Outlined"></textarea></div></div>
+          <div class="sample-cell"><span class="sample-name">Filled</span><div class="mentions filled static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Filled Mentions" placeholder="Filled"></textarea></div></div>
+          <div class="sample-cell"><span class="sample-name">Borderless</span><div class="mentions borderless static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Borderless Mentions" placeholder="Borderless"></textarea></div></div>
+          <div class="sample-cell"><span class="sample-name">Underlined</span><div class="mentions underlined static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Underlined Mentions" placeholder="Underlined"></textarea></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="height-placement-rtl">
+      <header class="spec-head"><h2>自动高度、位置与 RTL</h2><span class="spec-note">正文增长到上限后内部滚动；浮层遵循逻辑起点</span></header>
+      <div class="behavior-grid">
+        <div class="panel">
+          <div class="field">
+            <label class="field-label" for="autosize-input"><span>自动高度</span><small>2 至 4 行</small></label>
+            <div data-autosize-control>
+              <div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="2" readonly tabindex="-1" aria-label="自动高度示例">第一行说明
+第二行输入 @成员</textarea></div>
+            </div>
+            <div class="resize-readout" data-autosize-readout>当前 2 行</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="placement-box">
+            <div class="field">
+              <label class="field-label" for="placement-top-input"><span>向上展开</span><small>placement=top</small></label>
+              <div data-placement-top><div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="向上展开示例" placeholder="输入 @ 向上展开"></textarea></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="placement-box bottom-box rtl-box">
+            <div class="field">
+              <label class="field-label" for="rtl-input"><span>RTL 向下展开</span><small>逻辑起点镜像</small></label>
+              <div data-rtl-control><div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample dir="rtl"><textarea rows="1" readonly tabindex="-1" aria-label="RTL 提及输入示例" placeholder="输入 @ 向下展开"></textarea></div></div>
+              <div class="field-help">候选、后缀和文字方向同步镜像。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="form">
+      <header class="spec-head"><h2>受控表单闭环</h2><span class="spec-note">至少提及两位成员；校验、提交、重置和反馈保持一致</span></header>
+      <div class="form-grid">
+        <div class="panel">
+          <form data-mention-form data-ant-component="Form" novalidate>
+            <div class="stack">
+              <div class="error-summary" data-error-summary role="alert" tabindex="-1" hidden>
+                <strong>请检查以下内容</strong>
+                <ul>
+                  <li data-summary-title hidden><button class="error-link" data-ant-component="Button" type="button" data-focus-target="form-title">事项标题不能为空</button></li>
+                  <li data-summary-mentions hidden><button class="error-link" data-ant-component="Button" type="button" data-focus-target="form-mentions-input">请至少提及两位协作者</button></li>
+                </ul>
+              </div>
+              <div class="field">
+                <label class="field-label" for="form-title"><span class="required">事项标题</span><small>必填</small></label>
+                <div class="input-textarea" data-ant-component="Input.TextArea"><textarea id="form-title" rows="1" aria-required="true" aria-describedby="form-title-error" placeholder="请输入事项标题"></textarea></div>
+                <div class="field-help error inline-error" id="form-title-error" hidden>请输入事项标题后再提交。</div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="form-mentions-input"><span class="required">协作者说明</span><small>至少 2 位成员</small></label>
+                <div data-form-control>
+                  <div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="2" readonly tabindex="-1" aria-label="协作者说明示例" placeholder="例如：请 @林然 与 @周言 完成评审"></textarea></div>
+                </div>
+                <div class="field-help" id="form-mentions-help" data-form-help>使用 @ 提及成员，可继续输入普通说明。</div>
+              </div>
+              <div class="actions"><button class="btn primary" data-ant-component="Button" type="submit">提交事项</button><button class="btn" data-ant-component="Button" type="button" data-form-reset>重置</button></div>
+              <div class="form-result" data-form-result>等待填写</div>
+            </div>
+          </form>
+        </div>
+        <div class="form-summary">
+          <h3>受控值预览</h3>
+          <dl>
+            <dt>事项标题</dt><dd data-form-title-preview class="empty-copy">尚未填写</dd>
+            <dt>协作者</dt><dd data-form-members-preview class="empty-copy">尚未提及</dd>
+            <dt>完整说明</dt><dd data-form-text-preview class="empty-copy">尚未填写</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-block" data-section="states">
+      <header class="spec-head"><h2>状态与保护边界</h2><span class="spec-note">组件状态、Form 反馈、只读和禁用保持不同语义</span></header>
+      <div class="state-grid">
+        <article class="state-card"><h3>Normal</h3><div class="mentions static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Normal Mentions" placeholder="输入 @"></textarea></div><p>可输入，未聚焦。</p></article>
+        <article class="state-card"><h3>Focused</h3><div class="mentions focused static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Focused Mentions">@林然 </textarea></div><p>主色边界与唯一 2px 柔和焦点环。</p></article>
+        <article class="state-card"><h3>Warning</h3><div class="mentions warning has-suffix static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Warning Mentions">@周言 </textarea><span class="suffix"><span class="feedback warning" aria-label="警告"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.3 14 13H2L8 2.3Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 6v3.6M8 11.8v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></span></div><p>内容可提交，但需要确认范围。</p></article>
+        <article class="state-card"><h3>Error</h3><div class="mentions error has-suffix static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Error Mentions" aria-invalid="true">未提及负责人</textarea><span class="suffix"><span class="feedback error" aria-label="错误"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.5"/><path d="m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></span></div><p>边界之外还必须提供原因与恢复说明。</p></article>
+        <article class="state-card"><h3>Success</h3><div class="mentions success has-suffix static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Success Mentions">@林然 已确认</textarea><span class="suffix"><span class="feedback success" aria-label="成功"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.5"/><path d="m5 8.2 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></div><p>来自 Form 的成功反馈。</p></article>
+        <article class="state-card"><h3>Validating</h3><div class="mentions validating has-suffix static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly tabindex="-1" aria-label="Validating Mentions">@陈卓 </textarea><span class="suffix"><span class="feedback validating" aria-label="校验中"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/></svg></span></span></div><p>保留输入内容并显示校验中。</p></article>
+        <article class="state-card"><h3>ReadOnly</h3><div class="mentions readonly" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" readonly aria-label="只读提及内容">@王佳 已归档</textarea></div><p>内容可聚焦、可复制，不可修改或清除。</p></article>
+        <article class="state-card"><h3>Disabled</h3><div class="mentions disabled static-preview" data-ant-component="Mentions+Input.TextArea" data-static-sample><textarea rows="1" disabled aria-label="Disabled Mentions">@停用账号</textarea></div><p>降低强调并禁止输入和选择。</p></article>
+      </div>
+    </section>
+  </main>
+  <div class="live" data-live role="status" aria-live="polite" hidden></div>
+
+  <script>
+    const members = [
+      { value:'林然', label:'林然', meta:'产品设计' },
+      { value:'周言', label:'周言', meta:'项目协作' },
+      { value:'陈卓', label:'陈卓', meta:'数据分析' },
+      { value:'王佳', label:'王佳', meta:'客户服务' }
+    ];
+    const topics = [
+      { value:'需求评审', label:'需求评审', meta:'产品流程' },
+      { value:'版本计划', label:'版本计划', meta:'项目管理' },
+      { value:'体验优化', label:'体验优化', meta:'用户体验' }
+    ];
+    const live = document.querySelector('[data-live]');
+    let liveTimer = 0;
+    function announce(text){
+      clearTimeout(liveTimer);
+      live.textContent = text;
+      live.hidden = false;
+      liveTimer = setTimeout(() => { live.hidden = true; }, 2400);
+    }
+    function asList(value){ return Array.isArray(value) ? value : [value]; }
+    function parseContext(value, caret, prefixes, split){
+      const before = value.slice(0, caret);
+      let best = null;
+      asList(prefixes).forEach((prefix) => {
+        const index = before.lastIndexOf(prefix);
+        if(index < 0) return;
+        const search = before.slice(index + prefix.length);
+        if(split && search.includes(split)) return;
+        if(!best || index > best.index) best = { prefix, index, search };
+      });
+      return best;
+    }
+    function parseTokens(value, prefixes=['@'], split=' '){
+      return value.split(split).flatMap((part) => {
+        const prefix = asList(prefixes).find((item) => part.startsWith(item));
+        return prefix && part.length > prefix.length ? [{ prefix, value:part.slice(prefix.length) }] : [];
+      });
+    }
+    function iconNode(type){
+      const namespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(namespace,'svg');
+      svg.setAttribute('viewBox','0 0 16 16');
+      svg.setAttribute('fill','none');
+      svg.setAttribute('aria-hidden','true');
+      const appendPath = (attributes) => {
+        const path = document.createElementNS(namespace,'path');
+        Object.entries(attributes).forEach(([name,value]) => path.setAttribute(name,value));
+        svg.append(path);
+      };
+      if(type === 'close'){
+        appendPath({d:'M4.5 4.5l7 7m0-7-7 7',stroke:'currentColor','stroke-width':'1.5','stroke-linecap':'round'});
+      }else if(type === 'success'){
+        const circle = document.createElementNS(namespace,'circle');
+        circle.setAttribute('cx','8'); circle.setAttribute('cy','8'); circle.setAttribute('r','5.75');
+        circle.setAttribute('stroke','currentColor'); circle.setAttribute('stroke-width','1.5');
+        svg.append(circle);
+        appendPath({d:'m5 8.2 2 2 4-4',stroke:'currentColor','stroke-width':'1.5','stroke-linecap':'round','stroke-linejoin':'round'});
+      }else if(type === 'warning'){
+        appendPath({d:'M8 2.3 14 13H2L8 2.3Z',stroke:'currentColor','stroke-width':'1.5','stroke-linejoin':'round'});
+        appendPath({d:'M8 6v3.6M8 11.8v.1',stroke:'currentColor','stroke-width':'1.5','stroke-linecap':'round'});
+      }else if(type === 'error'){
+        const circle = document.createElementNS(namespace,'circle');
+        circle.setAttribute('cx','8'); circle.setAttribute('cy','8'); circle.setAttribute('r','5.75');
+        circle.setAttribute('stroke','currentColor'); circle.setAttribute('stroke-width','1.5');
+        svg.append(circle);
+         appendPath({d:'m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4',stroke:'currentColor','stroke-width':'1.5','stroke-linecap':'round'});
+      }else if(type === 'loading'){
+        const circle = document.createElementNS(namespace,'circle');
+        circle.setAttribute('cx','8'); circle.setAttribute('cy','8'); circle.setAttribute('r','5.75');
+        circle.setAttribute('stroke','currentColor'); circle.setAttribute('stroke-width','1.5');
+        circle.setAttribute('stroke-dasharray','4 3');
+        svg.append(circle);
+      }
+      return svg;
+    }
+    function optionNode(option, index, active, popupId, onPick){
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.antComponent = 'Mentions.Option';
+      button.tabIndex = -1;
+      button.className = 'option' + (index === active ? ' active' : '');
+      button.id = popupId + '-option-' + index;
+      button.setAttribute('role','option');
+      button.setAttribute('aria-selected', String(index === active));
+      button.setAttribute('aria-disabled', String(Boolean(option.disabled)));
+      const avatar = document.createElement('span');
+      avatar.className = 'avatar';
+      avatar.textContent = String(option.label || option.value).slice(0,1);
+      const body = document.createElement('span');
+      body.className = 'option-main';
+      const label = document.createElement('span');
+      label.className = 'option-label';
+      label.textContent = option.label || option.value;
+      const meta = document.createElement('span');
+      meta.className = 'option-meta';
+      meta.textContent = option.meta || (option.disabled ? '当前不可选择' : '按 Enter 选择');
+      body.append(label,meta);
+      button.append(avatar,body);
+      button.addEventListener('mousedown',(event) => event.preventDefault());
+      button.addEventListener('click',() => { if(!option.disabled) onPick(option); });
+      return button;
+    }
+    function createMentions(target, config={}){
+      const host = typeof target === 'string' ? document.querySelector(target) : target;
+      const root = document.createElement('div');
+      root.className = ['mentions',config.size || '',config.variant || '',config.status || '',config.readOnly ? 'readonly' : '',config.disabled ? 'disabled' : '',config.direction === 'rtl' ? 'rtl' : ''].filter(Boolean).join(' ');
+      root.dataset.antComponent = 'Mentions+Input.TextArea';
+      root.dataset.componentRole = 'mentions-root';
+      if(config.direction === 'rtl') root.dir = 'rtl';
+      const textarea = document.createElement('textarea');
+      textarea.rows = config.rows || 1;
+      if(config.id) textarea.id = config.id;
+      textarea.placeholder = config.placeholder || '输入 @ 选择成员';
+      textarea.value = config.value || '';
+      textarea.disabled = Boolean(config.disabled);
+      textarea.readOnly = Boolean(config.readOnly);
+      textarea.setAttribute('aria-label',config.label || '提及输入');
+      textarea.setAttribute('aria-autocomplete','list');
+      textarea.setAttribute('aria-expanded','false');
+      if(config.describedBy) textarea.setAttribute('aria-describedby',config.describedBy);
+      if(config.required) textarea.setAttribute('aria-required','true');
+      if(config.status === 'error') textarea.setAttribute('aria-invalid','true');
+      const popup = document.createElement('div');
+      popup.id = (config.id || 'mentions-' + Math.random().toString(36).slice(2)) + '-popup';
+      popup.className = 'popup ' + (config.placement || 'bottom');
+      popup.setAttribute('role','listbox');
+      textarea.setAttribute('aria-controls',popup.id);
+      root.append(textarea,popup);
+      const suffix = document.createElement('span');
+      suffix.className = 'suffix';
+      let clearButton = null;
+      let feedback = null;
+      if(config.allowClear){
+        clearButton = document.createElement('button');
+        clearButton.type = 'button';
+        clearButton.dataset.antComponent = 'Button';
+        clearButton.className = 'clear';
+        clearButton.setAttribute('aria-label','清除提及内容');
+        clearButton.append(iconNode('close'));
+        clearButton.addEventListener('mousedown',(event) => event.preventDefault());
+        clearButton.addEventListener('click',() => {
+          if(textarea.disabled || textarea.readOnly || config.clearDisabled) return;
+          textarea.value = '';
+          close();
+          syncSuffix();
+          resize();
+          config.onChange?.('');
+          config.onClear?.();
+          textarea.focus();
+          announce('已清除提及内容');
+        });
+        suffix.append(clearButton);
+      }
+      if(config.feedback){
+        feedback = document.createElement('span');
+        feedback.className = 'feedback ' + config.feedback;
+        const feedbackLabels = { success:'成功', warning:'警告', error:'错误', validating:'校验中' };
+        feedback.setAttribute('aria-label',feedbackLabels[config.feedback] || '状态反馈');
+        feedback.append(iconNode(config.feedback === 'validating' ? 'loading' : config.feedback));
+        suffix.append(feedback);
+      }
+      if(suffix.children.length){
+        root.classList.add('has-suffix');
+        root.append(suffix);
+      }
+      host.replaceChildren(root);
+      const state = { match:null, open:false, active:0, loading:false, error:'', externalOptions:null, requestId:0, lastQuery:null, debounceTimer:0 };
+
+      function syncPlacement(){
+        const preferred = config.placement === 'top' ? 'top' : 'bottom';
+        popup.classList.remove('top','bottom');
+        popup.classList.add(preferred);
+        if(!state.open) return;
+        const rootRect = root.getBoundingClientRect();
+        const popupHeight = Math.min(popup.scrollHeight,250) + 4;
+        const spaceAbove = rootRect.top;
+        const spaceBelow = window.innerHeight - rootRect.bottom;
+        const shouldFlipDown = preferred === 'top' && spaceAbove < popupHeight && spaceBelow > spaceAbove;
+        const shouldFlipUp = preferred === 'bottom' && spaceBelow < popupHeight && spaceAbove > spaceBelow;
+        if(shouldFlipDown || shouldFlipUp){
+          popup.classList.remove(preferred);
+          popup.classList.add(shouldFlipDown ? 'bottom' : 'top');
+        }
+      }
+
+      function syncFeedback(status){
+        if(feedback){ feedback.remove(); feedback = null; }
+        if(!status || !['success','warning','error','validating'].includes(status)) return;
+        feedback = document.createElement('span');
+        feedback.className = 'feedback ' + status;
+        const feedbackLabels = { success:'成功', warning:'警告', error:'错误', validating:'校验中' };
+        feedback.setAttribute('aria-label',feedbackLabels[status]);
+        feedback.append(iconNode(status === 'validating' ? 'loading' : status));
+        suffix.append(feedback);
+        root.classList.add('has-suffix');
+      }
+
+      function sourceOptions(){
+        const base = state.externalOptions !== null ? state.externalOptions : (typeof config.optionsForPrefix === 'function' ? config.optionsForPrefix(state.match?.prefix) : (config.options || members));
+        const query = (state.match?.search || '').toLocaleLowerCase();
+        if(config.filterOption === false) return base;
+        return base.filter((option) => typeof config.filterOption === 'function'
+          ? config.filterOption(query,option)
+          : String(option.label || option.value).toLocaleLowerCase().includes(query));
+      }
+      function usableIndexes(options){ return options.map((option,index) => option.disabled ? -1 : index).filter((index) => index >= 0); }
+      function syncActive(options){
+        const enabled = usableIndexes(options);
+        if(!enabled.length){ state.active = -1; return; }
+        if(!enabled.includes(state.active)) state.active = enabled[0];
+      }
+       function render(){
+         popup.replaceChildren();
+         if(config.popupRender === 'custom-header'){
+           const header = document.createElement('div');
+           header.className = 'popup-custom-header';
+           header.textContent = config.popupRenderLabel || '候选对象';
+           const hint = document.createElement('span');
+           hint.textContent = 'popupRender';
+           header.append(hint);
+           popup.append(header);
+         }
+        if(state.loading){
+          const box = document.createElement('div');
+          box.className = 'popup-state';
+          box.setAttribute('role','option');
+          box.setAttribute('aria-disabled','true');
+          const spinner = document.createElement('span');
+          spinner.className = 'spinner';
+          box.append(spinner,document.createTextNode('正在查找候选'));
+          popup.append(box);
+          textarea.removeAttribute('aria-activedescendant');
+        }else if(state.error){
+          const box = document.createElement('div');
+          box.className = 'popup-state popup-error';
+          const title = document.createElement('b');
+          title.textContent = '查询失败';
+          const copy = document.createElement('span');
+          copy.textContent = state.error;
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.dataset.antComponent = 'Button';
+          retry.className = 'btn text';
+          retry.textContent = '重新查询';
+          retry.addEventListener('mousedown',(event) => event.preventDefault());
+          retry.addEventListener('click',() => runAsync(true));
+          box.append(title,copy,retry);
+          popup.append(box);
+          textarea.removeAttribute('aria-activedescendant');
+        }else{
+          const options = sourceOptions();
+          syncActive(options);
+          if(!options.length){
+            const box = document.createElement('div');
+            box.className = 'popup-state';
+            box.textContent = config.notFoundContent || '没有匹配结果';
+            popup.append(box);
+            textarea.removeAttribute('aria-activedescendant');
+          }else{
+            options.forEach((option,index) => popup.append(optionNode(option,index,state.active,popup.id,select)));
+            textarea.setAttribute('aria-activedescendant',popup.id + '-option-' + state.active);
+          }
+        }
+        popup.classList.toggle('open',state.open);
+        syncPlacement();
+        textarea.setAttribute('aria-expanded',String(state.open));
+      }
+      function close(){
+        state.open = false;
+        state.match = null;
+        state.loading = false;
+        state.error = '';
+        state.externalOptions = null;
+        state.lastQuery = null;
+        clearTimeout(state.debounceTimer);
+        state.debounceTimer = 0;
+        state.requestId += 1;
+        popup.classList.remove('open');
+        textarea.setAttribute('aria-expanded','false');
+        textarea.removeAttribute('aria-activedescendant');
+      }
+      function runAsync(isRetry=false){
+        if(!config.onSearch || !state.match) return;
+        const query = { prefix:state.match.prefix, search:state.match.search };
+        const requestId = ++state.requestId;
+        state.loading = true;
+        state.error = '';
+        state.externalOptions = [];
+        state.lastQuery = query;
+        render();
+        state.debounceTimer = setTimeout(() => {
+          if(requestId !== state.requestId || !state.match) return;
+          config.onSearch(query.search,query.prefix,{
+          requestId,
+          isRetry,
+          isCurrent(){
+            const now = parseContext(textarea.value,textarea.selectionStart ?? textarea.value.length,config.prefix || '@',config.split ?? ' ');
+            return requestId === state.requestId && Boolean(now && now.prefix === query.prefix && now.search === query.search);
+          },
+          resolve(options){
+            if(!this.isCurrent()) return;
+            state.loading = false;
+            state.error = '';
+            state.externalOptions = options;
+            state.active = 0;
+            render();
+          },
+          reject(message){
+            if(!this.isCurrent()) return;
+            state.loading = false;
+            state.error = message || '请稍后重试';
+            render();
+          }
+          });
+        }, 120);
+      }
+      function refresh(){
+        if(textarea.disabled || textarea.readOnly){ close(); return; }
+        const caret = textarea.selectionStart ?? textarea.value.length;
+        const match = parseContext(textarea.value,caret,config.prefix || '@',config.split ?? ' ');
+        if(!match || (config.validateSearch && !config.validateSearch(match.search,{prefix:match.prefix}))){
+          close();
+          return;
+        }
+        const changed = !state.match || state.match.prefix !== match.prefix || state.match.search !== match.search;
+        state.match = match;
+        state.open = true;
+        if(changed){
+          state.active = 0;
+          state.externalOptions = null;
+          state.error = '';
+          config.onQuery?.(match.search,match.prefix);
+          if(config.onSearch) runAsync(false);
+        }
+        render();
+      }
+      function select(option){
+        if(!state.match || option.disabled || state.loading) return;
+        const caret = textarea.selectionStart ?? textarea.value.length;
+        const split = config.split ?? ' ';
+        const before = textarea.value.slice(0,state.match.index);
+        let after = textarea.value.slice(caret);
+        if(split && after.startsWith(split)) after = after.slice(split.length);
+        const inserted = state.match.prefix + option.value + split;
+        textarea.value = before + inserted + after;
+        const nextCaret = before.length + inserted.length;
+        textarea.setSelectionRange(nextCaret,nextCaret);
+        const selectedPrefix = state.match.prefix;
+        close();
+        syncSuffix();
+        resize();
+        config.onChange?.(textarea.value);
+        config.onSelect?.(option,selectedPrefix);
+        textarea.focus();
+        announce('已选择 ' + selectedPrefix + option.value);
+      }
+      function syncSuffix(){
+        if(clearButton) clearButton.hidden = !textarea.value || textarea.disabled || textarea.readOnly || config.clearDisabled;
+      }
+      function resize(){
+        if(!config.autoSize) return;
+        const settings = config.autoSize === true ? {} : config.autoSize;
+        const minRows = settings.minRows || 1;
+        const maxRows = settings.maxRows || 8;
+        textarea.style.height = 'auto';
+        const measured = Math.max(1,Math.ceil((textarea.scrollHeight - 6) / 22));
+        const rows = Math.max(minRows,Math.min(maxRows,measured));
+        const height = rows * 22 + 8;
+        textarea.style.height = height + 'px';
+        textarea.style.overflowY = measured > maxRows ? 'auto' : 'hidden';
+        config.onResize?.({rows,height});
+      }
+      textarea.addEventListener('focus',(event) => { root.classList.add('focused'); config.onFocus?.(event); refresh(); });
+      textarea.addEventListener('blur',(event) => { root.classList.remove('focused'); config.onBlur?.(event); setTimeout(close,120); });
+      textarea.addEventListener('input',() => { syncSuffix(); resize(); config.onChange?.(textarea.value); refresh(); });
+      textarea.addEventListener('click',refresh);
+      textarea.addEventListener('keyup',(event) => { if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) refresh(); });
+      textarea.addEventListener('keydown',(event) => {
+        if(!state.open) return;
+        if(event.key === 'Escape'){ event.preventDefault(); close(); return; }
+        const options = state.loading || state.error ? [] : sourceOptions();
+        const enabled = usableIndexes(options);
+        if(!enabled.length) return;
+        let position = enabled.indexOf(state.active);
+        if(position < 0) position = 0;
+        if(event.key === 'ArrowDown'){ event.preventDefault(); state.active = enabled[(position + 1) % enabled.length]; render(); }
+        if(event.key === 'ArrowUp'){ event.preventDefault(); state.active = enabled[(position - 1 + enabled.length) % enabled.length]; render(); }
+        if(event.key === 'Enter'){ event.preventDefault(); select(options[state.active]); }
+      });
+      popup.addEventListener('scroll',(event) => config.onPopupScroll?.(event));
+      window.addEventListener('resize',syncPlacement);
+      document.addEventListener('scroll',syncPlacement,true);
+      syncSuffix();
+      resize();
+      return {
+        root,textarea,popup,state,
+        focus(){ textarea.focus(); },
+        blur(){ textarea.blur(); },
+        setValue(value){ textarea.value=value; syncSuffix(); resize(); config.onChange?.(value); },
+        setStatus(status){
+         ['error','warning','success','validating'].forEach((name) => root.classList.toggle(name,name === status));
+          syncFeedback(status);
+          if(status === 'error') textarea.setAttribute('aria-invalid','true'); else textarea.removeAttribute('aria-invalid');
+        },
+        openWith(value){ textarea.value=value; textarea.focus(); textarea.setSelectionRange(value.length,value.length); syncSuffix(); resize(); refresh(); }
+      };
+    }
+
+    function renderSummary(value){
+      const tokens = parseTokens(value,['@','#']);
+      const people = tokens.filter((item) => item.prefix === '@');
+      const themes = tokens.filter((item) => item.prefix === '#');
+      const summary = document.querySelector('[data-compose-summary]');
+      summary.replaceChildren();
+      [['成员',people,'person'],['主题',themes,'topic']].forEach(([label,items,type]) => {
+        const row = document.createElement('div');
+        row.className = 'summary-row';
+        const key = document.createElement('span');
+        key.className = 'summary-key';
+        key.textContent = label;
+        row.append(key);
+        if(!items.length){
+          const empty = document.createElement('span');
+          empty.className = 'muted';
+          empty.textContent = label === '成员' ? '尚未提及' : '尚未选择';
+          row.append(empty);
+        }else{
+          items.forEach((item) => {
+            const tag = document.createElement('span');
+            tag.className = 'tag' + (type === 'topic' ? ' topic' : '');
+            tag.textContent = item.prefix + item.value;
+            row.append(tag);
+          });
+        }
+        summary.append(row);
+      });
+      document.querySelector('[data-compose-count]').textContent = tokens.length + ' 项';
+    }
+    const compose = createMentions('[data-compose-control]',{
+      id:'compose-input',label:'讨论内容',prefix:['@','#'],allowClear:true,rows:2,
+      value:'请 @林然 关注 #需求评审 ',
+      optionsForPrefix:(prefix) => prefix === '#' ? topics : members,
+      onChange:renderSummary
+    });
+    renderSummary(compose.textarea.value);
+
+    const asyncAttempts = new Map();
+    const asyncStatus = document.querySelector('[data-async-status]');
+    const asyncControl = createMentions('[data-async-control]',{
+      id:'async-input',label:'查找协作者',options:[],validateSearch:(search) => search.length > 0,notFoundContent:'没有匹配协作者',
+      onSearch:(search,prefix,controls) => {
+        asyncStatus.className = 'async-status loading';
+        asyncStatus.textContent = '正在查询 “' + search + '”';
+        const wait = search === '延迟' ? 520 : 260;
+        setTimeout(() => {
+          if(!controls.isCurrent()) return;
+          const attempt = (asyncAttempts.get(search) || 0) + 1;
+          asyncAttempts.set(search,attempt);
+          if(search === '失败' && attempt === 1 && !controls.isRetry){
+            asyncStatus.className = 'async-status error';
+            asyncStatus.textContent = '首次查询失败，输入内容已保留';
+            controls.reject('服务暂时不可用，输入内容已保留');
+            return;
+          }
+          if(search === '空'){
+            asyncStatus.className = 'async-status';
+            asyncStatus.textContent = '查询完成，没有匹配协作者';
+            controls.resolve([]);
+            return;
+          }
+          const results = [
+            {value:search + '负责人',label:search + '负责人',meta:'主要协作者'},
+            {value:search + '复核人',label:search + '复核人',meta:'质量复核'}
+          ];
+          asyncStatus.className = 'async-status success';
+          asyncStatus.textContent = '已返回 ' + results.length + ' 位协作者';
+          controls.resolve(results);
+        },wait);
+      },
+      onSelect:(option) => {
+        asyncStatus.className = 'async-status success';
+        asyncStatus.textContent = '已选择 ' + option.value;
+      }
+    });
+
+    createMentions('[data-disabled-option-control]',{
+      id:'disabled-option-input',label:'候选可用性',
+      options:[
+        {value:'停用账号',label:'停用账号',meta:'当前不可选择',disabled:true},
+        {value:'可用成员',label:'可用成员',meta:'可正常选择'},
+        {value:'候补成员',label:'候补成员',meta:'可正常选择'}
+      ],
+      onSelect:(option) => { document.querySelector('[data-disabled-option-help]').textContent = '已跳过禁用项并选择：@' + option.value; }
+    });
+
+    const autosize = createMentions('[data-autosize-control]',{
+      id:'autosize-input',label:'自动高度',rows:2,autoSize:{minRows:2,maxRows:4},
+      value:'第一行说明\n第二行输入 @成员',
+      onResize:({rows,height}) => { document.querySelector('[data-autosize-readout]').textContent = '当前 ' + rows + ' 行 · ' + height + 'px'; }
+    });
+    const topControl = createMentions('[data-placement-top]',{id:'placement-top-input',label:'向上展开',placement:'top'});
+    const rtlControl = createMentions('[data-rtl-control]',{id:'rtl-input',label:'RTL 提及输入',direction:'rtl',placement:'bottom',allowClear:true});
+    createMentions('[data-popup-render-control]',{id:'popup-render-input',label:'自定义候选头部',popupRender:'custom-header',popupRenderLabel:'可选协作者',options:members});
+    createMentions('[data-clear-disabled-control]',{id:'clear-disabled-input',label:'受保护的提及输入',allowClear:true,clearDisabled:true,value:'@林然 已确认',options:members});
+
+    const titleInput = document.querySelector('#form-title');
+    const formTitlePreview = document.querySelector('[data-form-title-preview]');
+    const formMembersPreview = document.querySelector('[data-form-members-preview]');
+    const formTextPreview = document.querySelector('[data-form-text-preview]');
+    const formHelp = document.querySelector('[data-form-help]');
+    const formResult = document.querySelector('[data-form-result]');
+    function syncFormPreview(value){
+      const people = parseTokens(value,['@']).map((item) => '@' + item.value);
+      formTitlePreview.textContent = titleInput.value || '尚未填写';
+      formTitlePreview.classList.toggle('empty-copy',!titleInput.value);
+      formMembersPreview.textContent = people.length ? people.join('、') : '尚未提及';
+      formMembersPreview.classList.toggle('empty-copy',!people.length);
+      formTextPreview.textContent = value || '尚未填写';
+      formTextPreview.classList.toggle('empty-copy',!value);
+    }
+    const formMentions = createMentions('[data-form-control]',{
+      id:'form-mentions-input',label:'协作者说明',required:true,rows:2,allowClear:true,
+      describedBy:'form-mentions-help',
+      placeholder:'例如：请 @林然 与 @周言 完成评审',
+      onChange:syncFormPreview
+    });
+    const errorSummary = document.querySelector('[data-error-summary]');
+    const summaryTitle = document.querySelector('[data-summary-title]');
+    const summaryMentions = document.querySelector('[data-summary-mentions]');
+    const titleError = document.querySelector('#form-title-error');
+    document.querySelectorAll('[data-focus-target]').forEach((button) => {
+      button.addEventListener('click',() => {
+        const target = document.getElementById(button.dataset.focusTarget);
+        target?.focus();
+      });
+    });
+    titleInput.addEventListener('input',() => syncFormPreview(formMentions.textarea.value));
+    document.querySelector('[data-mention-form]').addEventListener('submit',(event) => {
+      event.preventDefault();
+      const people = parseTokens(formMentions.textarea.value,['@']);
+      const titleValid = Boolean(titleInput.value.trim());
+      const membersValid = people.length >= 2;
+      titleInput.parentElement.classList.toggle('error',!titleValid);
+      if(titleValid) titleInput.removeAttribute('aria-invalid'); else titleInput.setAttribute('aria-invalid','true');
+      titleError.hidden = titleValid;
+      summaryTitle.hidden = titleValid;
+      summaryMentions.hidden = membersValid;
+      errorSummary.hidden = titleValid && membersValid;
+      formMentions.setStatus(membersValid ? 'success' : 'error');
+      formHelp.className = 'field-help ' + (membersValid ? 'success' : 'error');
+      formHelp.textContent = membersValid ? '已识别 ' + people.length + ' 位协作者' : '请至少提及两位协作者';
+      formResult.className = 'form-result ' + (titleValid && membersValid ? 'success' : 'error');
+      formResult.textContent = titleValid && membersValid ? '校验通过，事项已提交' : (!titleValid ? '请填写事项标题' : '请补充协作者');
+      if(titleValid && membersValid){
+        announce('事项提交成功');
+      }else{
+        errorSummary.focus();
+      }
+    });
+    document.querySelector('[data-form-reset]').addEventListener('click',() => {
+      titleInput.value = '';
+      titleInput.parentElement.classList.remove('error');
+      titleInput.removeAttribute('aria-invalid');
+      titleError.hidden = true;
+      summaryTitle.hidden = true;
+      summaryMentions.hidden = true;
+      errorSummary.hidden = true;
+      formMentions.setValue('');
+      formMentions.setStatus('');
+      formHelp.className = 'field-help';
+      formHelp.textContent = '使用 @ 提及成员，可继续输入普通说明。';
+      formResult.className = 'form-result';
+      formResult.textContent = '已重置';
+      syncFormPreview('');
+      titleInput.focus();
+    });
+    syncFormPreview('');
+
+  </script>
+</body>
+</html>

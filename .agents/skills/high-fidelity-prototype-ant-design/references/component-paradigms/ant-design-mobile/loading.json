@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.loading",
+  "canonical_id": "loading",
+  "name": "Loading 兼容点状加载",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "deprecated-compatibility",
+  "preview": "./loading.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "loading",
+    "default",
+    "primary",
+    "inverse",
+    "reduced_motion"
+  ],
+  "purpose": "兼容既有Loading引用，其类型、样式和运行实现完全复用DotLoading。",
+  "choose_when": [
+    "读取或维护既有Loading名称。"
+  ],
+  "avoid_when": [
+    "新生成原型直接使用DotLoading，不建立第二套Loading规范。"
+  ],
+  "ownership": {
+    "compatibility": "Loading默认导出即DotLoading。",
+    "canonical": "颜色、尺寸、动画、可访问性和验收全部由DotLoading定义。"
+  },
+  "anatomy": {
+    "root": "兼容名称外层。",
+    "dot_loading": "实际DotLoading根与三点。"
+  },
+  "props": {
+    "color": {
+      "type": "DotLoadingProps.color",
+      "default": "default"
+    }
+  },
+  "value_model": {
+    "identity": "LoadingProps=DotLoadingProps，default export=DotLoading。"
+  },
+  "states": {
+    "loading": "同DotLoading。",
+    "default": "同DotLoading。",
+    "primary": "同DotLoading。",
+    "inverse": "同DotLoading。",
+    "reduced_motion": "同DotLoading。"
+  },
+  "interaction": {
+    "none": "非交互。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "同DotLoading。"
+  },
+  "accessibility": {
+    "status": "同DotLoading，由宿主提供可读状态。"
+  },
+  "design_system_mapping": {
+    "source": "./dot-loading.json#/design_system_mapping",
+    "rule": "不保存第二套Token。"
+  },
+  "specimen_groups": [
+    {
+      "id": "identity",
+      "purpose": "Loading与DotLoading同一实现"
+    },
+    {
+      "id": "colors",
+      "purpose": "兼容color"
+    },
+    {
+      "id": "sizes",
+      "purpose": "随字号"
+    },
+    {
+      "id": "motion",
+      "purpose": "reduced-motion"
+    }
+  ],
+  "required_variants": [
+    "default",
+    "primary",
+    "white",
+    "small",
+    "large"
+  ],
+  "required_states": [
+    "loading",
+    "default",
+    "primary",
+    "inverse",
+    "reduced-motion"
+  ],
+  "interaction_entry_points": [],
+  "boundary_cases": [
+    "不复制第二套实现",
+    "新产物使用DotLoading",
+    "旧名称行为不变"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "identity",
+      "json_path": "$.value_model.identity",
+      "specimen_id": "identity",
+      "dom_selector": "[data-variant=compatibility]",
+      "browser_assertion": "可见实物与DotLoading一致"
+    },
+    {
+      "capability_id": "colors",
+      "json_path": "$.props.color",
+      "specimen_id": "primary",
+      "dom_selector": "[data-variant=primary]",
+      "browser_assertion": "颜色复用"
+    },
+    {
+      "capability_id": "sizes",
+      "json_path": "$.responsive.layout",
+      "specimen_id": "large",
+      "dom_selector": "[data-variant=large]",
+      "browser_assertion": "字号适配"
+    },
+    {
+      "capability_id": "motion",
+      "json_path": "$.states.reduced_motion",
+      "specimen_id": "motion",
+      "dom_selector": "[data-state=reduced-motion]",
+      "browser_assertion": "停止运动"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=loading]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=loading-root]",
+      "[data-component-anatomy=dot-loading]"
+    ],
+    "state_selectors": [
+      "[data-state=loading]",
+      "[data-state=default]",
+      "[data-state=primary]",
+      "[data-state=inverse]",
+      "[data-state=reduced-motion]"
+    ],
+    "interaction_selectors": [],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 7,
+    "first_view_min_specimens": 6,
+    "first_view_min_specimens_by_viewport": {
+      "390x844": 6,
+      "844x390": 5
+    }
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.loading",
+    "mobile.dot-loading"
+  ],
+  "audit_components": [
+    "loading",
+    "dot-loading"
+  ],
+  "acceptance": [
+    "Loading与DotLoading为同一实现。",
+    "不存在第二套Token、DOM或动画规范。",
+    "旧引用可读，新生成使用DotLoading。",
+    "横竖屏无溢出或外部请求。"
+  ]
+}

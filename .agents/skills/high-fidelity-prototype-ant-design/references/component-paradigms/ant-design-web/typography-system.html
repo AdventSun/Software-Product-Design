@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Typography System 排版角色 - Ant Design Web D</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-action: #376FE6;
+      --primary-text: #2F64D8;
+      --primary-hover: #2F64D8;
+      --primary-pressed: #2859C5;
+      --link-hover: #2859C5;
+      --canvas: #F6F8FB;
+      --canvas-quiet: #F9FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --supporting: #667085;
+      --disabled-text: #9AA7B8;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --focus: #376FE6;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --info-marker: #376FE6;
+      --info-text: #2F64D8;
+      --success-marker: #12A06A;
+      --success-text: #087F5B;
+      --warning-marker: #F2A51A;
+      --warning-text: #A15C00;
+      --danger-marker: #F04455;
+      --danger-text: #B42318;
+      --shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+      --motion-fast: 120ms;
+      --motion-standard: 180ms;
+      --radius-small: 4px;
+      --radius: 6px;
+      --radius-overlay: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 22px;
+      letter-spacing: 0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; margin: 0; }
+    body { background: var(--canvas); color: var(--text); letter-spacing: 0; }
+    button, input { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    :where(button, input, a[href]):focus-visible { outline: 0; border-color: var(--focus); box-shadow: 0 0 0 2px var(--focus-ring); }
+    a { color: var(--primary-text); text-decoration: none; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+
+    .page { width: min(1440px, calc(100% - 40px)); margin: 20px auto 40px; }
+    .hero { display: flex; min-height: 58px; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
+    .hero h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .hero p { margin: 2px 0 0; color: var(--text-secondary); }
+    .meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .meta span { display: inline-flex; height: 28px; align-items: center; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+
+    .panel { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .panel-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--divider); }
+    .panel-head h2 { margin: 0; color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .panel-head span { color: var(--supporting); font-size: 12px; line-height: 18px; text-align: right; }
+    .panel-body { padding: 16px; }
+    .subhead { margin: 0 0 10px; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .subhead.space { margin-top: 16px; }
+
+    .family-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .family { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-subtle); }
+    .family-kicker { color: var(--supporting); font-size: 12px; line-height: 18px; }
+    .family-name { margin-top: 4px; color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .family-sample { margin-top: 10px; color: var(--text); font-size: 18px; line-height: 26px; }
+    .family-code { margin-top: 5px; color: var(--text-secondary); font: 12px/18px ui-monospace, "SFMono-Regular", Consolas, monospace; overflow-wrap: anywhere; }
+    .numeric { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
+    .identifier { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; overflow-wrap: anywhere; }
+
+    .type-ledger { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+    .type-row { display: grid; min-width: 920px; min-height: 60px; grid-template-columns: 170px minmax(260px, 1fr) 150px 150px minmax(220px, .8fr); align-items: center; column-gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--divider); }
+    .type-row:last-child { border-bottom: 0; }
+    .type-row.header { min-height: 36px; background: var(--canvas-quiet); color: var(--supporting); font-size: 12px; }
+    .role-name { color: var(--text-strong); font-weight: 600; }
+    .role-token, .role-spec { color: var(--text-secondary); font: 12px/18px ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .role-use { color: var(--text-secondary); }
+    .preview-page { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .preview-section, .preview-overlay-title { color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .preview-subsection { color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .preview-body, .preview-control, .preview-navigation, .preview-tab, .preview-cell, .preview-overlay-body { font-size: 14px; line-height: 22px; font-weight: 400; }
+    .preview-button, .preview-table-head, .preview-form-label { font-size: 14px; line-height: 22px; font-weight: 500; }
+    .preview-helper, .preview-axis, .preview-legend { color: var(--supporting); font-size: 12px; line-height: 18px; font-weight: 400; }
+    .preview-metric-primary { color: var(--text-strong); font: 600 24px/32px ui-monospace, "SFMono-Regular", Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .preview-metric-secondary { color: var(--text-strong); font: 600 18px/26px ui-monospace, "SFMono-Regular", Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+    .weight-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .weight { min-width: 0; min-height: 112px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-subtle); }
+    .weight strong { display: block; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .weight code { display: block; margin-top: 2px; color: var(--primary-text); font: 12px/18px ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .weight p { margin: 7px 0 0; color: var(--text-secondary); }
+
+    .text-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .text-role { min-width: 0; min-height: 74px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .text-role strong { display: block; font-weight: 600; }
+    .text-role span { display: block; margin-top: 2px; color: var(--supporting); font-size: 12px; line-height: 18px; }
+    .text-strong { color: var(--text-strong); }
+    .text-default { color: var(--text); }
+    .text-secondary { color: var(--text-secondary); }
+    .text-supporting { color: var(--supporting); }
+    .text-disabled { color: var(--disabled-text); }
+    .text-link { color: var(--primary-text); }
+    .semantic-text-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .semantic-text { min-width: 0; min-height: 78px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-subtle); }
+    .semantic-line { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+    .semantic-line::before { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--semantic-marker); content: ""; }
+    .semantic-text p { margin: 3px 0 0; color: var(--text-secondary); }
+    .semantic-text.info { --semantic-marker: var(--info-marker); --semantic-copy: var(--info-text); }
+    .semantic-text.success { --semantic-marker: var(--success-marker); --semantic-copy: var(--success-text); }
+    .semantic-text.warning { --semantic-marker: var(--warning-marker); --semantic-copy: var(--warning-text); }
+    .semantic-text.danger { --semantic-marker: var(--danger-marker); --semantic-copy: var(--danger-text); }
+    .semantic-text .semantic-line { color: var(--semantic-copy); }
+
+    .mapping-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 10px; }
+    .mapping-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .mapping-title { min-height: 40px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--divider); color: var(--text-strong); font-weight: 600; }
+    .toolbar { display: flex; min-height: 54px; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--divider); }
+    .toolbar-status { min-height: 34px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--divider); color: var(--supporting); font-size: 12px; line-height: 18px; }
+    .input { min-width: 0; height: 32px; flex: 1; padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); color: var(--text); font-size: 14px; }
+    .input:hover { border-color: var(--control-border-hover); }
+    .input:focus-visible { border-color: var(--focus); outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+    .btn { height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; transition: border-color var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast); }
+    .btn:hover { border-color: var(--control-border-hover); }
+    .btn.primary { border-color: var(--primary-action); background: var(--primary-action); color: #FFFFFF; }
+    .btn.primary:hover { border-color: var(--primary-hover); background: var(--primary-hover); }
+    .btn.primary:active { border-color: var(--primary-pressed); background: var(--primary-pressed); }
+    .sample-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .sample-table th, .sample-table td { padding: 0 12px; border-bottom: 1px solid var(--divider); overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+    .sample-table th { height: 40px; background: var(--canvas-quiet); color: var(--text); font-weight: 500; }
+    .sample-table td { height: 48px; }
+    .sample-table tr:last-child td { border-bottom: 0; }
+    .status { display: inline-flex; align-items: center; gap: 7px; color: var(--text); }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--info-marker); content: ""; }
+    .overlay-sample { margin: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-overlay); background: var(--surface); box-shadow: var(--shadow-floating); }
+    .overlay-head { min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--divider); color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .overlay-body { padding: 12px 14px; color: var(--text); }
+    .overlay-foot { min-height: 48px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--divider); }
+
+    .resilience-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .resilience { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-subtle); }
+    .resilience h3 { margin: 0; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .resilience p { margin: 6px 0 0; color: var(--text-secondary); }
+    .wrap-anywhere { overflow-wrap: anywhere; }
+    .ellipsis { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .disclosure { min-height: 28px; display: inline-flex; align-items: center; margin-top: 8px; padding: 0; border: 0; background: transparent; color: var(--primary-text); }
+    .disclosure:hover { color: var(--link-hover); text-decoration: underline; }
+    .full-content { margin: 6px 0 0; color: var(--text-secondary); }
+    .rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
+    .rule { min-height: 66px; padding: 10px 12px; border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+    .rule:nth-child(2n) { border-right: 0; }
+    .rule:nth-last-child(-n+2) { border-bottom: 0; }
+    .rule strong { display: block; color: var(--text-strong); font-weight: 600; }
+    .rule span { display: block; margin-top: 3px; color: var(--text-secondary); }
+    .sr-only { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="page" data-paradigm-root data-component="typography-system" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="foundation-board" data-artifact-role="foundation-specimen" data-validation-profile="foundation-reference">
+    <header class="hero">
+      <div>
+        <h1>Typography System 排版角色</h1>
+        <p>Web D 正文与全部常规控件统一 14px；层级来自固定角色，不由页面临时放大或缩小。</p>
+      </div>
+      <div class="meta"><span>Web D</span><span>正文 14px</span><span>字距 0</span><span>可见文字 ≥ 12px</span></div>
+    </header>
+
+    <section class="panel" aria-labelledby="font-family-title">
+      <div class="panel-head"><h2 id="font-family-title">字体家族</h2><span>离线系统字体；不请求外部字体，也不为标题引入第二套字族</span></div>
+      <div class="panel-body family-grid">
+        <article class="family">
+          <div class="family-kicker">界面与正文</div>
+          <div class="family-name">系统无衬线字体栈</div>
+          <div class="family-sample">库存管理 · Supply Operations · 业务状态</div>
+          <div class="family-code">system-ui → Segoe UI → Microsoft YaHei → sans-serif</div>
+        </article>
+        <article class="family">
+          <div class="family-kicker">可比较数字与技术标识分别使用</div>
+          <div class="family-name">系统等宽字体栈</div>
+          <div class="family-sample"><span class="numeric">24,862.50 · 99.2%</span> · <span class="identifier">REC-018</span></div>
+          <div class="family-code">SFMono-Regular → Consolas → Liberation Mono → monospace</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="role-ledger-title">
+      <div class="panel-head"><h2 id="role-ledger-title">Web D 字体角色账本</h2><span>18 个角色覆盖框架、页面、表单、表格、浮层与图表；真实文字不低于 12px</span></div>
+      <div class="panel-body">
+        <div class="type-ledger">
+          <div class="type-row header"><span>角色</span><span>实际预览</span><span>规格</span><span>唯一合同路径</span><span>主要用途</span></div>
+          <div class="type-row"><span class="role-name">页面标题</span><span class="preview-page" data-ant-component="Typography" data-ant-semantic="root" data-typography-role>库位库存</span><span class="role-spec">18 / 26 · 600</span><span class="role-token">page_title</span><span class="role-use">页面唯一 H1</span></div>
+          <div class="type-row"><span class="role-name">分区标题</span><span class="preview-section" data-ant-component="Typography" data-ant-semantic="root" data-typography-role>库存执行概览</span><span class="role-spec">16 / 24 · 600</span><span class="role-token">section_title</span><span class="role-use">主要内容分区</span></div>
+          <div class="type-row"><span class="role-name">子分区标题</span><span class="preview-subsection" data-ant-component="Typography" data-ant-semantic="root" data-typography-role>执行记录</span><span class="role-spec">14 / 22 · 600</span><span class="role-token">subsection_title</span><span class="role-use">模块与表单分组</span></div>
+          <div class="type-row"><span class="role-name">正文</span><span class="preview-body" data-ant-component="Typography" data-ant-semantic="root" data-typography-role>查看当前库存、服务状态与异常记录。</span><span class="role-spec">14 / 22 · 400</span><span class="role-token">body</span><span class="role-use">默认阅读内容</span></div>
+          <div class="type-row"><span class="role-name">控件文字</span><span class="preview-control" data-typography-role>选择负责人</span><span class="role-spec">14 / 22 · 400</span><span class="role-token">control</span><span class="role-use">输入与选择控件</span></div>
+          <div class="type-row"><span class="role-name">按钮文字</span><span class="preview-button" data-typography-role>查询</span><span class="role-spec">14 / 22 · 500</span><span class="role-token">button</span><span class="role-use">主次命令</span></div>
+          <div class="type-row"><span class="role-name">导航文字</span><span class="preview-navigation" data-typography-role>供应链中心</span><span class="role-spec">14 / 22 · 400</span><span class="role-token">navigation</span><span class="role-use">一至四级栏目</span></div>
+          <div class="type-row"><span class="role-name">系统页签</span><span class="preview-tab" data-typography-role>库位库存</span><span class="role-spec">14 / 22 · 400</span><span class="role-token">system_tab</span><span class="role-use">应用内页面切换</span></div>
+          <div class="type-row"><span class="role-name">表头</span><span class="preview-table-head" data-typography-role>事项名称</span><span class="role-spec">14 / 22 · 500</span><span class="role-token">table_header</span><span class="role-use">列标题</span></div>
+          <div class="type-row"><span class="role-name">表格单元格</span><span class="preview-cell" data-typography-role>月度经营分析</span><span class="role-spec">14 / 22 · 400</span><span class="role-token">table_cell</span><span class="role-use">数据行</span></div>
+          <div class="type-row"><span class="role-name">表单标签</span><span class="preview-form-label" data-typography-role>任务名称</span><span class="role-spec">14 / 22 · 500</span><span class="role-token">form_label</span><span class="role-use">可见字段标签</span></div>
+          <div class="type-row"><span class="role-name">辅助说明</span><span class="preview-helper" data-ant-component="Typography" data-ant-semantic="root" data-typography-role>2–30 个字符</span><span class="role-spec">12 / 18 · 400</span><span class="role-token">helper</span><span class="role-use">帮助、时间、补充</span></div>
+          <div class="type-row"><span class="role-name">主指标</span><span class="preview-metric-primary" data-typography-role>24,862</span><span class="role-spec">24 / 32 · 600</span><span class="role-token">metric_primary</span><span class="role-use">关键指标数值</span></div>
+          <div class="type-row"><span class="role-name">次指标</span><span class="preview-metric-secondary" data-typography-role>99.2%</span><span class="role-spec">18 / 26 · 600</span><span class="role-token">metric_secondary</span><span class="role-use">次级数值强调</span></div>
+          <div class="type-row"><span class="role-name">图表坐标</span><span class="preview-axis" data-typography-role>0 · 20 · 40 · 60</span><span class="role-spec">12 / 18 · 400</span><span class="role-token">chart_axis</span><span class="role-use">轴标签与单位</span></div>
+          <div class="type-row"><span class="role-name">图表图例</span><span class="preview-legend" data-typography-role>完成量　目标值</span><span class="role-spec">12 / 18 · 400</span><span class="role-token">chart_legend</span><span class="role-use">图例和数据类别</span></div>
+          <div class="type-row"><span class="role-name">浮层标题</span><span class="preview-overlay-title" data-ant-component="Typography" data-ant-semantic="root" data-typography-role>任务详情</span><span class="role-spec">16 / 24 · 600</span><span class="role-token">overlay_title</span><span class="role-use">Modal 与 Drawer</span></div>
+          <div class="type-row"><span class="role-name">浮层正文</span><span class="preview-overlay-body" data-ant-component="Typography" data-ant-semantic="root" data-typography-role>查看任务配置与执行范围。</span><span class="role-spec">14 / 22 · 400</span><span class="role-token">overlay_body</span><span class="role-use">浮层内容</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="weight-title">
+      <div class="panel-head"><h2 id="weight-title">字重与文字角色</h2><span>只用 400 / 500 / 600；语义状态不把大段正文整体染色</span></div>
+      <div class="panel-body">
+        <h3 class="subhead">字重分工</h3>
+        <div class="weight-grid">
+          <article class="weight"><strong style="font-weight:400">Regular 常规</strong><code>400</code><p>正文、输入、导航、系统页签和普通单元格。</p></article>
+          <article class="weight"><strong style="font-weight:500">Medium 操作</strong><code>500</code><p>按钮、表单标签和表头，强调但不压过标题。</p></article>
+          <article class="weight"><strong style="font-weight:600">Semibold 标题</strong><code>600</code><p>页面、分区、子分区、浮层标题与关键指标。</p></article>
+        </div>
+        <h3 class="subhead space">文字颜色角色</h3>
+        <div class="text-role-grid">
+          <div class="text-role text-strong"><strong>强文字</strong><span>页面与模块标题</span></div>
+          <div class="text-role text-default"><strong>正文文字</strong><span>默认阅读内容</span></div>
+          <div class="text-role text-secondary"><strong>次要文字</strong><span>字段值和次要信息</span></div>
+          <div class="text-role text-supporting"><strong>辅助文字</strong><span>时间、帮助和补充</span></div>
+          <div class="text-role text-disabled"><strong>禁用文字</strong><span>不承载关键内容</span></div>
+          <div class="text-role text-link"><strong>链接文字</strong><span>可点击文字命令</span></div>
+        </div>
+        <h3 class="subhead space">语义文字边界</h3>
+        <div class="semantic-text-grid">
+          <article class="semantic-text info"><div class="semantic-line">处理中</div><p>标记使用 Info marker，状态词使用 Info text。</p></article>
+          <article class="semantic-text success"><div class="semantic-line">已完成</div><p>成功状态不把整段业务说明染成绿色。</p></article>
+          <article class="semantic-text warning"><div class="semantic-line">待确认</div><p>警告与异常使用不同色相和明确状态词。</p></article>
+          <article class="semantic-text danger"><div class="semantic-line">有风险</div><p>危险色只强调需要立即关注的关键信息。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mapping-title">
+      <div class="panel-head"><h2 id="mapping-title">组件落位</h2><span>字体角色进入真实组件后仍保持 14px 正文、左对齐表格和稳定浮层层级</span></div>
+      <div class="panel-body mapping-grid">
+        <article class="mapping-card">
+          <div class="mapping-title">Form + Button + Table</div>
+          <div class="toolbar">
+            <label for="keyword" class="preview-form-label">关键词</label>
+            <input id="keyword" class="input" data-ant-component="Input" data-ant-semantic="root" value="月度经营分析">
+            <button type="button" data-ant-component="Button" class="btn" id="reset-query">重置</button>
+            <button type="button" data-ant-component="Button" class="btn primary" id="run-query">查询</button>
+          </div>
+          <div class="toolbar-status" id="query-status">按当前关键词展示 2 项</div>
+          <table class="sample-table" data-ant-component="Table" data-ant-semantic="root">
+            <thead><tr><th style="width:130px">编号</th><th>事项名称</th><th style="width:150px">负责人</th><th style="width:140px">状态</th></tr></thead>
+            <tbody>
+              <tr><td><a data-ant-component="Typography.Link" href="#content-rules">REC-018</a></td><td>月度经营分析</td><td>李明</td><td><span class="status">处理中</span></td></tr>
+              <tr><td><a data-ant-component="Typography.Link" href="#content-rules">REC-012</a></td><td>用户反馈归档</td><td>王佳</td><td>已归档</td></tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="mapping-card">
+          <div class="mapping-title">Modal / Drawer 内容层级</div>
+          <div class="overlay-sample">
+            <div class="overlay-head">任务详情</div>
+            <div class="overlay-body">确认执行范围、负责人和计划时间。长内容只滚动正文，标题和底部操作保持稳定。</div>
+            <div class="overlay-foot"><button type="button" data-ant-component="Button" class="btn">取消</button><button type="button" data-ant-component="Button" class="btn primary">确认</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="content-rules" aria-labelledby="resilience-title">
+      <div class="panel-head"><h2 id="resilience-title">内容韧性</h2><span>先换行、重排或提供完整披露；不得通过缩小字号掩盖空间不足</span></div>
+      <div class="panel-body">
+        <div class="resilience-grid">
+          <article class="resilience"><h3>中文标题完整展示</h3><p>跨渠道客户服务流程优化与执行跟踪事项可自然换行，标题层级不变。</p></article>
+          <article class="resilience"><h3>长编号允许断行</h3><p class="wrap-anywhere identifier">ORDER-20260818-REGIONAL-SERVICE-DELIVERY-EXCEPTION-018</p></article>
+          <article class="resilience"><h3>紧凑单元格可省略</h3><p class="ellipsis">跨区域客户服务流程优化、异常闭环与多渠道协同执行跟踪事项</p><button type="button" data-ant-component="Button" class="disclosure" id="content-disclosure" aria-expanded="false" aria-controls="full-content">查看完整内容</button><p class="full-content" id="full-content" hidden>跨区域客户服务流程优化、异常闭环与多渠道协同执行跟踪事项</p></article>
+        </div>
+        <h3 class="subhead space">生成规则</h3>
+        <div class="rules">
+          <div class="rule"><strong>标题语义</strong><span>每页只有一个 H1，后续标题不跳级；视觉角色不改变语义顺序。</span></div>
+          <div class="rule"><strong>固定字号</strong><span>Web 正文与常规控件均为 14px；响应式只改变布局、换行和密度。</span></div>
+          <div class="rule"><strong>数字与标识</strong><span>比较数字启用等宽特性；技术编号只复用等宽字族并安全换行，表格内容仍左对齐。</span></div>
+          <div class="rule"><strong>完整信息</strong><span>标题、操作、错误和区分对象的名称不能只靠不可访问的省略号表达。</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <span class="sr-only" id="typography-live" role="status" aria-live="polite"></span>
+  <script>
+    (()=>{
+    const keyword = document.getElementById('keyword');
+    const status = document.getElementById('query-status');
+    const live = document.getElementById('typography-live');
+    document.getElementById('reset-query').addEventListener('click', () => {
+      keyword.value = '';
+      status.textContent = '已重置关键词';
+      live.textContent = '已重置关键词';
+      keyword.focus();
+    });
+    document.getElementById('run-query').addEventListener('click', () => {
+      const value = keyword.value.trim();
+      status.textContent = value ? `已按“${value}”查询 2 项` : '请输入关键词后查询';
+      live.textContent = status.textContent;
+    });
+    const disclosure = document.getElementById('content-disclosure');
+    const fullContent = document.getElementById('full-content');
+    disclosure.addEventListener('click', () => {
+      const expanded = disclosure.getAttribute('aria-expanded') === 'true';
+      disclosure.setAttribute('aria-expanded', String(!expanded));
+      fullContent.hidden = expanded;
+      disclosure.textContent = expanded ? '查看完整内容' : '收起完整内容';
+      live.textContent = expanded ? '完整内容已收起' : '完整内容已展开';
+    });
+    })();
+  </script>
+</body>
+</html>

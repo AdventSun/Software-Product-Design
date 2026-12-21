@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Cascader 级联选择</title>
+  <style>
+    :root {
+      --action: #376FE6;
+      --action-hover: #2F64D8;
+      --action-pressed: #2859C5;
+      --selection: #F3F7FF;
+      --selection-strong: #E7EFFF;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --text-supporting: #667085;
+      --text-disabled: #9AA7B8;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --surface-hover: #F7F9FC;
+      --surface-sunken: #F2F5F9;
+      --surface-disabled: #F2F4F7;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --focus: #376FE6;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --danger-marker: #F04455;
+      --danger-text: #B42318;
+      --danger-surface: #FFF2F3;
+      --warning-marker: #F2A51A;
+      --warning-text: #A15C00;
+      --warning-surface: #FFF8E8;
+      --success-marker: #12A06A;
+      --success-text: #087F5B;
+      --module-radius: 6px;
+      --control-radius: 4px;
+      --overlay-radius: 10px;
+      --floating-shadow: 0 6px 20px rgba(16, 24, 40, 0.10);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 22px;
+    }
+
+    button,
+    input { font: inherit; letter-spacing: 0; }
+
+    button { color: inherit; }
+
+    .page {
+      width: min(1240px, calc(100% - 32px));
+      margin: 16px auto 32px;
+    }
+
+    .page-header {
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--module-radius);
+      background: var(--surface);
+    }
+
+    .page-header h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 26px;
+      font-weight: 600;
+    }
+
+    .page-header p,
+    .section-head p,
+    .field-help,
+    .sample-note {
+      margin: 0;
+      color: var(--text-secondary);
+    }
+
+    main { display: grid; gap: 16px; margin-top: 16px; }
+
+    .spec-section {
+      border: 1px solid var(--border);
+      border-radius: var(--module-radius);
+      background: var(--surface);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .section-head h2 {
+      flex: 0 0 auto;
+      margin: 0;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 600;
+    }
+
+    .section-head p { text-align: right; }
+
+    .section-body { padding: 16px; }
+
+    .example-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px 24px;
+      align-items: start;
+    }
+
+    .example-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .example-grid.single { grid-template-columns: minmax(0, 1fr); }
+
+    .field { min-width: 0; }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .field-label .meta {
+      color: var(--text-supporting);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .field-help { margin-top: 5px; font-size: 12px; line-height: 18px; }
+
+    .field-help.error { color: var(--danger-text); }
+
+    .field-help.warning { color: var(--warning-text); }
+
+    .component-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 40px;
+      flex-wrap: wrap;
+    }
+
+    .component-row .field { flex: 1 1 220px; }
+
+    .cascader {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .cascader[data-static-sample] { pointer-events: none; }
+
+    .cascader-trigger {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 32px;
+      padding: 3px 30px 3px 10px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--control-radius);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      outline: 0;
+      cursor: pointer;
+    }
+
+    .cascader-trigger:hover { border-color: var(--control-border-hover); }
+
+    .cascader-trigger:focus-visible,
+    .cascader.is-open .cascader-trigger {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    .cascader-trigger.large { min-height: 40px; }
+
+    .cascader-trigger.small {
+      min-height: 24px;
+      padding-top: 0;
+      padding-bottom: 0;
+      font-size: 12px;
+    }
+
+    .cascader-trigger.filled { border-color: transparent; background: var(--surface-sunken); }
+
+    .cascader-trigger.borderless { border-color: transparent; box-shadow: none; }
+
+    .cascader-trigger.underlined { border-width: 0 0 1px; border-radius: 0; }
+
+    .cascader-trigger.is-error { border-color: var(--danger-marker); }
+
+    .cascader-trigger.is-warning { border-color: var(--warning-marker); }
+
+    .cascader-trigger:disabled,
+    .cascader-trigger[aria-disabled="true"] {
+      border-color: var(--border);
+      background: var(--surface-disabled);
+      color: var(--text-disabled);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .trigger-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .placeholder { color: var(--text-supporting); }
+
+    .trigger-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      color: var(--text-supporting);
+      transform: translateY(-50%);
+      transition: transform .16s ease;
+      pointer-events: none;
+    }
+
+    .is-open .trigger-icon { transform: translateY(-50%) rotate(180deg); }
+
+    .clear-button {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-supporting);
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+
+    .clear-button:hover { background: var(--surface-hover); color: var(--text); }
+
+    .clear-button:focus-visible,
+    .tag-remove:focus-visible { outline:0; box-shadow:0 0 0 2px var(--focus-ring); }
+
+    .clear-button svg,
+    .tag-remove svg {
+      display: block;
+      width: 14px;
+      height: 14px;
+      margin: auto;
+    }
+
+    .clear-button + .trigger-icon { display: none; }
+
+    .tag-list {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 180px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: var(--control-radius);
+      background: var(--surface-sunken);
+      white-space: nowrap;
+    }
+
+    .tag span { overflow: hidden; text-overflow: ellipsis; }
+
+    .tag-count { background: var(--selection); color: var(--action-hover); }
+
+    .tag-remove {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text-supporting);
+      cursor: pointer;
+    }
+
+    .cascader-popup,
+    .cascader-panel {
+      display: flex;
+      align-items: stretch;
+      width: max-content;
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--overlay-radius);
+      background: var(--surface);
+    }
+
+    .cascader-popup {
+      position: absolute;
+      z-index: 60;
+      top: calc(100% + 6px);
+      left: 0;
+      display: none;
+      box-shadow: var(--floating-shadow);
+    }
+
+    .cascader.is-open .cascader-popup { display: flex; }
+
+    .cascader[data-pinned] .cascader-popup {
+      position: static;
+      margin-top: 6px;
+    }
+
+    .popup-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 3px;
+    }
+
+    .popup-scroll > .cascader-popup,
+    .popup-scroll > .cascader-panel { position: static; display: flex; }
+
+    .menu-column {
+      display: flex;
+      flex: 0 0 164px;
+      flex-direction: column;
+      width: 164px;
+      height: 180px;
+      padding: 4px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      border-right: 1px solid var(--divider);
+    }
+
+    .menu-column:last-child { border-right: 0; }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 32px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: var(--control-radius);
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu-item:hover { background: var(--surface-hover); }
+
+    .menu-item:focus-visible { background:var(--surface-hover); outline:0; box-shadow:inset 0 0 0 1px var(--focus),0 0 0 2px var(--focus-ring); }
+
+    .menu-item.is-active,
+    .menu-item[aria-checked="true"] { background: var(--selection); }
+
+    .menu-item.is-active { color: var(--action-hover); font-weight: 500; }
+
+    .menu-item:disabled,
+    .menu-item[aria-disabled="true"] { color: var(--text-disabled); cursor: not-allowed; }
+
+    .item-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-chevron {
+      display: block;
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      color: var(--text-supporting);
+    }
+
+    .checkbox {
+      position: relative;
+      flex: 0 0 16px;
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--control-border);
+      border-radius: 3px;
+      background: var(--surface);
+    }
+
+    [aria-checked="true"] .checkbox { border-color: var(--action); background: var(--action); }
+
+    [aria-checked="true"] .checkbox::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 2px;
+      width: 5px;
+      height: 8px;
+      border: solid #FFFFFF;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    [aria-checked="mixed"] .checkbox { border-color: var(--action); background: var(--action); }
+
+    [aria-checked="mixed"] .checkbox::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      top: 7px;
+      height: 2px;
+      background: #FFFFFF;
+    }
+
+    .checkbox.is-disabled { border-color: var(--border); background: var(--surface-disabled); }
+
+    .select-all-row {
+      margin-top: auto;
+      border-top: 1px solid var(--divider);
+      border-radius: 0;
+    }
+
+    .search-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 3px 10px;
+      border: 1px solid var(--focus);
+      border-radius: var(--control-radius);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    .search-trigger svg { flex: 0 0 14px; width: 14px; height: 14px; color: var(--text-supporting); }
+
+    .search-trigger input {
+      min-width: 0;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .search-popup {
+      position: relative;
+      z-index: 60;
+      margin-top: 6px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--overlay-radius);
+      background: var(--surface);
+      box-shadow: var(--floating-shadow);
+    }
+
+    .search-option {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 5px 8px;
+      border: 0;
+      border-radius: var(--control-radius);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .search-option:hover { background: var(--surface-hover); }
+
+    .search-option:focus-visible { background:var(--surface-hover); outline:0; box-shadow:inset 0 0 0 1px var(--focus),0 0 0 2px var(--focus-ring); }
+
+    .search-option strong { color: var(--action-hover); font-weight: 600; }
+
+    .path-value { display: block; color: var(--text-supporting); font-size: 12px; line-height: 18px; }
+
+    .empty-option {
+      display: none;
+      min-height: 88px;
+      place-items: center;
+      color: var(--text-supporting);
+    }
+
+    .empty-option.is-visible { display: grid; }
+
+    .loading-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--selection-strong);
+      border-top-color: var(--action);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    .selection-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .selection-summary strong { color: var(--text); font-weight: 500; }
+
+    .menu-item.is-load-error { color: var(--danger-text); }
+
+    .variant-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .variant-field { grid-column: 1 / -1; }
+
+    .edge-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .edge-stack { display: grid; gap: 12px; }
+
+    .empty-box {
+      display: grid;
+      min-height: 116px;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--module-radius);
+      color: var(--text-supporting);
+      text-align: center;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--success-marker);
+      vertical-align: 1px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      .example-grid,
+      .example-grid.two,
+      .variant-grid,
+      .edge-grid { grid-template-columns: 1fr; }
+
+      .section-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+      .section-head p { text-align: left; }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: 100%; margin: 0; }
+      .page-header,
+      .spec-section { border-right: 0; border-left: 0; border-radius: 0; }
+      .section-body { padding: 14px 16px; }
+      .menu-column { flex-basis: 148px; width: 148px; }
+      .cascader-popup { max-width: calc(100vw - 32px); overflow-x: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page" data-proto-platform="web" data-design-style="web-d" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="cascader" data-ant-component="Cascader">
+    <header class="page-header">
+      <h1>Cascader 级联选择</h1>
+      <p>用于主题、目录、类目等 2–4 级关联数据；默认逐级展开，并在叶节点提交完整路径。</p>
+      <p class="sample-note">Ant Design 6.6.1 · Web D</p>
+    </header>
+
+    <main>
+      <section class="spec-section" aria-labelledby="basic-title">
+        <header class="section-head">
+          <h2 id="basic-title">基础、尺寸与状态</h2>
+          <p>默认 32px、圆角 4px；同一字段只使用一种表面形态</p>
+        </header>
+        <div class="section-body">
+          <div class="example-grid">
+            <div class="field">
+              <div class="field-label"><span>主题目录</span><span class="meta">默认</span></div>
+              <div class="cascader" data-cascader data-static-sample data-ant-component="Cascader">
+                <div class="cascader-trigger" data-ant-component="Cascader" role="combobox" tabindex="-1" aria-readonly="true" aria-haspopup="tree" aria-expanded="false">
+                  <span class="trigger-text placeholder">请选择主题目录</span>
+                  <svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
+              <p class="field-help">无默认值时使用明确占位文案。</p>
+            </div>
+
+            <div class="field">
+              <div class="field-label"><span>内容分类</span><span class="meta">已选择</span></div>
+              <div class="cascader" data-cascader data-static-sample data-ant-component="Cascader">
+                <div class="cascader-trigger" data-ant-component="Cascader" role="combobox" tabindex="-1" aria-readonly="true" aria-haspopup="tree" aria-expanded="false">
+                  <span class="trigger-text">内容主题 / 文章类型 / 指南</span>
+                  <button class="clear-button" type="button" tabindex="-1" aria-hidden="true" aria-label="清除内容分类"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                  <svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
+              <p class="field-help">回填完整路径，避免同名末级难以辨识。</p>
+            </div>
+
+            <div class="field">
+              <div class="field-label"><span>目录分组</span><span class="meta">禁用</span></div>
+              <div class="cascader" data-ant-component="Cascader">
+                <button class="cascader-trigger" type="button" aria-disabled="true" disabled>
+                  <span class="trigger-text">公开资料 / 参考文档</span>
+                  <svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <p class="field-help">保留当前值，并由邻近说明解释禁用原因。</p>
+            </div>
+          </div>
+
+          <div class="component-row" style="margin-top:20px">
+            <div class="field">
+              <div class="field-label"><span>大尺寸</span><span class="meta">40px</span></div>
+              <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger large" type="button"><span class="trigger-text placeholder">请选择</span><svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+            </div>
+            <div class="field">
+              <div class="field-label"><span>默认尺寸</span><span class="meta">32px</span></div>
+              <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger" type="button"><span class="trigger-text placeholder">请选择</span><svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+            </div>
+            <div class="field">
+              <div class="field-label"><span>紧凑尺寸</span><span class="meta">24px</span></div>
+              <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger small" type="button"><span class="trigger-text placeholder">请选择</span><svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+            </div>
+          </div>
+
+          <div class="example-grid" style="margin-top:20px">
+            <div class="field">
+              <div class="field-label"><span>资料目录</span><span class="meta">错误</span></div>
+              <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger is-error" type="button" aria-invalid="true" aria-describedby="error-help"><span class="trigger-text placeholder">请选择资料目录</span><svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+              <p class="field-help error" id="error-help">请选择末级资料目录。</p>
+            </div>
+            <div class="field">
+              <div class="field-label"><span>主题分类</span><span class="meta">警告</span></div>
+              <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger is-warning" type="button" aria-describedby="warning-help"><span class="trigger-text">主题集合 / 活动专题</span><svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+              <p class="field-help warning" id="warning-help">当前分类将在 7 天后停用。</p>
+            </div>
+            <div class="field variant-field">
+              <div class="field-label"><span>表面形态</span><span class="meta">按容器选择</span></div>
+              <div class="variant-grid">
+                <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger" type="button"><span class="trigger-text">Outlined</span></button></div>
+                <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger filled" type="button"><span class="trigger-text">Filled</span></button></div>
+                <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger borderless" type="button"><span class="trigger-text">Borderless</span></button></div>
+                <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger underlined" type="button"><span class="trigger-text">Underlined</span></button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="single-title">
+        <header class="section-head">
+          <h2 id="single-title">标准单选</h2>
+          <p>点击父级只推进下一列，点击叶节点后提交并关闭</p>
+        </header>
+        <div class="section-body">
+          <div class="field" style="max-width:860px">
+            <div class="field-label"><span>内容路径</span><span class="meta">三级路径</span></div>
+            <div class="cascader is-open" data-cascader data-pinned data-expand-trigger="hover" data-ant-component="Cascader">
+              <div class="cascader-trigger" data-ant-component="Cascader" role="combobox" tabindex="0" aria-haspopup="tree" aria-expanded="true" aria-controls="single-cascader-popup">
+                <span class="trigger-text">内容主题 / 文章类型 / 指南</span>
+                <button class="clear-button" type="button" aria-label="清除内容路径"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                <svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="cascader-popup" data-ant-component="Cascader" id="single-cascader-popup" role="tree" aria-label="内容路径级联菜单">
+                <div class="menu-column" role="group" aria-label="第一级">
+                  <button role="treeitem" class="menu-item is-active" type="button" aria-expanded="true" data-path="内容主题"><span class="item-text">内容主题</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-expanded="false"><span class="item-text">阅读指南</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-expanded="false"><span class="item-text">操作说明</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-disabled="true" disabled><span class="item-text">归档类型</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                </div>
+                <div class="menu-column" role="group" aria-label="第二级">
+                  <button role="treeitem" class="menu-item is-active" type="button" aria-expanded="true" data-path="内容主题 / 文章类型"><span class="item-text">文章类型</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-expanded="false"><span class="item-text">常见问题</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-expanded="false"><span class="item-text">参考案例</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                </div>
+                <div class="menu-column" role="group" aria-label="第三级">
+                  <button role="treeitem" class="menu-item is-active" type="button" aria-selected="true" data-leaf data-value="内容主题 / 文章类型 / 指南"><span class="item-text">指南</span></button>
+                  <button role="treeitem" class="menu-item" type="button" data-leaf data-value="内容主题 / 文章类型 / 示例"><span class="item-text">示例</span></button>
+                  <button role="treeitem" class="menu-item" type="button" data-leaf data-value="内容主题 / 文章类型 / 清单"><span class="item-text">清单</span></button>
+                  <button role="treeitem" class="menu-item" type="button" data-leaf data-value="内容主题 / 文章类型 / 术语"><span class="item-text">术语</span></button>
+                </div>
+              </div>
+            </div>
+            <p class="field-help">高亮只表示当前路径；真正的提交值是完整路径数组。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="multiple-title">
+        <header class="section-head">
+          <h2 id="multiple-title">多选与回填</h2>
+          <p>Checkbox 表达父子关系，Tag 保留路径辨识度，超出数量后使用 +N</p>
+        </header>
+        <div class="section-body">
+          <div class="field" style="max-width:860px">
+            <div class="field-label"><span>可见内容</span><span class="meta">SHOW_PARENT</span></div>
+            <div class="cascader is-open" data-cascader data-multiple data-pinned data-ant-component="Cascader">
+              <div class="cascader-trigger" data-ant-component="Cascader" role="combobox" tabindex="0" aria-haspopup="tree" aria-expanded="true" aria-controls="multiple-cascader-popup">
+                <span class="tag-list" data-tag-list>
+                  <span class="tag"><span>主题集合 / 图像资料</span><button class="tag-remove" type="button" aria-label="移除图像资料"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
+                  <span class="tag"><span>主题集合 / 文档资料</span><button class="tag-remove" type="button" aria-label="移除文档资料"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
+                  <span class="tag">+2</span>
+                </span>
+                <svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div class="cascader-popup" data-ant-component="Cascader" id="multiple-cascader-popup" role="tree" aria-multiselectable="true" aria-label="可见内容级联菜单">
+                <div class="menu-column" role="group" aria-label="第一级">
+                  <button role="treeitem" class="menu-item is-active" type="button" aria-checked="mixed"><span class="checkbox" aria-hidden="true"></span><span class="item-text">主题集合</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-checked="false"><span class="checkbox" aria-hidden="true"></span><span class="item-text">图像资料</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-checked="false"><span class="checkbox" aria-hidden="true"></span><span class="item-text">音频资料</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                </div>
+                <div class="menu-column" role="group" aria-label="第二级">
+                  <button role="treeitem" class="menu-item is-active" type="button" aria-checked="mixed"><span class="checkbox" aria-hidden="true"></span><span class="item-text">媒体内容</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-checked="true"><span class="checkbox" aria-hidden="true"></span><span class="item-text">文档资料</span></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-checked="false"><span class="checkbox" aria-hidden="true"></span><span class="item-text">视频资料</span></button>
+                </div>
+                <div class="menu-column" role="group" aria-label="第三级">
+                  <button role="treeitem" class="menu-item" type="button" aria-checked="true" data-checkable data-label="图像资料"><span class="checkbox" aria-hidden="true"></span><span class="item-text">图像资料</span></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-checked="true" data-checkable data-label="文档资料"><span class="checkbox" aria-hidden="true"></span><span class="item-text">文档资料</span></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-checked="false" data-checkable data-label="页面示例"><span class="checkbox" aria-hidden="true"></span><span class="item-text">页面示例</span></button>
+                  <button role="treeitem" class="menu-item" type="button" aria-checked="false" aria-disabled="true"><span class="checkbox is-disabled" aria-hidden="true"></span><span class="item-text">受限资料</span></button>
+                  <button role="treeitem" class="menu-item select-all-row" type="button" aria-checked="mixed" data-select-all-leaves><span class="checkbox" aria-hidden="true"></span><span class="item-text">全选当前列</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="selection-summary"><span><span class="status-dot"></span>已选 <strong data-selected-count>4</strong> 条路径</span><span>受限资料仅禁用勾选，不隐藏节点</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="search-title">
+        <header class="section-head">
+          <h2 id="search-title">路径搜索与按需加载</h2>
+          <p>搜索适合完整本地树；懒加载适合远程大树，两种方案不可同时开启</p>
+        </header>
+        <div class="section-body">
+          <div class="example-grid two">
+            <div class="field" data-search-example data-ant-component="Cascader">
+              <div class="field-label"><span>搜索类目</span><span class="meta">完整路径结果</span></div>
+              <label class="search-trigger">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input data-ant-component="Input" type="text" value="指南" aria-label="搜索类目路径" placeholder="输入类目名称">
+              </label>
+              <div class="search-popup" role="listbox" aria-label="类目搜索结果">
+                <button class="search-option" type="button" role="option" data-search-text="阅读指南 入门指南"><span>阅读<strong>指南</strong> / 入门指南</span><span class="path-value">reading / getting-started</span></button>
+                <button class="search-option" type="button" role="option" data-search-text="操作指南 快速开始"><span>操作<strong>指南</strong> / 快速开始</span><span class="path-value">usage / quick-start</span></button>
+                <button class="search-option" type="button" role="option" data-search-text="写作指南 内容结构"><span>写作<strong>指南</strong> / 内容结构</span><span class="path-value">writing / structure</span></button>
+                <div class="empty-option" aria-live="polite">未找到匹配路径</div>
+              </div>
+              <p class="field-help">命中词高亮，结果始终显示从根节点开始的路径。</p>
+            </div>
+
+            <div class="field" data-lazy-example>
+              <div class="field-label"><span>远程目录</span><span class="meta">按需加载</span></div>
+              <div class="popup-scroll">
+                <div class="cascader-panel" data-ant-component="Cascader.Panel" role="tree" aria-label="远程目录级联菜单">
+                  <div class="menu-column" role="group" aria-label="第一级">
+                    <button role="treeitem" class="menu-item is-active" type="button" aria-expanded="true"><span class="item-text">资料目录</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                    <button role="treeitem" class="menu-item" type="button" aria-expanded="false"><span class="item-text">主题目录</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  </div>
+                  <div class="menu-column" role="group" aria-label="第二级">
+                    <button role="treeitem" class="menu-item" type="button" data-load-branch aria-expanded="false"><span class="item-text">历史资料</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="loading-spinner" hidden aria-hidden="true"></span></button>
+                    <button role="treeitem" class="menu-item" type="button" data-load-branch data-fail-once aria-expanded="false"><span class="item-text">共享文档</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="loading-spinner" hidden aria-hidden="true"></span></button>
+                  </div>
+                  <div class="menu-column" role="group" aria-label="第三级" data-lazy-column hidden>
+                    <button role="treeitem" class="menu-item" type="button"><span class="item-text">2026 年归档</span></button>
+                    <button role="treeitem" class="menu-item" type="button"><span class="item-text">2025 年归档</span></button>
+                    <button role="treeitem" class="menu-item" type="button"><span class="item-text">更早资料</span></button>
+                  </div>
+                </div>
+              </div>
+              <p class="field-help" data-lazy-help aria-live="polite">选择“历史资料”加载下一级，加载期间禁止重复请求。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-section" aria-labelledby="panel-title">
+        <header class="section-head">
+          <h2 id="panel-title">常驻面板与边界</h2>
+          <p>Panel 用于固定筛选区；长文本在列内省略，空状态保留组件边界</p>
+        </header>
+        <div class="section-body">
+          <div class="edge-grid">
+            <div class="field">
+              <div class="field-label"><span>常驻分类面板</span><span class="meta">Cascader.Panel</span></div>
+              <div class="popup-scroll">
+                <div class="cascader-panel" data-ant-component="Cascader.Panel" role="tree" aria-label="常驻分类面板">
+                  <div class="menu-column" role="group" aria-label="第一级">
+                    <button role="treeitem" class="menu-item is-active" type="button" aria-expanded="true"><span class="item-text">主题集合</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                    <button role="treeitem" class="menu-item" type="button"><span class="item-text">文档集合</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                    <button role="treeitem" class="menu-item" type="button"><span class="item-text">媒体集合</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                  </div>
+                  <div class="menu-column" role="group" aria-label="第二级">
+                    <button role="treeitem" class="menu-item is-active" type="button" aria-expanded="true"><span class="item-text">参考资料</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                    <button role="treeitem" class="menu-item" type="button"><span class="item-text">入门内容</span><svg class="item-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+                    <button role="treeitem" class="menu-item" type="button" aria-disabled="true"><span class="item-text">已停用目录</span></button>
+                  </div>
+                  <div class="menu-column" role="group" aria-label="第三级">
+                    <button role="treeitem" class="menu-item is-active" type="button"><span class="item-text">基础信息</span></button>
+                    <button role="treeitem" class="menu-item" type="button"><span class="item-text">图文资料</span></button>
+                    <button role="treeitem" class="menu-item" type="button" title="长文本节点示例与说明"><span class="item-text">长文本节点示例与说明</span></button>
+                  </div>
+                </div>
+              </div>
+              <p class="field-help">每列独立纵向滚动；面板横向边界只属于组件自身。</p>
+            </div>
+
+            <div class="edge-stack">
+              <div class="field">
+                <div class="field-label"><span>空数据</span><span class="meta">Not Found</span></div>
+                <div class="empty-box" role="status">暂无可选分类</div>
+              </div>
+              <div class="field">
+                <div class="field-label"><span>中间节点可选</span><span class="meta">changeOnSelect</span></div>
+                <div class="cascader" data-ant-component="Cascader"><button class="cascader-trigger" type="button"><span class="trigger-text">主题集合 / 参考资料</span><svg class="trigger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+                <p class="field-help">仅在允许选择范围节点时启用。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const cascaders = [...document.querySelectorAll('[data-cascader]:not([data-static-sample])')];
+
+    function setOpen(root, open) {
+      const trigger = root.querySelector('.cascader-trigger');
+      root.classList.toggle('is-open', open);
+      trigger?.setAttribute('aria-expanded', String(open));
+      if (!open && document.activeElement?.closest('[data-cascader]') === root) trigger?.focus();
+    }
+
+    cascaders.forEach((root) => {
+      const trigger = root.querySelector('.cascader-trigger');
+      if (!trigger || trigger.disabled) return;
+
+      trigger.addEventListener('click', (event) => {
+        if (event.target.closest('.clear-button, .tag-remove')) return;
+        setOpen(root, !root.classList.contains('is-open'));
+      });
+
+      trigger.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          setOpen(root, true);
+          root.querySelector('.menu-item:not(:disabled)')?.focus();
+        }
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setOpen(root, false);
+          trigger.focus();
+        }
+      });
+
+      root.querySelectorAll('[data-leaf]').forEach((item) => {
+        item.addEventListener('click', () => {
+          root.querySelectorAll('[data-leaf]').forEach((node) => {
+            node.classList.toggle('is-active', node === item);
+            node.setAttribute('aria-selected', String(node === item));
+          });
+          root.querySelector('.trigger-text').textContent = item.dataset.value;
+          setOpen(root, false);
+        });
+      });
+
+      root.querySelectorAll('.menu-item[aria-expanded]').forEach((item) => {
+        item.addEventListener('click', () => {
+          if (item.hasAttribute('aria-disabled') || item.disabled) return;
+          const column = item.closest('.menu-column');
+          column?.querySelectorAll('.menu-item').forEach((node) => {
+            node.classList.toggle('is-active', node === item);
+            if (node.hasAttribute('aria-expanded')) node.setAttribute('aria-expanded', String(node === item));
+          });
+          item.setAttribute('aria-expanded', 'true');
+          const nextItem = column?.nextElementSibling?.querySelector('.menu-item:not(:disabled):not([aria-disabled="true"])');
+          nextItem?.focus();
+        });
+      });
+
+      root.querySelector('.clear-button')?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const value = root.querySelector('.trigger-text');
+        value.textContent = '请选择';
+        value.classList.add('placeholder');
+        event.currentTarget.hidden = true;
+        setOpen(root, false);
+      });
+    });
+
+    document.querySelectorAll('[data-expand-trigger="hover"] .menu-item[aria-expanded]').forEach((item) => {
+      item.addEventListener('pointerenter', () => {
+        if (item.disabled || item.getAttribute('aria-disabled') === 'true') return;
+        const column = item.closest('.menu-column');
+        column?.querySelectorAll('.menu-item[aria-expanded]').forEach((node) => {
+          node.classList.toggle('is-active', node === item);
+          node.setAttribute('aria-expanded', String(node === item));
+        });
+      });
+    });
+
+    const multipleRoot = document.querySelector('[data-multiple]');
+    const hiddenSelectionCount = 2;
+    function makeTag(label) {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      const text = document.createElement('span');
+      text.textContent = `主题集合 / ${label}`;
+      const remove = document.createElement('button');
+      remove.className = 'tag-remove';
+      remove.type = 'button';
+      remove.dataset.removeLabel = label;
+      remove.setAttribute('aria-label', `移除${label}`);
+      remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      tag.append(text, remove);
+      return tag;
+    }
+    function syncMultipleUI() {
+      const checkables = [...multipleRoot.querySelectorAll('[data-checkable]')];
+      const selected = checkables.filter((item) => item.getAttribute('aria-checked') === 'true');
+      const list = multipleRoot.querySelector('[data-tag-list]');
+      list.replaceChildren(...selected.slice(0, 2).map((item) => makeTag(item.dataset.label)));
+      const total = selected.length + hiddenSelectionCount;
+      const hiddenCount = total - Math.min(2, selected.length);
+      if (hiddenCount > 0) {
+        const overflow = document.createElement('span');
+        overflow.className = 'tag tag-count';
+        overflow.textContent = `+${hiddenCount}`;
+        list.append(overflow);
+      }
+      const state = selected.length === 0 ? 'false' : selected.length === checkables.length ? 'true' : 'mixed';
+      multipleRoot.querySelector('[data-select-all-leaves]').setAttribute('aria-checked', state);
+      multipleRoot.querySelectorAll('.menu-column:not(:last-child) .menu-item.is-active[aria-checked]').forEach((item) => item.setAttribute('aria-checked', state));
+      document.querySelector('[data-selected-count]').textContent = String(total);
+    }
+    multipleRoot?.addEventListener('click', (event) => {
+      const remove = event.target.closest('[data-remove-label]');
+      if (remove) {
+        event.stopPropagation();
+        const item = [...multipleRoot.querySelectorAll('[data-checkable]')].find((node) => node.dataset.label === remove.dataset.removeLabel);
+        if (item) item.setAttribute('aria-checked', 'false');
+        syncMultipleUI();
+        return;
+      }
+      const selectAll = event.target.closest('[data-select-all-leaves]');
+      if (selectAll) {
+        const next = selectAll.getAttribute('aria-checked') !== 'true';
+        multipleRoot.querySelectorAll('[data-checkable]').forEach((item) => item.setAttribute('aria-checked', String(next)));
+        syncMultipleUI();
+        return;
+      }
+      const item = event.target.closest('[data-checkable]');
+      if (item) {
+        item.setAttribute('aria-checked', String(item.getAttribute('aria-checked') !== 'true'));
+        syncMultipleUI();
+      }
+    });
+    if (multipleRoot) syncMultipleUI();
+
+    const searchExample = document.querySelector('[data-search-example]');
+    const searchInput = searchExample?.querySelector('input');
+    searchInput?.addEventListener('input', () => {
+      const query = searchInput.value.trim().toLowerCase();
+      const options = [...searchExample.querySelectorAll('[data-search-text]')];
+      let visible = 0;
+      options.forEach((option) => {
+        const matched = option.dataset.searchText.toLowerCase().includes(query);
+        option.hidden = !matched;
+        if (matched) visible += 1;
+      });
+      searchExample.querySelector('.empty-option').classList.toggle('is-visible', visible === 0);
+    });
+
+    searchInput?.addEventListener('keydown', (event) => {
+      const options = [...searchExample.querySelectorAll('.search-option:not([hidden])')];
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        options[0]?.focus();
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input'));
+        searchInput.focus();
+      }
+    });
+
+    document.querySelectorAll('.search-option').forEach((option) => {
+      option.addEventListener('click', () => {
+        const input = option.closest('[data-search-example]')?.querySelector('input');
+        if (input) {
+          input.value = option.textContent.trim().split('/')[0].trim();
+          input.focus({ preventScroll: true });
+        }
+      });
+      option.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); option.click(); }
+      });
+    });
+
+    const lazyExample = document.querySelector('[data-lazy-example]');
+    lazyExample?.querySelectorAll('[data-load-branch]').forEach((item) => {
+      item.addEventListener('click', () => {
+        if (item.dataset.loading === 'true') return;
+        if (item.dataset.loaded === 'true') {
+          item.setAttribute('aria-expanded', 'true');
+          item.classList.add('is-active');
+          lazyExample.querySelector('[data-lazy-column]').hidden = false;
+          lazyExample.querySelector('[data-lazy-help]').textContent = '下一级目录已加载，无需重复请求。';
+          return;
+        }
+        item.dataset.loading = 'true';
+        item.setAttribute('aria-busy', 'true');
+        item.classList.remove('is-load-error');
+        item.querySelector('.item-chevron').hidden = true;
+        item.querySelector('.loading-spinner').hidden = false;
+        lazyExample.querySelector('[data-lazy-help]').textContent = '正在加载下一级目录…';
+        window.setTimeout(() => {
+          item.dataset.loading = 'false';
+          item.removeAttribute('aria-busy');
+          item.querySelector('.item-chevron').hidden = false;
+          item.querySelector('.loading-spinner').hidden = true;
+          if (item.hasAttribute('data-fail-once') && item.dataset.attempt !== '1') {
+            item.dataset.attempt = '1';
+            item.classList.add('is-load-error');
+            lazyExample.querySelector('[data-lazy-help]').textContent = '共享文档加载失败，请选择该项重试；既有路径保持不变。';
+            return;
+          }
+          item.setAttribute('aria-expanded', 'true');
+          item.dataset.loaded = 'true';
+          item.classList.add('is-active');
+          lazyExample.querySelector('[data-lazy-column]').hidden = false;
+          lazyExample.querySelector('[data-lazy-help]').textContent = '已加载下一级目录；再次选择不会重复请求。';
+        }, 650);
+      });
+    });
+
+    document.querySelectorAll('.menu-column').forEach((column) => {
+      column.addEventListener('keydown', (event) => {
+        const current = event.target.closest('.menu-item');
+        if (!current) return;
+        const items = [...column.querySelectorAll('.menu-item:not(:disabled):not([aria-disabled="true"])')];
+        const index = items.indexOf(current);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const delta = event.key === 'ArrowDown' ? 1 : -1;
+          items[(index + delta + items.length) % items.length]?.focus();
+        }
+        if (event.key === 'ArrowRight') {
+          const nextColumn = column.nextElementSibling;
+          const nextItem = nextColumn?.querySelector('.menu-item:not(:disabled):not([aria-disabled="true"])');
+          if (nextItem) {
+            event.preventDefault();
+            nextItem.focus();
+          }
+        }
+        if (event.key === 'ArrowLeft') {
+          const previousColumn = column.previousElementSibling;
+          const previousItem = previousColumn?.querySelector('.menu-item.is-active, .menu-item:not(:disabled):not([aria-disabled="true"])');
+          if (previousItem) {
+            event.preventDefault();
+            previousItem.focus();
+          }
+        }
+        if (event.key === 'Escape') {
+          const root = current.closest('[data-cascader]');
+          if (root) {
+            event.preventDefault();
+            setOpen(root, false);
+            root.querySelector('.cascader-trigger')?.focus();
+          }
+        }
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      cascaders.forEach((root) => {
+        if (!root.contains(event.target) && !root.hasAttribute('data-pinned')) setOpen(root, false);
+      });
+    });
+  </script>
+</body>
+</html>

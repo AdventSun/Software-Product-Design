@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.result-page",
+  "canonical_id": "result-page",
+  "name": "ResultPage 结果页面",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "experimental",
+  "preview": "./result-page.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["info", "success", "warning", "error", "waiting", "collapsed", "expanded", "loading_action"],
+  "purpose": "以完整页面反馈重要操作结果，并承载详情、补充内容和主要/次要操作。",
+  "choose_when": ["结果需要独立页面和后续决策。"],
+  "avoid_when": ["局部反馈使用Result。", "简单结果使用Toast。"],
+  "ownership": {
+    "page": "负责状态头、details折叠、children和固定底部操作。",
+    "host": "负责页面栈、按钮异步动作、返回路径和SafeArea。"
+  },
+  "anatomy": {
+    "root": "整页结果容器。",
+    "header": "状态图标、标题、描述和详情。",
+    "icon": "状态图标。",
+    "details": "键值详情。",
+    "collapse": "超过三条时的展开控制。",
+    "content": "ResultPage.Card或Card内容。",
+    "footer": "底部操作。"
+  },
+  "props": {
+    "status": {"type": "success | error | info | waiting | warning", "default": "info"},
+    "title": {"type": "ReactNode", "required": true},
+    "description": {"type": "ReactNode", "default": null},
+    "details": {"type": "ResultPageDetail[] | null", "default": []},
+    "children": {"type": "ReactNode", "default": null},
+    "primaryButtonText": {"type": "ReactNode", "default": null},
+    "secondaryButtonText": {"type": "ReactNode", "default": null},
+    "onPrimaryButtonClick": {"type": "(event) => void | Promise<void>", "default": null},
+    "onSecondaryButtonClick": {"type": "(event) => void | Promise<void>", "default": null}
+  },
+  "value_model": {
+    "details": "超过三条时初始折叠，展开显示全部。",
+    "buttons": "undefined、null或空文本不渲染；异步回调期间按钮loading。",
+    "content": "children推荐ResultPage.Card或Card，页面内容不嵌套装饰卡片。",
+    "surface": "状态头使用V3浅语义面，不使用大面积渐变。",
+    "null_details": "details为null或空数组时不渲染详情区。"
+  },
+  "states": {
+    "info": "信息结果。",
+    "success": "成功。",
+    "warning": "需要关注。",
+    "error": "失败。",
+    "waiting": "等待。",
+    "collapsed": "详情显示前三条。",
+    "expanded": "详情显示全部。",
+    "loading_action": "异步按钮进行中。"
+  },
+  "interaction": {
+    "details": "展开或收起同步aria-expanded。",
+    "primary": "执行主要下一步，Promise未结束前锁定。",
+    "secondary": "执行返回或辅助操作。",
+    "focus": "异步结束后保留按钮焦点。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "页面内部正文是唯一滚动区；footer避开SafeArea；横屏压缩头部并保持操作可达。"
+  },
+  "accessibility": {
+    "heading": "结果标题为页面主标题。",
+    "details": "展开按钮关联详情区。",
+    "buttons": "按钮不小于44px并具有loading名称。",
+    "status": "图标、标题和描述共同表达。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "primary": "#376FE6",
+    "primary_surface": "#F3F7FF",
+    "success": "#087F5B",
+    "success_surface": "#F0FBF6",
+    "warning": "#A15C00",
+    "warning_surface": "#FFF8E8",
+    "danger": "#B42318",
+    "danger_surface": "#FFF2F3",
+    "waiting": "#168E84",
+    "waiting_surface": "#EAF9F7",
+    "surface": "#FFFFFF",
+    "footer_z": 30
+  },
+  "specimen_groups": [
+    {"id": "page", "purpose": "完整结果页结构与Card内容"},
+    {"id": "status", "purpose": "info、success、warning、error和waiting"},
+    {"id": "details", "purpose": "折叠、展开和details=null"},
+    {"id": "actions", "purpose": "主次按钮、loading和无按钮"}
+  ],
+  "required_variants": ["card-content", "info", "success", "warning", "error", "waiting", "details-collapsed", "details-expanded", "details-null", "two-actions", "no-actions"],
+  "required_states": ["info", "success", "warning", "error", "waiting", "collapsed", "expanded", "loading_action"],
+  "interaction_entry_points": [
+    {"id": "details", "selector": "button[data-interaction=result-details]", "result": "展开或收起详情"},
+    {"id": "primary", "selector": "button[data-interaction=result-primary]", "result": "执行异步主要操作"},
+    {"id": "secondary", "selector": "button[data-interaction=result-secondary]", "result": "执行辅助操作"}
+  ],
+  "boundary_cases": ["details null不渲染", "超过三条折叠", "按钮空文本不渲染", "单按钮宽度稳定", "footer不遮正文", "不使用大面积渐变"],
+  "json_to_html_coverage": [
+    {"capability_id": "card-content", "json_path": "$.value_model.content", "specimen_id": "page", "dom_selector": "[data-variant=card-content]", "browser_assertion": "完整页面含Card内容和主次操作"},
+    {"capability_id": "info", "json_path": "$.states.info", "specimen_id": "status-info", "dom_selector": "[data-state=info]", "browser_assertion": "信息状态页面"},
+    {"capability_id": "warning", "json_path": "$.states.warning", "specimen_id": "status-warning", "dom_selector": "[data-state=warning]", "browser_assertion": "警告状态页面"},
+    {"capability_id": "error", "json_path": "$.states.error", "specimen_id": "status-error", "dom_selector": "[data-state=error]", "browser_assertion": "失败状态页面"},
+    {"capability_id": "waiting", "json_path": "$.states.waiting", "specimen_id": "status-waiting", "dom_selector": "[data-state=waiting]", "browser_assertion": "等待状态页面"},
+    {"capability_id": "details-collapsed", "json_path": "$.value_model.details", "specimen_id": "details-collapsed", "dom_selector": "[data-state=collapsed]", "browser_assertion": "初始只显示三条详情"},
+    {"capability_id": "details-expanded", "json_path": "$.states.expanded", "specimen_id": "details-expanded", "dom_selector": "[data-state=expanded]", "browser_assertion": "展开显示全部详情"},
+    {"capability_id": "details-null", "json_path": "$.value_model.null_details", "specimen_id": "details-null", "dom_selector": "[data-variant=details-null]", "browser_assertion": "不生成详情容器"},
+    {"capability_id": "two-actions", "json_path": "$.value_model.buttons", "specimen_id": "actions", "dom_selector": "[data-variant=two-actions]", "browser_assertion": "主次按钮等宽且异步可用"},
+    {"capability_id": "no-actions", "json_path": "$.value_model.buttons", "specimen_id": "no-actions", "dom_selector": "[data-variant=no-actions]", "browser_assertion": "空按钮文本不生成footer"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=result-page]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=root]", "[data-component-anatomy=header]", "[data-component-anatomy=icon]", "[data-component-anatomy=details]", "[data-component-anatomy=collapse]", "[data-component-anatomy=content]", "[data-component-anatomy=footer]"],
+    "state_selectors": ["[data-state=info]", "[data-state=success]", "[data-state=warning]", "[data-state=error]", "[data-state=waiting]", "[data-state=collapsed]", "[data-state=expanded]", "[data-state=loading_action]"],
+    "interaction_selectors": ["button[data-interaction=result-details]", "button[data-interaction=result-primary]", "button[data-interaction=result-secondary]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.result-action", "button.details-toggle"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 1,
+    "first_view_min_specimens_by_viewport": {"390x844": 1, "844x390": 1, "1440x900": 1},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=root]", "minimum": 10},
+      {"selector": "[data-component-anatomy=icon]", "minimum": 10}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.result-page", "mobile.button", "mobile.card"],
+  "audit_components": ["result-page", "button", "card"],
+  "acceptance": [
+    "完整结构、五状态、详情、内容Card和操作均由真实ResultPage实物呈现。",
+    "详情折叠和异步按钮真实可用。",
+    "footer不遮挡正文，横屏仍有完整可见页面实物。",
+    "使用V3浅语义面且无大面积渐变。"
+  ]
+}

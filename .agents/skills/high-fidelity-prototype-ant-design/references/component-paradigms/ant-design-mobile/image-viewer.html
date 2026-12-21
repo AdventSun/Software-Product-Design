@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ImageViewer 图片查看器实物范式</title>
+<style>
+:root{--canvas:#F6F8FB;--surface:#FFFFFF;--text:#2B3447;--strong:#172033;--secondary:#5F697C;--border:#E3E8EF;--control-border:#C9D2DE;--primary:#376FE6;--mask:rgba(16,24,40,.92);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:14px/22px system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+button{font:inherit}
+.board{max-width:1120px;margin:auto;padding:16px}
+.board-head{display:flex;align-items:end;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+h1{margin:0;color:var(--strong);font-size:18px;line-height:26px}
+.caption,.specimen-title,.viewer-meta,.status-line{font-size:12px;color:var(--secondary)}
+.group{padding:14px 0;border-bottom:1px solid var(--border)}
+.group:last-child{border-bottom:0}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+h2{margin:0;color:var(--strong);font-size:14px;line-height:22px}
+.specimen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.specimen{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.specimen-title{display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:5px 9px;border-bottom:1px solid var(--border)}
+.specimen-title code{font:12px/20px Consolas,monospace}
+.viewer-sample{position:relative;width:100%;height:160px;overflow:hidden;background:var(--mask);color:var(--surface)}
+.viewer-content{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none}
+.viewer-slide{position:absolute;inset:0;display:grid;place-items:center}
+.viewer-image{display:block;max-width:100%;max-height:100%;transition:transform 180ms ease}
+.viewer-indicator{position:absolute;z-index:2;top:8px;left:50%;transform:translateX(-50%);color:var(--border);font-size:12px;font-variant-numeric:tabular-nums}
+.viewer-footer{position:absolute;z-index:2;right:0;bottom:0;left:0;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:var(--mask);color:var(--surface);font-size:12px;text-align:center}
+.safe-area{height:env(safe-area-inset-bottom)}
+.viewer-tag{position:absolute;z-index:2;right:8px;bottom:8px;padding:2px 6px;border:1px solid var(--surface);border-radius:4px;background:var(--mask);color:var(--surface);font-size:12px}
+.zoomed-image{transform:scale(1.55)}
+.custom-render-node{display:grid;place-items:center;width:74%;height:66%;border:1px solid var(--surface);border-radius:6px;background:var(--surface);color:var(--text);text-align:center}
+.custom-render-node svg{width:36px;height:36px;margin-bottom:4px;fill:none;stroke:var(--primary);stroke-width:1.8}
+.local-host{padding:8px;background:var(--canvas)}
+.local-host .viewer-sample{height:142px;border-radius:4px}
+.lifecycle-stage{height:190px}
+.host-actions{position:absolute;z-index:4;right:8px;bottom:8px;left:8px;display:flex;justify-content:center;gap:8px}
+.viewer-trigger,.viewer-host-button{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--control-border);border-radius:4px;background:var(--surface);color:var(--text);cursor:pointer}
+.viewer-trigger.primary{border-color:var(--primary);background:var(--primary);color:var(--surface)}
+.viewer-trigger:focus-visible,.viewer-host-button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;box-shadow:none}
+.status-line{min-height:30px;padding:5px 9px;border-top:1px solid var(--border);background:var(--surface)}
+.live-overlay{position:fixed;z-index:140;inset:0;background:var(--mask);color:var(--surface)}
+.live-overlay[hidden]{display:none}
+.live-content{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none}
+.live-slide{position:absolute;inset:0;display:grid;place-items:center}
+.live-image{display:block;max-width:100%;max-height:100%;transform:translate(var(--pan-x,0),var(--pan-y,0)) scale(var(--zoom,1));transition:transform 180ms ease}
+.live-indicator{position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);color:var(--surface);font-size:12px;font-variant-numeric:tabular-nums}
+.live-controls{position:absolute;z-index:4;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;pointer-events:none}
+.control-group{display:flex;gap:8px;pointer-events:auto}
+.viewer-host-button{width:44px;padding:0;border-color:var(--surface);background:var(--mask);color:var(--surface);pointer-events:auto}
+.viewer-host-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.live-footer{position:absolute;z-index:3;right:0;bottom:0;left:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--mask);color:var(--surface);text-align:center;font-size:12px}
+@media(min-width:900px){.specimen-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.board{padding:12px}.specimen-grid{gap:8px}.viewer-sample{height:150px}.lifecycle-stage{height:180px}.viewer-trigger{padding-inline:8px}}
+@media(orientation:landscape) and (max-height:500px){.board{padding:8px 12px}.board-head{padding-bottom:6px}.group{padding:8px 0}.group-head{margin-bottom:6px}.viewer-sample{height:132px}.lifecycle-stage{height:150px}.specimen-title{min-height:28px}.viewer-footer{padding-block:4px}.host-actions{bottom:5px}}
+@media(prefers-reduced-motion:reduce){.viewer-image,.live-image{transition:none}}
+</style>
+</head>
+<body>
+<main class="board" id="specimen-board" data-specimen-board="image-viewer">
+<header class="board-head"><div><h1>ImageViewer 图片查看器</h1><div class="caption">官方手势、内容扩展与宿主控制分层</div></div><span class="caption">Ant Design Mobile · V3</span></header>
+
+<section class="group" data-specimen-group="mode">
+<div class="group-head"><h2>查看模式</h2><span class="caption">单图 / 多图 / 初始索引</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>单图</span><code>image</code></div>
+<div class="viewer-sample" data-specimen-id="single" data-first-view-specimen data-state="single" data-variant="single" data-ant-mobile-component="image-viewer mask" data-component-anatomy="mask">
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image" data-component-anatomy="image" alt="青绿色山形插画" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23D8E5FF'/%3E%3Ccircle cx='252' cy='46' r='22' fill='%23FFF8E8'/%3E%3Cpath d='M0 162 94 62l52 56 40-44 134 88' fill='%23168E84'/%3E%3C/svg%3E"></div></div>
+</div>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>多图</span><code>images</code></div>
+<div class="viewer-sample" data-specimen-id="multi" data-first-view-specimen data-state="multi" data-variant="multi" data-ant-mobile-component="image-viewer mask" data-component-anatomy="mask">
+<div class="viewer-indicator" data-component-anatomy="indicator">2 / 4</div>
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image" data-component-anatomy="image" alt="蓝色几何构成第二张" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23EAF9F7'/%3E%3Ccircle cx='112' cy='90' r='54' fill='%23376FE6'/%3E%3Crect x='162' y='42' width='94' height='94' rx='16' fill='%23168E84'/%3E%3C/svg%3E"></div></div>
+</div>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>初始第三张</span><code>defaultIndex=2</code></div>
+<div class="viewer-sample" data-specimen-id="default-index" data-first-view-specimen data-state="multi" data-variant="default-index" data-ant-mobile-component="image-viewer mask" data-component-anatomy="mask">
+<div class="viewer-indicator" data-component-anatomy="indicator">3 / 4</div>
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image" data-component-anatomy="image" alt="紫蓝色几何构成第三张" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23F3F7FF'/%3E%3Cpath d='M48 142 96 38l48 104Z' fill='%23376FE6'/%3E%3Ccircle cx='220' cy='90' r='52' fill='%23A6C2FA'/%3E%3C/svg%3E"></div></div>
+</div>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="zoom">
+<div class="group-head"><h2>缩放模型</h2><span class="caption">默认上限 / auto / 放大终态</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>默认最大三倍</span><code>maxZoom=3</code></div>
+<div class="viewer-sample" data-specimen-id="max-zoom" data-first-view-specimen data-state="single" data-variant="max-zoom" data-max-zoom="3" data-ant-mobile-component="image-viewer mask" data-component-anatomy="mask">
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image" data-component-anatomy="image" alt="默认缩放上限示例" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23D8E5FF'/%3E%3Cpath d='M0 162 94 62l52 56 40-44 134 88' fill='%23168E84'/%3E%3C/svg%3E"></div></div><span class="viewer-tag">1× → 3×</span>
+</div>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>自动上限</span><code>maxZoom=auto</code></div>
+<div class="viewer-sample" data-specimen-id="max-zoom-auto" data-state="single" data-variant="max-zoom-auto" data-max-zoom="auto" data-ant-mobile-component="image-viewer mask" data-component-anatomy="mask">
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image" data-component-anatomy="image" alt="自动缩放上限示例" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23EAF9F7'/%3E%3Ccircle cx='160' cy='90' r='42' fill='%23376FE6'/%3E%3C/svg%3E"></div></div><span class="viewer-tag">按视口计算</span>
+</div>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>放大与拖移</span><code>zoomed</code></div>
+<div class="viewer-sample" data-specimen-id="zoomed" data-state="zoomed" data-variant="max-zoom" data-zoom="1.55" data-ant-mobile-component="image-viewer mask" data-component-anatomy="mask">
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image zoomed-image" data-component-anatomy="image" alt="已经放大的山形插画" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23D8E5FF'/%3E%3Ccircle cx='252' cy='46' r='22' fill='%23FFF8E8'/%3E%3Cpath d='M0 162 94 62l52 56 40-44 134 88' fill='%23168E84'/%3E%3C/svg%3E"></div></div><span class="viewer-tag">1.55×</span>
+</div>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="content">
+<div class="group-head"><h2>内容扩展</h2><span class="caption">renderFooter / imageRender / getContainer</span></div>
+<div class="specimen-grid">
+<article class="specimen">
+<div class="specimen-title"><span>自定义 Footer</span><code>renderFooter</code></div>
+<div class="viewer-sample" data-specimen-id="footer" data-state="multi" data-variant="footer" data-ant-mobile-component="image-viewer mask safe-area" data-component-anatomy="mask">
+<div class="viewer-indicator" data-component-anatomy="indicator">1 / 3</div>
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image" data-component-anatomy="image" alt="带底部说明的山形插画" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23D8E5FF'/%3E%3Cpath d='M0 162 94 62l52 56 40-44 134 88' fill='%23168E84'/%3E%3C/svg%3E"></div></div>
+<div class="viewer-footer" data-component-anatomy="footer">查看原图 1<div class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area"></div></div>
+</div>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>自定义渲染</span><code>imageRender</code></div>
+<div class="viewer-sample" data-specimen-id="custom-render" data-state="custom_render" data-variant="custom-render" data-ant-mobile-component="image-viewer mask" data-component-anatomy="mask">
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><div class="custom-render-node" data-component-anatomy="image" data-ref-bound="true" role="img" aria-label="自定义文档预览节点"><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h17l8 8v30H12Z"/><path d="M29 5v9h8M18 23h13M18 30h13"/></svg><div>自定义内容已绑定 ref</div></div></div></div></div>
+</div>
+</article>
+
+<article class="specimen">
+<div class="specimen-title"><span>局部挂载</span><code>getContainer</code></div>
+<div class="local-host"><div class="viewer-sample" data-specimen-id="local-container" data-state="single" data-variant="local-container" data-container="local-host" data-ant-mobile-component="image-viewer mask" data-component-anatomy="mask">
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image" data-component-anatomy="image" alt="局部容器图片预览" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23EAF9F7'/%3E%3Ccircle cx='112' cy='90' r='54' fill='%23376FE6'/%3E%3Crect x='162' y='42' width='94' height='94' rx='16' fill='%23168E84'/%3E%3C/svg%3E"></div></div><span class="viewer-tag">局部容器</span>
+</div></div>
+</article>
+</div>
+</section>
+
+<section class="group" data-specimen-group="lifecycle">
+<div class="group-head"><h2>真实生命周期</h2><span class="caption">宿主 Button 是组合能力，不属于内置 anatomy</span></div>
+<article class="specimen">
+<div class="specimen-title"><span>组件式与指令式</span><code>visible / show</code></div>
+<div class="viewer-sample lifecycle-stage" data-specimen-id="interactive" data-state="single" data-variant="imperative" data-ant-mobile-component="image-viewer mask button" data-component-anatomy="mask">
+<div class="viewer-content" data-component-anatomy="content"><div class="viewer-slide" data-component-anatomy="slide"><img class="viewer-image" data-component-anatomy="image" alt="交互预览缩略图" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23D8E5FF'/%3E%3Ccircle cx='252' cy='46' r='22' fill='%23FFF8E8'/%3E%3Cpath d='M0 162 94 62l52 56 40-44 134 88' fill='%23168E84'/%3E%3C/svg%3E"></div></div>
+<div class="host-actions"><button class="viewer-trigger primary" type="button" data-ant-mobile-component="button" data-component-anatomy="host-control" data-interaction="viewer-open">组件式打开</button><button class="viewer-trigger" type="button" data-ant-mobile-component="button" data-component-anatomy="host-control" data-interaction="viewer-imperative">指令式打开</button></div>
+</div>
+<div class="status-line" id="viewer-status" role="status" aria-live="polite">查看器未打开</div>
+</article>
+</section>
+</main>
+
+<div class="live-overlay" id="live-viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-dialog-title" hidden data-state="closed" data-ant-mobile-component="image-viewer mask safe-area" data-component-anatomy="mask">
+<h2 id="viewer-dialog-title" hidden>图片查看器</h2>
+<div class="live-content" data-component-anatomy="content">
+<div class="live-slide" data-component-anatomy="slide" data-interaction="viewer-tap-close"><img class="live-image" id="live-image" data-component-anatomy="image" alt="山形插画，第1张，共3张" draggable="false" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23D8E5FF'/%3E%3Ccircle cx='252' cy='46' r='22' fill='%23FFF8E8'/%3E%3Cpath d='M0 162 94 62l52 56 40-44 134 88' fill='%23168E84'/%3E%3C/svg%3E"></div>
+</div>
+<div class="live-indicator" id="live-indicator" data-component-anatomy="indicator">1 / 3</div>
+<div class="live-controls" data-host-controls>
+<div class="control-group">
+<button class="viewer-host-button" type="button" data-ant-mobile-component="button" data-component-anatomy="host-control" data-interaction="viewer-previous" aria-label="上一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+<button class="viewer-host-button" type="button" data-ant-mobile-component="button" data-component-anatomy="host-control" data-interaction="viewer-next" aria-label="下一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+<button class="viewer-host-button" type="button" data-ant-mobile-component="button" data-component-anatomy="host-control" data-interaction="viewer-zoom-in" aria-label="放大图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<button class="viewer-host-button" type="button" data-ant-mobile-component="button" data-component-anatomy="host-control" data-interaction="viewer-close" aria-label="关闭图片查看器"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+</div>
+<div class="live-footer" data-component-anatomy="footer"><span id="live-footer-text">山形插画 · 1×</span><div class="safe-area" data-ant-mobile-component="safe-area" data-component-anatomy="safe-area"></div></div>
+</div>
+
+<script>
+const board=document.getElementById('specimen-board');
+const overlay=document.getElementById('live-viewer');
+const statusLine=document.getElementById('viewer-status');
+const image=document.getElementById('live-image');
+const indicator=document.getElementById('live-indicator');
+const footerText=document.getElementById('live-footer-text');
+const closeButton=overlay.querySelector('[data-interaction="viewer-close"]');
+const slides=[
+  {name:'山形插画',alt:'山形插画',src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23D8E5FF'/%3E%3Ccircle cx='252' cy='46' r='22' fill='%23FFF8E8'/%3E%3Cpath d='M0 162 94 62l52 56 40-44 134 88' fill='%23168E84'/%3E%3C/svg%3E"},
+  {name:'几何构成',alt:'蓝色与青绿色几何构成',src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23EAF9F7'/%3E%3Ccircle cx='112' cy='90' r='54' fill='%23376FE6'/%3E%3Crect x='162' y='42' width='94' height='94' rx='16' fill='%23168E84'/%3E%3C/svg%3E"},
+  {name:'结构草图',alt:'紫蓝色结构草图',src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23F3F7FF'/%3E%3Cpath d='M48 142 96 38l48 104Z' fill='%23376FE6'/%3E%3Ccircle cx='220' cy='90' r='52' fill='%23A6C2FA'/%3E%3C/svg%3E"}
+];
+let index=0;
+let zoom=1;
+let trigger=null;
+let pointerStart=null;
+let suppressTap=false;
+let mode='component';
+
+function updateViewer(){
+  const current=slides[index];
+  image.src=current.src;
+  image.alt=current.alt+'，第'+(index+1)+'张，共'+slides.length+'张';
+  image.style.setProperty('--zoom',zoom);
+  indicator.textContent=(index+1)+' / '+slides.length;
+  footerText.textContent=current.name+' · '+zoom+'×';
+  overlay.dataset.state=zoom>1?'zoomed':'multi';
+}
+function openViewer(sourceMode,source){
+  trigger=source;
+  mode=sourceMode;
+  index=0;
+  zoom=1;
+  overlay.hidden=false;
+  overlay.dataset.state='visible';
+  board.inert=true;
+  document.body.style.overflow='hidden';
+  updateViewer();
+  closeButton.focus();
+  statusLine.textContent=(mode==='imperative'?'ImageViewer.show()':'visible=true')+'：查看器已打开';
+}
+function closeViewer(reason){
+  overlay.dataset.state='closing';
+  overlay.hidden=true;
+  board.inert=false;
+  document.body.style.overflow='';
+  statusLine.textContent=reason+'；afterClose 已触发';
+  trigger?.focus();
+}
+document.querySelector('[data-interaction="viewer-open"]').addEventListener('click',event=>openViewer('component',event.currentTarget));
+document.querySelector('[data-interaction="viewer-imperative"]').addEventListener('click',event=>openViewer('imperative',event.currentTarget));
+closeButton.addEventListener('click',()=>closeViewer(mode==='imperative'?'handler.close()':'onClose'));
+overlay.querySelector('[data-interaction="viewer-next"]').addEventListener('click',()=>{index=Math.min(index+1,slides.length-1);zoom=1;updateViewer();statusLine.textContent='swipeTo(' + index + ')；onIndexChange 已触发';});
+overlay.querySelector('[data-interaction="viewer-previous"]').addEventListener('click',()=>{index=Math.max(index-1,0);zoom=1;updateViewer();});
+overlay.querySelector('[data-interaction="viewer-zoom-in"]').addEventListener('click',()=>{zoom=zoom>=3?1:zoom+1;updateViewer();});
+overlay.addEventListener('click',event=>{if(event.target===overlay){statusLine.textContent='mask.onClick 已触发';}});
+const tapTarget=overlay.querySelector('[data-interaction="viewer-tap-close"]');
+tapTarget.addEventListener('pointerdown',event=>{pointerStart={x:event.clientX,y:event.clientY};suppressTap=false;});
+tapTarget.addEventListener('pointerup',event=>{if(!pointerStart)return;const dx=event.clientX-pointerStart.x;if(Math.abs(dx)>40&&zoom===1){index=Math.max(0,Math.min(slides.length-1,index+(dx<0?1:-1)));updateViewer();suppressTap=true;}pointerStart=null;});
+tapTarget.addEventListener('click',()=>{if(suppressTap){suppressTap=false;return;}closeViewer('图片单击触发 onClose');});
+document.addEventListener('keydown',event=>{
+  if(overlay.hidden)return;
+  if(event.key==='Escape'){closeViewer('Escape 触发 onClose');return;}
+  if(event.key==='ArrowRight'){index=Math.min(index+1,slides.length-1);zoom=1;updateViewer();}
+  if(event.key==='ArrowLeft'){index=Math.max(index-1,0);zoom=1;updateViewer();}
+  if(event.key==='Tab'){
+    const controls=[...overlay.querySelectorAll('button')];
+    const first=controls[0],last=controls[controls.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  }
+});
+</script>
+</body>
+</html>

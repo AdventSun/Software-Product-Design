@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Color System 色彩角色 - Ant Design Web D</title>
+  <style>
+    :root {
+      --primary-50: #F3F7FF; --primary-100: #E7EFFF; --primary-200: #CFDDFF; --primary-300: #A8C0FF; --primary-400: #7A9CFF;
+      --primary-500: #4F7DF3; --primary-600: #376FE6; --primary-700: #2F64D8; --primary-800: #2859C5; --primary-900: #224BA5;
+      --primary: #376FE6; --primary-action: #376FE6; --primary-hover: #2F64D8; --primary-active: #2859C5; --primary-text: #2F64D8; --primary-soft: #F3F7FF;
+      --neutral-0: #FFFFFF; --neutral-25: #FCFDFE; --neutral-50: #F7F9FC; --neutral-100: #F2F5F9; --neutral-200: #E9EDF3; --neutral-300: #D9E0E9;
+      --neutral-400: #B6C0CF; --neutral-500: #8490A3; --neutral-600: #667085; --neutral-700: #4B5568; --neutral-800: #2B3447; --neutral-900: #172033; --neutral-950: #101828;
+      --canvas: #F6F8FB; --canvas-quiet: #F9FAFC; --surface: #FFFFFF; --surface-subtle: #FCFDFE; --sunken: #F2F5F9; --disabled: #F2F4F7;
+      --text: #2B3447; --text-strong: #172033; --text-secondary: #5F697C; --supporting: #667085; --disabled-text: #9AA7B8;
+      --border: #E3E8EF; --divider: #E9EDF3; --control-border: #C9D2DE; --control-border-hover: #AAB5C4;
+      --info: #376FE6; --info-text: #2F64D8; --info-bg: #F3F7FF; --info-border: #C9D8FF;
+      --success: #12A06A; --success-text: #087F5B; --success-bg: #F0FBF6; --success-border: #B8ECD6;
+      --warning: #F2A51A; --warning-text: #A15C00; --warning-bg: #FFF8E8; --warning-border: #F4D995;
+      --danger: #F04455; --danger-text: #B42318; --danger-bg: #FFF2F3; --danger-border: #F5C2C9;
+      --scrim: rgba(16, 24, 40, 0.42);
+      --radius-small: 4px; --radius: 6px; --radius-overlay: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text); font-size: 14px; line-height: 22px; letter-spacing: 0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { min-width: 0; min-height: 100%; margin: 0; }
+    body { overflow-x: hidden; background: var(--canvas); color: var(--text); }
+    button, input { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    svg { display: block; flex: none; }
+    :where(button, input):focus-visible { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(55, 111, 230, .14); }
+
+    .page { width: min(1440px, calc(100% - 40px)); margin: 20px auto 40px; }
+    .hero { display: flex; min-height: 58px; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
+    .hero h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .hero p { margin: 2px 0 0; color: var(--text-secondary); }
+    .meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .meta span { display: inline-flex; height: 28px; align-items: center; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+
+    .panel { margin-bottom: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .panel-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--divider); }
+    .panel-head h2 { margin: 0; color: var(--text-strong); font-size: 16px; line-height: 24px; font-weight: 600; }
+    .panel-head span { color: var(--supporting); font-size: 12px; line-height: 18px; text-align: right; }
+    .panel-body { padding: 16px; }
+    .subhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; color: var(--text-strong); font-weight: 600; }
+    .subhead span { color: var(--supporting); font-size: 12px; font-weight: 400; }
+    .subhead.space { margin-top: 16px; }
+
+    .role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .role { min-width: 0; min-height: 72px; display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .role-swatch { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: var(--radius); }
+    .role strong, .role span, .role code { display: block; min-width: 0; }
+    .role strong { color: var(--text-strong); font-weight: 600; }
+    .role span { color: var(--supporting); font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .role code { color: var(--text-secondary); font: 12px/18px ui-monospace, Consolas, monospace; }
+
+    .scale { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
+    .tone { min-width: 0; height: 62px; display: flex; flex-direction: column; justify-content: flex-end; padding: 7px 8px; border-right: 1px solid var(--surface); color: var(--text-strong); }
+    .tone:last-child { border-right: 0; }
+    .tone.dark { color: #FFFFFF; }
+    .tone strong { font-size: 12px; line-height: 18px; }
+    .tone span { font: 12px/18px ui-monospace, Consolas, monospace; }
+    .tone.mid strong, .tone.mid span, .neutral-tone.mid strong, .neutral-tone.mid span { align-self: flex-start; padding: 0 3px; background: var(--surface); color: var(--text-strong); }
+    .state-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .state { min-height: 92px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-subtle); }
+    .state strong { display: block; margin-bottom: 2px; color: var(--text-strong); font-weight: 600; }
+    .state span { display: block; margin-bottom: 10px; color: var(--supporting); font-size: 12px; }
+    .btn { height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; }
+    .btn.primary { border-color: var(--primary-action); background: var(--primary-action); color: #FFFFFF; }
+    .btn.hover { border-color: var(--primary-hover); background: var(--primary-hover); color: #FFFFFF; }
+    .btn.active { border-color: var(--primary-active); background: var(--primary-active); color: #FFFFFF; }
+    .btn.selected { border-color: var(--primary-300); background: var(--primary-soft); color: var(--primary-text); }
+    .btn.focused { border-color: var(--primary); color: var(--primary-text); box-shadow: 0 0 0 2px rgba(55, 111, 230, .14); }
+
+    .neutral-scale { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
+    .neutral-tone { min-width: 0; height: 54px; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; border-right: 1px solid var(--surface); color: var(--text-strong); }
+    .neutral-tone:last-child { border-right: 0; }
+    .neutral-tone.dark { color: #FFFFFF; }
+    .neutral-tone strong, .neutral-tone span { font-size: 12px; line-height: 18px; }
+    .neutral-tone span { font-family: ui-monospace, Consolas, monospace; }
+    .role-table { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
+    .role-row { display: grid; min-height: 42px; grid-template-columns: 150px 240px minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 0 12px; border-bottom: 1px solid var(--divider); }
+    .role-row:last-child { border-bottom: 0; }
+    .role-row.header { min-height: 36px; background: var(--canvas-quiet); color: var(--supporting); font-size: 14px; }
+    .role-row strong { color: var(--text-strong); font-weight: 600; }
+    .token-ref { color: var(--text-secondary); font: 12px/18px ui-monospace, Consolas, monospace; }
+    .use { color: var(--text-secondary); }
+
+    .semantic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .semantic { min-width: 0; min-height: 112px; padding: 12px; border: 1px solid; border-radius: var(--radius); }
+    .semantic-title { display: flex; align-items: center; gap: 8px; color: var(--text-strong); font-weight: 600; }
+    .semantic-title svg { width: 18px; height: 18px; }
+    .semantic p { margin: 5px 0 10px; color: var(--text); }
+    .semantic code { color: var(--text-secondary); font: 12px/18px ui-monospace, Consolas, monospace; }
+    .semantic.info { border-color: var(--info-border); background: var(--info-bg); }
+    .semantic.info .semantic-title svg { color: var(--info); }
+    .semantic.success { border-color: var(--success-border); background: var(--success-bg); }
+    .semantic.success .semantic-title svg { color: var(--success); }
+    .semantic.warning { border-color: var(--warning-border); background: var(--warning-bg); }
+    .semantic.warning .semantic-title svg { color: var(--warning); }
+    .semantic.danger { border-color: var(--danger-border); background: var(--danger-bg); }
+    .semantic.danger .semantic-title svg { color: var(--danger); }
+    .semantic.processing { border-color: var(--info-border); background: var(--info-bg); }
+    .semantic.processing .semantic-title svg { color: var(--info); }
+    .semantic.neutral { border-color: var(--neutral-300); background: var(--neutral-100); }
+    .semantic.neutral .semantic-title svg { color: var(--neutral-500); }
+    .status-list { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); }
+    .status-row { display: grid; min-height: 42px; grid-template-columns: 150px 170px minmax(0, 1fr); align-items: center; padding: 0 12px; border-bottom: 1px solid var(--divider); }
+    .status-row:last-child { border-bottom: 0; }
+    .status-label { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .status-row code { color: var(--supporting); font: 12px/18px ui-monospace, Consolas, monospace; }
+    .status-row span:last-child { color: var(--text-secondary); }
+
+    .chart-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .chart-color { min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .chart-sample { height: 30px; display: flex; align-items: center; gap: 8px; margin-bottom: 7px; padding: 0 8px; border: 1px solid; border-radius: var(--radius-small); }
+    .chart-sample span { color: var(--text); }
+    .marker { width: 11px; height: 11px; flex: none; background: currentColor; }
+    .marker.circle { border-radius: 50%; }
+    .marker.triangle { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+    .marker.diamond { transform: rotate(45deg); }
+    .marker.cross { clip-path: polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%); }
+    .marker.hexagon { clip-path: polygon(25% 7%,75% 7%,100% 50%,75% 93%,25% 93%,0 50%); }
+    .marker.star { clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%); }
+    .marker.plus { clip-path: polygon(38% 0,62% 0,62% 38%,100% 38%,100% 62%,62% 62%,62% 100%,38% 100%,38% 62%,0 62%,0 38%,38% 38%); }
+    .marker.line { width: 18px; height: 3px; }
+    .marker.dash { width: 18px; height: 0; border-top: 3px dashed currentColor; background: transparent; }
+    .marker.dotline { width: 18px; height: 0; border-top: 3px dotted currentColor; background: transparent; }
+    .chart-color strong, .chart-color code { display: block; }
+    .chart-color strong { color: var(--text-strong); font-weight: 600; }
+    .chart-color code { color: var(--supporting); font: 12px/18px ui-monospace, Consolas, monospace; }
+    .ramp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .ramp { padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+    .ramp strong { display: block; margin-bottom: 8px; color: var(--text-strong); font-weight: 600; }
+    .ramp-strip { display: grid; height: 34px; overflow: hidden; border-radius: var(--radius-small); }
+    .ramp-strip.six { grid-template-columns: repeat(6, 1fr); }
+    .ramp-strip.seven { grid-template-columns: repeat(7, 1fr); }
+    .ramp-note { margin-top: 7px; color: var(--supporting); font-size: 12px; }
+
+    .control-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+    .control-state { min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+    .control-state strong { display: block; margin-bottom: 8px; color: var(--text-strong); font-weight: 600; }
+    .field { width: 100%; height: 32px; padding: 0 10px; border: 1px solid var(--control-border); border-radius: var(--radius-small); outline: 0; background: var(--surface); color: var(--text); font-size: 14px; transition: border-color 120ms ease, box-shadow 120ms ease; }
+    .field:focus-visible { border-color: var(--primary); outline: 0; box-shadow: 0 0 0 2px rgba(55, 111, 230, .14); }
+    .field.hover { border-color: var(--control-border-hover); }
+    .field.focus { border-color: var(--primary); outline: 0; box-shadow: 0 0 0 2px rgba(55, 111, 230, .14); }
+    .field.readonly { background: var(--surface-subtle); color: var(--text); }
+    .field.warning { border-color: var(--warning); }
+    .field.error { border-color: var(--danger); }
+    .field:disabled { border-color: var(--neutral-300); background: var(--disabled); color: var(--disabled-text); }
+    .field-note { margin-top: 5px; color: var(--supporting); font-size: 12px; line-height: 18px; }
+    .field-note.warning { color: var(--warning-text); }
+    .field-note.error { color: var(--danger-text); }
+    .usage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .usage { min-height: 76px; padding: 10px 12px; border-left: 2px solid var(--primary-300); background: var(--surface-subtle); }
+    .usage strong { display: block; color: var(--text-strong); font-size: 14px; font-weight: 600; }
+    .usage span { display: block; margin-top: 3px; color: var(--supporting); font-size: 12px; line-height: 18px; }
+
+    @media (max-width: 1365px) {
+      .page { width: calc(100% - 32px); }
+      .role-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .chart-grid { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" data-paradigm-root data-ant-component="ColorSystem" data-component="color-system" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="foundation-board" data-artifact-role="foundation-specimen" data-validation-profile="foundation-reference">
+    <header class="hero">
+      <div><h1>Color System 色彩角色</h1><p>只保留一套自定义色彩体系；Ant Design 提供组件语义，所有可见颜色从唯一母合同解析。</p></div>
+      <div class="meta" aria-label="范式摘要"><span>Web D</span><span>框架不铺大面积渐变</span><span>正文 14px</span><span>可见文字 ≥ 12px</span></div>
+    </header>
+
+    <section class="panel" aria-labelledby="surface-title">
+      <header class="panel-head"><h2 id="surface-title">表面、文字与边界</h2><span>大面积只使用浅灰画布和纯白模块；深色仅承担文字或小面积图形</span></header>
+      <div class="panel-body">
+        <div class="role-grid" aria-label="表面、文字与边界角色，共 21 项">
+          <article class="role" data-role="canvas"><span class="role-swatch" style="background:#F6F8FB"></span><div><strong>canvas</strong><span>页面内容背景</span><code>#F6F8FB</code></div></article>
+          <article class="role" data-role="canvas_quiet"><span class="role-swatch" style="background:#F9FAFC"></span><div><strong>canvas_quiet</strong><span>安静画布与表头</span><code>#F9FAFC</code></div></article>
+          <article class="role" data-role="module"><span class="role-swatch" style="background:#FFFFFF"></span><div><strong>module</strong><span>内容模块与表格</span><code>#FFFFFF</code></div></article>
+          <article class="role" data-role="module_subtle"><span class="role-swatch" style="background:#FCFDFE"></span><div><strong>module_subtle</strong><span>轻量分组与只读面</span><code>#FCFDFE</code></div></article>
+          <article class="role" data-role="sunken"><span class="role-swatch" style="background:#F2F5F9"></span><div><strong>sunken</strong><span>下沉控件表面</span><code>#F2F5F9</code></div></article>
+          <article class="role" data-role="selected"><span class="role-swatch" style="background:#F3F7FF"></span><div><strong>selected</strong><span>选中内容表面</span><code>#F3F7FF</code></div></article>
+          <article class="role" data-role="disabled"><span class="role-swatch" style="background:#F2F4F7"></span><div><strong>disabled</strong><span>禁用控件表面</span><code>#F2F4F7</code></div></article>
+          <article class="role" data-role="scrim"><span class="role-swatch" style="background:var(--scrim)"></span><div><strong>scrim</strong><span>媒体/浮层遮罩</span><code>rgba(16, 24, 40, 0.42)</code></div></article>
+          <article class="role" data-role="text_strong"><span class="role-swatch" style="background:#172033"></span><div><strong>text_strong</strong><span>标题与关键值</span><code>#172033</code></div></article>
+          <article class="role" data-role="text"><span class="role-swatch" style="background:#2B3447"></span><div><strong>text</strong><span>正文与控件文字</span><code>#2B3447</code></div></article>
+          <article class="role" data-role="secondary_text"><span class="role-swatch" style="background:#5F697C"></span><div><strong>secondary_text</strong><span>非关键说明</span><code>#5F697C</code></div></article>
+          <article class="role" data-role="supporting_text"><span class="role-swatch" style="background:#667085"></span><div><strong>supporting_text</strong><span>辅助与元数据</span><code>#667085</code></div></article>
+          <article class="role" data-role="placeholder_text"><span class="role-swatch" style="background:#667085"></span><div><strong>placeholder_text</strong><span>输入占位提示</span><code>#667085</code></div></article>
+          <article class="role" data-role="disabled_text"><span class="role-swatch" style="background:#9AA7B8"></span><div><strong>disabled_text</strong><span>禁用内容文字</span><code>#9AA7B8</code></div></article>
+          <article class="role" data-role="inverse"><span class="role-swatch" style="background:#FFFFFF"></span><div><strong>inverse</strong><span>深色小面积上的反白</span><code>#FFFFFF</code></div></article>
+          <article class="role" data-role="link"><span class="role-swatch" style="background:#2F64D8"></span><div><strong>link</strong><span>可操作文字链接</span><code>#2F64D8</code></div></article>
+          <article class="role" data-role="border"><span class="role-swatch" style="background:#E3E8EF"></span><div><strong>border</strong><span>模块外边界</span><code>#E3E8EF</code></div></article>
+          <article class="role" data-role="divider"><span class="role-swatch" style="background:#E9EDF3"></span><div><strong>divider</strong><span>行与层级分隔</span><code>#E9EDF3</code></div></article>
+          <article class="role" data-role="control_border"><span class="role-swatch" style="background:#C9D2DE"></span><div><strong>control_border</strong><span>默认控件边界</span><code>#C9D2DE</code></div></article>
+          <article class="role" data-role="control_border_hover"><span class="role-swatch" style="background:#AAB5C4"></span><div><strong>control_border_hover</strong><span>悬停增强边界</span><code>#AAB5C4</code></div></article>
+          <article class="role" data-role="control_border_focus"><span class="role-swatch" style="background:#376FE6"></span><div><strong>control_border_focus</strong><span>焦点主色边界</span><code>#376FE6</code></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="interaction-title">
+      <header class="panel-head"><h2 id="interaction-title">主交互色阶与状态</h2><span>主色只用于操作、选中、链接与焦点；不代替 Success、Warning 或 Danger</span></header>
+      <div class="panel-body">
+        <div class="subhead">交互色阶 <span>深色只作为小面积文字、线条或必要状态，不铺大背景</span></div>
+        <div class="scale" aria-label="主交互色阶">
+          <div class="tone" style="background:#F3F7FF"><strong>50</strong><span>#F3F7FF</span></div><div class="tone" style="background:#E7EFFF"><strong>100</strong><span>#E7EFFF</span></div><div class="tone" style="background:#CFDDFF"><strong>200</strong><span>#CFDDFF</span></div><div class="tone" style="background:#A8C0FF"><strong>300</strong><span>#A8C0FF</span></div><div class="tone" style="background:#7A9CFF"><strong>400</strong><span>#7A9CFF</span></div><div class="tone mid" style="background:#4F7DF3"><strong>500</strong><span>#4F7DF3</span></div><div class="tone dark" style="background:#376FE6"><strong>600</strong><span>#376FE6</span></div><div class="tone dark" style="background:#2F64D8"><strong>700</strong><span>#2F64D8</span></div><div class="tone dark" style="background:#2859C5"><strong>800</strong><span>#2859C5</span></div><div class="tone dark" style="background:#224BA5"><strong>900</strong><span>#224BA5</span></div>
+        </div>
+        <div class="subhead space">组件状态 <span>Default、Hover、Pressed、Selected、Focus 必须可区分</span></div>
+        <div class="state-grid">
+          <article class="state"><strong>Default</strong><span>action_default · 600</span><button class="btn primary" data-ant-component="Button" type="button">保存设置</button></article>
+          <article class="state"><strong>Hover</strong><span>action_hover · 700</span><button class="btn hover" data-ant-component="Button" type="button">保存设置</button></article>
+          <article class="state"><strong>Pressed</strong><span>action_pressed · 800</span><button class="btn active" data-ant-component="Button" type="button">保存设置</button></article>
+          <article class="state"><strong>Selected</strong><span>浅底 + 主色文字</span><button class="btn selected" data-ant-component="Button" type="button" aria-pressed="true">当前选中</button></article>
+          <article class="state"><strong>Focus</strong><span>2px 可见焦点环</span><button class="btn focused" data-ant-component="Button" type="button">键盘焦点</button></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="neutral-title">
+      <header class="panel-head"><h2 id="neutral-title">中性色阶与职责</h2><span>背景、边界、文字各用独立角色，不通过透明度继续削弱可读性</span></header>
+      <div class="panel-body">
+        <div class="neutral-scale" aria-label="中性色阶">
+          <div class="neutral-tone" style="background:#FFFFFF"><strong>0</strong><span>#FFFFFF</span></div><div class="neutral-tone" style="background:#FCFDFE"><strong>25</strong><span>#FCFDFE</span></div><div class="neutral-tone" style="background:#F7F9FC"><strong>50</strong><span>#F7F9FC</span></div><div class="neutral-tone" style="background:#F2F5F9"><strong>100</strong><span>#F2F5F9</span></div><div class="neutral-tone" style="background:#E9EDF3"><strong>200</strong><span>#E9EDF3</span></div><div class="neutral-tone" style="background:#D9E0E9"><strong>300</strong><span>#D9E0E9</span></div><div class="neutral-tone" style="background:#B6C0CF"><strong>400</strong><span>#B6C0CF</span></div><div class="neutral-tone mid" style="background:#8490A3"><strong>500</strong><span>#8490A3</span></div><div class="neutral-tone dark" style="background:#667085"><strong>600</strong><span>#667085</span></div><div class="neutral-tone dark" style="background:#4B5568"><strong>700</strong><span>#4B5568</span></div><div class="neutral-tone dark" style="background:#2B3447"><strong>800</strong><span>#2B3447</span></div><div class="neutral-tone dark" style="background:#172033"><strong>900</strong><span>#172033</span></div><div class="neutral-tone dark" style="background:#101828"><strong>950</strong><span>#101828</span></div>
+        </div>
+        <div class="subhead space">角色映射 <span>组件读取角色名，不直接挑选某个灰阶</span></div>
+        <div class="role-table">
+          <div class="role-row header"><span>角色</span><span>母合同路径</span><span>用途</span></div>
+          <div class="role-row"><strong>text_strong</strong><span class="token-ref">surfaces.text_strong</span><span class="use">页面标题、模块标题、关键数值</span></div>
+          <div class="role-row"><strong>text</strong><span class="token-ref">surfaces.text</span><span class="use">正文、表格内容、控件文字</span></div>
+          <div class="role-row"><strong>supporting_text</strong><span class="token-ref">surfaces.supporting_text</span><span class="use">12px 辅助说明、更新时间和元数据</span></div>
+          <div class="role-row"><strong>border / divider</strong><span class="token-ref">surfaces.border / divider</span><span class="use">模块边界与内部轻量分隔</span></div>
+          <div class="role-row"><strong>control_border</strong><span class="token-ref">surfaces.control_border</span><span class="use">白色控件在白色模块内的必要轻量轮廓</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="semantic-title">
+      <header class="panel-head"><h2 id="semantic-title">语义反馈与状态</h2><span>Info、Success、Warning、Danger 独立；状态默认使用中性文字 + 语义色点</span></header>
+      <div class="panel-body">
+        <div class="semantic-grid">
+          <article class="semantic info"><div class="semantic-title"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.5v4M10 6.2h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>信息 Info</div><p>数据已更新至 10:32。</p><code>浅蓝底 + 信息图标</code></article>
+          <article class="semantic success"><div class="semantic-title"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="m6.8 10.1 2.1 2.1 4.4-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>成功 Success</div><p>配置已保存并生效。</p><code>浅绿底 + 完成图标</code></article>
+          <article class="semantic warning"><div class="semantic-title"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.2 17 16H3L10 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7.7v3.8M10 14h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>警告 Warning</div><p>库存接近阈值，请及时补充。</p><code>琥珀浅底 + 三角警告</code></article>
+          <article class="semantic danger"><div class="semantic-title"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="m7.5 7.5 5 5M12.5 7.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>异常 Danger</div><p>同步失败，请检查连接后重试。</p><code>玫红浅底 + 关闭圆标</code></article>
+          <article class="semantic processing"><div class="semantic-title"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 8.2A5.3 5.3 0 1 0 15.2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="m14 5.7 1.3 2.6 2.6-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>处理中 Processing</div><p>正在同步最新数据。</p><code>主色图标 + 中性正文</code></article>
+          <article class="semantic neutral"><div class="semantic-title"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M7 10h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>中性 Neutral</div><p>记录已归档，仍可查看。</p><code>中性灰 + 明确状态词</code></article>
+        </div>
+        <div class="subhead space">列表状态 <span>禁止整行高饱和文字，也禁止只靠色点表达</span></div>
+        <div class="status-list">
+          <div class="status-row"><span class="status-label"><i class="dot" style="background:#376FE6"></i>处理中</span><code>processing dot</code><span>文字保持中性，色点说明过程状态</span></div>
+          <div class="status-row"><span class="status-label"><i class="dot" style="background:#12A06A"></i>已完成</span><code>success dot</code><span>完成状态同时有明确词语</span></div>
+          <div class="status-row"><span class="status-label"><i class="dot" style="background:#F2A51A"></i>待确认</span><code>warning dot</code><span>可继续但需要关注</span></div>
+          <div class="status-row"><span class="status-label"><i class="dot" style="background:#F04455"></i>有风险</span><code>danger dot</code><span>异常与警告使用不同色相</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="chart-title">
+      <header class="panel-head"><h2 id="chart-title">数据编码色卡</h2><span>图表色与框架主色解耦；深色只用于线条、标记与文字，不作为大面积背景</span></header>
+      <div class="panel-body">
+        <div class="subhead">分类色 <span>10 项固定顺序；每项同时使用 stroke、浅 fill、形状或线型、图例和精确值</span></div>
+        <div class="chart-grid">
+          <article class="chart-color"><div class="chart-sample" style="border-color:#4F7DF3;background:#DCE6FF;color:#4F7DF3"><i class="marker circle"></i><span>圆点</span></div><strong>Blue</strong><code>#4F7DF3</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#168E84;background:#D5F4EF;color:#168E84"><i class="marker"></i><span>方点</span></div><strong>Teal</strong><code>#168E84</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#D97706;background:#FDE8C6;color:#D97706"><i class="marker triangle"></i><span>三角</span></div><strong>Orange</strong><code>#D97706</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#8B6CF6;background:#E8E0FF;color:#8B6CF6"><i class="marker diamond"></i><span>菱形</span></div><strong>Purple</strong><code>#8B6CF6</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#D94F7D;background:#F9DCE7;color:#D94F7D"><i class="marker cross"></i><span>十字</span></div><strong>Rose</strong><code>#D94F7D</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#23875C;background:#D8F0E4;color:#23875C"><i class="marker hexagon"></i><span>六边形</span></div><strong>Green</strong><code>#23875C</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#D94F4A;background:#F9DDD9;color:#D94F4A"><i class="marker star"></i><span>星形</span></div><strong>Coral</strong><code>#D94F4A</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#208BB9;background:#D9EFF8;color:#208BB9"><i class="marker plus"></i><span>加号</span></div><strong>Sky</strong><code>#208BB9</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#B7791F;background:#F7E9CB;color:#B7791F"><i class="marker dash"></i><span>虚线</span></div><strong>Amber</strong><code>#B7791F</code></article>
+          <article class="chart-color"><div class="chart-sample" style="border-color:#687386;background:#E4E8EE;color:#687386"><i class="marker dotline"></i><span>点线</span></div><strong>Slate</strong><code>#687386</code></article>
+        </div>
+        <div class="subhead space">顺序与发散 <span>连续量使用专属色阶，分类色卡不用于数值大小</span></div>
+        <div class="ramp-grid">
+          <article class="ramp"><strong>Sequential Blue</strong><div class="ramp-strip six"><i style="background:#EDF3FF"></i><i style="background:#D8E5FF"></i><i style="background:#B6CDFF"></i><i style="background:#8DAEFF"></i><i style="background:#628EF8"></i><i style="background:#376FE6"></i></div><div class="ramp-note">用途：数量/完成度；方向：低 → 高；刻度：0、20、40、60、80、100。</div></article>
+          <article class="ramp"><strong>Sequential Teal</strong><div class="ramp-strip six"><i style="background:#EAF9F7"></i><i style="background:#CFF0EB"></i><i style="background:#9EDFD6"></i><i style="background:#65C9BC"></i><i style="background:#32AA9D"></i><i style="background:#168E84"></i></div><div class="ramp-note">用途：强度/比例；方向：弱 → 强；必须保留数值或刻度。</div></article>
+          <article class="ramp"><strong>Diverging</strong><div class="ramp-strip seven"><i style="background:#D94F4A"></i><i style="background:#EE8A82"></i><i style="background:#F8C6C1"></i><i style="background:#EEF1F5"></i><i style="background:#BFE5D3"></i><i style="background:#6EC49B"></i><i style="background:#23875C"></i></div><div class="ramp-note">方向：负向 ← 零点 → 正向；零点为中性灰；用线型/数值补充。</div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="boundary-title">
+      <header class="panel-head"><h2 id="boundary-title">控件边界、错误与使用约束</h2><span>Default 保持轻量，Hover 加强，Focus 使用主色边界与 2px 焦点环</span></header>
+      <div class="panel-body">
+        <div class="control-grid">
+          <article class="control-state"><strong>Default</strong><input class="field" data-ant-component="Input" aria-label="默认输入状态示例" value="默认边界"><div class="field-note">control_border</div></article>
+          <article class="control-state"><strong>Hover</strong><input class="field hover" data-ant-component="Input" aria-label="悬停输入状态示例" value="边界增强"><div class="field-note">control_border_hover</div></article>
+          <article class="control-state"><strong>Focus</strong><input class="field focus" data-ant-component="Input" aria-label="聚焦输入状态示例" value="主色焦点"><div class="field-note">主色边界 + 2px 柔和环</div></article>
+          <article class="control-state"><strong>ReadOnly</strong><input class="field readonly" data-ant-component="Input" aria-label="只读输入状态示例" value="可选择复制" readonly><div class="field-note">保留聚焦与复制能力</div></article>
+          <article class="control-state"><strong>Warning</strong><input class="field warning" data-ant-component="Input" aria-label="警告输入状态示例" aria-describedby="field-warning" value="需要确认"><div class="field-note warning" id="field-warning">请确认后继续</div></article>
+          <article class="control-state"><strong>Error</strong><input class="field error" data-ant-component="Input" aria-label="错误输入状态示例" aria-invalid="true" aria-describedby="field-error" value=""><div class="field-note error" id="field-error">请输入有效名称</div></article>
+          <article class="control-state"><strong>Disabled</strong><input class="field" data-ant-component="Input" aria-label="禁用输入" value="审批处理中" disabled><div class="field-note">原因仍须可读</div></article>
+        </div>
+        <div class="subhead space">使用约束 <span>颜色不是唯一信息，也不能绕过唯一母合同</span></div>
+        <div class="usage-grid">
+          <div class="usage"><strong>只用角色名</strong><span>组件 JSON 引用母合同路径，禁止再保存一套 Hex。</span></div>
+          <div class="usage"><strong>语义不串用</strong><span>主色不表达成功、警告或异常，Warning 与 Danger 分开。</span></div>
+          <div class="usage"><strong>图表多重编码</strong><span>颜色同时配合形状、线型、图例、数值和文本摘要。</span></div>
+          <div class="usage"><strong>渐变有边界</strong><span>页面框架、模块表面和普通控件不铺大面积渐变；组件窄边框、图表局部填充和媒体遮罩可按合同使用受控渐变。</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

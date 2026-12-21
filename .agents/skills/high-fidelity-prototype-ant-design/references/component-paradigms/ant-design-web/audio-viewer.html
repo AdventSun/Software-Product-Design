@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Audio Viewer 音频预览</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23376FE6'/%3E%3Cpath d='M10 20V10l12-2v10M10 20a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm12-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z' fill='white'/%3E%3C/svg%3E" />
+    <style>
+      :root {
+        --action-default: #376fe6;
+        --action-hover: #2f64d8;
+        --action-pressed: #2859c5;
+        --action-text: #ffffff;
+        --link: #2f64d8;
+        --selection: #f3f7ff;
+        --canvas: #f6f8fb;
+        --surface: #ffffff;
+        --surface-subtle: #fcfdfe;
+        --sunken: #f2f5f9;
+        --border: #e3e8ef;
+        --divider: #e9edf3;
+        --control-border: #c9d2de;
+        --control-hover: #aab5c4;
+        --text: #2b3447;
+        --text-strong: #172033;
+        --text-secondary: #5f697c;
+        --text-supporting: #667085;
+        --text-disabled: #9aa7b8;
+        --info: #376fe6;
+        --success: #12a06a;
+        --danger-text: #b42318;
+        --focus-ring: rgba(55, 111, 230, 0.14);
+        --scrim: rgba(16, 24, 40, 0.42);
+        --module-radius: 6px;
+        --control-radius: 4px;
+        --overlay-radius: 10px;
+        --control-height: 32px;
+        --module-header-height: 44px;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+        color: var(--text);
+        background: var(--canvas);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-width: 0;
+        min-height: 100%;
+        background: var(--canvas);
+      }
+      body {
+        font-size: 14px;
+        line-height: 22px;
+        letter-spacing: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        letter-spacing: 0;
+      }
+      button {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:disabled,
+      input:disabled,
+      select:disabled {
+        cursor: not-allowed;
+      }
+      :focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .page {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 24px 0 40px;
+      }
+      .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 16px;
+      }
+      .eyebrow {
+        margin: 0 0 2px;
+        color: var(--text-supporting);
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 600;
+      }
+      .page-head h1 {
+        margin: 0;
+        color: var(--text-strong);
+        font-size: 18px;
+        line-height: 26px;
+      }
+      .page-head p {
+        margin: 4px 0 0;
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .version {
+        color: var(--text-supporting);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .module {
+        margin-bottom: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--module-radius);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .module-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: var(--module-header-height);
+        padding: 6px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .module-head h2 {
+        margin: 0;
+        color: var(--text-strong);
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .module-head p {
+        margin: 0;
+        color: var(--text-supporting);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: right;
+      }
+      .module-body {
+        padding: 16px;
+      }
+      .select {
+        height: var(--control-height);
+        border: 1px solid var(--control-border);
+        border-radius: var(--control-radius);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .rate-select {
+        position: relative;
+        min-width: 76px;
+      }
+      .rate-select .select {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0 8px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .rate-popup {
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        display: grid;
+        gap: 2px;
+        padding: 4px;
+        border: 1px solid var(--border);
+        border-radius: var(--overlay-radius);
+        background: var(--surface);
+        box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+      }
+      .rate-option {
+        min-height: 32px;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: var(--control-radius);
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+      }
+      .rate-option:hover,
+      .rate-option[aria-selected="true"] {
+        background: var(--selection);
+        color: var(--link);
+      }
+      .select:hover {
+        border-color: var(--control-hover);
+      }
+      .select:disabled {
+        border-color: var(--border);
+        background: var(--sunken);
+        color: var(--text-disabled);
+      }
+      .icon {
+        display: block;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .icon.fill {
+        fill: currentColor;
+        stroke: none;
+      }
+      .player {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        min-height: 332px;
+        border: 1px solid var(--border);
+        border-radius: var(--module-radius);
+        overflow: hidden;
+      }
+      .player-main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 20px;
+      }
+      .track-head,
+      .dialog-track {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .track-mark {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--control-radius);
+        background: var(--selection);
+        color: var(--link);
+      }
+      .track-mark .icon {
+        width: 22px;
+        height: 22px;
+      }
+      .track-copy {
+        min-width: 0;
+      }
+      .track-copy h3 {
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--text-strong);
+        font-size: 16px;
+        line-height: 24px;
+      }
+      .track-copy p {
+        margin: 2px 0 0;
+        color: var(--text-secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .wave {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        height: 72px;
+        margin: 18px 0 10px;
+        padding: 0 10px;
+        border: 1px solid var(--divider);
+        border-radius: var(--control-radius);
+        background: var(--surface-subtle);
+        overflow: hidden;
+      }
+      .wave i {
+        display: block;
+        flex: 1;
+        min-width: 2px;
+        max-width: 5px;
+        height: var(--bar-height, var(--h));
+        border-radius: 2px;
+        background: #a8c0ff;
+      }
+      .wave i.past {
+        background: var(--action-default);
+      }
+      .timeline {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) 42px;
+        align-items: center;
+        gap: 10px;
+      }
+      .time {
+        color: var(--text-supporting);
+        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+        font-size: 12px;
+        line-height: 18px;
+        font-variant-numeric: tabular-nums;
+      }
+      .time:last-child {
+        text-align: right;
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 24px;
+        margin: 0;
+        accent-color: var(--action-default);
+        cursor: pointer;
+      }
+      .transport {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .select {
+        min-width: 76px;
+        padding: 0 8px;
+      }
+      .status-line {
+        min-height: 22px;
+        margin-top: 8px;
+        color: var(--text-secondary);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: center;
+      }
+      .status-line.error {
+        color: var(--danger-text);
+      }
+      .status-line.loading {
+        color: var(--link);
+      }
+      .playlist {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        border-left: 1px solid var(--border);
+        background: var(--surface-subtle);
+      }
+      .playlist-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .playlist-head strong {
+        color: var(--text-strong);
+        font-size: 14px;
+      }
+      .playlist-head span {
+        color: var(--text-supporting);
+        font-size: 12px;
+      }
+      .track-list {
+        flex: 1;
+        margin: 0;
+        padding: 4px 0;
+        list-style: none;
+      }
+      .track-row {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 64px;
+        padding: 8px 14px;
+        border: 0;
+        border-bottom: 1px solid var(--divider);
+        background: transparent;
+        color: var(--text);
+        text-align: left;
+      }
+      .track-row:hover,
+      .track-row[aria-current="true"] {
+        background: var(--selection);
+      }
+      .row-icon {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: var(--control-radius);
+        background: var(--sunken);
+        color: var(--link);
+      }
+      .row-copy {
+        min-width: 0;
+      }
+      .row-copy strong,
+      .row-copy span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .row-copy strong {
+        color: var(--text-strong);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .row-copy span,
+      .row-time,
+      .compact-state {
+        color: var(--text-supporting);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .track-row[aria-current="true"] .row-copy strong {
+        color: var(--link);
+      }
+      .row-current {
+        display: block;
+        margin-top: 2px;
+        color: var(--link);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .compact {
+        display: grid;
+        grid-template-columns:
+          32px minmax(150px, 1fr) minmax(180px, 2fr)
+          auto auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--module-radius);
+        background: var(--surface);
+      }
+      .compact-copy {
+        min-width: 0;
+      }
+      .compact-copy strong,
+      .compact-copy span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .compact-copy strong {
+        color: var(--text-strong);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .compact-copy span {
+        color: var(--text-supporting);
+        font-size: 12px;
+      }
+      .compact-state {
+        min-width: 58px;
+      }
+      .state-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--border);
+        border-radius: var(--module-radius);
+        overflow: hidden;
+      }
+      .state {
+        min-height: 142px;
+        padding: 14px;
+        border-right: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .state:last-child {
+        border-right: 0;
+      }
+      .state h3 {
+        margin: 0 0 8px;
+        color: var(--text-strong);
+        font-size: 14px;
+      }
+      .state p {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 12px;
+        line-height: 18px;
+      }
+      .state .button {
+        margin-top: 12px;
+      }
+      .skeleton {
+        height: 10px;
+        margin-top: 10px;
+        border-radius: 2px;
+        background: var(--sunken);
+      }
+      .skeleton.short {
+        width: 62%;
+      }
+      .state-mark {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        color: var(--danger-text);
+      }
+      .state-mark.success {
+        color: var(--success);
+      }
+      .mask {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--scrim);
+      }
+      .dialog {
+        display: flex;
+        flex-direction: column;
+        width: min(760px, calc(100vw - 48px));
+        max-height: calc(100dvh - 48px);
+        border-radius: var(--overlay-radius);
+        background: var(--surface);
+        box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+        overflow: hidden;
+      }
+      .dialog.single {
+        width: min(520px, calc(100vw - 48px));
+      }
+      .dialog-head,
+      .dialog-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex: none;
+        min-height: 56px;
+        padding: 12px 20px;
+      }
+      .dialog-head {
+        border-bottom: 1px solid var(--border);
+      }
+      .dialog-head h2 {
+        margin: 0;
+        color: var(--text-strong);
+        font-size: 16px;
+      }
+      .dialog-body {
+        min-height: 0;
+        padding: 18px 20px;
+        overflow: auto;
+      }
+      .dialog-foot {
+        justify-content: flex-end;
+        border-top: 1px solid var(--border);
+      }
+      .dialog-player {
+        display: grid;
+        gap: 14px;
+      }
+      .dialog-list {
+        display: grid;
+        border: 1px solid var(--border);
+        border-radius: var(--control-radius);
+        overflow: hidden;
+      }
+      .dialog.single .dialog-list {
+        display: none;
+      }
+      .dialog-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 0;
+        border-bottom: 1px solid var(--divider);
+        background: var(--surface);
+        color: var(--text);
+        text-align: left;
+      }
+      .dialog-row:last-child {
+        border-bottom: 0;
+      }
+      .dialog-row:hover,
+      .dialog-row[aria-current="true"] {
+        background: var(--selection);
+      }
+      .dialog-row[aria-current="true"] {
+        color: var(--link);
+        font-weight: 500;
+      }
+      @media (max-width: 900px) {
+        .player {
+          grid-template-columns: minmax(0, 1fr) 300px;
+        }
+        .state-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .state:nth-child(2) {
+          border-right: 0;
+        }
+        .state:nth-child(-n + 2) {
+          border-bottom: 1px solid var(--border);
+        }
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--control-border);
+        border-radius: var(--control-radius);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .btn:hover {
+        border-color: var(--control-hover);
+      }
+      .btn.primary {
+        border-color: var(--action-default);
+        background: var(--action-default);
+        color: var(--action-text);
+      }
+      .btn.primary:hover {
+        border-color: var(--action-hover);
+        background: var(--action-hover);
+      }
+      .btn.text {
+        border-color: transparent;
+        background: transparent;
+        color: var(--link);
+      }
+      .btn:disabled {
+        border-color: var(--border);
+        background: var(--sunken);
+        color: var(--text-disabled);
+      }
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 1px solid var(--control-border);
+        border-radius: var(--control-radius);
+        background: var(--surface);
+        color: var(--text);
+      }
+      .icon-btn:hover {
+        border-color: var(--control-hover);
+      }
+      .icon-btn.play {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border-color: var(--action-default);
+        background: var(--action-default);
+        color: var(--action-text);
+      }
+      .icon-btn.play:hover {
+        background: var(--action-hover);
+        transform: scale(1.03);
+      }
+      .secondary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .volume {
+        display: grid;
+        grid-template-columns: 32px minmax(72px, 1fr);
+        align-items: center;
+        gap: 6px;
+        min-width: 142px;
+      }
+      .range {
+        width: 100%;
+        height: 24px;
+        margin: 0;
+        accent-color: var(--action-default);
+        cursor: pointer;
+      }
+      .meta {
+        color: var(--text-supporting);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: right;
+      }
+      .module-head > span {
+        color: var(--text-supporting);
+        font-size: 12px;
+        line-height: 18px;
+        text-align: right;
+      }
+      .playlist-head small {
+        color: var(--text-supporting);
+        font-size: 12px;
+        line-height: 18px;
+        font-weight: 400;
+      }
+      .state .btn {
+        margin-top: 12px;
+      }
+      @media (max-width: 760px) {
+        .page {
+          width: calc(100% - 24px);
+          padding-top: 16px;
+        }
+        .page-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 4px;
+        }
+        .module-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 4px;
+        }
+        .module-head span {
+          text-align: left;
+        }
+        .player {
+          display: flex;
+          flex-direction: column;
+        }
+        .playlist {
+          border-top: 1px solid var(--border);
+          border-left: 0;
+        }
+        .track-list {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .track-row {
+          border-right: 1px solid var(--divider);
+        }
+        .compact {
+          grid-template-columns: 32px minmax(0, 1fr) auto;
+        }
+        .compact .range {
+          grid-column: 2 / -1;
+        }
+        .state-grid {
+          grid-template-columns: 1fr;
+        }
+        .state {
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .state:last-child {
+          border-bottom: 0;
+        }
+      }
+      @media (max-width: 390px) {
+        .module-body {
+          padding: 12px;
+        }
+        .player-main {
+          padding: 16px;
+        }
+        .secondary {
+          align-items: stretch;
+          justify-content: stretch;
+        }
+        .volume {
+          width: 100%;
+        }
+        .select {
+          flex: 1;
+        }
+        .secondary .btn.text {
+          flex: 1;
+        }
+        .track-list {
+          grid-template-columns: 1fr;
+        }
+        .dialog {
+          width: calc(100vw - 24px);
+          max-height: calc(100dvh - 24px);
+        }
+        .dialog-head,
+        .dialog-foot {
+          padding-inline: 16px;
+        }
+        .dialog-body {
+          padding: 16px;
+        }
+        .timeline {
+          grid-template-columns: 38px minmax(0, 1fr) 38px;
+          gap: 6px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+          animation: none !important;
+        }
+        .icon-btn.play:hover {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-paradigm-root
+      data-component="audio-viewer"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-presentation-archetype="media-gesture-stage"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">MEDIA · COMPOSITE</div>
+          <h1>Audio Viewer 音频预览</h1>
+          <p>一个原生音频实例同步播放器、列表、弹窗与行内试听。</p>
+        </div>
+        <div class="meta">
+          Ant Design Web 6.6.1<br />Web D · media-gesture-stage
+        </div>
+      </header>
+
+      <section class="module">
+        <header class="module-head">
+          <h2>播放列表</h2>
+          <div class="actions">
+            <button class="btn" data-ant-component="Button" type="button" data-open-dialog="single">
+              单曲预览</button
+            ><button
+              class="btn primary"
+              data-ant-component="Button"
+              type="button"
+              data-open-dialog="playlist"
+            >
+              弹窗预览
+            </button>
+          </div>
+        </header>
+        <div class="module-body">
+          <div
+            class="player"
+            data-player
+            tabindex="0"
+            aria-label="音频播放器，空格播放或暂停，左右方向键跳转 5 秒"
+          >
+            <div class="player-main">
+              <div class="track-head">
+                <span class="track-mark" aria-hidden="true"
+                  ><svg class="icon" viewBox="0 0 24 24">
+                    <path d="M9 18V5l10-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="16" cy="16" r="3" /></svg
+                ></span>
+                <div class="track-copy">
+                  <h3 data-title>晨间简报片段</h3>
+                  <p data-meta>示例音频 · WAV</p>
+                </div>
+              </div>
+              <div class="wave" data-wave aria-hidden="true"></div>
+              <div class="timeline">
+                <span class="time" data-current>00:00</span
+                ><input
+                  class="range"
+                  data-ant-component="Slider"
+                  data-progress
+                  type="range"
+                  min="0"
+                  max="8"
+                  step="0.05"
+                  value="0"
+                  aria-label="播放进度"
+                /><span class="time" data-duration>00:08</span>
+              </div>
+              <div class="transport">
+                <button
+                  class="icon-btn"
+                  data-ant-component="Button+Tooltip"
+                  type="button"
+                  data-prev
+                  aria-label="上一段"
+                  title="上一段"
+                >
+                  <svg class="icon fill" viewBox="0 0 24 24">
+                    <path d="M6 5h2v14H6zM18 6 9.5 12l8.5 6z" />
+                  </svg>
+                </button>
+                <button
+                  class="icon-btn play"
+                  data-ant-component="Button+Tooltip"
+                  type="button"
+                  data-play
+                  aria-label="播放"
+                  title="播放"
+                >
+                  <svg class="icon fill" data-play-icon viewBox="0 0 24 24">
+                    <path d="m8 5 11 7-11 7z" />
+                  </svg>
+                </button>
+                <button
+                  class="icon-btn"
+                  data-ant-component="Button+Tooltip"
+                  type="button"
+                  data-next
+                  aria-label="下一段"
+                  title="下一段"
+                >
+                  <svg class="icon fill" viewBox="0 0 24 24">
+                    <path d="M16 5h2v14h-2zM6 6l8.5 6L6 18z" />
+                  </svg>
+                </button>
+              </div>
+              <div class="secondary">
+                <label class="volume"
+                  ><button
+                    class="icon-btn"
+                    data-ant-component="Button+Tooltip"
+                    type="button"
+                    data-mute
+                    aria-label="静音"
+                    title="静音"
+                  >
+                    <svg class="icon" data-mute-icon viewBox="0 0 24 24">
+                      <path d="M4 9v6h4l5 4V5L8 9z" />
+                      <path d="M16 9a4 4 0 0 1 0 6" />
+                    </svg></button
+                  ><input
+                    class="range"
+                    data-ant-component="Slider"
+                    data-volume
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value="0.7"
+                    aria-label="音量" /></label
+                ><label
+                  ><span class="sr-only">播放速度</span
+                  ><div class="rate-select" data-ant-component="Select" data-rate-select>
+                    <button class="select" data-rate-trigger type="button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="rate-options">1x<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5" /></svg></button>
+                    <div class="rate-popup" id="rate-options" role="listbox" data-rate-popup hidden>
+                      <button class="rate-option" type="button" role="option" data-rate-option="0.75" aria-selected="false">0.75x</button>
+                      <button class="rate-option" type="button" role="option" data-rate-option="1" aria-selected="true">1x</button>
+                      <button class="rate-option" type="button" role="option" data-rate-option="1.25" aria-selected="false">1.25x</button>
+                      <button class="rate-option" type="button" role="option" data-rate-option="1.5" aria-selected="false">1.5x</button>
+                      <button class="rate-option" type="button" role="option" data-rate-option="2" aria-selected="false">2x</button>
+                    </div>
+                    <input data-rate type="hidden" value="1" data-native-allowed="true" />
+                  </div></label
+                ><button class="btn text" data-ant-component="Button" type="button" data-download>
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg
+                  >下载
+                </button>
+              </div>
+               <div class="status-line" data-ant-component="Message" data-status>
+                音频已就绪
+              </div>
+            </div>
+             <aside class="playlist" data-ant-component="Listy" aria-label="播放列表">
+              <div class="playlist-head">
+                <span>播放列表</span><small data-count>3 段</small>
+              </div>
+              <ol class="track-list" data-track-list></ol>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="module">
+        <header class="module-head">
+          <h2>行内试听</h2>
+          <span>列表中只保留一条轻量控制，播放时复用同一音频实例</span>
+        </header>
+        <div class="module-body">
+          <div class="compact">
+            <button
+              class="icon-btn"
+              data-ant-component="Button+Tooltip"
+              type="button"
+              data-compact-play
+              aria-label="播放访谈摘要片段"
+              title="播放"
+            >
+              <svg class="icon fill" data-compact-icon viewBox="0 0 24 24">
+                <path d="m8 5 11 7-11 7z" />
+              </svg>
+            </button>
+            <div class="compact-copy">
+              <strong data-compact-title>访谈摘要片段</strong
+              ><span data-compact-meta>示例音频 · 00:07</span>
+            </div>
+            <input
+              class="range"
+              data-ant-component="Slider"
+              type="range"
+              min="0"
+              max="7"
+              step="0.05"
+              value="0"
+              data-compact-progress
+              aria-label="访谈摘要片段播放进度"
+            /><span class="compact-state" data-compact-state>未播放</span
+            ><button class="btn text" data-ant-component="Button" type="button" data-open-compact-dialog>
+              查看
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="module">
+        <header class="module-head">
+          <h2>媒体状态</h2>
+          <span>加载、失败、空与禁用保持稳定尺寸并说明下一步</span>
+        </header>
+        <div class="module-body">
+          <div class="state-grid">
+            <article class="state" aria-busy="true">
+              <h3>加载中</h3>
+              <p>正在解析音频元数据</p>
+              <div class="skeleton" data-ant-component="Skeleton"></div>
+              <div class="skeleton short" data-ant-component="Skeleton"></div>
+            </article>
+            <article class="state">
+              <h3>加载失败</h3>
+              <div class="error-copy" data-ant-component="Alert" role="alert">
+                <span class="state-mark"
+                  ><svg class="icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m9 9 6 6M15 9l-6 6" /></svg
+                ></span>
+                <p>无法解码当前媒体<br />可重新加载或替换文件</p>
+              </div>
+              <button class="btn" data-ant-component="Button" type="button" data-retry>重新加载</button>
+            </article>
+            <article class="state" data-ant-component="Empty">
+              <h3>无音频</h3>
+              <p>当前没有可播放附件，可从本地选择音频</p>
+              <button class="btn primary" data-ant-component="Button" type="button" data-upload>
+                上传音频
+              </button>
+            </article>
+            <article class="state">
+              <h3>不可播放</h3>
+              <p>文件仍在准备，完成后即可试听</p>
+              <button class="btn" data-ant-component="Button" type="button" disabled>播放</button>
+            </article>
+          </div>
+        </div>
+      </section>
+      <input
+            class="sr-only"
+            data-ant-component="Upload"
+        data-file-input
+        type="file"
+        accept="audio/*"
+        tabindex="-1"
+      />
+      <p class="sr-only" data-upload-error role="alert"></p>
+    </main>
+
+    <div class="mask" data-mask hidden>
+      <section
+        class="dialog"
+        data-ant-component="Modal"
+        data-dialog
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dialog-title"
+      >
+        <header class="dialog-head" data-ant-semantic="header">
+          <h2 id="dialog-title">音频预览</h2>
+          <button
+            class="icon-btn"
+            data-ant-component="Button+Tooltip"
+            type="button"
+            data-close-dialog
+            aria-label="关闭音频预览"
+            title="关闭"
+          >
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+        <div class="dialog-body" data-ant-semantic="body">
+          <div class="dialog-player">
+            <div class="dialog-track">
+              <span class="track-mark" aria-hidden="true"
+                ><svg class="icon" viewBox="0 0 24 24">
+                  <path d="M9 18V5l10-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="16" cy="16" r="3" /></svg
+              ></span>
+              <div class="track-copy">
+                <h3 data-dialog-title>晨间简报片段</h3>
+                <p data-dialog-meta>示例音频 · WAV</p>
+              </div>
+            </div>
+            <div class="timeline">
+              <span class="time" data-dialog-current>00:00</span
+                ><input
+                  class="range"
+                  data-ant-component="Slider"
+                data-dialog-progress
+                type="range"
+                min="0"
+                max="8"
+                step="0.05"
+                value="0"
+                aria-label="弹窗播放进度"
+              /><span class="time" data-dialog-duration>00:08</span>
+            </div>
+            <div class="transport">
+              <button
+                class="icon-btn"
+                data-ant-component="Button+Tooltip"
+                type="button"
+                data-dialog-prev
+                aria-label="上一段"
+                title="上一段"
+              >
+                <svg class="icon fill" viewBox="0 0 24 24">
+                  <path d="M6 5h2v14H6zM18 6 9.5 12l8.5 6z" />
+                </svg></button
+              ><button
+                class="icon-btn play"
+                data-ant-component="Button+Tooltip"
+                type="button"
+                data-dialog-play
+                aria-label="播放"
+                title="播放"
+              >
+                <svg class="icon fill" data-dialog-icon viewBox="0 0 24 24">
+                  <path d="m8 5 11 7-11 7z" />
+                </svg></button
+              ><button
+                class="icon-btn"
+                data-ant-component="Button+Tooltip"
+                type="button"
+                data-dialog-next
+                aria-label="下一段"
+                title="下一段"
+              >
+                <svg class="icon fill" viewBox="0 0 24 24">
+                  <path d="M16 5h2v14h-2zM6 6l8.5 6L6 18z" />
+                </svg>
+              </button>
+            </div>
+            <div class="dialog-list" data-dialog-list></div>
+          </div>
+        </div>
+        <footer class="dialog-foot" data-ant-semantic="footer">
+          <button class="btn" data-ant-component="Button" type="button" data-close-dialog>关闭</button>
+        </footer>
+      </section>
+    </div>
+    <audio data-audio data-native-allowed="true" preload="metadata" aria-label="音频媒体引擎" hidden></audio>
+    <div class="sr-only" data-live aria-live="polite"></div>
+    <script>
+      (() => {
+        const audio = document.querySelector("[data-audio]");
+        const app = document.querySelector("[data-paradigm-root]");
+        const player = document.querySelector("[data-player]");
+        const mask = document.querySelector("[data-mask]");
+        const dialog = document.querySelector("[data-dialog]");
+        const live = document.querySelector("[data-live]");
+        const rateSelect = document.querySelector("[data-rate-select]");
+        const rateTrigger = document.querySelector("[data-rate-trigger]");
+        const rateInput = document.querySelector("[data-rate]");
+        const rateOptions = [...document.querySelectorAll("[data-rate-option]")];
+        const tracks = [
+          {
+            id: "brief",
+            title: "晨间简报片段",
+            meta: "示例音频",
+            format: "WAV",
+            seconds: 8,
+            frequency: 330,
+            downloadName: "晨间简报片段.wav",
+          },
+          {
+            id: "interview",
+            title: "访谈摘要片段",
+            meta: "示例音频",
+            format: "WAV",
+            seconds: 7,
+            frequency: 392,
+            downloadName: "访谈摘要片段.wav",
+          },
+          {
+            id: "release",
+            title: "更新说明片段",
+            meta: "示例音频",
+            format: "WAV",
+            seconds: 6,
+            frequency: 494,
+            downloadName: "更新说明片段.wav",
+          },
+        ];
+        let activeIndex = 0;
+        let compactMode = false;
+        let dialogTrigger = null;
+        let dialogMode = "playlist";
+        let lastVolume = 0.7;
+        let customUrl = null;
+        let playbackError = false;
+
+        function makeWavUrl(seconds, frequency) {
+          const rate = 8000,
+            samples = rate * seconds,
+            buffer = new ArrayBuffer(44 + samples * 2),
+            view = new DataView(buffer);
+          const text = (offset, value) =>
+            [...value].forEach((char, index) =>
+              view.setUint8(offset + index, char.charCodeAt(0)),
+            );
+          text(0, "RIFF");
+          view.setUint32(4, 36 + samples * 2, true);
+          text(8, "WAVE");
+          text(12, "fmt ");
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, rate, true);
+          view.setUint32(28, rate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          text(36, "data");
+          view.setUint32(40, samples * 2, true);
+          for (let i = 0; i < samples; i++) {
+            const envelope = Math.min(
+              1,
+              i / (rate * 0.08),
+              Math.max(0, (samples - i) / (rate * 0.12)),
+            );
+            const tone =
+              Math.sin((2 * Math.PI * frequency * i) / rate) * 0.16 +
+              Math.sin((2 * Math.PI * (frequency * 1.5) * i) / rate) * 0.05;
+            view.setInt16(
+              44 + i * 2,
+              Math.max(-1, Math.min(1, tone * envelope)) * 32767,
+              true,
+            );
+          }
+          return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+        }
+        tracks.forEach(
+          (track) => (track.url = makeWavUrl(track.seconds, track.frequency)),
+        );
+        const format = (value) => {
+          const seconds = Math.max(0, Math.floor(Number(value) || 0));
+          return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+        };
+        const playIcon = (playing) =>
+          playing
+            ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+            : '<path d="m8 5 11 7-11 7z"/>';
+        const activeTrack = () => tracks[activeIndex];
+
+        function closeRateSelect() {
+          rateSelect.classList.remove("open");
+          rateTrigger.setAttribute("aria-expanded", "false");
+          rateSelect.querySelector("[data-rate-popup]")?.setAttribute("hidden", "");
+        }
+        function openRateSelect() {
+          rateSelect.classList.add("open");
+          rateTrigger.setAttribute("aria-expanded", "true");
+          rateSelect.querySelector("[data-rate-popup]")?.removeAttribute("hidden");
+        }
+        function setRate(value) {
+          const normalized = String(value);
+          rateInput.value = normalized;
+          rateTrigger.textContent = `${normalized}x`;
+          rateOptions.forEach((option) =>
+            option.setAttribute(
+              "aria-selected",
+              String(option.dataset.rateOption === normalized),
+            ),
+          );
+          rateInput.dispatchEvent(new Event("change", { bubbles: true }));
+          closeRateSelect();
+          rateTrigger.focus();
+        }
+        rateTrigger.addEventListener("click", () => {
+          if (rateTrigger.getAttribute("aria-expanded") === "true") closeRateSelect();
+          else openRateSelect();
+        });
+        rateOptions.forEach((option) =>
+          option.addEventListener("click", () => setRate(option.dataset.rateOption)),
+        );
+        rateTrigger.addEventListener("keydown", (event) => {
+          const current = rateOptions.findIndex(
+            (option) => option.dataset.rateOption === rateInput.value,
+          );
+          let next = current;
+          if (event.key === "ArrowDown" || event.key === "ArrowRight") next = Math.min(rateOptions.length - 1, current + 1);
+          if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = Math.max(0, current - 1);
+          if (event.key === "Home") next = 0;
+          if (event.key === "End") next = rateOptions.length - 1;
+          if (next !== current) {
+            event.preventDefault();
+            if (rateTrigger.getAttribute("aria-expanded") !== "true") openRateSelect();
+            rateOptions[next].focus();
+          }
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            if (rateTrigger.getAttribute("aria-expanded") !== "true") openRateSelect();
+            else setRate(rateOptions[Math.max(0, current)].dataset.rateOption);
+          }
+          if (event.key === "Escape") closeRateSelect();
+        });
+        rateOptions.forEach((option, index) =>
+          option.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+              event.preventDefault();
+              rateOptions[Math.min(rateOptions.length - 1, index + 1)].focus();
+            }
+            if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+              event.preventDefault();
+              rateOptions[Math.max(0, index - 1)].focus();
+            }
+            if (event.key === "Home" || event.key === "End") {
+              event.preventDefault();
+              rateOptions[event.key === "Home" ? 0 : rateOptions.length - 1].focus();
+            }
+            if (event.key === "Escape") {
+              event.preventDefault();
+              closeRateSelect();
+              rateTrigger.focus();
+            }
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setRate(option.dataset.rateOption);
+            }
+          }),
+        );
+        document.addEventListener("click", (event) => {
+          if (!rateSelect.contains(event.target)) closeRateSelect();
+        });
+
+        function buildWave() {
+          const heights = [
+            18, 34, 50, 28, 62, 44, 24, 56, 38, 66, 30, 48, 22, 58, 40, 70, 32,
+            54, 26, 64, 46, 36, 60, 24, 50, 68, 30, 56, 42, 20, 62, 34, 48, 26,
+            58, 40, 64, 30, 52, 22, 60, 36, 46, 28, 66, 38, 54, 24, 58, 32, 44,
+            20, 62, 36, 50, 28, 56, 40, 68, 30,
+          ];
+          document.querySelector("[data-wave]").innerHTML = heights
+            .map((height) => `<i style="--h:${height}%"></i>`)
+            .join("");
+        }
+        function renderLists() {
+          const rows = tracks
+            .map(
+              (track, index) =>
+                `<li><button class="track-row" data-ant-component="Button" type="button" data-track="${index}" aria-current="${index === activeIndex}"><span class="row-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></span><span class="row-copy"><strong>${track.title}</strong><span>${track.meta}</span>${index === activeIndex ? '<span class="row-current">当前曲目</span>' : ""}</span><span class="row-time">${format(track.seconds)}</span></button></li>`,
+            )
+            .join("");
+          document.querySelector("[data-track-list]").innerHTML = rows;
+          document.querySelector("[data-count]").textContent =
+            `${tracks.length} 段`;
+          document.querySelector("[data-dialog-list]").innerHTML = tracks
+            .map(
+              (track, index) =>
+                `<button class="dialog-row" data-ant-component="Button" type="button" data-dialog-track="${index}" aria-current="${index === activeIndex}"><span>${track.title}</span><span class="row-time">${format(track.seconds)}</span></button>`,
+            )
+            .join("");
+        }
+        function render() {
+          const track = activeTrack(),
+            duration = Number.isFinite(audio.duration)
+              ? audio.duration
+              : track.seconds,
+            current = audio.currentTime || 0,
+            playing = !audio.paused && !audio.ended,
+            compactIndex = Math.min(1, tracks.length - 1),
+            compactTrack = tracks[compactIndex],
+            compactActive = compactMode && activeIndex === compactIndex;
+          document.querySelector("[data-title]").textContent = track.title;
+          document.querySelector("[data-meta]").textContent =
+            `${track.meta} · ${track.format || "WAV"}`;
+          document.querySelector("[data-current]").textContent =
+            format(current);
+          document.querySelector("[data-duration]").textContent =
+            format(duration);
+          const progress = document.querySelector("[data-progress]");
+          progress.max = duration;
+          progress.value = current;
+          progress.setAttribute(
+            "aria-valuetext",
+            `${format(current)} / ${format(duration)}`,
+          );
+          const play = document.querySelector("[data-play]");
+          play.setAttribute("aria-label", playing ? "暂停" : "播放");
+          play.title = playing ? "暂停" : "播放";
+          document.querySelector("[data-play-icon]").innerHTML =
+            playIcon(playing);
+          if (!playbackError)
+            document.querySelector("[data-status]").textContent = playing
+              ? `正在播放 · ${audio.playbackRate}x`
+              : current > 0
+                ? "已暂停"
+                : "音频已就绪";
+          if (!playbackError)
+            document.querySelector("[data-status]").classList.remove("error");
+          document.querySelector("[data-dialog-title]").textContent =
+            track.title;
+          document.querySelector("[data-dialog-meta]").textContent =
+            `${track.meta} · ${track.format || "WAV"}`;
+          document.querySelector("[data-dialog-current]").textContent =
+            format(current);
+          document.querySelector("[data-dialog-duration]").textContent =
+            format(duration);
+          const dialogProgress = document.querySelector(
+            "[data-dialog-progress]",
+          );
+          dialogProgress.max = duration;
+          dialogProgress.value = current;
+          dialogProgress.setAttribute(
+            "aria-valuetext",
+            `${format(current)} / ${format(duration)}`,
+          );
+          const dialogPlay = document.querySelector("[data-dialog-play]");
+          dialogPlay.setAttribute("aria-label", playing ? "暂停" : "播放");
+          document.querySelector("[data-dialog-icon]").innerHTML =
+            playIcon(playing);
+          document
+            .querySelectorAll("[data-wave] i")
+            .forEach((bar, index, bars) =>
+              bar.classList.toggle(
+                "past",
+                index / bars.length <= current / Math.max(duration, 0.1),
+              ),
+            );
+          document.querySelector("[data-compact-title]").textContent =
+            compactTrack.title;
+          document.querySelector("[data-compact-meta]").textContent =
+            `${compactTrack.meta} · ${compactTrack.format || "WAV"} · ${format(compactTrack.seconds || (compactActive ? duration : 0))}`;
+          const compactProgress = document.querySelector(
+            "[data-compact-progress]",
+          );
+          compactProgress.value = compactActive ? current : 0;
+          compactProgress.max =
+            compactTrack.seconds || (compactActive ? duration : 0);
+          compactProgress.setAttribute(
+            "aria-label",
+            `${compactTrack.title}播放进度`,
+          );
+          document.querySelector("[data-compact-state]").textContent =
+            compactActive
+              ? playing
+                ? "播放中"
+                : current
+                  ? "已暂停"
+                  : "未播放"
+              : "未播放";
+          document.querySelector("[data-compact-icon]").innerHTML = playIcon(
+            compactActive && playing,
+          );
+          const mute = document.querySelector("[data-mute]"),
+            muted = audio.volume === 0;
+          mute.setAttribute("aria-label", muted ? "取消静音" : "静音");
+          mute.title = muted ? "取消静音" : "静音";
+          mute.setAttribute("aria-pressed", String(muted));
+          document.querySelector("[data-mute-icon]").innerHTML = muted
+            ? '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 4 4m0-4-4 4"/>'
+            : '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/>';
+          document
+            .querySelectorAll(
+              "[data-prev],[data-next],[data-dialog-prev],[data-dialog-next]",
+            )
+            .forEach((button) => {
+              button.disabled = tracks.length < 2;
+            });
+          document
+            .querySelector("[data-volume]")
+            .setAttribute(
+              "aria-valuetext",
+              muted ? "静音" : `${Math.round(audio.volume * 100)}%`,
+            );
+          renderLists();
+        }
+        async function playAudio() {
+          playbackError = false;
+          try {
+            await audio.play();
+            render();
+          } catch (error) {
+            showError(error);
+          }
+        }
+        function loadTrack(index, { play = false, compact = false, announce = true } = {}) {
+          const wasPlaying = !audio.paused && !audio.ended;
+          playbackError = false;
+          activeIndex = (index + tracks.length) % tracks.length;
+          compactMode = compact;
+          audio.pause();
+          audio.src = activeTrack().url;
+          audio.load();
+          audio.currentTime = 0;
+          audio.volume = Number(document.querySelector("[data-volume]").value);
+          audio.playbackRate = Number(
+            document.querySelector("[data-rate]").value,
+          );
+          render();
+          if (announce) live.textContent = `已切换到 ${activeTrack().title}`;
+          if (play || wasPlaying) playAudio();
+        }
+        function togglePlay() {
+          audio.paused || audio.ended ? playAudio() : audio.pause();
+        }
+        function showError(error) {
+          playbackError = true;
+          const status = document.querySelector("[data-status]");
+          status.textContent = `播放失败：${error?.message || "浏览器未允许播放"}，请重新加载或替换文件`;
+          status.classList.add("error");
+          live.textContent = "音频播放失败，请重新加载或替换文件";
+        }
+        function seek(delta) {
+          audio.currentTime = Math.max(
+            0,
+            Math.min(
+              Number.isFinite(audio.duration)
+                ? audio.duration
+                : activeTrack().seconds,
+              audio.currentTime + delta,
+            ),
+          );
+          render();
+        }
+        function trapFocus(event) {
+          const nodes = [
+            ...dialog.querySelectorAll(
+              "button:not(:disabled),input:not(:disabled),select:not(:disabled)",
+            ),
+          ];
+          if (!nodes.length) return;
+          const first = nodes[0],
+            last = nodes.at(-1);
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+        function openDialog(mode, trigger) {
+          dialogMode = mode;
+          dialogTrigger = trigger;
+          dialog.classList.toggle("single", mode === "single");
+          mask.hidden = false;
+          app.inert = true;
+          document.body.style.overflow = "hidden";
+          render();
+          dialog.querySelector("[data-dialog-play]").focus();
+        }
+        function closeDialog() {
+          if (mask.hidden) return;
+          mask.hidden = true;
+          app.inert = false;
+          document.body.style.overflow = "";
+          dialogTrigger?.focus();
+          dialogTrigger = null;
+        }
+        function validateFile(file) {
+          if (!file) return "未选择文件";
+          if (!file.type.startsWith("audio/"))
+            return "请选择 audio/* 类型的文件";
+          if (file.size > 10 * 1024 * 1024) return "文件大小不能超过 10 MB";
+          if (!audio.canPlayType(file.type))
+            return "当前浏览器不支持该音频格式";
+          return "";
+        }
+        function acceptUpload(file) {
+          const message = validateFile(file),
+            errorNode = document.querySelector("[data-upload-error]");
+          if (message) {
+            errorNode.textContent = message;
+            live.textContent = `上传失败：${message}`;
+            return;
+          }
+          errorNode.textContent = "";
+          tracks.forEach((track) => {
+            if (track.url) URL.revokeObjectURL(track.url);
+          });
+          customUrl = URL.createObjectURL(file);
+          tracks.splice(0, tracks.length, {
+            id: `upload-${Date.now()}`,
+            title: file.name,
+            meta: "本地文件",
+            format: file.type.replace(/^audio\//, "").toUpperCase(),
+            seconds: 0,
+            frequency: 0,
+            url: customUrl,
+            downloadName: file.name,
+          });
+          activeIndex = 0;
+          compactMode = false;
+          playbackError = false;
+          audio.pause();
+          audio.src = customUrl;
+          audio.load();
+          audio.volume = Number(document.querySelector("[data-volume]").value);
+          audio.playbackRate = Number(
+            document.querySelector("[data-rate]").value,
+          );
+          live.textContent = "已载入本地音频";
+          render();
+        }
+
+        player.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          if (button.matches("[data-play]")) togglePlay();
+          if (button.matches("[data-prev]")) loadTrack(activeIndex - 1);
+          if (button.matches("[data-next]")) loadTrack(activeIndex + 1);
+          if (button.matches("[data-track]"))
+            loadTrack(Number(button.dataset.track));
+          if (button.matches("[data-mute]")) {
+            if (audio.volume === 0) {
+              audio.volume = lastVolume || 0.7;
+              document.querySelector("[data-volume]").value = audio.volume;
+            } else {
+              lastVolume = audio.volume;
+              audio.volume = 0;
+              document.querySelector("[data-volume]").value = 0;
+            }
+            render();
+          }
+          if (button.matches("[data-download]")) {
+            const link = document.createElement("a");
+            link.href = activeTrack().url;
+            link.download =
+              activeTrack().downloadName || `${activeTrack().title}.wav`;
+            link.click();
+            live.textContent = "已开始下载当前音频";
+          }
+        });
+        player.addEventListener("input", (event) => {
+          if (event.target.matches("[data-progress]"))
+            audio.currentTime = Number(event.target.value);
+          if (event.target.matches("[data-volume]")) {
+            audio.volume = Number(event.target.value);
+            if (audio.volume > 0) lastVolume = audio.volume;
+          }
+          render();
+        });
+        player.addEventListener("change", (event) => {
+          if (event.target.matches("[data-rate]")) {
+            audio.playbackRate = Number(event.target.value);
+            render();
+          }
+        });
+        player.addEventListener("keydown", (event) => {
+          if (["INPUT", "SELECT", "BUTTON"].includes(event.target.tagName))
+            return;
+          if (event.code === "Space") {
+            event.preventDefault();
+            togglePlay();
+          }
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            seek(-5);
+          }
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            seek(5);
+          }
+        });
+        document
+          .querySelector("[data-compact-play]")
+          .addEventListener("click", () => {
+            const index = Math.min(1, tracks.length - 1);
+            if (activeIndex !== index || !compactMode)
+              loadTrack(index, { play: true, compact: true });
+            else togglePlay();
+          });
+        document
+          .querySelector("[data-compact-progress]")
+          .addEventListener("input", (event) => {
+            const index = Math.min(1, tracks.length - 1);
+            if (activeIndex !== index || !compactMode)
+              loadTrack(index, { compact: true });
+            audio.currentTime = Number(event.target.value);
+            render();
+          });
+        document
+          .querySelector("[data-open-compact-dialog]")
+          .addEventListener("click", (event) => {
+            loadTrack(Math.min(1, tracks.length - 1), { compact: true });
+            openDialog("single", event.currentTarget);
+          });
+        document
+          .querySelectorAll("[data-open-dialog]")
+          .forEach((button) =>
+            button.addEventListener("click", () =>
+              openDialog(button.dataset.openDialog, button),
+            ),
+          );
+        document
+          .querySelectorAll("[data-close-dialog]")
+          .forEach((button) => button.addEventListener("click", closeDialog));
+        mask.addEventListener("click", (event) => {
+          if (event.target === mask) closeDialog();
+        });
+        dialog.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) return;
+          if (button.matches("[data-dialog-play]")) togglePlay();
+          if (button.matches("[data-dialog-prev]")) loadTrack(activeIndex - 1);
+          if (button.matches("[data-dialog-next]")) loadTrack(activeIndex + 1);
+          if (button.matches("[data-dialog-track]"))
+            loadTrack(Number(button.dataset.dialogTrack));
+        });
+        document
+          .querySelector("[data-dialog-progress]")
+          .addEventListener("input", (event) => {
+            audio.currentTime = Number(event.target.value);
+            render();
+          });
+        document.querySelector("[data-retry]").addEventListener("click", () => {
+          audio.load();
+          live.textContent = "正在重新加载音频";
+          playAudio();
+        });
+        document
+          .querySelectorAll("[data-upload]")
+          .forEach((button) =>
+            button.addEventListener("click", () =>
+              document.querySelector("[data-file-input]").click(),
+            ),
+          );
+        document
+          .querySelector("[data-file-input]")
+          .addEventListener("change", (event) => {
+            acceptUpload(event.target.files[0]);
+            event.target.value = "";
+          });
+        document.addEventListener("keydown", (event) => {
+          if (mask.hidden) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeDialog();
+          } else if (event.key === "Tab") trapFocus(event);
+        });
+        [
+          "loadedmetadata",
+          "timeupdate",
+          "play",
+          "pause",
+          "waiting",
+          "seeking",
+          "seeked",
+          "ratechange",
+          "volumechange",
+          "ended",
+          "error",
+        ].forEach((type) =>
+          audio.addEventListener(type, () => {
+            if (type === "loadedmetadata" && Number.isFinite(audio.duration))
+              activeTrack().seconds = audio.duration;
+            if (type === "error") showError(audio.error);
+            if (type === "play") live.textContent = `正在播放 ${activeTrack().title}`;
+            if (type === "pause" && !audio.ended) live.textContent = "播放已暂停";
+            if (type === "ended") {
+              if (dialogMode === "playlist" && activeIndex < tracks.length - 1)
+                loadTrack(activeIndex + 1, { play: true });
+              else live.textContent = "播放结束";
+            }
+            render();
+          }),
+        );
+        window.addEventListener("beforeunload", () => {
+          tracks.forEach((track) => {
+            if (track.url && track.url !== customUrl)
+              URL.revokeObjectURL(track.url);
+          });
+          if (customUrl) URL.revokeObjectURL(customUrl);
+        });
+        buildWave();
+        loadTrack(0, { announce: false });
+        render();
+      })();
+    </script>
+  </body>
+</html>

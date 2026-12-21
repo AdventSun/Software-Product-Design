@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "222e2400573418c00fed9815b62a3329ac2972c7986f8493c7ca9c6f971e95f6",
+  "platform": "mobile",
+  "source": "automatic",
+  "createdAt": "2026-12-09T13:37:22.207Z",
+  "pages": [
+    {
+      "id": "page:index",
+      "title": "客房预订",
+      "scope": "page:index",
+      "selector": "[data-proto-scope^=\"page:index\"]",
+      "key": "index",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:calendar-layer",
+      "title": "选择入住与离店日期",
+      "kind": "drawer",
+      "pageId": "page:index",
+      "rootSelector": "#calendar-layer",
+      "activeSelector": "#calendar-layer.active,#calendar-layer.is-open,#calendar-layer[aria-hidden=\"false\"]",
+      "openSelector": "[data-proto-route=\"sheet:dates\"]"
+    }
+  ]
+}

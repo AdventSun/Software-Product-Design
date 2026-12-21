@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Empty 空状态 - Ant Design Web D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23376FE6'/%3E%3Cpath d='M9 10h14v12H9z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --text-tertiary: #667085;
+      --primary-default: #376FE6;
+      --primary: #376FE6;
+      --primary-text: #2F64D8;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-soft: #F3F7FF;
+      --primary-soft-hover: #E7EFFF;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+      --radius-small: 4px;
+      --radius: 6px;
+      --radius-overlay: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      min-width: 320px;
+      min-height: 100%;
+      margin: 0;
+      background: var(--canvas);
+    }
+
+    button,
+    input { font: inherit; }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p { margin: 0; }
+
+    h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .lead { margin-top: 4px; color: var(--text-secondary); }
+    .summary { flex: none; color: var(--text-tertiary); font-size: 12px; white-space: nowrap; }
+
+    .spec-section {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .section-head {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .section-head h2 { font-size: 14px; line-height: 22px; font-weight: 600; }
+    .section-head p { color: var(--text-tertiary); font-size: 12px; line-height: 18px; text-align: right; }
+    .section-body { min-width: 0; padding: 20px 24px; }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .demo-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .demo-block {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+    }
+
+    .demo-label {
+      min-height: 38px;
+      padding: 9px 12px 7px;
+      border-bottom: 1px solid var(--divider);
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 18px;
+    }
+
+    .demo-content { min-width: 0; padding: 20px; background: var(--surface); }
+
+    .ant-empty {
+      margin-inline: 8px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 22px;
+      text-align: center;
+    }
+
+    .ant-empty-image {
+      height: 100px;
+      margin-bottom: 8px;
+    }
+
+    .ant-empty-image svg { display: block; width: auto; max-width: 100%; height: 100%; margin: auto; }
+    .ant-empty-normal { margin-block: 24px; }
+    .ant-empty-normal .ant-empty-image { height: 40px; }
+    .ant-empty-small { margin-block: 8px; }
+    .ant-empty-small .ant-empty-image { height: 35px; }
+    .ant-empty-description { color: var(--text-secondary); }
+    .ant-empty-footer { margin-top: 16px; }
+
+    .empty-title { display: block; color: var(--text-strong); font-weight: 600; }
+    .empty-copy { display: block; margin-top: 2px; color: var(--text-secondary); }
+
+    .ant-btn {
+      display: inline-flex;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-small);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+      line-height: 20px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color .16s ease, color .16s ease, background-color .16s ease;
+    }
+
+    .ant-btn:hover { color: var(--primary-text); border-color: var(--control-border-hover); background: var(--surface-subtle); }
+    .ant-btn:active { color: var(--primary-active); border-color: var(--primary-active); background: var(--primary-soft); }
+    .ant-btn-primary { color: #FFFFFF; border-color: var(--primary); background: var(--primary); }
+    .ant-btn-primary:hover { color: #FFFFFF; border-color: var(--primary-hover); background: var(--primary-hover); }
+    .ant-btn-primary:active { color: #FFFFFF; border-color: var(--primary-active); background: var(--primary-active); }
+    .button-row { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+    .page-empty { min-height: 270px; display: flex; align-items: center; justify-content: center; }
+
+    .filter-bar {
+      display: flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--divider);
+      background: var(--surface);
+    }
+
+    .filter-tags { display: flex; min-width: 0; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      display: inline-flex;
+      min-height: 24px;
+      align-items: center;
+      padding: 1px 8px;
+      border: 1px solid #A8C0FF;
+      border-radius: var(--radius-small);
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-size: 12px;
+      line-height: 20px;
+    }
+    .tag[hidden] { display: none; }
+
+    .filter-result { min-height: 246px; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--surface); }
+
+    .restored-list { width: 100%; max-width: 430px; }
+    .restored-list[hidden] { display: none; }
+    .restored-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 12px; border-bottom: 1px solid var(--divider); text-align: left; }
+    .restored-row:first-child { border-top: 1px solid var(--divider); }
+    .restored-row span:last-child { flex: none; color: var(--text-tertiary); font-size: 12px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .data-table { width: 100%; min-width: 0; border-collapse: collapse; background: var(--surface); }
+    .data-table th { height: 36px; padding: 7px 12px; border-bottom: 1px solid var(--divider); background: var(--sunken); color: var(--text-secondary); font-weight: 500; text-align: left; }
+    .data-table td { padding: 0; border-bottom: 1px solid var(--divider); text-align: left; }
+    .table-empty-cell { height: 170px; }
+
+    .compact-context {
+      min-height: 216px;
+      padding: 12px;
+      background: var(--surface);
+    }
+
+    .select-trigger {
+      display: flex;
+      width: 100%;
+      height: 32px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      border: 1px solid var(--control-border);
+      border-radius: var(--radius-small);
+      background: var(--surface);
+      color: var(--text-tertiary);
+    }
+
+    .select-popup {
+      margin-top: 4px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-overlay);
+      background: var(--surface);
+      box-shadow: var(--shadow-floating);
+    }
+
+    .list-shell { min-height: 216px; background: var(--surface); }
+    .list-shell-head { min-height: 38px; padding: 8px 12px; border-bottom: 1px solid var(--divider); color: var(--text); font-weight: 600; }
+    .list-shell-body { min-height: 176px; display: flex; align-items: center; justify-content: center; }
+
+    .provider-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border: 1px solid var(--divider);
+      background: var(--surface);
+    }
+    .provider-toolbar p { color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .provider-switch { display: inline-flex; min-height: 32px; align-items: center; gap: 8px; color: var(--text); font-weight: 500; cursor: pointer; }
+    .provider-switch input,
+    .semantic-function-toggle input { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+    .checkbox-icon { position: relative; display: block; width: 16px; height: 16px; flex: none; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); }
+    .provider-switch:hover .checkbox-icon,
+    .semantic-function-toggle:hover .checkbox-icon { border-color: var(--control-border-hover); }
+    .provider-switch input:focus-visible + .checkbox-icon,
+    .semantic-function-toggle input:focus-visible + .checkbox-icon { border-color: var(--primary); box-shadow: 0 0 0 2px var(--focus-ring); }
+    .provider-switch input:checked + .checkbox-icon,
+    .semantic-function-toggle input:checked + .checkbox-icon { border-color: var(--primary); background: var(--primary); }
+    .provider-switch input:checked + .checkbox-icon::after,
+    .semantic-function-toggle input:checked + .checkbox-icon::after { position: absolute; left: 5px; top: 1px; width: 5px; height: 9px; border-right: 2px solid #FFFFFF; border-bottom: 2px solid #FFFFFF; transform: rotate(45deg); content: ""; }
+    .provider-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .provider-consumer { min-width: 0; padding: 12px; border: 1px solid var(--divider); background: var(--surface-subtle); }
+    .provider-consumer h3 { margin: 0 0 8px; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .provider-control { min-width: 0; }
+    .provider-trigger { display: flex; width: 100%; height: 32px; align-items: center; justify-content: space-between; padding: 4px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); color: var(--text-tertiary); }
+    .provider-trigger-arrow { display: block; width: 16px; height: 16px; flex: 0 0 16px; }
+    .provider-trigger-arrow svg { display: block; width: 16px; height: 16px; }
+    .provider-popup { margin-top: 4px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-overlay); background: var(--surface); box-shadow: var(--shadow-floating); }
+    .provider-empty { min-height: 66px; display: grid; place-items: center; gap: 4px; color: var(--text-secondary); font-size: 12px; line-height: 18px; text-align: center; }
+    .provider-empty img { display: block; width: auto; height: 35px; margin: auto; }
+    .provider-empty-icon { display: block; width: 20px; height: 20px; color: var(--primary-text); }
+    .provider-empty-icon svg { display: block; width: 20px; height: 20px; }
+    .provider-transfer { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 8px; align-items: center; }
+    .provider-transfer-list { min-width: 0; min-height: 92px; border: 1px solid var(--control-border); background: var(--surface); }
+    .provider-transfer-head { min-height: 28px; padding: 5px 8px; border-bottom: 1px solid var(--divider); color: var(--text-tertiary); font-size: 12px; line-height: 18px; }
+    .provider-transfer .provider-empty { min-height: 62px; }
+    .provider-transfer-arrow { color: var(--text-tertiary); font-size: 16px; text-align: center; }
+    .provider-table { width: 100%; border-collapse: collapse; background: var(--surface); }
+    .provider-table th { height: 32px; padding: 5px 8px; border-bottom: 1px solid var(--divider); background: var(--sunken); color: var(--text-secondary); font-size: 12px; font-weight: 500; text-align: left; }
+    .provider-table td { padding: 0; border-bottom: 1px solid var(--divider); }
+    .provider-table .provider-empty { min-height: 72px; }
+    .provider-list { min-height: 104px; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); background: var(--surface); }
+    .provider-list .provider-empty { min-height: 102px; }
+
+    .semantic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .semantic-demo { min-width: 0; padding: 16px; border: 1px solid var(--divider); background: var(--surface); }
+    .semantic-demo > h3 { margin: 0 0 4px; color: var(--text-strong); font-size: 14px; line-height: 22px; font-weight: 600; }
+    .semantic-demo > p { margin: 0 0 12px; color: var(--text-tertiary); font-size: 12px; line-height: 18px; }
+    .semantic-empty { padding: 12px; text-align: center; }
+    .semantic-empty[data-semantic="root"] { border: 1px dashed var(--control-border); }
+    .semantic-empty[data-semantic="image"] { filter: grayscale(100%); }
+    .semantic-empty[data-semantic="description"] { color: var(--primary-text); font-weight: 600; }
+    .semantic-empty[data-semantic="footer"] { margin-top: 16px; }
+    .semantic-function-toggle { display: inline-flex; min-height: 32px; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+    .semantic-function-styled[data-semantic="root"] { background: var(--primary-soft); border: 1px solid #A8C0FF; }
+    .semantic-function-styled[data-semantic="image"] { filter: hue-rotate(180deg); }
+    .semantic-function-styled[data-semantic="description"] { color: var(--primary-text); font-weight: 600; }
+
+    .state-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .state-panel { min-width: 0; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .state-panel-head { min-height: 38px; padding: 9px 12px 7px; border-bottom: 1px solid var(--divider); color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .state-panel-body { min-height: 176px; display: grid; align-content: center; gap: 12px; padding: 20px; }
+    .loading-preview { display: grid; gap: 12px; }
+    .skeleton-line { height: 10px; border-radius: var(--radius-small); background: var(--sunken); }
+    .skeleton-line.short { width: 62%; }
+    .spin-line { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 14px; }
+    .spin-indicator { width: 16px; height: 16px; border: 2px solid var(--primary-soft); border-top-color: var(--primary); border-radius: 50%; animation: empty-spin .8s linear infinite; }
+    .result-preview { display: grid; gap: 6px; }
+    .result-preview strong { color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .result-preview p { color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+    .state-note { color: var(--text-tertiary); font-size: 12px; line-height: 18px; }
+    @keyframes empty-spin { to { transform: rotate(360deg); } }
+
+    .custom-empty {
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+    }
+
+    .image-only-frame {
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+    }
+
+    .image-only-frame .ant-empty { width: 100%; }
+
+    .rtl { direction: rtl; }
+    .rtl .button-row { flex-direction: row-reverse; }
+
+    .boundary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .boundary-item {
+      min-width: 0;
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .boundary-note { color: var(--text-tertiary); font-size: 12px; text-align: center; }
+
+    .toast {
+      position: fixed;
+      z-index: 160;
+      top: 20px;
+      left: 50%;
+      display: flex;
+      min-height: 38px;
+      max-width: min(420px, calc(100vw - 32px));
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-small);
+      background: var(--surface);
+      box-shadow: var(--shadow-floating);
+      transform: translate(-50%, -16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .16s ease, transform .16s ease;
+    }
+
+    .toast.visible { transform: translate(-50%, 0); opacity: 1; }
+    .toast-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--primary); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    @media (max-width: 900px) {
+      .demo-grid,
+      .demo-grid.three,
+      .provider-grid,
+      .semantic-grid,
+      .boundary-strip,
+      .state-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page { width: calc(100% - 24px); padding-top: 16px; }
+      .page-head,
+      .section-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .section-head p { text-align: left; }
+      .section-body { padding: 16px; }
+      .summary { white-space: normal; }
+      .filter-bar { align-items: flex-start; flex-direction: column; }
+      .provider-toolbar { align-items: flex-start; flex-direction: column; }
+      .provider-transfer { grid-template-columns: 1fr; }
+      .provider-transfer-arrow { transform: rotate(90deg); }
+    }
+    .select-trigger-arrow,.select-trigger-arrow svg{display:block;width:16px;height:16px;flex:0 0 16px}
+</style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="empty-default" viewBox="0 0 184 152">
+        <ellipse cx="92" cy="132" rx="62" ry="10" fill="var(--sunken)"/>
+        <rect x="54" y="24" width="76" height="96" rx="6" fill="var(--surface-subtle)" stroke="var(--control-border)"/>
+        <rect x="66" y="40" width="52" height="28" rx="4" fill="var(--primary-soft)"/>
+        <rect x="66" y="78" width="52" height="5" rx="2.5" fill="var(--divider)"/>
+        <rect x="66" y="91" width="38" height="5" rx="2.5" fill="var(--sunken)"/>
+        <path d="M38 91h42c2 0 4 2 4 4s2 4 4 4h8c2 0 4-2 4-4s2-4 4-4h42v29c0 6-5 11-11 11H49c-6 0-11-5-11-11z" fill="var(--sunken)" stroke="var(--control-border)"/>
+        <circle cx="148" cy="33" r="17" fill="var(--primary-soft)"/>
+        <path d="M140 33h16M148 25v16" stroke="var(--primary-text)" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="empty-simple" viewBox="0 0 64 41">
+        <ellipse cx="32" cy="34" rx="30" ry="6" fill="var(--sunken)"/>
+        <path d="M10 14 20 2h24l10 12v17c0 3-2 5-5 5H15c-3 0-5-2-5-5z" fill="var(--surface-subtle)" stroke="var(--control-border)"/>
+        <path d="M10 14h12c2 0 3 2 3 4s1 4 3 4h8c2 0 3-2 3-4s1-4 3-4h12v17c0 3-2 5-5 5H15c-3 0-5-2-5-5z" fill="var(--sunken)"/>
+      </symbol>
+      <symbol id="empty-search" viewBox="0 0 120 88">
+        <rect x="14" y="12" width="76" height="58" rx="6" fill="var(--surface-subtle)" stroke="var(--control-border)"/>
+        <rect x="27" y="27" width="50" height="5" rx="2.5" fill="var(--divider)"/>
+        <rect x="27" y="41" width="34" height="5" rx="2.5" fill="var(--sunken)"/>
+        <circle cx="84" cy="60" r="19" fill="var(--surface)" stroke="var(--primary-text)" stroke-width="3"/>
+        <path d="m98 74 10 10" stroke="var(--primary-text)" stroke-width="4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="provider-smile" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="7" cy="8" r="1" fill="currentColor"/>
+        <circle cx="13" cy="8" r="1" fill="currentColor"/>
+        <path d="M6.5 11.5c1 1.5 2 2 3.5 2s2.5-.5 3.5-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="page" data-component="empty" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="feedback-state-board" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-head">
+      <div>
+        <h1>Empty 空状态</h1>
+        <p class="lead">内容确认为空后说明原因；有明确恢复路径时再提供下一步操作。</p>
+      </div>
+      <p class="summary">页面 / 首次创建 / 数据组件 / 自定义</p>
+    </header>
+
+    <section class="spec-section" aria-labelledby="page-empty-title">
+      <div class="section-head">
+        <h2 id="page-empty-title">页面级空态与首次创建</h2>
+        <p>默认插画用于完整区域；首次使用说明价值，并只保留一个主要动作</p>
+      </div>
+      <div class="section-body demo-grid">
+        <div class="demo-block">
+          <p class="demo-label">当前没有记录</p>
+          <div class="demo-content page-empty">
+            <div class="ant-empty" data-ant-component="Empty" data-empty="default">
+              <div class="ant-empty-image"><svg role="img" aria-label="空记录插画"><use href="#empty-default"></use></svg></div>
+              <div class="ant-empty-description"><span class="empty-title">暂无事项记录</span><span class="empty-copy">新记录将在创建或同步后显示在这里。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-block">
+          <p class="demo-label">首次使用</p>
+          <div class="demo-content page-empty">
+            <div class="ant-empty" data-ant-component="Empty" data-empty="first-use" data-semantic="root">
+              <div class="ant-empty-image" data-semantic="image"><svg role="img" aria-label="首次创建项目插画"><use href="#empty-default"></use></svg></div>
+              <div class="ant-empty-description" data-semantic="description"><span class="empty-title">创建第一个项目</span><span class="empty-copy">集中跟踪目标、进度和负责人。</span></div>
+              <div class="ant-empty-footer" data-semantic="footer"><button class="ant-btn ant-btn-primary" data-ant-component="Button" type="button" data-action="新建项目">新建项目</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="reason-title">
+      <div class="section-head">
+        <h2 id="reason-title">按原因组织文案和操作</h2>
+        <p>筛选为空与数据源为空不是同一原因；操作必须能解除当前空态</p>
+      </div>
+      <div class="section-body demo-grid">
+        <div class="demo-block">
+          <div class="filter-bar">
+            <div class="filter-tags"><span class="tag">状态：已归档</span><span class="tag">本季度</span></div>
+            <button class="ant-btn" data-ant-component="Button" type="button" data-clear-filter>清除筛选</button>
+          </div>
+          <div class="filter-result" aria-live="polite">
+            <div class="ant-empty" data-ant-component="Empty" data-filter-empty>
+              <div class="ant-empty-image" style="height:72px"><svg role="img" aria-label="筛选无结果插画"><use href="#empty-search"></use></svg></div>
+              <div class="ant-empty-description"><span class="empty-title">没有符合条件的记录</span><span class="empty-copy">尝试调整状态或时间范围。</span></div>
+              <div class="ant-empty-footer"><button class="ant-btn ant-btn-primary" data-ant-component="Button" type="button" data-clear-filter>查看全部记录</button></div>
+            </div>
+            <div class="restored-list" data-restored-list hidden>
+              <div class="restored-row"><span>月度经营分析</span><span>今天 10:28</span></div>
+              <div class="restored-row"><span>用户反馈归档</span><span>今天 09:52</span></div>
+              <div class="restored-row"><span>渠道数据复核</span><span>昨天 17:36</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-block">
+          <p class="demo-label">可主动补充的数据源</p>
+          <div class="demo-content page-empty">
+            <div class="ant-empty" data-ant-component="Empty" data-empty="members">
+              <div class="ant-empty-image"><svg role="img" aria-label="暂无协作成员插画"><use href="#empty-default"></use></svg></div>
+              <div class="ant-empty-description"><span class="empty-title">暂无协作成员</span><span class="empty-copy">邀请成员后可共同处理项目事项。</span></div>
+              <div class="ant-empty-footer"><div class="button-row"><button class="ant-btn ant-btn-primary" data-ant-component="Button" type="button" data-action="邀请成员">邀请成员</button><button class="ant-btn" data-ant-component="Button" type="button" data-action="查看邀请说明">查看说明</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="data-context-title">
+      <div class="section-head">
+        <h2 id="data-context-title">数据组件内空态</h2>
+        <p>使用 simple/small 插画；保留表头、字段或弹层上下文，不把大插画塞进小容器</p>
+      </div>
+      <div class="section-body demo-grid three">
+        <div class="demo-block">
+          <p class="demo-label">Table 内容区</p>
+          <div class="table-wrap">
+            <table class="data-table" data-ant-component="Table">
+              <thead><tr><th>事项名称</th><th>负责人</th><th>状态</th></tr></thead>
+              <tbody><tr><td class="table-empty-cell" colspan="3"><div class="ant-empty ant-empty-normal" data-ant-component="Empty" data-empty="table"><div class="ant-empty-image"><svg role="img" aria-label="表格暂无数据"><use href="#empty-simple"></use></svg></div><div class="ant-empty-description">暂无事项</div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="demo-block">
+          <p class="demo-label">Select 弹层</p>
+          <div class="compact-context">
+            <div class="select-trigger" role="combobox" aria-label="负责人选择框" aria-expanded="true" aria-controls="empty-select-options" aria-disabled="true" data-static-preview data-ant-component="Select"><span>请选择负责人</span><span class="select-trigger-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            <div class="select-popup" id="empty-select-options" role="listbox" aria-label="负责人选项">
+              <div class="ant-empty ant-empty-small" data-ant-component="Empty" data-empty="select"><div class="ant-empty-image"><svg role="img" aria-label="没有可选成员"><use href="#empty-simple"></use></svg></div><div class="ant-empty-description">没有可选成员</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-block">
+          <p class="demo-label">List 内容区</p>
+          <div class="list-shell" data-ant-component="Listy" role="list" aria-label="最近活动">
+            <div class="list-shell-head">最近活动</div>
+            <div class="list-shell-body"><div class="ant-empty ant-empty-normal" data-ant-component="Empty" data-empty="list"><div class="ant-empty-image"><svg role="img" aria-label="暂无活动记录"><use href="#empty-simple"></use></svg></div><div class="ant-empty-description">暂无活动记录</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="custom-title">
+      <div class="section-head">
+        <h2 id="custom-title">自定义离线插画与无描述结构</h2>
+        <p>自定义图形与原因一致；description=false 时不生成节点，也不保留描述间距</p>
+      </div>
+      <div class="section-body demo-grid">
+        <div class="demo-block">
+          <p class="demo-label">自定义内联 SVG</p>
+          <div class="custom-empty">
+            <div class="ant-empty" data-ant-component="Empty" data-empty="custom">
+              <div class="ant-empty-image" style="height:88px">
+                <svg role="img" aria-label="未找到匹配内容" viewBox="0 0 128 96">
+                  <rect x="16" y="14" width="70" height="56" rx="5" fill="var(--surface-subtle)" stroke="var(--control-border)"/>
+                  <path d="M29 30h43M29 43h29M29 56h18" stroke="var(--divider)" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="88" cy="62" r="19" fill="var(--primary-soft)" stroke="var(--primary-text)" stroke-width="3"/>
+                  <path d="m101 76 11 10M88 54v16M80 62h16" stroke="var(--primary-text)" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="ant-empty-description"><span class="empty-title">未找到匹配内容</span><span class="empty-copy">换一个关键词，或返回内容列表。</span></div>
+              <div class="ant-empty-footer"><button class="ant-btn" data-ant-component="Button" type="button" data-action="返回内容列表">返回内容列表</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-block">
+          <p class="demo-label">description=false</p>
+          <div class="image-only-frame">
+            <div class="ant-empty" data-ant-component="Empty" data-empty="no-description">
+              <div class="ant-empty-image"><svg role="img" aria-label="空内容占位"><use href="#empty-default"></use></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="provider-title">
+      <div class="section-head">
+        <h2 id="provider-title">ConfigProvider.renderEmpty 全局化配置</h2>
+        <p>统一替换五类现行消费者及兼容 List；Listy 由业务条件分支组合 Empty</p>
+      </div>
+      <div class="section-body">
+        <div class="provider-toolbar">
+          <label class="provider-switch" data-ant-component="Checkbox"><input type="checkbox" data-provider-toggle checked><span class="checkbox-icon" data-checkbox-visual aria-hidden="true"></span><span>使用自定义空态</span></label>
+          <p data-provider-status role="status" aria-live="polite">当前：自定义图标与“暂无可用数据”</p>
+        </div>
+        <div class="provider-grid" data-provider-grid>
+          <div class="provider-consumer" data-provider-consumer="Select">
+            <h3>Select</h3>
+            <div class="provider-control" data-ant-component="Select">
+              <div class="provider-trigger" role="combobox" aria-label="负责人选择框" aria-expanded="true" aria-controls="provider-select-options"><span>请选择负责人</span><span class="provider-trigger-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="provider-popup" id="provider-select-options" role="listbox" aria-label="负责人选项"><div class="provider-empty" data-ant-component="Empty" data-provider-empty></div></div>
+            </div>
+          </div>
+          <div class="provider-consumer" data-provider-consumer="TreeSelect">
+            <h3>TreeSelect</h3>
+            <div class="provider-control" data-ant-component="TreeSelect">
+              <div class="provider-trigger" role="combobox" aria-label="组织节点选择框" aria-expanded="true" aria-controls="provider-tree-options"><span>请选择组织节点</span><span class="provider-trigger-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="provider-popup" id="provider-tree-options" role="tree" aria-label="组织节点选项"><div class="provider-empty" data-ant-component="Empty" data-provider-empty></div></div>
+            </div>
+          </div>
+          <div class="provider-consumer" data-provider-consumer="Cascader">
+            <h3>Cascader</h3>
+            <div class="provider-control" data-ant-component="Cascader">
+              <div class="provider-trigger" role="combobox" aria-label="地区选择框" aria-expanded="true" aria-controls="provider-cascader-options"><span>请选择地区</span><span class="provider-trigger-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="provider-popup" id="provider-cascader-options" role="listbox" aria-label="地区选项"><div class="provider-empty" data-ant-component="Empty" data-provider-empty></div></div>
+            </div>
+          </div>
+          <div class="provider-consumer" data-provider-consumer="Transfer">
+            <h3>Transfer</h3>
+            <div class="provider-transfer" data-ant-component="Transfer" aria-label="成员转移列表">
+              <div class="provider-transfer-list"><div class="provider-transfer-head">未选择（0）</div><div class="provider-empty" data-ant-component="Empty" data-provider-empty></div></div>
+              <div class="provider-transfer-arrow" aria-hidden="true">⇄</div>
+              <div class="provider-transfer-list"><div class="provider-transfer-head">已选择（0）</div><div class="provider-empty" data-ant-component="Empty" data-provider-empty></div></div>
+            </div>
+          </div>
+          <div class="provider-consumer" data-provider-consumer="Table">
+            <h3>Table</h3>
+            <table class="provider-table" data-ant-component="Table" aria-label="项目表格"><thead><tr><th>项目</th><th>负责人</th></tr></thead><tbody><tr><td colspan="2"><div class="provider-empty" data-ant-component="Empty" data-provider-empty></div></td></tr></tbody></table>
+          </div>
+          <div class="provider-consumer" data-provider-consumer="List">
+            <h3>List（兼容）</h3>
+            <div class="provider-list" role="list" aria-label="兼容列表空状态"><div class="provider-empty" data-ant-component="Empty" data-provider-empty></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="semantic-title">
+      <div class="section-head">
+        <h2 id="semantic-title">classNames / styles 语义化结构</h2>
+        <p>官方公开 root、image、description、footer 四个插槽；对象和函数写法均可扩展</p>
+      </div>
+      <div class="section-body semantic-grid">
+        <div class="semantic-demo">
+          <h3>对象写法</h3>
+          <p>四个 slot 各自承担职责，操作仍放在 footer。</p>
+          <div class="semantic-empty" data-ant-component="Empty" data-semantic="root" data-class-name="semantic-object-root">
+            <div class="ant-empty-image" data-semantic="image" data-class-name="semantic-object-image" style="height:40px"><svg role="img" aria-label="对象写法空状态插画"><use href="#empty-simple"></use></svg></div>
+            <div class="ant-empty-description" data-semantic="description" data-class-name="semantic-object-description">暂无成员</div>
+            <div class="ant-empty-footer" data-semantic="footer" data-class-name="semantic-object-footer"><button class="ant-btn ant-btn-primary" data-ant-component="Button" type="button" data-action="创建成员">创建成员</button></div>
+          </div>
+        </div>
+        <div class="semantic-demo">
+          <h3>函数写法</h3>
+          <p>样式函数按 description 是否存在返回不同 slot 样式。</p>
+          <label class="semantic-function-toggle" data-ant-component="Checkbox"><input type="checkbox" data-semantic-function-toggle checked><span class="checkbox-icon" data-checkbox-visual aria-hidden="true"></span><span>保留描述</span></label>
+          <div class="semantic-empty semantic-function-styled" data-ant-component="Empty" data-semantic="root" data-semantic-function>
+            <div class="ant-empty-image semantic-function-styled" data-semantic="image" style="height:40px"><svg role="img" aria-label="函数写法空状态插画"><use href="#empty-simple"></use></svg></div>
+            <div class="ant-empty-description semantic-function-styled" data-semantic="description" data-semantic-function-description>自定义描述</div>
+            <div class="ant-empty-footer" data-semantic="footer"><button class="ant-btn" data-ant-component="Button" type="button" data-action="查看说明">查看说明</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="boundary-state-title">
+      <div class="section-head">
+        <h2 id="boundary-state-title">加载、结果与空态边界</h2>
+        <p>请求未结束用 Skeleton/Spin；确认无数据后才展示 Empty，错误或成功结果使用独立语义</p>
+      </div>
+      <div class="section-body state-grid">
+        <div class="state-panel">
+          <p class="state-panel-head">Loading：请求进行中</p>
+          <div class="state-panel-body" aria-label="加载中示例">
+            <div class="loading-preview" data-ant-component="Skeleton">
+              <span class="skeleton-line"></span><span class="skeleton-line short"></span>
+              <span class="spin-line" data-ant-component="Spin"><span class="spin-indicator" aria-hidden="true"></span>正在加载内容</span>
+            </div>
+            <p class="state-note">数据尚未确认为空，不显示 Empty。</p>
+          </div>
+        </div>
+        <div class="state-panel">
+          <p class="state-panel-head">Empty：确认无内容</p>
+          <div class="state-panel-body">
+            <div class="ant-empty ant-empty-small" data-ant-component="Empty" data-empty="boundary-empty">
+              <div class="ant-empty-image"><svg role="img" aria-label="确认无内容"><use href="#empty-simple"></use></svg></div>
+              <div class="ant-empty-description">暂无可展示内容</div>
+            </div>
+            <p class="state-note">请求结束后，空态说明原因并保持当前上下文。</p>
+          </div>
+        </div>
+        <div class="state-panel">
+          <p class="state-panel-head">Result / Error：独立反馈</p>
+          <div class="state-panel-body">
+            <div class="result-preview" data-ant-component="Result" data-result-preview>
+              <strong>操作已完成</strong>
+              <p>成功结果或错误恢复使用 Result/Alert 语义，不伪装为 Empty。</p>
+            </div>
+            <p class="state-note">状态边界清晰，避免同一区域同时出现 Loading 和 Empty。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="boundary-title">
+      <div class="section-head">
+        <h2 id="boundary-title">尺寸、方向与恢复路径</h2>
+        <p>RTL 不改变尺寸体系；操作数量服从场景，纯展示空态不创建 footer</p>
+      </div>
+      <div class="section-body boundary-strip">
+        <div class="boundary-item">
+          <div class="ant-empty ant-empty-normal" data-ant-component="Empty" data-empty="compact"><div class="ant-empty-image"><svg role="img" aria-label="紧凑空态"><use href="#empty-simple"></use></svg></div><div class="ant-empty-description">暂无可选项</div></div>
+        </div>
+        <div class="boundary-item rtl" dir="rtl">
+          <div class="ant-empty" data-ant-component="Empty" data-empty="rtl"><div class="ant-empty-image"><svg role="img" aria-label="RTL 空状态"><use href="#empty-default"></use></svg></div><div class="ant-empty-description"><span class="empty-title">暂无通知</span><span class="empty-copy">新通知会显示在这里。</span></div><div class="ant-empty-footer"><button class="ant-btn" data-ant-component="Button" type="button" data-action="刷新通知">刷新通知</button></div></div>
+        </div>
+        <div class="boundary-item">
+          <div class="ant-empty ant-empty-small" data-ant-component="Empty" data-empty="display-only"><div class="ant-empty-image"><svg role="img" aria-label="纯展示空态"><use href="#empty-simple"></use></svg></div><div class="ant-empty-description">暂无版本记录</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toast-dot" aria-hidden="true"></span><span data-toast-text></span></div>
+
+  <script>
+    (() => {
+      const toast = document.querySelector('.toast');
+      const toastText = document.querySelector('[data-toast-text]');
+      let toastTimer = 0;
+
+      const showToast = (message) => {
+        toastText.textContent = message;
+        toast.classList.add('visible');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2400);
+      };
+
+      document.querySelectorAll('[data-action]').forEach((button) => {
+        button.addEventListener('click', () => showToast(`${button.dataset.action}已执行`));
+      });
+
+      document.querySelectorAll('[data-clear-filter]').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelector('[data-filter-empty]').hidden = true;
+          document.querySelector('[data-restored-list]').hidden = false;
+          document.querySelectorAll('.filter-tags .tag').forEach((tag) => { tag.hidden = true; });
+          showToast('筛选已清除');
+        });
+      });
+
+      const providerToggle = document.querySelector('[data-provider-toggle]');
+      const providerStatus = document.querySelector('[data-provider-status]');
+      const renderProviderEmpty = () => {
+        const customized = providerToggle.checked;
+        document.querySelectorAll('[data-provider-empty]').forEach((node) => {
+          node.replaceChildren();
+          if (customized) {
+            const icon = document.createElement('span');
+            icon.className = 'provider-empty-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><use href="#provider-smile"></use></svg>';
+            const text = document.createElement('span');
+            text.textContent = '暂无可用数据';
+            node.append(icon, text);
+          } else {
+            const image = document.createElement('span');
+            image.className = 'provider-empty-image';
+            image.innerHTML = '<svg role="img" aria-label="暂无数据" viewBox="0 0 64 41"><use href="#empty-simple"></use></svg>';
+            image.style.display = 'block';
+            image.style.height = '35px';
+            image.style.width = '64px';
+            image.style.margin = 'auto';
+            node.append(image);
+            const text = document.createElement('span');
+            text.textContent = '暂无数据';
+            node.append(text);
+          }
+        });
+        providerStatus.textContent = customized ? '当前：自定义图标与“暂无可用数据”' : '当前：PRESENTED_IMAGE_SIMPLE 与“暂无数据”';
+      };
+      providerToggle.addEventListener('change', renderProviderEmpty);
+      renderProviderEmpty();
+
+      const semanticToggle = document.querySelector('[data-semantic-function-toggle]');
+      const semanticDescription = document.querySelector('[data-semantic-function-description]');
+      const semanticFunctionRoot = document.querySelector('[data-semantic-function]');
+      semanticToggle.addEventListener('change', () => {
+        const hasDescription = semanticToggle.checked;
+        semanticDescription.hidden = !hasDescription;
+        semanticFunctionRoot.classList.toggle('semantic-function-styled', hasDescription);
+        semanticFunctionRoot.querySelectorAll('[data-semantic-function], [data-semantic-function-description]').forEach((node) => {
+          node.classList.toggle('semantic-function-styled', hasDescription);
+        });
+        showToast(hasDescription ? '函数样式已按 description 应用' : 'description=false，函数样式返回空对象');
+      });
+    })();
+  </script>
+</body>
+</html>

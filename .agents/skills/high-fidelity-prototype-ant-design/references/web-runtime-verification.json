@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "platform": "web",
+  "component_review": {
+    "status": "passed",
+    "strict_pairs": 100,
+    "runtime_pairs": 99,
+    "conditional_entries": 1,
+    "runtime_manifest": "./runtime-manifest.json"
+  },
+  "unified_browser_review": {
+    "status": "passed",
+    "checked_pairs": 100,
+    "failed_pairs": 0,
+    "application_shell_viewports": [
+      "1920x1080",
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ]
+  },
+  "review_basis": "100 项均具备 HTML/JSON 内容、V3 配对、组件采用、定向浏览器和全库回归证据。",
+  "scope": "Web D 应用框架、72 个官方组件和 28 个组合范式；99 个默认生成入口。"
+}

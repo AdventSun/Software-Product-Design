@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3Cpath d='M4 8h8M8 4v8' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>Flex 弹性布局 - Ant Design Web D</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --sunken: #F2F5F9;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --control-border: #C9D2DE;
+      --control-border-hover: #AAB5C4;
+      --text: #2B3447;
+      --text-strong: #172033;
+      --text-secondary: #5F697C;
+      --text-tertiary: #667085;
+      --primary-default: #376FE6;
+      --primary: #376FE6;
+      --primary-text: #2F64D8;
+      --primary-hover: #2F64D8;
+      --primary-active: #2859C5;
+      --primary-soft: #F3F7FF;
+      --primary-soft-hover: #E7EFFF;
+      --success: #12A06A;
+      --focus-ring: rgba(55, 111, 230, 0.14);
+      --shadow-floating: 0 6px 20px rgba(16, 24, 40, 0.10);
+      --radius-small: 4px;
+      --radius: 6px;
+      --radius-overlay: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; min-height: 100%; margin: 0; background: var(--canvas); }
+    button, input { font: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring); }
+    h1, h2, h3, p { margin: 0; }
+    .page { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 24px 0 48px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    h1 { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+    .lead { margin-top: 4px; color: var(--text-secondary); }
+    .summary { flex: none; color: var(--text-tertiary); font-size: 12px; white-space: nowrap; }
+    .spec-section { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .section-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+    .section-head h2 { font-size: 14px; line-height: 22px; font-weight: 600; }
+    .section-head p { color: var(--text-tertiary); font-size: 12px; line-height: 18px; text-align: right; }
+    .section-body { min-width: 0; padding: 20px 24px; }
+
+    .ant-flex { display: flex; min-width: 0; margin: 0; padding: 0; }
+    .ant-flex:empty { display: none; }
+    .ant-flex-vertical { flex-direction: column; }
+    .ant-flex-wrap { flex-wrap: wrap; }
+    .ant-flex-wrap-reverse { flex-wrap: wrap-reverse; }
+    .ant-flex-gap-small { gap: 8px; }
+    .ant-flex-gap-medium { gap: 16px; }
+    .ant-flex-gap-large { gap: 24px; }
+    .ant-flex-justify-flex-start { justify-content: flex-start; }
+    .ant-flex-justify-center { justify-content: center; }
+    .ant-flex-justify-flex-end { justify-content: flex-end; }
+    .ant-flex-justify-space-between { justify-content: space-between; }
+    .ant-flex-justify-space-around { justify-content: space-around; }
+    .ant-flex-justify-space-evenly { justify-content: space-evenly; }
+    .ant-flex-align-flex-start { align-items: flex-start; }
+    .ant-flex-align-center { align-items: center; }
+    .ant-flex-align-flex-end { align-items: flex-end; }
+    .ant-flex-align-baseline { align-items: baseline; }
+    .ant-flex-align-stretch { align-items: stretch; }
+    .ant-flex-rtl { direction: rtl; }
+
+    .demo-stack { display: flex; flex-direction: column; gap: 12px; }
+    .demo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .demo-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .demo-block { min-width: 0; overflow: hidden; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface-subtle); }
+    .demo-label { min-height: 38px; padding: 9px 12px 7px; border-bottom: 1px solid var(--divider); color: var(--text-secondary); font-size: 12px; line-height: 18px; }
+    .demo-content { min-width: 0; padding: 16px; background: var(--surface); }
+
+    .ant-btn { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); color: var(--text); font-weight: 500; line-height: 22px; white-space: nowrap; cursor: pointer; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+    .ant-btn:hover { color: var(--primary-text); border-color: var(--control-border-hover); background: var(--surface-subtle); }
+    .ant-btn:active { color: var(--primary-active); border-color: var(--primary-active); background: var(--primary-soft); }
+    .ant-btn-primary { color: #FFFFFF; border-color: var(--primary); background: var(--primary); }
+    .ant-btn-primary:hover { color: #FFFFFF; border-color: var(--primary-hover); background: var(--primary-hover); }
+    .ant-btn-primary:active { color: #FFFFFF; border-color: var(--primary-active); background: var(--primary-active); }
+    .ant-btn-text { border-color: transparent; background: transparent; color: var(--primary-text); }
+
+    .toolbar { min-height: 72px; padding: 14px 16px; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .toolbar-title { min-width: 0; }
+    .toolbar-title h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
+    .toolbar-title p { color: var(--text-secondary); }
+    .status-line { min-width: 0; padding: 12px 16px; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .status-main { min-width: 0; }
+    .status-main strong { font-weight: 600; }
+    .meta { color: var(--text-secondary); font-size: 12px; }
+    .status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--success); }
+
+    .field { min-width: 0; }
+    .field-label { display: block; margin-bottom: 4px; color: var(--text-secondary); font-size: 12px; }
+    .field-box { width: 100%; height: 32px; padding: 4px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); color: var(--text); }
+    .field-box:hover { border-color: var(--control-border-hover); }
+    .field-box:focus-visible { border-color: var(--primary); }
+    .metric { min-height: 72px; padding: 12px; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .metric span { color: var(--text-secondary); font-size: 12px; }
+    .metric strong { color: var(--text-strong); font-size: 18px; line-height: 26px; font-weight: 600; }
+
+    .axis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+    .axis-demo { min-width: 0; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .axis-name { padding: 7px 10px; border-bottom: 1px solid var(--divider); color: var(--text-secondary); font-size: 12px; }
+    .axis-track { min-width: 0; min-height: 66px; padding: 12px; background: var(--surface-subtle); }
+    .axis-track.tall { min-height: 104px; }
+    .layout-chip { display: inline-flex; min-width: 54px; min-height: 32px; align-items: center; justify-content: center; padding: 4px 10px; border: 1px solid #A8C0FF; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary-text); white-space: nowrap; }
+    .layout-chip.medium { min-height: 44px; }
+    .layout-chip.large { min-height: 62px; }
+    .layout-chip.baseline-large { font-size: 20px; line-height: 28px; }
+    .layout-chip.baseline-small { font-size: 12px; line-height: 18px; }
+    .stretch-chip { min-width: 54px; padding: 8px 10px; }
+
+    .tag { display: inline-flex; min-height: 24px; align-items: center; padding: 1px 8px; border: 1px solid var(--control-border); border-radius: var(--radius-small); background: var(--surface); color: var(--text-secondary); font-size: 12px; line-height: 20px; white-space: nowrap; }
+    .tag.active { border-color: #A8C0FF; background: var(--primary-soft); color: var(--primary-text); }
+    .avatar { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 50%; background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+    .fluid-copy { min-width: 0; flex: 1 1 0; }
+    .fluid-copy strong, .fluid-copy span { display: block; min-width: 0; overflow-wrap: anywhere; }
+    .fluid-copy span { color: var(--text-secondary); }
+    .state { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--text); font-size: 12px; white-space: nowrap; }
+    .state::before { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--success); content: ""; }
+    .side-rail { width: 132px; flex: 0 0 132px; padding: 12px; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface-subtle); }
+    .fluid-panel { min-width: 0; flex: 1 1 0; padding: 12px; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .fluid-panel p { overflow-wrap: anywhere; color: var(--text-secondary); }
+
+    .nested-card { min-height: 154px; padding: 16px; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .feature-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+    .nested-main { min-width: 0; flex: 1 1 0; }
+    .nested-main h3 { font-size: 14px; font-weight: 600; }
+    .nested-main p { margin-top: 2px; color: var(--text-secondary); }
+    .semantic-nav { list-style: none; min-height: 154px; padding: 12px; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .semantic-nav a { display: block; padding: 5px 8px; border-radius: var(--radius); color: var(--text-secondary); text-decoration: none; }
+    .semantic-nav a[aria-current="page"] { background: var(--primary-soft); color: var(--primary-text); }
+    .rtl-panel { min-height: 154px; padding: 16px; border: 1px solid var(--divider); border-radius: var(--radius); background: var(--surface); }
+    .empty-boundary { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--control-border); border-radius: var(--radius); background: var(--surface-subtle); color: var(--text-secondary); font-size: 12px; }
+
+    .toast { position: fixed; z-index: 160; top: 20px; left: 50%; display: flex; min-height: 38px; max-width: min(420px, calc(100vw - 32px)); align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--surface); box-shadow: var(--shadow-floating); transform: translate(-50%, -16px); opacity: 0; pointer-events: none; transition: opacity .16s ease, transform .16s ease; }
+    .toast.visible { transform: translate(-50%, 0); opacity: 1; }
+    .toast-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--success); }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    @media (max-width: 900px) { .demo-grid, .demo-grid.three, .axis-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .responsive-split { align-items: stretch; flex-direction: column; } .responsive-split > .ant-flex { justify-content: flex-start; } .responsive-side { flex-direction: column; } .side-rail { width: 100%; flex-basis: auto; } }
+    @media (max-width: 640px) { .page { width: calc(100% - 24px); padding-top: 16px; } .page-head, .section-head { align-items: flex-start; flex-direction: column; gap: 4px; } .section-head p { text-align: left; } .section-body { padding: 16px; } .summary { white-space: normal; } .status-line { align-items: flex-start; flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-component="Flex" data-component="flex" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-presentation-archetype="data-structure-scenario" data-artifact-role="responsive-pattern" data-validation-profile="responsive-reference">
+    <header class="page-head">
+      <div><h1>Flex 弹性布局</h1><p class="lead">直接排列块级子项，稳定控制方向、两轴对齐、间距、换行与伸缩。</p></div>
+      <p class="summary">水平 / 垂直 · 8 / 16 / 24px · wrap / fluid / RTL</p>
+    </header>
+
+    <section class="spec-section" aria-labelledby="toolbar-title">
+      <div class="section-head"><h2 id="toolbar-title">标题、状态与操作</h2><p>主要内容可伸缩，操作组保持完整；窄宽度按内容阈值堆叠</p></div>
+      <div class="section-body demo-stack">
+        <div class="ant-flex ant-flex-justify-space-between ant-flex-align-center ant-flex-gap-medium toolbar responsive-split" data-flex="toolbar">
+          <div class="ant-flex ant-flex-vertical ant-flex-gap-small toolbar-title"><h3>客户服务任务</h3><p>统一跟踪待处理事项、负责人和完成时间。</p></div>
+          <div class="ant-flex ant-flex-wrap ant-flex-justify-flex-end ant-flex-align-center ant-flex-gap-small"><button class="ant-btn" data-ant-component="Button" type="button" data-action="导出任务">导出</button><button class="ant-btn" data-ant-component="Button" type="button" data-action="打开筛选">筛选</button><button class="ant-btn ant-btn-primary" data-ant-component="Button" type="button" data-action="新建任务">新建任务</button></div>
+        </div>
+        <div class="ant-flex ant-flex-justify-space-between ant-flex-align-center ant-flex-gap-medium status-line" data-flex="status-line">
+          <div class="ant-flex ant-flex-align-center ant-flex-gap-small status-main"><span class="status-dot" aria-hidden="true"></span><div class="ant-flex ant-flex-vertical"><strong>服务质量抽检</strong><span class="meta">REC-074 · 周启 · 今天 11:20</span></div></div>
+          <div class="ant-flex ant-flex-wrap ant-flex-align-center ant-flex-gap-small"><button class="ant-btn ant-btn-text" data-ant-component="Button" type="button" data-action="查看记录">查看</button><button class="ant-btn" data-ant-component="Button" type="button" data-action="继续处理">继续处理</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="direction-title">
+      <div class="section-head"><h2 id="direction-title">方向与间距层级</h2><p>small 8px 用于紧邻操作，medium 16px 用于字段，large 24px 用于模块</p></div>
+      <div class="section-body demo-grid three">
+        <div class="demo-block"><p class="demo-label">horizontal · gap small</p><div class="demo-content"><div class="ant-flex ant-flex-wrap ant-flex-align-center ant-flex-gap-small" data-flex="horizontal-small"><button class="ant-btn ant-btn-primary" data-ant-component="Button" type="button" data-action="保存配置">保存</button><button class="ant-btn" data-ant-component="Button" type="button" data-action="取消编辑">取消</button><button class="ant-btn ant-btn-text" data-ant-component="Button" type="button" data-action="预览配置">预览</button></div></div></div>
+        <div class="demo-block"><p class="demo-label">vertical · gap medium</p><div class="demo-content ant-flex ant-flex-vertical ant-flex-align-stretch ant-flex-gap-medium" data-flex="vertical-medium"><label class="field"><span class="field-label">任务名称</span><input class="field-box" data-ant-component="Input" aria-label="任务名称" value="月度经营分析" readonly></label><label class="field"><span class="field-label">负责人</span><input class="field-box" data-ant-component="Input" aria-label="负责人" value="林然" readonly></label></div></div>
+        <div class="demo-block"><p class="demo-label">vertical · gap large</p><div class="demo-content ant-flex ant-flex-vertical ant-flex-align-stretch ant-flex-gap-large" data-flex="vertical-large"><div class="metric ant-flex ant-flex-vertical"><span>待处理</span><strong>18</strong></div><div class="metric ant-flex ant-flex-vertical"><span>今日完成</span><strong>42</strong></div></div></div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="orientation-title">
+      <div class="section-head"><h2 id="orientation-title">方向入口与优先级</h2><p>orientation 是当前方向入口；与兼容的 vertical 同时出现时，明确方向优先且不改变 DOM 顺序</p></div>
+      <div class="section-body demo-grid three">
+        <div class="demo-block"><p class="demo-label">orientation = horizontal</p><div class="demo-content"><div class="ant-flex ant-flex-align-center ant-flex-gap-small" data-flex="orientation-horizontal" data-orientation="horizontal"><span class="layout-chip">标题</span><span class="layout-chip">操作</span><span class="layout-chip">状态</span></div></div></div>
+        <div class="demo-block"><p class="demo-label">orientation = vertical · 默认 stretch</p><div class="demo-content"><div class="ant-flex ant-flex-vertical ant-flex-align-stretch ant-flex-gap-small" data-flex="orientation-vertical" data-orientation="vertical"><span class="layout-chip">第一行</span><span class="layout-chip">第二行</span></div></div></div>
+        <div class="demo-block"><p class="demo-label">orientation 优先于 vertical=true</p><div class="demo-content"><div class="ant-flex ant-flex-align-center ant-flex-gap-small" data-flex="orientation-precedence" data-orientation="horizontal" data-vertical="true"><span class="layout-chip">DOM 1</span><span class="layout-chip">DOM 2</span><span class="layout-chip">DOM 3</span></div></div></div>
+        <div class="demo-block"><p class="demo-label">component = section · 自定义根元素</p><div class="demo-content"><section class="ant-flex ant-flex-align-center ant-flex-gap-small" data-flex="custom-component" data-component="section" aria-label="自定义根元素示例"><span class="layout-chip">内容</span><span class="layout-chip">操作</span></section></div></div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="justify-title">
+      <div class="section-head"><h2 id="justify-title">主轴分布</h2><p>先确定主轴，再选择起点、终点、居中或剩余空间的分配方式</p></div>
+      <div class="section-body axis-grid" data-justify-grid>
+        <div class="axis-demo"><p class="axis-name">flex-start</p><div class="ant-flex ant-flex-justify-flex-start ant-flex-align-center ant-flex-gap-small axis-track"><span class="layout-chip">A</span><span class="layout-chip">B</span><span class="layout-chip">C</span></div></div>
+        <div class="axis-demo"><p class="axis-name">center</p><div class="ant-flex ant-flex-justify-center ant-flex-align-center ant-flex-gap-small axis-track"><span class="layout-chip">A</span><span class="layout-chip">B</span><span class="layout-chip">C</span></div></div>
+        <div class="axis-demo"><p class="axis-name">flex-end</p><div class="ant-flex ant-flex-justify-flex-end ant-flex-align-center ant-flex-gap-small axis-track"><span class="layout-chip">A</span><span class="layout-chip">B</span><span class="layout-chip">C</span></div></div>
+        <div class="axis-demo"><p class="axis-name">space-between</p><div class="ant-flex ant-flex-justify-space-between ant-flex-align-center axis-track"><span class="layout-chip">A</span><span class="layout-chip">B</span><span class="layout-chip">C</span></div></div>
+        <div class="axis-demo"><p class="axis-name">space-around</p><div class="ant-flex ant-flex-justify-space-around ant-flex-align-center axis-track"><span class="layout-chip">A</span><span class="layout-chip">B</span><span class="layout-chip">C</span></div></div>
+        <div class="axis-demo"><p class="axis-name">space-evenly</p><div class="ant-flex ant-flex-justify-space-evenly ant-flex-align-center axis-track"><span class="layout-chip">A</span><span class="layout-chip">B</span><span class="layout-chip">C</span></div></div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="align-title">
+      <div class="section-head"><h2 id="align-title">交叉轴与文本基线</h2><p>不同高度内容按顶部、中心、底部、文本基线或拉伸方式对齐</p></div>
+      <div class="section-body demo-grid three" data-align-grid>
+        <div class="axis-demo"><p class="axis-name">flex-start</p><div class="ant-flex ant-flex-align-flex-start ant-flex-gap-small axis-track tall"><span class="layout-chip">短</span><span class="layout-chip medium">中</span><span class="layout-chip large">高</span></div></div>
+        <div class="axis-demo"><p class="axis-name">center</p><div class="ant-flex ant-flex-align-center ant-flex-gap-small axis-track tall"><span class="layout-chip">短</span><span class="layout-chip medium">中</span><span class="layout-chip large">高</span></div></div>
+        <div class="axis-demo"><p class="axis-name">flex-end</p><div class="ant-flex ant-flex-align-flex-end ant-flex-gap-small axis-track tall"><span class="layout-chip">短</span><span class="layout-chip medium">中</span><span class="layout-chip large">高</span></div></div>
+        <div class="axis-demo"><p class="axis-name">baseline</p><div class="ant-flex ant-flex-align-baseline ant-flex-gap-small axis-track tall"><span class="layout-chip baseline-large">24</span><span class="layout-chip">14</span><span class="layout-chip baseline-small">12</span></div></div>
+        <div class="axis-demo"><p class="axis-name">stretch</p><div class="ant-flex ant-flex-align-stretch ant-flex-gap-small axis-track tall"><span class="layout-chip stretch-chip">A</span><span class="layout-chip stretch-chip">B</span><span class="layout-chip stretch-chip">C</span></div></div>
+        <div class="axis-demo"><p class="axis-name">vertical 默认 stretch</p><div class="ant-flex ant-flex-vertical ant-flex-align-stretch ant-flex-gap-small axis-track tall"><span class="layout-chip">第一行</span><span class="layout-chip">第二行</span></div></div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="fluid-title">
+      <div class="section-head"><h2 id="fluid-title">换行、固定项与流动项</h2><p>换行保持 DOM 顺序；流动项使用 flex:1 和 min-width:0 防止长文本撑破容器</p></div>
+      <div class="section-body demo-grid">
+        <div class="demo-block"><p class="demo-label">wrap · 筛选条件</p><div class="demo-content ant-flex ant-flex-wrap ant-flex-align-center ant-flex-gap-small" data-flex="wrap"><span class="tag active">全部状态</span><span class="tag">处理中</span><span class="tag">待确认</span><span class="tag">已归档</span><span class="tag">高优先级</span><span class="tag">本周更新</span><button class="ant-btn" data-ant-component="Button" type="button" data-action="清除条件">清除</button></div></div>
+        <div class="demo-block"><p class="demo-label">nowrap · 默认单行</p><div class="demo-content"><div class="ant-flex ant-flex-align-center ant-flex-gap-small" data-flex="nowrap"><span class="tag active">当前筛选</span><span class="tag">更新时间</span><span class="tag">负责人</span></div></div></div>
+        <div class="demo-block"><p class="demo-label">fixed + fluid + fixed</p><div class="demo-content"><div class="ant-flex ant-flex-align-center ant-flex-gap-small" data-flex="fluid-row"><span class="avatar" aria-hidden="true">林</span><div class="fluid-copy"><strong class="fluid-token">case-2026-08-26-very-long-identifier-for-fluid-content</strong><span>负责人：林然 · 今天 10:28 更新</span></div><span class="state">处理中</span></div></div></div>
+        <div class="demo-block"><p class="demo-label">wrap-reverse · 边界状态</p><div class="demo-content"><div class="ant-flex ant-flex-wrap-reverse ant-flex-align-center ant-flex-gap-small" data-flex="wrap-reverse"><span class="tag active">一号条件</span><span class="tag">二号条件</span><span class="tag">三号条件</span><span class="tag">四号条件</span></div></div></div>
+        <div class="demo-block" style="grid-column:1 / -1"><p class="demo-label">固定侧区 + 流动内容 · 窄宽度转垂直</p><div class="demo-content ant-flex ant-flex-gap-medium responsive-side" data-flex="fluid-panel"><aside class="side-rail">概览<br>记录<br>附件</aside><article class="fluid-panel"><strong>项目执行摘要</strong><p>内容区域占据剩余宽度，长文本可以正常换行，不会把页面或操作区推到可视区域之外。</p></article></div></div>
+      </div>
+    </section>
+
+    <section class="spec-section" aria-labelledby="nested-title">
+      <div class="section-head"><h2 id="nested-title">嵌套、语义、RTL 与空容器</h2><p>嵌套形成复杂结构但不增加子项包裹；根标签和阅读顺序保持业务语义</p></div>
+      <div class="section-body demo-grid three">
+        <article class="nested-card ant-flex ant-flex-vertical ant-flex-justify-space-between ant-flex-gap-medium" data-flex="nested"><div class="ant-flex ant-flex-align-flex-start ant-flex-gap-small"><span class="feature-icon" aria-hidden="true">协</span><div class="nested-main"><h3>协作任务</h3><p>外层垂直分配内容与操作，内层水平排列标识和说明。</p></div></div><div class="ant-flex ant-flex-justify-flex-end ant-flex-gap-small"><button class="ant-btn" data-ant-component="Button" type="button" data-action="查看详情">查看</button><button class="ant-btn ant-btn-primary" data-ant-component="Button" type="button" data-action="立即处理">立即处理</button></div></article>
+        <nav class="semantic-nav ant-flex ant-flex-vertical ant-flex-align-stretch ant-flex-gap-small" aria-label="模块导航" data-flex="semantic-nav"><a href="#nested-title" aria-current="page">任务概览</a><a href="#nested-title">执行记录</a><a href="#nested-title">协作成员</a><a href="#nested-title">变更历史</a></nav>
+        <div class="rtl-panel ant-flex ant-flex-vertical ant-flex-justify-space-between ant-flex-gap-medium ant-flex-rtl" dir="rtl" data-flex="rtl"><div class="ant-flex ant-flex-align-center ant-flex-gap-small"><span class="avatar" aria-hidden="true">陈</span><div class="fluid-copy"><strong>通知中心</strong><span>方向改变，DOM 与焦点顺序不反转</span></div></div><div class="ant-flex ant-flex-gap-small"><button class="ant-btn ant-btn-primary" data-ant-component="Button" type="button" data-action="确认通知">确认</button><button class="ant-btn" data-ant-component="Button" type="button" data-action="稍后处理">稍后</button></div></div>
+      </div>
+      <div class="section-body" style="padding-top:0"><div class="empty-boundary">前后内容之间包含一个空 Flex 根节点；:empty 使其不占据布局空间。</div><div class="ant-flex" data-empty-flex></div></div>
+    </section>
+  </main>
+  <div class="toast" role="status" aria-live="polite" aria-atomic="true"><span class="toast-dot" aria-hidden="true"></span><span data-toast-text></span></div>
+  <script>
+    (() => {
+      const toast = document.querySelector('.toast');
+      const toastText = document.querySelector('[data-toast-text]');
+      let timer = 0;
+      document.querySelectorAll('[data-action]').forEach((button) => {
+        button.addEventListener('click', () => {
+          toastText.textContent = button.dataset.action + '已执行';
+          toast.classList.add('visible');
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => toast.classList.remove('visible'), 2400);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

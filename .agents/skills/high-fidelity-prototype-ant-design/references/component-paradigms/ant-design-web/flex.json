@@ -1,0 +1,315 @@
+{
+  "schema_version": "3.0.0",
+  "id": "ant-design-web.flex",
+  "name": "Flex 弹性布局",
+  "component": "Flex",
+  "platform": "web",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "horizontal",
+    "vertical",
+    "orientation-precedence",
+    "wrap",
+    "nowrap",
+    "wrap-reverse-boundary",
+    "justify-six",
+    "align-five",
+    "gap-small",
+    "gap-medium",
+    "gap-large",
+    "fixed-fluid",
+    "nested",
+    "custom-component",
+    "empty-root",
+    "rtl",
+    "responsive",
+    "reduced-motion"
+  ],
+  "library": "Ant Design Web 6.6.1",
+  "preview": "./flex.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/layout",
+    "profile": "web-d",
+    "rule": "Flex 的组件语义与 API 服从 Ant Design 6.6.1；字体、间距、表面、边界、圆角与反馈只从唯一 V3 Web D 合同派生。",
+    "contract": "../../design-system-contract.json",
+    "platform_node": "platforms.web",
+    "style_id": "web-d",
+    "family": "layout",
+    "body": "shared.typography.web_d.roles.body",
+    "surface": "shared.surfaces.module",
+    "radius": "platforms.web.radius_px.standard",
+    "border": "shared.surfaces.border",
+    "control_border": "shared.surfaces.control_border",
+    "gradient": "Flex 本身不绘制视觉表面；示例中的普通容器不使用渐变。其他组件的局部功能渐变是否允许，必须回到唯一 master 合同判断，不能由本文件全局禁止。",
+    "gap_mapping": {
+      "small": "8px，派生自全局 paddingXS",
+      "medium": "16px，派生自全局 padding",
+      "middle": "16px，兼容别名，不作为新生成文案",
+      "large": "24px，派生自全局 paddingLG"
+    },
+    "component_token": "Flex 没有公开 Component Token；字体、间距、表面和边框从唯一 Web D 合同派生。"
+  },
+  "purpose": "用单一块级弹性容器直接排列子项，稳定控制方向、两轴对齐、间距、换行和剩余空间分配。",
+  "official_api_6_6_1": {
+    "properties": {
+      "orientation": "horizontal | vertical；当前方向入口",
+      "vertical": "boolean；兼容纵向入口，新生成优先使用 orientation",
+      "wrap": "CSS flex-wrap 值或 boolean；默认 nowrap",
+      "justify": "CSS justify-content 值",
+      "align": "CSS align-items 值",
+      "flex": "CSS flex 简写值",
+      "gap": "small | medium | large | string | number",
+      "component": "自定义根元素类型；默认 div"
+    },
+    "global_tokens": {
+      "paddingXS": 8,
+      "padding": 16,
+      "paddingLG": 24
+    },
+    "component_token": "无公开 Flex Component Token；视觉只能从唯一 master 合同派生。",
+    "space_difference": "Flex 不给每个子项增加包装层，适合块级布局与伸缩；Space 适合少量内联元素的等距排列。"
+  },
+  "component_boundary": {
+    "use_flex": [
+      "块级子项需要沿一条主轴排列",
+      "页面标题、状态、工具栏或记录行需要两端分布和交叉轴对齐",
+      "一组字段、模块或操作需要垂直堆叠",
+      "子项需要 wrap、flex:1 或固定项+流动项组合",
+      "复杂结构可通过水平与垂直 Flex 嵌套表达"
+    ],
+    "use_space_instead": [
+      "只需要给少量内联元素提供等距排列",
+      "接受 Space 为每个子项增加包装元素",
+      "不需要伸缩、主轴分配或精细交叉轴控制"
+    ],
+    "use_grid_or_table_instead": [
+      "需要稳定的二维行列对齐",
+      "字段必须跨行跨列或共享列宽",
+      "数据本身具有表头、行列和排序语义"
+    ],
+    "use_splitter_instead": [
+      "用户需要拖动改变相邻区域尺寸"
+    ],
+    "forbidden": [
+      "用 Flex 模拟复杂二维表格",
+      "用 order 或 reverse 改变视觉顺序而不改变 DOM 顺序",
+      "把断点对象、拖拽、分隔线或排序能力虚构成 Flex API"
+    ]
+  },
+  "root_contract": {
+    "default_element": "div",
+    "custom_component": "可使用 section、header、nav、aside 或能透传 className/style/children/ref 的自定义组件",
+    "children": "直接子元素参与布局，Flex 不为每项增加包装层",
+    "empty": "根元素完全没有子节点时 display:none；空白文本会破坏 :empty，不能作为占位",
+    "native_props": "根元素接收通用 HTML 属性；justify、wrap、align 转为类名后不透传成无效 DOM attribute",
+    "font": "Flex 不应用额外字体 reset，文字继承当前 Web D 上下文"
+  },
+  "orientation": {
+    "recommended": "orientation",
+    "values": [
+      "horizontal",
+      "vertical"
+    ],
+    "legacy_boolean": "vertical",
+    "precedence": [
+      "有效的 orientation",
+      "实例 vertical",
+      "ConfigProvider.flex.vertical",
+      "horizontal"
+    ],
+    "conflict_rule": "orientation=horizontal 与 vertical=true 同时存在时结果必须为 horizontal；新生成内容避免同时输出冲突属性",
+    "axis_rule": "justify 始终作用于主轴，align 始终作用于交叉轴；方向变化时两条轴随之变化"
+  },
+  "wrap": {
+    "values": [
+      "nowrap",
+      "wrap",
+      "wrap-reverse"
+    ],
+    "boolean": "true 等价于 wrap；false 不生成 wrap 类",
+    "default": "nowrap",
+    "recommended": "筛选标签、工具栏操作和不定数量按钮在宽度不足时使用 wrap",
+    "reading_order": "换行后仍保持 DOM 与键盘焦点顺序；默认不使用 wrap-reverse"
+  },
+  "justify": {
+    "common": {
+      "flex-start": "从主轴起点连续排列",
+      "center": "整体在主轴居中",
+      "flex-end": "整体靠主轴终点排列",
+      "space-between": "首尾贴近两端，中间均分剩余空间",
+      "space-around": "每项两侧分配等量空间，边缘为内部间距的一半",
+      "space-evenly": "项目之间及容器两端间距相等"
+    },
+    "other_official_values": [
+      "start",
+      "end",
+      "stretch",
+      "normal",
+      "left",
+      "right"
+    ],
+    "selection_rule": "产品原型优先使用六个常见值；只有明确的书写方向或 CSS 兼容需求时使用其他值",
+    "space_between_rule": "常用于标题与操作、左侧信息与右侧状态；两端内容都必须设置合理收缩边界"
+  },
+  "align": {
+    "common": {
+      "flex-start": "不同高度内容顶端对齐",
+      "center": "按钮、图标、头像和单行文本垂直居中",
+      "flex-end": "不同高度内容底端对齐",
+      "baseline": "不同字号文本按基线对齐",
+      "stretch": "子项在交叉轴自动拉伸"
+    },
+    "other_official_values": [
+      "start",
+      "end",
+      "self-start",
+      "self-end",
+      "normal"
+    ],
+    "vertical_default": "orientation=vertical 且未显式 align 时自动 stretch",
+    "override": "显式 align 覆盖 vertical 的默认 stretch"
+  },
+  "gap": {
+    "presets": {
+      "small": 8,
+      "medium": 16,
+      "middle": 16,
+      "large": 24
+    },
+    "custom": "支持数字、CSS 长度和 inherit；数字由浏览器按 px 处理",
+    "selection": {
+      "small": "同一操作组、标签、图标与文字",
+      "medium": "字段组、工具栏主要区域、卡片内部",
+      "large": "独立模块或大块垂直分区"
+    },
+    "rules": [
+      "同一关系层级使用同一档 gap",
+      "不再给同方向子项重复叠加 margin",
+      "自定义 gap 只用于明确测量过的特殊布局",
+      "gap 不替代内容模块本身的 padding"
+    ]
+  },
+  "flex_items": {
+    "fixed": "图标、头像、状态、固定侧区使用 flex:none 或明确 basis",
+    "fluid": "占据剩余空间的正文使用 flex:1 1 0，并设置 min-width:0",
+    "intrinsic": "短按钮和标签通常保持内容宽度，不强制等宽",
+    "equal": "确需等分的同级指标可为每项使用 flex:1 1 0",
+    "long_text": "流动项内的长标题根据场景换行或省略，但不得撑破容器",
+    "nested": "外层决定区域分配，内层分别决定标题、正文和操作的方向与间距"
+  },
+  "stable_patterns": [
+    {
+      "id": "page-title-actions",
+      "root": "horizontal + space-between + center + medium gap",
+      "left": "vertical + small gap + min-width:0",
+      "right": "horizontal + wrap + flex-end + small gap",
+      "narrow": "按内容阈值转 vertical/align-stretch，操作组回到 flex-start"
+    },
+    {
+      "id": "record-status-row",
+      "root": "horizontal + space-between + center + medium gap",
+      "main": "status icon fixed + text fluid",
+      "actions": "fixed + wrap + small gap",
+      "narrow": "允许整行 vertical，不压缩状态文案到不可读"
+    },
+    {
+      "id": "form-stack",
+      "root": "vertical + stretch + medium gap",
+      "item": "label + field，字段宽度服从父容器",
+      "narrow": "保持同一纵向结构，不连续缩放字号"
+    },
+    {
+      "id": "filter-wrap",
+      "root": "horizontal + wrap + center + small gap",
+      "order": "筛选项按 DOM 顺序排列，清除/重置动作位于末尾",
+      "narrow": "自然换行，不产生页面横向滚动"
+    },
+    {
+      "id": "avatar-content-status",
+      "root": "horizontal + center + small gap",
+      "avatar": "fixed 36px",
+      "content": "flex:1 1 0 + min-width:0",
+      "status": "flex:none"
+    },
+    {
+      "id": "fixed-side-fluid-content",
+      "root": "horizontal + medium gap",
+      "side": "固定 basis",
+      "content": "flex:1 1 0 + min-width:0",
+      "narrow": "转 vertical，侧区宽度回到 100%"
+    },
+    {
+      "id": "nested-card",
+      "outer": "vertical + space-between + medium gap",
+      "content": "horizontal + flex-start + small gap",
+      "actions": "horizontal + flex-end + small gap"
+    }
+  ],
+  "responsive": {
+    "component_api": "Flex 没有 breakpoint 对象或自动响应式属性",
+    "strategy_order": [
+      "先给流动项 min-width:0",
+      "数量不定的同级项启用 wrap",
+      "标题与操作或侧区与内容按实际内容阈值切换 vertical",
+      "必要时由页面级媒体查询调整固定 basis 和对齐"
+    ],
+    "page_scroll": "Flex 不创建滚动区；Web 页面继续保持唯一主纵向滚动",
+    "overflow": "不得用 nowrap、固定总宽度或负 margin 制造页面级横向滚动"
+  },
+  "rtl": {
+    "root": "由 ConfigProvider direction=rtl 或根方向语义生成",
+    "order": "DOM 和键盘顺序不反转",
+    "logical_alignment": "优先 start/end 表达依赖书写方向的布局；通用产品原型仍可使用经验证的 flex-start/flex-end",
+    "visual_contract": "RTL 不创建第二套间距、字号、圆角或颜色"
+  },
+  "accessibility": {
+    "semantic_root": "导航使用 nav，工具栏按场景提供 aria-label，列表与表单保留各自语义",
+    "focus_order": "视觉顺序、DOM 顺序和键盘顺序一致；避免 order、row-reverse 和 column-reverse",
+    "wrap": "换行不改变焦点次序，也不隐藏必要操作",
+    "meaning": "方向、位置和间距不能成为理解关系的唯一线索",
+    "zoom": "高缩放和窄宽度允许重排，文本和按钮不得被裁切",
+    "custom_component": "自定义根组件必须透传 className、style、children、ref 和可访问属性"
+  },
+  "generation_recipe": [
+    "判断任务是一维块级布局、内联间距、二维网格还是可拖动分区",
+    "选择 horizontal 或 vertical，只输出一个权威方向入口",
+    "按主轴需求选择 justify，按交叉轴需求选择 align",
+    "从 8/16/24px 选择关系层级一致的 gap",
+    "识别 fixed、fluid、equal 和 intrinsic 子项，给 fluid 项设置 min-width:0",
+    "数量不定或窄宽度可能不足时启用 wrap 或页面级 vertical 切换",
+    "复杂结构使用少量嵌套 Flex，每层只负责一个清晰关系",
+    "选择符合业务的根元素并检查 RTL、焦点顺序和页面溢出",
+    "保证最终单 HTML 无外部资源、无调试面板和无额外滚动区"
+  ],
+  "known_pitfalls": [
+    "把 Flex 范式做成属性控制台或 API 表，真实布局不突出",
+    "所有示例都是相同的一排色块，无法判断业务结构",
+    "同时输出冲突的 orientation 和 vertical",
+    "把 Space、Grid、Table 或 Splitter 的职责并入 Flex",
+    "流动项缺少 min-width:0，长文本撑破容器",
+    "gap 与同方向 margin 叠加造成节奏不一致",
+    "用 reverse/order 改变视觉顺序导致键盘顺序错误",
+    "为 Flex 虚构 breakpoint、拖拽、排序或组件 Token",
+    "在窄宽度坚持 nowrap 或固定总宽度，制造页面横向滚动",
+    "嵌套层级过深，每层没有明确布局职责"
+  ],
+  "generation_checks": [
+    "name/platform/preview 与同名 HTML 一致",
+    "正文 14px、页面框架不使用大面积渐变、内容模块纯白；组件局部功能渐变只按 master 合同判断",
+    "HTML 直接展示水平/垂直、六种主轴、五类交叉轴、三档 gap、wrap、fluid、nested、semantic、RTL 和 empty",
+    "Flex/Space/Grid/Table/Splitter 边界清晰",
+    "orientation 优先级与 vertical 默认 stretch 正确",
+    "所有流动项具有 min-width:0，长文本不撑破容器",
+    "DOM、视觉和焦点顺序一致，不使用 reverse/order",
+    "1280x720、1366x768、1440x900 无横向溢出、元素越界或额外主滚动"
+  ],
+  "design_guidance": [
+    "流动子项使用 min-width:0，未知长文本使用 overflow-wrap，防止撑破布局",
+    "数量不定的紧凑标签使用 wrap，标签自身保持单行且操作图标不收缩",
+    "视觉顺序、DOM 顺序和键盘顺序一致，不使用 order/reverse 制造错序",
+    "状态反馈不改变布局边界，动效支持 reduced-motion"
+  ]
+}

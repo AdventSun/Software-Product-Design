@@ -1,0 +1,2205 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>视频查看器组合范式</title>
+    <style>
+      :root {
+        --canvas: #f6f8fb;
+        --surface: #fff;
+        --text: #2b3447;
+        --secondary: #5f697c;
+        --muted: #5f697c;
+        --supporting: #667085;
+        --border: #e3e8ef;
+        --line: #e9edf3;
+        --control-border: #c9d2de;
+        --control-border-hover: #aab5c4;
+        --info-border: #c9d8ff;
+        --primary: #376fe6;
+        --primary-action: #376fe6;
+        --primary-text: #2f64d8;
+        --primary-hover: #2f64d8;
+        --primary-soft: #f3f7ff;
+        --danger: #f04455;
+        --danger-text: #b42318;
+        --danger-border: #f5c2c9;
+        --success: #12a06a;
+        --warning: #f2a51a;
+        --focus: #376fe6;
+        --focus-ring: rgba(55, 111, 230, 0.14);
+        --scrim: rgba(16, 24, 40, 0.42);
+        --media: rgba(16, 24, 40, 0.92);
+        --media-panel: rgba(16, 24, 40, 0.92);
+        --media-control: rgba(16, 24, 40, 0.56);
+        --media-control-hover: rgba(16, 24, 40, 0.76);
+        --media-text: #fff;
+        --media-muted: rgba(255, 255, 255, 0.72);
+        --media-disabled: rgba(255, 255, 255, 0.32);
+        --media-border: rgba(255, 255, 255, 0.16);
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --radius-lg: 8px;
+        --radius-overlay: 10px;
+        --font:
+          system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "Microsoft YaHei", sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        background: var(--canvas);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 14px;
+        line-height: 22px;
+        letter-spacing: 0;
+      }
+      body {
+        margin: 0;
+      }
+      .page {
+        width: min(1180px, calc(100% - 40px));
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 28px 0 48px;
+      }
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 20px;
+      }
+      .page-header h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+        line-height: 26px;
+        font-weight: 600;
+      }
+      .page-header p {
+        margin: 0;
+        color: var(--secondary);
+      }
+      .tags {
+        display: flex;
+        gap: 8px;
+        padding-top: 4px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 8px;
+        border: 1px solid var(--info-border);
+        border-radius: 4px;
+        background: var(--primary-soft);
+        color: var(--primary-text);
+        font-size: 12px;
+        line-height: 20px;
+      }
+      .section {
+        margin-bottom: 16px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .section-head h2 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+      }
+      .section-head span {
+        color: var(--supporting);
+        font-size: 12px;
+      }
+      .media-list {
+        width: 100%;
+      }
+      .media-row {
+        display: grid;
+        grid-template-columns: minmax(280px, 1.5fr) 120px 120px 150px 88px;
+        align-items: center;
+        gap: 20px;
+        min-height: 92px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .media-row:last-child {
+        border-bottom: 0;
+      }
+      .media-main {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+      .media-cover {
+        position: relative;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        border-radius: var(--radius-sm);
+        background: var(--media);
+      }
+      .media-cover img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .media-cover button {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--text);
+        transform: translate(-50%, -50%);
+        cursor: pointer;
+      }
+      .media-copy {
+        min-width: 0;
+      }
+      .media-copy strong {
+        display: block;
+        overflow: hidden;
+        margin-bottom: 3px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .media-copy span,
+      .media-cell span {
+        color: var(--supporting);
+        font-size: 12px;
+      }
+      .media-cell {
+        min-width: 0;
+      }
+      .media-cell strong {
+        display: block;
+        margin-bottom: 2px;
+        font-weight: 400;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .status::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--success);
+        content: "";
+      }
+      .status.warning::before {
+        background: var(--warning);
+      }
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 4px 15px;
+        border: 1px solid var(--control-border);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 14px;
+        line-height: 22px;
+        cursor: pointer;
+      }
+      .button:hover {
+        border-color: var(--control-border-hover);
+        color: var(--text);
+      }
+      .button.primary {
+        border-color: var(--primary-action);
+        background: var(--primary-action);
+        color: #fff;
+      }
+      .button.primary:hover {
+        background: var(--primary-hover);
+      }
+      .button.danger {
+        border-color: var(--danger-border);
+        color: var(--danger-text);
+      }
+      .button.text {
+        padding: 4px;
+        border-color: transparent;
+        color: var(--primary-text);
+      }
+      .button svg,
+      .icon-button svg {
+        flex: none;
+      }
+      .boundary-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 20px;
+        padding: 16px;
+      }
+      .boundary-copy strong {
+        display: block;
+        margin-bottom: 3px;
+        font-weight: 500;
+      }
+      .boundary-copy span {
+        color: var(--secondary);
+      }
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+        box-shadow: none;
+      }
+      input[type="range"]:focus-visible {
+        outline: 0;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+      }
+      .viewer {
+        position: fixed;
+        z-index: 120;
+        inset: 0;
+        display: none;
+        background: var(--scrim);
+      }
+      .viewer.open {
+        display: block;
+      }
+      .viewer-mask {
+        position: absolute;
+        inset: 0;
+      }
+      .viewer-shell {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        width: min(1360px, calc(100% - 48px));
+        height: min(820px, calc(100% - 48px));
+        margin: 24px auto;
+        overflow: hidden;
+        border-radius: var(--radius-overlay);
+        background: var(--media);
+        box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+        color: var(--media-text);
+      }
+      .viewer-main {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-width: 0;
+      }
+      .viewer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+        padding: 12px 20px;
+      }
+      .viewer-title {
+        min-width: 0;
+      }
+      .viewer-title h2 {
+        margin: 0;
+        overflow: hidden;
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .viewer-meta {
+        color: var(--media-muted);
+        font-size: 12px;
+      }
+      .viewer-header-actions {
+        display: flex;
+        gap: 4px;
+      }
+      .stage-area {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        padding: 24px 56px 32px;
+      }
+      .video-frame {
+        position: relative;
+        width: min(100%, 960px);
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        border-radius: var(--radius-lg);
+        background: var(--media);
+        box-shadow: 0 12px 32px rgba(16, 24, 40, 0.14);
+      }
+      video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: var(--media);
+      }
+      .video-frame::after {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 110px;
+        background: linear-gradient(transparent, var(--media-control));
+        content: "";
+        pointer-events: none;
+      }
+      .center-play {
+        position: absolute;
+        z-index: 4;
+        top: 50%;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--text);
+        transform: translate(-50%, -50%);
+        cursor: pointer;
+      }
+      .center-play[hidden] {
+        display: none;
+      }
+      .caption {
+        position: absolute;
+        z-index: 4;
+        right: 10%;
+        bottom: 82px;
+        left: 10%;
+        display: none;
+        text-align: center;
+      }
+      .caption.show {
+        display: block;
+      }
+      .caption span {
+        display: inline;
+        padding: 4px 8px;
+        border-radius: 4px;
+        background: var(--media-control-hover);
+        color: #fff;
+      }
+      .state-layer {
+        position: absolute;
+        z-index: 5;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        background: var(--media);
+        text-align: center;
+      }
+      .state-layer.show {
+        display: flex;
+      }
+      .state-box {
+        max-width: 360px;
+      }
+      .spinner { display: block; width: 28px; height: 28px; margin: 0 auto 14px; border: 2px solid var(--media-disabled); border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .state-symbol {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 14px;
+        border: 1px solid var(--media-disabled);
+        border-radius: 50%;
+        color: #fff;
+      }
+      .state-symbol svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .state-box h3 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        line-height: 26px;
+      }
+      .state-box p {
+        margin: 0 0 16px;
+        color: var(--media-muted);
+      }
+      .controls {
+        position: absolute;
+        z-index: 3;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        padding: 0 14px 10px;
+      }
+      .progress {
+        display: block;
+        width: 100%;
+        height: 20px;
+        margin: 0;
+        appearance: none;
+        border: 0;
+        background: linear-gradient(to right, var(--primary) var(--slider-percent, 0%), var(--media-border) 0);
+        background-clip: content-box;
+        padding: 8px 0;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        width: 12px;
+        height: 12px;
+        margin-top: -4px;
+        appearance: none;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+      input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: transparent; }
+      .control-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        height: 38px;
+      }
+      .control-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+      .control-group.right {
+        justify-content: flex-end;
+      }
+      .icon-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--media-text);
+        cursor: pointer;
+      }
+      .icon-button:hover,
+      .icon-button[aria-pressed="true"] {
+        background: var(--media-control-hover);
+        color: var(--media-text);
+      }
+      .time {
+        min-width: 92px;
+        color: var(--media-muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .volume-wrap,
+      .speed-wrap {
+        position: relative;
+      }
+      .volume-popover,
+      .speed-popover {
+        position: absolute;
+        z-index: 60;
+        right: 0;
+        bottom: 42px;
+        display: none;
+        padding: 10px;
+        border: 1px solid var(--media-border);
+        border-radius: var(--radius-overlay);
+        background: var(--media);
+        box-shadow: 0 6px 20px rgba(16, 24, 40, 0.10);
+      }
+      .volume-popover.open,
+      .speed-popover.open {
+        display: block;
+      }
+      .volume-popover {
+        width: 150px;
+      }
+      .volume-popover label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--media-muted);
+        font-size: 12px;
+      }
+      .volume-popover input {
+        width: 100%;
+        height: 20px;
+        appearance: none;
+        border: 0;
+        background: linear-gradient(to right, var(--primary) var(--slider-percent, 100%), var(--media-border) 0);
+        background-clip: content-box;
+        padding: 8px 0;
+      }
+      .speed-popover {
+        min-width: 112px;
+      }
+      .speed-option {
+        display: block;
+        width: 100%;
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: #fff;
+        text-align: left;
+        cursor: pointer;
+      }
+      .speed-option:hover,
+      .speed-option.selected {
+        background: var(--media-control-hover);
+      }
+      .speed-label {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .nav-button {
+        position: absolute;
+        z-index: 6;
+        top: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin-top: -20px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--media-control);
+        color: #fff;
+        cursor: pointer;
+      }
+      .nav-button:hover {
+        background: var(--media-control-hover);
+      }
+      .nav-button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .nav-button.prev {
+        left: 12px;
+      }
+      .nav-button.next {
+        right: 12px;
+      }
+      .sidebar {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        min-width: 0;
+        overflow: hidden;
+        border-left: 1px solid var(--media-border);
+        background: var(--media-panel);
+      }
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 64px;
+        padding: 12px 16px;
+      }
+      .sidebar-header h3 {
+        margin: 0;
+        font-size: 14px;
+        line-height: 22px;
+      }
+      .sidebar-count {
+        color: var(--media-muted);
+        font-size: 12px;
+      }
+      .tabs {
+        display: none;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--media-border);
+      }
+      .tabs.show {
+        display: flex;
+      }
+      .tab {
+        position: relative;
+        height: 42px;
+        padding: 0 12px;
+        border: 0;
+        background: transparent;
+        color: var(--media-muted);
+        cursor: pointer;
+      }
+      .tab.active {
+        color: #fff;
+      }
+      .tab.active::after {
+        position: absolute;
+        right: 12px;
+        bottom: 0;
+        left: 12px;
+        height: 2px;
+        background: var(--primary);
+        content: "";
+      }
+      .playlist {
+        height: 100%;
+        overflow-y: auto;
+        padding: 8px 10px 18px;
+      }
+      [data-playlist-panel] { min-height: 0; overflow: hidden; }
+      .playlist-item {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 10px;
+        width: 100%;
+        padding: 7px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #fff;
+        text-align: left;
+        cursor: pointer;
+      }
+      .playlist-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .playlist-item[aria-selected="true"] {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .thumb {
+        position: relative;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        border: 2px solid transparent;
+        border-radius: 4px;
+      }
+      .playlist-item[aria-selected="true"] .thumb {
+        border-color: var(--primary);
+      }
+      .thumb img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .thumb::after {
+        position: absolute;
+        inset: 0;
+        background: rgba(16, 24, 40, 0.48);
+        content: "";
+        pointer-events: none;
+      }
+      .thumb svg {
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        left: 50%;
+        color: #fff;
+        transform: translate(-50%, -50%);
+      }
+      .item-info {
+        min-width: 0;
+        padding-top: 2px;
+      }
+      .item-name {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .item-duration {
+        display: block;
+        margin-top: 6px;
+        color: var(--media-muted);
+        font-size: 12px;
+      }
+      .empty-sidebar {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+        text-align: center;
+        color: var(--media-muted);
+      }
+      .empty-sidebar.show {
+        display: flex;
+      }
+      .empty-sidebar strong {
+        display: block;
+        margin-bottom: 6px;
+        color: #fff;
+      }
+      .empty-sidebar svg { width: 36px; height: 36px; margin-bottom: 8px; color: var(--media-muted); fill: none; stroke: currentColor; stroke-width: 1.5; }
+      .viewer-tooltip { position: fixed; z-index: 130; width: max-content; max-width: 250px; pointer-events: none; }
+      .viewer-tooltip-container { min-height: 30px; padding: 4px 8px; border-radius: var(--radius-overlay); background: #172033; color: #fff; box-shadow: 0 6px 20px rgba(16, 24, 40, 0.10); font-size: 12px; line-height: 22px; overflow-wrap: anywhere; }
+      .viewer-tooltip-arrow { position: absolute; left: 16px; bottom: -4px; width: 8px; height: 8px; transform: rotate(45deg); background: #172033; }
+      .viewer-shell.immersive {
+        grid-template-columns: 1fr;
+      }
+      .viewer-shell.immersive .sidebar {
+        display: none;
+      }
+      .viewer-shell.immersive .stage-area {
+        padding: 8px 48px 20px;
+      }
+      .viewer-shell.immersive .video-frame {
+        width: min(100%, calc((100vh - 96px) * 16 / 9));
+      }
+      @media (max-width: 960px) {
+        .page {
+          width: min(calc(100% - 32px), 960px);
+        }
+        .media-row {
+          grid-template-columns: minmax(260px, 1.4fr) 100px 120px 88px;
+        }
+        .media-row > .media-cell:nth-of-type(2) {
+          display: none;
+        }
+        .viewer-shell {
+          grid-template-columns: minmax(0, 1fr) 286px;
+        }
+        .stage-area {
+          padding: 20px 46px 28px;
+        }
+        .playlist-item {
+          grid-template-columns: 86px minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 760px) {
+        .viewer-shell {
+          width: calc(100% - 24px);
+          height: calc(100% - 24px);
+          margin: 12px auto;
+        }
+        .viewer-shell {
+          grid-template-columns: 1fr;
+          grid-template-rows: minmax(0, 1fr) 250px;
+        }
+        .viewer-main {
+          min-height: 0;
+        }
+        .viewer-header {
+          min-height: 54px;
+          padding: 8px 12px;
+        }
+        .viewer-title h2 {
+          font-size: 14px;
+        }
+        .stage-area {
+          padding: 8px 8px 14px;
+        }
+        .video-frame {
+          width: 100%;
+          border-radius: 4px;
+        }
+        .nav-button {
+          top: 46%;
+          width: 36px;
+          height: 36px;
+        }
+        .nav-button.prev {
+          left: 4px;
+        }
+        .nav-button.next {
+          right: 4px;
+        }
+        .sidebar {
+          border-top: 1px solid var(--media-border);
+          border-left: 0;
+        }
+        .sidebar-header {
+          min-height: 42px;
+          padding: 6px 12px;
+        }
+        .sidebar-header .icon-button {
+          display: none;
+        }
+        .playlist {
+          display: flex;
+          gap: 6px;
+          overflow-x: auto;
+          overflow-y: hidden;
+          padding: 6px 8px 12px;
+        }
+        .playlist-item {
+          grid-template-columns: 86px 118px;
+          flex: 0 0 218px;
+        }
+        .viewer-shell.immersive {
+          grid-template-rows: 1fr;
+        }
+        .viewer-shell.immersive .stage-area {
+          padding: 8px;
+        }
+        .viewer-shell.immersive .video-frame {
+          width: 100%;
+        }
+      }
+      @media (max-width: 680px) {
+        .page {
+          width: calc(100% - 24px);
+          padding-top: 20px;
+        }
+        .page-header {
+          display: block;
+        }
+        .tags {
+          margin-top: 10px;
+        }
+        .section-head {
+          display: block;
+        }
+        .section-head span {
+          display: block;
+          margin-top: 2px;
+        }
+        .media-row {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 12px;
+        }
+        .media-row > .media-cell {
+          display: none;
+        }
+        .media-main {
+          grid-template-columns: 96px minmax(0, 1fr);
+        }
+        .boundary-row {
+          grid-template-columns: 1fr;
+        }
+        .actions {
+          justify-content: flex-start;
+        }
+        .button-row .button {
+          flex: 1 1 140px;
+        }
+        .viewer-shell {
+          width: 100%;
+          height: 100%;
+          margin: 0;
+          border-radius: 0;
+        }
+        .viewer-header-actions {
+          display: flex;
+        }
+        .controls {
+          padding: 0 8px 6px;
+        }
+        .icon-button {
+          width: 34px;
+          height: 34px;
+        }
+        .time {
+          min-width: 74px;
+          font-size: 12px;
+        }
+        .control-group.right .volume-wrap {
+          display: none;
+        }
+        .caption {
+          bottom: 72px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      .sidebar-header > .icon-button {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="page"
+      data-composite-video-viewer
+      data-component="video-viewer"
+      data-platform="web"
+      data-style="web-d"
+      data-design-system="web-d-v3"
+      data-presentation-archetype="media-gesture-stage"
+      data-artifact-role="responsive-pattern"
+      data-validation-profile="responsive-reference"
+    >
+      <header class="page-header">
+        <div>
+          <h1>视频预览</h1>
+          <p>在同一个查看器中浏览视频、字幕与播放列表。</p>
+        </div>
+        <div class="tags">
+          <span class="tag">原生媒体</span><span class="tag">离线资源</span>
+        </div>
+      </header>
+      <section class="section" data-page-scope="video-library">
+        <div class="section-head">
+          <h2>视频列表</h2>
+          <span>查看器由原生 video 与 Ant Design 控件组合而成</span>
+        </div>
+        <div class="media-list">
+          <div class="media-row">
+            <div class="media-main">
+              <div class="media-cover">
+                <img
+                  src="../../../assets/ant-design-web/video-viewer-flower-poster.jpg"
+                  alt="蓝天下的黄色花朵"
+                /><button data-ant-component="Button"
+                  type="button"
+                  aria-label="预览春日花园全景"
+                  data-open="single"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path fill="currentColor" d="M5.2 3.2 12 8l-6.8 4.8z" />
+                  </svg>
+                </button>
+              </div>
+              <div class="media-copy">
+                <strong>春日花园全景</strong
+                ><span>MP4 · 1920 × 1080 · 约 5 秒</span>
+              </div>
+            </div>
+            <div class="media-cell">
+              <strong>内容编辑</strong><span>上传者</span>
+            </div>
+            <div class="media-cell">
+              <strong>2026-08-06</strong><span>更新时间</span>
+            </div>
+            <div class="media-cell">
+              <strong class="status">已就绪</strong><span>3 个片段</span>
+            </div>
+            <div class="actions">
+              <button data-ant-component="Button" class="button text" type="button" data-open="single">
+                预览
+              </button>
+            </div>
+          </div>
+          <div class="media-row">
+            <div class="media-main">
+              <div class="media-cover">
+                <img
+                  src="../../../assets/ant-design-web/video-viewer-flower-poster.jpg"
+                  alt="花园视频封面"
+                  style="filter: hue-rotate(18deg)"
+                /><button data-ant-component="Button"
+                  type="button"
+                  aria-label="预览社媒剪辑合集"
+                  data-open="multi"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path fill="currentColor" d="M5.2 3.2 12 8l-6.8 4.8z" />
+                  </svg>
+                </button>
+              </div>
+              <div class="media-copy">
+                <strong>社媒剪辑合集</strong
+                ><span>MP4 · 2 个分组 · 5 个片段</span>
+              </div>
+            </div>
+            <div class="media-cell">
+              <strong>内容编辑</strong><span>上传者</span>
+            </div>
+            <div class="media-cell">
+              <strong>2026-08-08</strong><span>更新时间</span>
+            </div>
+            <div class="media-cell">
+              <strong class="status">已就绪</strong><span>支持分组</span>
+            </div>
+            <div class="actions">
+              <button data-ant-component="Button" class="button text" type="button" data-open="multi">
+                预览
+              </button>
+            </div>
+          </div>
+          <div class="media-row">
+            <div class="media-main">
+              <div class="media-cover">
+                <img
+                  src="../../../assets/ant-design-web/video-viewer-flower-poster.jpg"
+                  alt="课程章节封面"
+                  style="filter: hue-rotate(32deg)"
+                /><button data-ant-component="Button"
+                  type="button"
+                  aria-label="预览课程章节示例"
+                  data-open="single"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path fill="currentColor" d="M5.2 3.2 12 8l-6.8 4.8z" />
+                  </svg>
+                </button>
+              </div>
+              <div class="media-copy">
+                <strong>课程章节示例</strong><span>MP4 · 字幕 · 键盘操作</span>
+              </div>
+            </div>
+            <div class="media-cell">
+              <strong>内容编辑</strong><span>上传者</span>
+            </div>
+            <div class="media-cell">
+              <strong>2026-08-10</strong><span>更新时间</span>
+            </div>
+            <div class="media-cell">
+              <strong class="status warning">处理中</strong
+              ><span>字幕处理中</span>
+            </div>
+            <div class="actions">
+              <button data-ant-component="Button" class="button text" type="button" data-open="single">
+                预览
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-head">
+          <h2>边界状态</h2>
+          <span>失败保留恢复动作，空列表隐藏无效控制</span>
+        </div>
+        <div class="boundary-row">
+          <div class="boundary-copy">
+            <strong>媒体不可用或当前没有视频</strong
+            ><span>可重新加载失败媒体，也可关闭空列表查看器。</span>
+          </div>
+          <div class="button-row">
+            <button data-ant-component="Button" class="button danger" type="button" data-open="error">
+              查看加载失败</button
+            ><button data-ant-component="Button" class="button" type="button" data-open="empty">
+              查看空列表
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="viewer" data-viewer data-ant-component="Modal" data-ant-semantic="root" data-overlay-footer="none" hidden aria-hidden="true">
+      <div class="viewer-mask" data-mask data-ant-semantic="mask"></div>
+      <div
+        class="viewer-shell"
+        data-ant-semantic="container"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="viewer-title"
+        tabindex="-1"
+        data-viewer-shell
+      >
+        <section class="viewer-main" data-ant-semantic="body">
+          <header class="viewer-header" data-ant-semantic="header">
+            <div class="viewer-title">
+              <h2 id="viewer-title" data-title data-ant-semantic="title">春日花园全景</h2>
+              <div class="viewer-meta">
+                上传者：内容编辑 · 更新于 2026-08-06
+              </div>
+            </div>
+            <div class="viewer-header-actions">
+              <button data-ant-component="Button"
+                class="icon-button"
+                type="button"
+                title="关闭查看器"
+                data-tooltip="关闭查看器"
+                aria-label="关闭视频查看器"
+                data-close
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 18 18"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-width="1.8"
+                    d="m4 4 10 10M14 4 4 14"
+                  />
+                </svg>
+              </button>
+            </div>
+          </header>
+          <div class="stage-area">
+            <button data-ant-component="Button"
+              class="nav-button prev"
+              type="button"
+              title="上一条"
+              data-tooltip="上一条"
+              aria-label="上一条视频"
+              data-prev
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                aria-hidden="true"
+              >
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                  d="m11 3-5 6 5 6"
+                />
+              </svg>
+            </button>
+            <div class="video-frame" data-video-frame>
+              <video
+                playsinline
+                preload="metadata"
+                poster="../../../assets/ant-design-web/video-viewer-flower-poster.jpg"
+                data-video
+                data-native-media-engine="HTMLVideoElement"
+                aria-label="当前视频"
+              >
+                <source
+                  src="../../../assets/ant-design-web/video-viewer-flower.mp4"
+                  type="video/mp4"
+                />
+                <track
+                  kind="captions"
+                  srclang="zh-CN"
+                  label="中文描述"
+                  src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A05.000%0A黄色花朵在蓝天下随风轻轻摇动。"
+                /></video
+              ><button data-ant-component="Button"
+                class="center-play"
+                type="button"
+                aria-label="播放视频"
+                data-center-play
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M8 5.6v12.8c0 .6.7 1 1.2.7l9.6-6.4c.5-.3.5-1 0-1.4L9.2 4.9C8.7 4.6 8 5 8 5.6z"
+                  />
+                </svg>
+              </button>
+              <div class="caption" data-caption aria-live="polite">
+                <span data-caption-text>黄色花朵在蓝天下随风轻轻摇动。</span>
+              </div>
+              <div class="state-layer" data-state-layer aria-live="polite">
+                <div class="state-box" data-ant-component="Result" data-ant-semantic="root">
+                  <span class="spinner" data-ant-component="Spin" data-spin-indicator hidden aria-hidden="true"></span>
+                  <div
+                    class="state-symbol"
+                    data-state-symbol
+                    data-ant-semantic="icon"
+                    aria-hidden="true"
+                  ></div>
+                  <h3 data-state-title data-ant-semantic="title">视频加载失败</h3>
+                  <p data-state-description data-ant-semantic="subTitle">
+                    媒体暂时无法读取，请重新加载或关闭查看器。
+                  </p>
+                  <div class="button-row" data-ant-semantic="extra">
+                    <button data-ant-component="Button" class="button primary" type="button" data-retry>
+                      重新加载</button
+                    ><button data-ant-component="Button" class="button" type="button" data-close>
+                      关闭
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="controls" data-controls>
+                <input
+                  class="progress"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="0"
+                  aria-label="播放进度"
+                  aria-valuetext="00:00 / 00:00"
+                  data-ant-component="Slider"
+                  data-ant-semantic="root"
+                  data-progress
+                />
+                <div class="control-row">
+                  <div class="control-group">
+                    <button data-ant-component="Button"
+                      class="icon-button"
+                      type="button"
+                      title="播放视频"
+                      data-tooltip="播放视频"
+                      aria-label="播放视频"
+                      data-play
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 18 18"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill="currentColor"
+                          d="M6 3.9v10.2c0 .5.6.8 1 .5l7.4-5.1a.6.6 0 0 0 0-1L7 3.4c-.4-.3-1 0-1 .5z"
+                        />
+                      </svg></button
+                    ><span class="time" data-time>00:00 / 00:00</span>
+                  </div>
+                  <div class="control-group right">
+                    <div class="volume-wrap">
+                      <button data-ant-component="Button"
+                        class="icon-button"
+                        type="button"
+                        title="打开音量设置"
+                        data-tooltip="打开音量设置"
+                        aria-label="打开音量设置"
+                        aria-expanded="false"
+                        aria-controls="viewer-volume-popover"
+                        data-volume-trigger
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 18 18"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="1.5"
+                            d="M3 7h3l4-3v10l-4-3H3zM13 6.2a3 3 0 0 1 0 5.6M14.7 4.5a5.5 5.5 0 0 1 0 9"
+                          />
+                        </svg>
+                      </button>
+                      <div class="volume-popover" id="viewer-volume-popover" role="dialog" aria-label="音量设置" data-ant-component="Popover" data-ant-semantic="root" data-volume-popover><div data-ant-semantic="container">
+                        <label for="viewer-volume">音量</label
+                        ><input
+                          id="viewer-volume"
+                          type="range"
+                          min="0"
+                          max="1"
+                          step="0.05"
+                          value="1"
+                          aria-label="音量"
+                          aria-valuetext="100%"
+                          data-ant-component="Slider"
+                          data-ant-semantic="root"
+                          data-volume
+                        />
+                      </div></div>
+                    </div>
+                    <button data-ant-component="Button"
+                      class="icon-button"
+                      type="button"
+                      title="静音"
+                      data-tooltip="静音"
+                      aria-label="静音"
+                      aria-pressed="false"
+                      data-mute
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 18 18"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="1.5"
+                          d="M3 7h3l4-3v10l-4-3H3zM13 7l3 3m0-3-3 3"
+                        />
+                      </svg></button
+                    ><button data-ant-component="Button"
+                      class="icon-button"
+                      type="button"
+                      title="字幕"
+                      data-tooltip="字幕"
+                      aria-label="开启字幕"
+                      aria-pressed="false"
+                      data-captions
+                    >
+                      <svg
+                        width="20"
+                        height="18"
+                        viewBox="0 0 20 18"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x="2"
+                          y="3"
+                          width="16"
+                          height="12"
+                          rx="2"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                        />
+                        <path
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-width="1.5"
+                          d="M5 8h3m-3 3h5m2-3h3m-3 3h2"
+                        />
+                      </svg>
+                    </button>
+                    <div class="speed-wrap">
+                      <button data-ant-component="Button"
+                        class="icon-button speed-label"
+                        type="button"
+                        title="打开播放速度"
+                        data-tooltip="打开播放速度"
+                        aria-label="打开播放速度"
+                        aria-expanded="false"
+                        aria-controls="viewer-speed-popover"
+                        data-speed-trigger
+                      >
+                        1x
+                      </button>
+                      <div class="speed-popover" id="viewer-speed-popover" role="dialog" aria-label="播放速度" data-ant-component="Popover" data-ant-semantic="root" data-speed-popover><div data-ant-semantic="container">
+                        <button data-ant-component="Button"
+                          class="speed-option"
+                          type="button"
+                          aria-pressed="false"
+                          data-speed="0.5"
+                        >
+                          0.5x</button
+                        ><button data-ant-component="Button"
+                          class="speed-option selected"
+                          type="button"
+                          aria-pressed="true"
+                          data-speed="1"
+                        >
+                          1x</button
+                        ><button data-ant-component="Button"
+                          class="speed-option"
+                          type="button"
+                          aria-pressed="false"
+                          data-speed="1.5"
+                        >
+                          1.5x</button
+                        ><button data-ant-component="Button"
+                          class="speed-option"
+                          type="button"
+                          aria-pressed="false"
+                          data-speed="2"
+                        >
+                          2x
+                        </button>
+                      </div></div>
+                    </div>
+                    <button data-ant-component="Button"
+                      class="icon-button"
+                      type="button"
+                      title="沉浸模式"
+                      data-tooltip="沉浸模式"
+                      aria-label="进入沉浸模式"
+                      aria-pressed="false"
+                      data-immersive
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 18 18"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-width="1.5"
+                          d="M3 7V4h3M15 7V4h-3M3 11v3h3M15 11v3h-3"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button data-ant-component="Button"
+              class="nav-button next"
+              type="button"
+              title="下一条"
+              data-tooltip="下一条"
+              aria-label="下一条视频"
+              data-next
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                aria-hidden="true"
+              >
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                  d="m7 3 5 6-5 6"
+                />
+              </svg>
+            </button>
+          </div>
+        </section>
+        <aside class="sidebar" aria-label="视频列表">
+          <header class="sidebar-header">
+            <div>
+              <h3 data-list-title>全部视频</h3>
+              <span class="sidebar-count" data-list-count>3 条</span>
+            </div>
+            <button data-ant-component="Button"
+              class="icon-button"
+              type="button"
+              title="关闭查看器"
+              data-tooltip="关闭查看器"
+              aria-label="关闭视频查看器"
+              data-close
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                aria-hidden="true"
+              >
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-width="1.8"
+                  d="m4 4 10 10M14 4 4 14"
+                />
+              </svg>
+            </button>
+          </header>
+          <div
+            class="tabs"
+            data-ant-component="Tabs"
+            data-ant-semantic="root"
+            role="tablist"
+            aria-label="视频分组"
+            data-tabs
+          ><button data-ant-component="Button" class="tab active" type="button" role="tab" aria-selected="true" tabindex="0" data-ant-semantic="item">春日素材</button><button data-ant-component="Button" class="tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-ant-semantic="item">社媒剪辑</button></div>
+          <div id="video-playlist-panel" role="tabpanel" aria-label="当前视频分组" data-playlist-panel data-ant-semantic="body"><div
+              id="video-playlist"
+              class="playlist"
+              role="listbox"
+              aria-label="视频列表"
+              data-ant-component="Listy"
+              data-playlist
+            ><button data-ant-component="Button" class="playlist-item" type="button" role="option" aria-selected="true" tabindex="0"><span class="thumb"><img src="../../../assets/ant-design-web/video-viewer-flower-poster.jpg" alt="春日花园全景封面"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M4.4 2.8v8.4c0 .4.4.6.7.4l5.3-4.2a.5.5 0 0 0 0-.8L5.1 2.4c-.3-.2-.7 0-.7.4z"></path></svg></span><span class="item-info"><span class="item-name">春日花园全景</span><span class="item-duration">00:05</span></span></button></div></div>
+          <div class="empty-sidebar" data-ant-component="Empty" data-ant-semantic="root" data-empty-sidebar>
+            <div>
+              <svg viewBox="0 0 40 40" aria-hidden="true" data-ant-semantic="image"><path d="M8 9h24v22H8zM13 16h14M13 21h10"/></svg><strong data-ant-semantic="description">暂无视频</strong><span>当前分组没有可预览的媒体。</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <div class="viewer-tooltip" data-ant-component="Tooltip" data-ant-semantic="root" hidden><div class="viewer-tooltip-container" id="viewer-shared-tooltip" role="tooltip" data-ant-semantic="container"></div><span class="viewer-tooltip-arrow" data-ant-semantic="arrow" aria-hidden="true"></span></div>
+    </div>
+
+    <script>
+      (() => {
+        const viewer = document.querySelector("[data-viewer]");
+        const shell = document.querySelector("[data-viewer-shell]");
+        const page = document.querySelector('[data-component="video-viewer"]');
+        const video = document.querySelector("[data-video]");
+        const progress = document.querySelector("[data-progress]");
+        const volume = document.querySelector("[data-volume]");
+        const volumeTrigger = document.querySelector("[data-volume-trigger]");
+        const volumePopover = document.querySelector("[data-volume-popover]");
+        const playButton = document.querySelector("[data-play]");
+        const centerPlay = document.querySelector("[data-center-play]");
+        const muteButton = document.querySelector("[data-mute]");
+        const captionButton = document.querySelector("[data-captions]");
+        const caption = document.querySelector("[data-caption]");
+        const speedTrigger = document.querySelector("[data-speed-trigger]");
+        const speedPopover = document.querySelector("[data-speed-popover]");
+        const immersiveButton = document.querySelector("[data-immersive]");
+        const stateLayer = document.querySelector("[data-state-layer]");
+        const controls = document.querySelector("[data-controls]");
+        const tabs = document.querySelector("[data-tabs]");
+        const playlist = document.querySelector("[data-playlist]");
+        const playlistPanel = document.querySelector("[data-playlist-panel]");
+        const emptySidebar = document.querySelector("[data-empty-sidebar]");
+        const titles = {
+          single: ["春日花园全景", "内容编辑", "2026-08-06"],
+          multi: ["社媒剪辑合集", "内容编辑", "2026-08-08"],
+        };
+        const groups = [
+          [
+            { name: "春日花园全景", duration: "00:05", start: 0 },
+            { name: "花朵近景片段", duration: "00:05", start: 1.6 },
+            { name: "光影运动片段", duration: "00:05", start: 3.2 },
+          ],
+          [
+            { name: "横版开场素材", duration: "00:05", start: 0.8 },
+            { name: "详情页背景素材", duration: "00:05", start: 2.8 },
+          ],
+        ];
+        const groupNames = ["春日素材", "社媒剪辑"];
+        let mode = "single";
+        let currentGroup = 0;
+        let currentIndex = 0;
+        let boundary = "normal";
+        let lastTrigger = null;
+        let seeking = false;
+        let captionsOn = false;
+        let immersive = false;
+        let savedOverflow = "";
+
+        const icon = (kind) => {
+          const paths = {
+            play: '<path fill="currentColor" d="M6 3.9v10.2c0 .5.6.8 1 .5l7.4-5.1a.6.6 0 0 0 0-1L7 3.4c-.4-.3-1 0-1 .5z"/>',
+            pause:
+              '<path fill="currentColor" d="M5 3.5h3v11H5zm5 0h3v11h-3z"/>',
+          };
+          return (
+            '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">' +
+            (paths[kind] || "") +
+            "</svg>"
+          );
+        };
+        const currentItems = () =>
+          mode === "multi" ? groups[currentGroup] : groups[0];
+        const currentItem = () => currentItems()[currentIndex];
+        const formatTime = (value) => {
+          if (!Number.isFinite(value)) return "00:00";
+          const total = Math.max(0, Math.floor(value));
+          return (
+            String(Math.floor(total / 60)).padStart(2, "0") +
+            ":" +
+            String(total % 60).padStart(2, "0")
+          );
+        };
+        const setTitle = () => {
+          const item = currentItem();
+          const title = titles[mode];
+          document.querySelector("[data-title]").textContent = item
+            ? item.name
+            : title[0];
+          document.querySelector(".viewer-meta").textContent =
+            "上传者：" + title[1] + " · 更新于 " + title[2];
+        };
+        const closePopovers = () => {
+          volumePopover.classList.remove("open");
+          speedPopover.classList.remove("open");
+          volumeTrigger.setAttribute("aria-expanded", "false");
+          speedTrigger.setAttribute("aria-expanded", "false");
+        };
+        const syncPlayback = () => {
+          const playing = !video.paused && !video.ended;
+          playButton.innerHTML = icon(playing ? "pause" : "play");
+          const playLabel = video.ended ? "重新播放" : playing ? "暂停视频" : "播放视频";
+          playButton.setAttribute(
+            "aria-label",
+            playLabel,
+          );
+          playButton.title = playLabel;
+          playButton.dataset.tooltip = playLabel;
+          centerPlay.hidden = playing || boundary !== "normal";
+          centerPlay.setAttribute(
+            "aria-label",
+            playLabel,
+          );
+        };
+        const syncTime = () => {
+          const duration = Number.isFinite(video.duration) ? video.duration : 0;
+          if (!seeking)
+            progress.value = duration
+              ? String((video.currentTime / duration) * 100)
+              : "0";
+          const progressPercent = Number(progress.value) || 0;
+          progress.style.setProperty("--slider-percent", `${progressPercent}%`);
+          progress.setAttribute("aria-valuetext", `${formatTime(video.currentTime)} / ${formatTime(duration)}`);
+          document.querySelector("[data-time]").textContent =
+            formatTime(video.currentTime) + " / " + formatTime(duration);
+        };
+        const syncMute = () => {
+          muteButton.setAttribute("aria-pressed", String(video.muted));
+          muteButton.setAttribute(
+            "aria-label",
+            video.muted ? "恢复声音" : "静音",
+          );
+          muteButton.title = video.muted ? "恢复声音" : "静音";
+          muteButton.dataset.tooltip = muteButton.title;
+          volume.style.setProperty("--slider-percent", `${Math.round(video.volume * 100)}%`);
+          volume.setAttribute("aria-valuetext", `${Math.round(video.volume * 100)}%`);
+        };
+        const syncCaptions = () => {
+          const track = video.textTracks && video.textTracks[0];
+          if (track) track.mode = captionsOn ? "showing" : "hidden";
+          caption.classList.toggle(
+            "show",
+            captionsOn && !(video.textTracks && video.textTracks[0]),
+          );
+          captionButton.setAttribute("aria-pressed", String(captionsOn));
+          captionButton.setAttribute(
+            "aria-label",
+            captionsOn ? "关闭字幕" : "开启字幕",
+          );
+        };
+        const syncImmersive = () => {
+          shell.classList.toggle("immersive", immersive);
+          immersiveButton.setAttribute("aria-pressed", String(immersive));
+          immersiveButton.setAttribute(
+            "aria-label",
+            immersive ? "退出沉浸模式" : "进入沉浸模式",
+          );
+          immersiveButton.title = immersive ? "退出沉浸模式" : "进入沉浸模式";
+        };
+        const showBoundary = (type) => {
+          boundary = type;
+          const title = document.querySelector("[data-state-title]");
+          const desc = document.querySelector("[data-state-description]");
+          const symbol = document.querySelector("[data-state-symbol]");
+          const isState =
+            type === "error" || type === "loading" || type === "empty";
+          stateLayer.classList.toggle("show", isState);
+          controls.hidden = isState;
+          video.hidden = type === "empty";
+          document.querySelector("[data-prev]").hidden = type === "empty";
+          document.querySelector("[data-next]").hidden = type === "empty";
+          const stateBox = stateLayer.querySelector(".state-box");
+          const spinIndicator = stateLayer.querySelector("[data-spin-indicator]");
+          spinIndicator.hidden = type !== "loading";
+          symbol.replaceChildren();
+          if (type === "error") {
+            stateBox.setAttribute("data-ant-component", "Result");
+            stateBox.setAttribute("data-ant-semantic", "root");
+            symbol.innerHTML =
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg>';
+            title.textContent = "视频加载失败";
+            desc.textContent = "媒体暂时无法读取，请重新加载或关闭查看器。";
+          }
+          if (type === "loading") {
+            stateBox.setAttribute("data-ant-component", "Spin");
+            stateBox.setAttribute("data-ant-semantic", "root");
+            symbol.innerHTML =
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 5.3M20 4v7h-7"/></svg>';
+            title.textContent = "正在加载视频";
+            desc.textContent = "正在准备画面与播放信息。";
+          }
+          if (type === "empty") {
+            stateBox.setAttribute("data-ant-component", "Empty");
+            stateBox.setAttribute("data-ant-semantic", "root");
+            symbol.innerHTML =
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8m-8 4h5"/></svg>';
+            title.textContent = "暂无视频";
+            desc.textContent =
+              "当前分组没有可预览的媒体，请关闭后选择其他入口。";
+          }
+          syncPlayback();
+        };
+        const renderTabs = () => {
+          tabs.innerHTML = "";
+          tabs.classList.toggle("show", mode === "multi");
+          playlistPanel.setAttribute("role", mode === "multi" ? "tabpanel" : "group");
+          playlistPanel.setAttribute("aria-label", mode === "multi" ? "当前视频分组" : "全部视频");
+          playlistPanel.removeAttribute("aria-labelledby");
+          if (mode !== "multi") return;
+          groupNames.forEach((name, index) => {
+            const button = document.createElement("button");
+            button.className =
+              "tab" + (index === currentGroup ? " active" : "");
+            button.type = "button";
+            button.role = "tab";
+            button.id = `video-group-tab-${index}`;
+            button.setAttribute("aria-controls", "video-playlist-panel");
+            button.tabIndex = index === currentGroup ? 0 : -1;
+            button.setAttribute(
+              "aria-selected",
+              String(index === currentGroup),
+            );
+            button.setAttribute("data-ant-component", "Button");
+            button.setAttribute("data-ant-semantic", "item");
+            button.textContent = name;
+            button.addEventListener("click", () => switchGroup(index));
+            tabs.append(button);
+            if (index === currentGroup)
+              playlistPanel.setAttribute("aria-labelledby", button.id);
+          });
+        };
+        const renderList = () => {
+          const items = boundary === "empty" ? [] : currentItems();
+          playlist.innerHTML = "";
+          playlist.style.display = boundary === "empty" ? "none" : "";
+          emptySidebar.classList.toggle("show", boundary === "empty");
+          document.querySelector("[data-list-title]").textContent =
+            mode === "multi" ? groupNames[currentGroup] : "全部视频";
+          document.querySelector("[data-list-count]").textContent =
+            items.length + " 条";
+          items.forEach((item, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "playlist-item";
+            button.setAttribute("data-ant-component", "Button");
+            button.role = "option";
+            button.tabIndex = index === currentIndex ? 0 : -1;
+            button.setAttribute(
+              "aria-selected",
+              String(index === currentIndex),
+            );
+            button.innerHTML =
+              '<span class="thumb"><img alt=""><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M4.4 2.8v8.4c0 .4.4.6.7.4l5.3-4.2a.5.5 0 0 0 0-.8L5.1 2.4c-.3-.2-.7 0-.7.4z"/></svg></span><span class="item-info"><span class="item-name"></span><span class="item-duration"></span></span>';
+            button.querySelector("img").src = video.poster;
+            button.querySelector("img").alt = item.name + "封面";
+            button.querySelector(".item-name").textContent = item.name;
+            button.querySelector(".item-duration").textContent = item.duration;
+            button.addEventListener("click", () => selectItem(index));
+            playlist.append(button);
+          });
+        };
+        const seekToItem = (item) => {
+          if (!item) return;
+          video.pause();
+          const seek = () => {
+            if (Number.isFinite(video.duration))
+              video.currentTime = Math.min(
+                item.start,
+                Math.max(0, video.duration - 0.1),
+              );
+            else video.currentTime = item.start;
+            syncTime();
+          };
+          if (video.readyState >= 1) seek();
+          else video.addEventListener("loadedmetadata", seek, { once: true });
+        };
+        const syncItem = (reset) => {
+          setTitle();
+          renderList();
+          if (reset) seekToItem(currentItem());
+          syncPlayback();
+          syncTime();
+        };
+        const selectItem = (index) => {
+          currentIndex = index;
+          syncItem(true);
+        };
+        const switchItem = (delta) => {
+          const items = currentItems();
+          if (!items.length) return;
+          currentIndex = (currentIndex + delta + items.length) % items.length;
+          syncItem(true);
+        };
+        const switchGroup = (index) => {
+          currentGroup = index;
+          currentIndex = 0;
+          renderTabs();
+          syncItem(true);
+        };
+        const togglePlay = async () => {
+          if (boundary !== "normal") return;
+          try {
+            if (video.paused) {
+              if (video.ended) video.currentTime = 0;
+              await video.play();
+            }
+            else video.pause();
+          } catch (error) {
+            showBoundary("error");
+          }
+          syncPlayback();
+        };
+        const openViewer = (nextMode, trigger) => {
+          mode = nextMode === "multi" ? "multi" : "single";
+          boundary =
+            nextMode === "error"
+              ? "error"
+              : nextMode === "empty"
+                ? "empty"
+                : "normal";
+          currentGroup = 0;
+          currentIndex = 0;
+          captionsOn = false;
+          immersive = false;
+          lastTrigger = trigger;
+          savedOverflow = document.body.style.overflow;
+          page.inert = true;
+          viewer.hidden = false;
+          viewer.classList.add("open");
+          viewer.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+          closePopovers();
+          video.pause();
+          video.currentTime = 0;
+          showBoundary(boundary);
+          renderTabs();
+          renderList();
+          if (boundary !== "empty") syncItem(true);
+          syncCaptions();
+          syncImmersive();
+          syncMute();
+          shell.querySelector("[data-close]").focus();
+        };
+        const closeViewer = () => {
+          video.pause();
+          closePopovers();
+          if (tooltipOwner) hideTooltip(tooltipOwner);
+          viewer.classList.remove("open");
+          viewer.hidden = true;
+          viewer.setAttribute("aria-hidden", "true");
+          page.inert = false;
+          document.body.style.overflow = savedOverflow;
+          captionsOn = false;
+          immersive = false;
+          syncCaptions();
+          syncImmersive();
+          if (lastTrigger && document.contains(lastTrigger))
+            lastTrigger.focus();
+          lastTrigger = null;
+        };
+        document
+          .querySelectorAll("[data-open]")
+          .forEach((button) =>
+            button.addEventListener("click", () =>
+              openViewer(button.dataset.open, button),
+            ),
+          );
+        document
+          .querySelectorAll("[data-close]")
+          .forEach((button) => button.addEventListener("click", closeViewer));
+        document
+          .querySelector("[data-mask]")
+          .addEventListener("click", closeViewer);
+        playButton.addEventListener("click", togglePlay);
+        centerPlay.addEventListener("click", togglePlay);
+        video.addEventListener("click", togglePlay);
+        video.addEventListener("play", syncPlayback);
+        video.addEventListener("pause", syncPlayback);
+        video.addEventListener("timeupdate", syncTime);
+        video.addEventListener("loadedmetadata", syncTime);
+        video.addEventListener("waiting", () => {
+          if (boundary === "normal") showBoundary("loading");
+        });
+        video.addEventListener("canplay", () => {
+          if (boundary === "loading") showBoundary("normal");
+        });
+        video.addEventListener("ended", syncPlayback);
+        video.addEventListener("error", () => showBoundary("error"));
+        video.addEventListener("volumechange", syncMute);
+        video.addEventListener("ratechange", () => {
+          speedTrigger.textContent =
+            String(video.playbackRate).replace(".0", "") + "x";
+        });
+        progress.addEventListener("input", () => {
+          seeking = true;
+          const duration = Number.isFinite(video.duration) ? video.duration : 0;
+          if (duration)
+            video.currentTime = (duration * Number(progress.value)) / 100;
+          syncTime();
+        });
+        progress.addEventListener("change", () => {
+          const finishSeek = () => {
+            seeking = false;
+            syncTime();
+          };
+          if (video.seeking) video.addEventListener("seeked", finishSeek, { once: true });
+          else finishSeek();
+        });
+        volume.addEventListener("input", () => {
+          video.volume = Number(volume.value);
+          video.muted = video.volume === 0;
+          syncMute();
+        });
+        muteButton.addEventListener("click", () => {
+          video.muted = !video.muted;
+          syncMute();
+        });
+        captionButton.addEventListener("click", () => {
+          captionsOn = !captionsOn;
+          syncCaptions();
+        });
+        immersiveButton.addEventListener("click", () => {
+          immersive = !immersive;
+          syncImmersive();
+        });
+        document
+          .querySelector("[data-prev]")
+          .addEventListener("click", () => switchItem(-1));
+        document
+          .querySelector("[data-next]")
+          .addEventListener("click", () => switchItem(1));
+        const togglePopover = (popover, trigger) => {
+          const open = !popover.classList.contains("open");
+          closePopovers();
+          popover.classList.toggle("open", open);
+          trigger.setAttribute("aria-expanded", String(open));
+          if (open)
+            requestAnimationFrame(() =>
+              popover
+                .querySelector("button:not(:disabled),input:not(:disabled)")
+                ?.focus(),
+            );
+        };
+        volumeTrigger.addEventListener("click", (event) => {
+          event.stopPropagation();
+          togglePopover(volumePopover, volumeTrigger);
+        });
+        speedTrigger.addEventListener("click", (event) => {
+          event.stopPropagation();
+          togglePopover(speedPopover, speedTrigger);
+        });
+        document.querySelectorAll("[data-speed]").forEach((button) =>
+          button.addEventListener("click", () => {
+            video.playbackRate = Number(button.dataset.speed);
+            document
+              .querySelectorAll("[data-speed]")
+              .forEach((item) =>
+                item.classList.toggle("selected", item === button),
+              );
+            document.querySelectorAll("[data-speed]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+            closePopovers();
+            speedTrigger.focus();
+          }),
+        );
+        tabs.addEventListener("keydown", (event) => {
+          const current = event.target.closest('[role="tab"]');
+          if (!current) return;
+          const items = [...tabs.querySelectorAll('[role="tab"]')];
+          const index = items.indexOf(current);
+          let next = null;
+          if (event.key === "ArrowRight") next = (index + 1) % items.length;
+          if (event.key === "ArrowLeft")
+            next = (index - 1 + items.length) % items.length;
+          if (event.key === "Home") next = 0;
+          if (event.key === "End") next = items.length - 1;
+          if (next === null) return;
+          event.preventDefault();
+          event.stopPropagation();
+          switchGroup(next);
+          requestAnimationFrame(() =>
+            tabs.querySelectorAll('[role="tab"]')[next]?.focus(),
+          );
+        });
+        playlist.addEventListener("keydown", (event) => {
+          const current = event.target.closest('[role="option"]');
+          if (!current) return;
+          const items = [...playlist.querySelectorAll('[role="option"]')];
+          const index = items.indexOf(current);
+          let next = null;
+          if (event.key === "ArrowDown") next = (index + 1) % items.length;
+          if (event.key === "ArrowUp")
+            next = (index - 1 + items.length) % items.length;
+          if (event.key === "Home") next = 0;
+          if (event.key === "End") next = items.length - 1;
+          if (next === null) return;
+          event.preventDefault();
+          event.stopPropagation();
+          selectItem(next);
+          requestAnimationFrame(() =>
+            playlist.querySelectorAll('[role="option"]')[next]?.focus(),
+          );
+        });
+        speedPopover.addEventListener("keydown", (event) => {
+          const items = [...speedPopover.querySelectorAll('[data-speed]')];
+          const index = items.indexOf(document.activeElement);
+          let next = null;
+          if (event.key === "ArrowDown") next = (index + 1) % items.length;
+          if (event.key === "ArrowUp")
+            next = (index - 1 + items.length) % items.length;
+          if (event.key === "Home") next = 0;
+          if (event.key === "End") next = items.length - 1;
+          if (next !== null) {
+            event.preventDefault();
+            event.stopPropagation();
+            items[next]?.focus();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            closePopovers();
+            speedTrigger.focus();
+          }
+        });
+        document.addEventListener("click", (event) => {
+          if (
+            viewer.classList.contains("open") &&
+            !event.target.closest(".volume-wrap") &&
+            !event.target.closest(".speed-wrap")
+          )
+            closePopovers();
+        });
+        document.querySelector("[data-retry]").addEventListener("click", () => {
+          showBoundary("loading");
+          video.load();
+          video.addEventListener(
+            "loadedmetadata",
+            () => {
+              showBoundary("normal");
+              syncItem(true);
+            },
+            { once: true },
+          );
+        });
+        shell.addEventListener("keydown", (event) => {
+          if (event.key === "Tab") {
+            const focusable = [
+              ...shell.querySelectorAll(
+                "button:not([hidden]),input:not([hidden])",
+              ),
+            ].filter((node) => node.offsetParent !== null && !node.disabled);
+            const first = focusable[0],
+              last = focusable[focusable.length - 1];
+            if (!first) return;
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+            return;
+          }
+          if (event.key === "Escape") {
+            event.preventDefault();
+            if (immersive) {
+              immersive = false;
+              syncImmersive();
+            } else if (volumePopover.classList.contains("open")) {
+              closePopovers();
+              volumeTrigger.focus();
+            } else if (speedPopover.classList.contains("open")) {
+              closePopovers();
+              speedTrigger.focus();
+            } else closeViewer();
+            return;
+          }
+          if (event.target.closest('button,input,[role="tab"],[role="option"],[contenteditable="true"]')) return;
+          if (event.key === " ") {
+            event.preventDefault();
+            togglePlay();
+          }
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            if (event.shiftKey) switchItem(-1);
+            else video.currentTime = Math.max(0, video.currentTime - 5);
+          }
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            if (event.shiftKey) switchItem(1);
+            else
+              video.currentTime = Math.min(
+                Number.isFinite(video.duration) ? video.duration : 0,
+                video.currentTime + 5,
+              );
+          }
+          if (event.key.toLowerCase() === "m") {
+            video.muted = !video.muted;
+            syncMute();
+          }
+          if (event.key.toLowerCase() === "c") {
+            captionsOn = !captionsOn;
+            syncCaptions();
+          }
+          if (event.key.toLowerCase() === "f") {
+            immersive = !immersive;
+            syncImmersive();
+          }
+          syncTime();
+        });
+        const tooltipRoot = document.querySelector(".viewer-tooltip");
+        const tooltipContainer = document.querySelector(".viewer-tooltip-container");
+        let tooltipOwner = null;
+        const showTooltip = (node) => {
+          tooltipOwner = node;
+          tooltipContainer.textContent = node.dataset.tooltip || node.title || node.getAttribute("aria-label") || "";
+          if (!tooltipContainer.textContent) return;
+          tooltipRoot.hidden = false;
+          node.setAttribute("aria-describedby", tooltipContainer.id);
+          const rect = node.getBoundingClientRect();
+          const tip = tooltipRoot.getBoundingClientRect();
+          tooltipRoot.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - tip.width - 8))}px`;
+          tooltipRoot.style.top = `${Math.max(8, rect.top - tip.height - 8)}px`;
+        };
+        const hideTooltip = (node) => {
+          if (tooltipOwner !== node) return;
+          tooltipRoot.hidden = true;
+          node.removeAttribute("aria-describedby");
+          tooltipOwner = null;
+        };
+        document.querySelectorAll("[data-tooltip]").forEach((node) => {
+          let hovered = false;
+          let focused = false;
+          node.addEventListener("mouseenter", () => { hovered = true; showTooltip(node); });
+          node.addEventListener("mouseleave", () => { hovered = false; if (!focused) hideTooltip(node); });
+          node.addEventListener("focus", () => { focused = true; showTooltip(node); });
+          node.addEventListener("blur", () => { focused = false; if (!hovered) hideTooltip(node); });
+        });
+        syncPlayback();
+        syncTime();
+        syncMute();
+        syncCaptions();
+        syncImmersive();
+      })();
+    </script>
+  </body>
+</html>

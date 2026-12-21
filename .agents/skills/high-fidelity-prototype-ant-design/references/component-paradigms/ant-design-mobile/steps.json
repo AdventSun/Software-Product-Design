@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.steps",
+  "canonical_id": "steps",
+  "name": "Steps 步骤条",
+  "platform": "mobile",
+  "family": "navigation",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./steps.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["wait", "process", "finish", "error", "horizontal", "vertical"],
+  "purpose": "展示具有明确先后关系的任务进度和当前步骤。",
+  "choose_when": ["任务存在稳定顺序，需要同时看到已完成、当前与后续步骤。", "长说明或步骤较多时使用竖向布局。"],
+  "avoid_when": ["同级内容切换使用Tabs。", "只有完成百分比时使用ProgressBar或ProgressCircle。", "Steps默认不是可点击导航。"],
+  "ownership": {
+    "steps": "负责current和direction，并据索引推导默认状态。",
+    "step": "负责title、description、icon和可覆盖的status。",
+    "host": "如需跳转，另设明确按钮，不把步骤节点伪装成链接。"
+  },
+  "anatomy": {
+    "root": "步骤集合。",
+    "step": "单个步骤。",
+    "indicator": "默认8px圆点或自定义图标。",
+    "connector": "连接下一步骤的1px线。",
+    "content": "标题与可选描述。",
+    "title": "步骤标题。",
+    "description": "补充说明。"
+  },
+  "props": {
+    "current": {"type": "number", "default": 0},
+    "direction": {"type": "horizontal | vertical", "default": "horizontal"},
+    "children": {"type": "ReactNode", "default": null}
+  },
+  "step_props": {
+    "title": {"type": "ReactNode", "default": null},
+    "description": {"type": "ReactNode", "default": null},
+    "icon": {"type": "ReactNode", "default": "8px dot"},
+    "status": {"type": "wait | process | finish | error", "default": "derived"}
+  },
+  "css_variables": {
+    "--title-font-size": {"default": "13px", "v3_mapping": "14px"},
+    "--description-font-size": {"default": "12px", "v3_mapping": "12px"},
+    "--indicator-margin-right": {"default": "0"},
+    "--icon-size": {"default": "18px"}
+  },
+  "value_model": {
+    "derived_status": "index小于current为finish，等于current为process，大于current为wait。",
+    "override": "Step.status优先于current推导。",
+    "default_icon": "所有默认状态均使用圆点，仅颜色变化；完成态不会自动生成对勾。",
+    "line": "finish步骤后的连接线使用主色，最后一步不生成连接线。",
+    "bounds": "current小于0时全部wait；current大于最后索引时全部finish。"
+  },
+  "states": {
+    "wait": "中性等待，标题使用次级文字。",
+    "process": "当前步骤使用主色。",
+    "finish": "完成步骤使用主色连接线。",
+    "error": "危险色图标、标题与明确错误词。",
+    "horizontal": "横向均分步骤。",
+    "vertical": "纵向排列并支持长描述。"
+  },
+  "interaction": {
+    "none": "组件本身不声明点击或键盘交互。",
+    "host": "确有流程跳转时由宿主在步骤条外提供按钮。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "横向步骤少且标题短；步骤多、标题长或带描述时使用vertical。"
+  },
+  "accessibility": {
+    "sequence": "范式使用有序列表表达顺序。",
+    "current": "当前步骤使用aria-current=step。",
+    "status": "状态通过可见文字同步表达，不只依赖颜色。",
+    "decorative": "圆点、连接线和装饰图标不重复朗读。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "primary": "#376FE6",
+    "danger": "#F04455",
+    "danger_text": "#B42318",
+    "text": "#2B3447",
+    "strong": "#172033",
+    "secondary": "#5F697C",
+    "border": "#E3E8EF",
+    "surface": "#FFFFFF",
+    "title_px": 14,
+    "description_px": 12,
+    "icon_px": 18
+  },
+  "specimen_groups": [
+    {"id": "status", "purpose": "默认状态推导与错误覆盖"},
+    {"id": "direction", "purpose": "横向与竖向"},
+    {"id": "content", "purpose": "描述和自定义图标"},
+    {"id": "boundary", "purpose": "current边界、显式覆盖和长标题"}
+  ],
+  "required_variants": ["horizontal", "vertical", "dot", "custom-icon", "description", "long-title"],
+  "required_states": ["wait", "process", "finish", "error", "horizontal", "vertical"],
+  "interaction_entry_points": [],
+  "boundary_cases": ["status覆盖current", "current=-1时全部wait", "current越界时全部finish", "最后一步无连线", "长标题使用vertical", "默认完成态仍为圆点"],
+  "json_to_html_coverage": [
+    {"capability_id": "derived-status", "json_path": "$.value_model.derived_status", "specimen_id": "derived", "dom_selector": "[data-state=process]", "browser_assertion": "finish、process和wait同时存在"},
+    {"capability_id": "error", "json_path": "$.step_props.status", "specimen_id": "error", "dom_selector": "[data-state=error]", "browser_assertion": "错误覆盖current并有可见错误词"},
+    {"capability_id": "horizontal", "json_path": "$.props.direction", "specimen_id": "horizontal", "dom_selector": "[data-state=horizontal]", "browser_assertion": "横向均分且标题不重叠"},
+    {"capability_id": "vertical", "json_path": "$.props.direction", "specimen_id": "vertical", "dom_selector": "[data-state=vertical]", "browser_assertion": "纵向连接线和内容列对齐"},
+    {"capability_id": "description", "json_path": "$.step_props.description", "specimen_id": "description", "dom_selector": "[data-component-anatomy=description]", "browser_assertion": "描述仅在提供时渲染"},
+    {"capability_id": "custom-icon", "json_path": "$.step_props.icon", "specimen_id": "custom-icon", "dom_selector": "[data-variant=custom-icon]", "browser_assertion": "自定义图标保持18px"},
+    {"capability_id": "negative-current", "json_path": "$.value_model.bounds", "specimen_id": "negative-current", "dom_selector": "[data-variant=negative-current]", "browser_assertion": "全部步骤为wait"},
+    {"capability_id": "overflow-current", "json_path": "$.value_model.bounds", "specimen_id": "overflow-current", "dom_selector": "[data-variant=overflow-current]", "browser_assertion": "全部步骤为finish"},
+    {"capability_id": "override", "json_path": "$.value_model.override", "specimen_id": "override", "dom_selector": "[data-variant=override]", "browser_assertion": "显式status覆盖索引推导"},
+    {"capability_id": "long-title", "json_path": "$.responsive.layout", "specimen_id": "long-title", "dom_selector": "[data-variant=long-title]", "browser_assertion": "长标题与描述无重叠"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=steps]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=steps-root]", "[data-component-anatomy=step]", "[data-component-anatomy=indicator]", "[data-component-anatomy=connector]", "[data-component-anatomy=content]", "[data-component-anatomy=title]", "[data-component-anatomy=description]"],
+    "state_selectors": ["[data-state=wait]", "[data-state=process]", "[data-state=finish]", "[data-state=error]", "[data-state=horizontal]", "[data-state=vertical]"],
+    "interaction_selectors": [],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": [], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 3,
+    "first_view_min_specimens_by_viewport": {"390x844": 3, "844x390": 2, "1440x900": 4},
+    "minimum_dom_counts": [{"selector": "[data-component-anatomy=steps-root]", "minimum": 10}]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.steps"],
+  "audit_components": ["steps"],
+  "acceptance": [
+    "10种能力均由真实Steps实物呈现。",
+    "默认圆点、四状态、两方向、描述和自定义图标符合官方源码。",
+    "current边界与status覆盖可直接观察。",
+    "复杂内容使用vertical且组件无伪交互。"
+  ]
+}

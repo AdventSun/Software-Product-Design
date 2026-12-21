@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0", "id": "ant-design-mobile.calendar-picker-view", "canonical_id": "calendar-picker-view", "name": "CalendarPickerView 日历选择器视图", "platform": "mobile", "family": "data-entry", "library": "Ant Design Mobile 5.42.3", "official_version": "5.42.3", "stability": "experimental", "preview": "./calendar-picker-view.html", "artifact_role": "component-reference", "validation_profile": "component-reference",
+  "applicable_states": ["display", "single", "range_start", "range_complete", "disabled", "today", "cleared", "bounded"],
+  "purpose": "在页面内连续滚动一个或多个月份，支持日期单选或范围即时选择、日期上下标记和月份跳转。",
+  "choose_when": ["新建月历式日期或日期范围选择视图。", "需要连续月份、滚动定位、日期上下标记或getDateRange。"],
+  "avoid_when": ["需要底部Popup与确认按钮时使用CalendarPicker。", "轮盘日期时间使用DatePickerView。"],
+  "ownership": {"view": "负责月份范围、周标题、连续月正文、选择值、滚动同步、渲染槽和Ref。", "popup": "不负责Mask、关闭和确认按钮。", "range": "首次点击进入中间态，第二次完成有序范围。"},
+  "anatomy": {"root": "日历选择视图。", "header": "可选标题。", "week_header": "固定周标题。", "body": "唯一连续月份滚动区。", "month": "年月粘性标题与日期网格。", "cell": "顶部标记、日期和底部标记。", "range": "起点、中间与终点。"},
+  "props": {"title": {"type": "ReactNode | false", "default": "日期选择"}, "selectionMode": {"type": "undefined | single | range", "default": "single"}, "value": {"type": "Date | [Date,Date] | null", "default": "undefined"}, "defaultValue": {"type": "同value", "default": null}, "allowClear": {"type": "boolean", "default": true}, "min": {"type": "Date", "default": "当前月1日"}, "max": {"type": "Date", "default": "当前月后6个月末"}, "shouldDisableDate": {"type": "date=>boolean", "default": null}, "weekStartsOn": {"type": "Monday | Sunday", "default": "Sunday"}, "renderTop": {"type": "date=>ReactNode | false", "default": null}, "renderDate": {"type": "date=>ReactNode", "default": null}, "renderBottom": {"type": "date=>ReactNode | false", "default": null}, "onChange": {"type": "value=>void", "default": null}},
+  "value_model": {"single": "Date映射同日起止，再次点击可清空。", "range": "两次点击形成排序后的[Date,Date]。", "default_bounds": "未传min/max时默认渲染当前月起连续7个月。", "auto_expand": "外部value超出默认范围时自动扩展月份列表；显式min/max不扩展。", "disable_priority": "shouldDisableDate存在时覆盖min/max判断。", "ref_methods": ["jumpTo(page|generator)", "jumpToToday()", "getDateRange()"]},
+  "states": {"display": "selectionMode缺失时仅展示。", "single": "单日选中。", "range_start": "等待第二个日期。", "range_complete": "起止和中间日期完整。", "disabled": "日期不可选。", "today": "今日文字可读。", "cleared": "允许再次点击清空。", "bounded": "只渲染min/max之间月份与日期。"},
+  "interaction": {"select": "单选即时onChange；范围两次点击。", "scroll": "body是唯一纵向滚动区，年月标题可粘性。", "jump": "Ref跳转月份并scrollIntoView。", "sync": "Popup上下文visible=true时滚到当前值月份。", "keyboard": "日期网格方向键移动，Enter/Space选择。"},
+  "responsive": {"required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"], "layout": "7列等分，正文局部纵滚；页面不产生第二滚动。", "landscape": "视图限高并保持周标题、当前月与固定操作区不互相遮挡。"},
+  "accessibility": {"grid": "每月网格有年月名称，每个日期有完整名称。", "range": "起点/终点文字和aria-selected同时存在。", "disabled": "disabled语义阻止选择。", "scroll": "跳转后目标月进入可见区且不移动键盘焦点。", "render": "自定义日期仍保留完整可访问名称。"},
+  "design_system_mapping": {"source": "../../design-system-contract.json#/shared", "platform_source": "../../design-system-contract.json#/platforms/mobile", "colors": {"surface": "#FFFFFF", "text": "#2B3447", "secondary": "#5F697C", "divider": "#E9EDF3", "primary": "#376FE6", "selection": "#F3F7FF", "disabled_surface": "#F2F4F7", "disabled_text": "#9AA7B8"}, "font_px": {"date": 14, "mark": 12}, "cell_min_height_px": 55, "radius_px": 4},
+  "specimen_groups": [{"id": "months", "purpose": "连续月份、标题和周起始"}, {"id": "selection", "purpose": "仅展示、单选、范围和清除"}, {"id": "rendering", "purpose": "上下标记、自定义日期、隐藏槽和边界"}, {"id": "interaction", "purpose": "选择、滚动、jump与getDateRange"}],
+  "required_variants": ["continuous-months", "single", "range", "monday-first", "custom-render", "title-hidden"],
+  "required_states": ["display", "single", "range-start", "range-complete", "disabled", "today", "cleared", "bounded"],
+  "interaction_entry_points": [
+    {"id": "single", "selector": "button[data-interaction=calendar-view-single]", "result": "选择或清空单日"},
+    {"id": "range", "selector": "button[data-interaction=calendar-view-range]", "result": "两次点击完成范围"},
+    {"id": "disabled", "selector": "button[data-interaction=calendar-view-disabled]", "result": "不改变值"},
+    {"id": "jump", "selector": "button[data-interaction=calendar-view-jump]", "result": "跳转目标月"},
+    {"id": "range-read", "selector": "button[data-interaction=calendar-view-get-range]", "result": "读取当前DateRange"}
+  ],
+  "boundary_cases": ["默认7个月", "外部值自动扩展", "显式min/max不扩展", "renderTop/renderBottom=false移除槽", "范围反向选择排序", "allowClear=false", "周一/周日起始"],
+  "json_to_html_coverage": [
+    {"capability_id": "continuous", "json_path": "$.value_model.default_bounds", "specimen_id": "continuous", "dom_selector": "[data-variant=continuous-months]", "browser_assertion": "两个可见月份且正文滚动"},
+    {"capability_id": "title", "json_path": "$.props.title", "specimen_id": "title-hidden", "dom_selector": "[data-variant=title-hidden]", "browser_assertion": "Header省略"},
+    {"capability_id": "single", "json_path": "$.value_model.single", "specimen_id": "single", "dom_selector": "button[data-interaction=calendar-view-single]", "browser_assertion": "再次点击清空"},
+    {"capability_id": "range", "json_path": "$.value_model.range", "specimen_id": "range", "dom_selector": "button[data-interaction=calendar-view-range]", "browser_assertion": "范围排序"},
+    {"capability_id": "week", "json_path": "$.props.weekStartsOn", "specimen_id": "monday-first", "dom_selector": "[data-variant=monday-first]", "browser_assertion": "周一首列"},
+    {"capability_id": "render", "json_path": "$.props.renderDate", "specimen_id": "custom-render", "dom_selector": "[data-variant=custom-render]", "browser_assertion": "上下标记"},
+    {"capability_id": "hidden-slots", "json_path": "$.boundary_cases", "specimen_id": "hidden-slots", "dom_selector": "[data-variant=hidden-slots]", "browser_assertion": "无上下槽"},
+    {"capability_id": "disabled", "json_path": "$.value_model.disable_priority", "specimen_id": "disabled", "dom_selector": "button[data-interaction=calendar-view-disabled]", "browser_assertion": "不选择"},
+    {"capability_id": "bounds", "json_path": "$.states.bounded", "specimen_id": "bounds", "dom_selector": "[data-state=bounded]", "browser_assertion": "日期范围受限"},
+    {"capability_id": "jump", "json_path": "$.value_model.ref_methods", "specimen_id": "ref", "dom_selector": "button[data-interaction=calendar-view-jump]", "browser_assertion": "目标月可见"},
+    {"capability_id": "get-range", "json_path": "$.value_model.ref_methods", "specimen_id": "ref", "dom_selector": "button[data-interaction=calendar-view-get-range]", "browser_assertion": "返回当前范围"}
+  ],
+  "html_audit_profile": {"board_selector": "[data-specimen-board=calendar-picker-view]", "group_selector": "[data-specimen-group]", "specimen_selector": "[data-specimen-id]", "anatomy_selectors": ["[data-component-anatomy=calendar-view-root]", "[data-component-anatomy=header]", "[data-component-anatomy=week-header]", "[data-component-anatomy=body]", "[data-component-anatomy=month]", "button[data-component-anatomy=cell]", "[data-component-anatomy=range]"], "state_selectors": ["[data-state=display]", "[data-state=single]", "[data-state=range-start]", "[data-state=range-complete]", "[data-state=disabled]", "[data-state=today]", "[data-state=cleared]", "[data-state=bounded]"], "interaction_selectors": ["button[data-interaction=calendar-view-single]", "button[data-interaction=calendar-view-range]", "button[data-interaction=calendar-view-disabled]", "button[data-interaction=calendar-view-jump]", "button[data-interaction=calendar-view-get-range]"], "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.calendar-day", "button.ref-action"], "static_state_selectors": []}, "minimum_font_px": 12, "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}], "size_progression": null, "minimum_groups": 4, "minimum_specimens": 11, "first_view_min_specimens": 2, "first_view_min_specimens_by_viewport": {"390x844": 2, "844x390": 0}},
+  "local_functional_colors": [], "required_component_ids": ["mobile.calendar-picker-view"], "audit_components": ["calendar-picker-view"],
+  "acceptance": ["连续月份、单选、范围、清除、禁用、渲染槽、边界和Ref均有实物。", "正文是唯一局部滚动区，月份跳转可见。", "范围用文字/形状/aria共同表达。", "横竖屏无页面溢出、外部请求或Console错误。"]
+}

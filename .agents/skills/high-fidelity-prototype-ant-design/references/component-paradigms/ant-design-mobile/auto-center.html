@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoCenter 自动居中实物范式</title>
+  <style>
+    :root {
+      --primary: #376FE6;
+      --primary-soft: #F3F7FF;
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #FCFDFE;
+      --text-strong: #172033;
+      --text: #2B3447;
+      --secondary: #5F697C;
+      --border: #E3E8EF;
+      --divider: #E9EDF3;
+      --radius: 4px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body { background: var(--canvas); color: var(--text); font: 14px/22px Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .board { width: min(100%, 880px); margin: 0 auto; padding: 16px 16px 28px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .board-head h1 { margin: 0; color: var(--text-strong); font-size: 18px; line-height: 26px; }
+    .board-head span { color: var(--secondary); font-size: 12px; }
+    .specimen-group { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .specimen-group:last-child { border-bottom: 0; }
+    .specimen-group h2 { margin: 0 0 10px; color: var(--text-strong); font-size: 14px; line-height: 22px; }
+    .specimen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .specimen { min-width: 0; }
+    .specimen-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: var(--secondary); font-size: 12px; line-height: 18px; }
+    .host { min-width: 0; padding: 12px; border: 1px solid var(--border); background: var(--surface); }
+    .adm-auto-center { display: flex; justify-content: center; min-width: 0; }
+    .adm-auto-center-content { min-width: 0; max-width: 100%; flex: 0 1 auto; }
+    .content-surface { min-width: 0; padding: 7px 10px; border-radius: var(--radius); background: var(--primary-soft); color: var(--text); }
+    .inline-group { display: flex; gap: 8px; }
+    .inline-group span { padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    .paragraph { background: var(--surface-subtle); text-align: left; }
+    .long-token { overflow-wrap: anywhere; }
+    .narrow-host { width: min(100%, 220px); margin: 0 auto; }
+    .empty-host { min-height: 48px; background: repeating-linear-gradient(135deg, var(--surface), var(--surface) 8px, var(--surface-subtle) 8px, var(--surface-subtle) 16px); }
+    .empty-host .adm-auto-center { min-height: 0; }
+    .empty-host .adm-auto-center-content:empty { display: none; }
+    .result { min-height: 36px; margin-top: 10px; padding: 7px 10px; border-left: 3px solid var(--primary); background: var(--surface-subtle); color: var(--secondary); font-size: 12px; line-height: 18px; }
+    @media (max-width: 430px) { .board { padding: 12px; } .specimen-grid { grid-template-columns: 1fr; } }
+    @media (orientation: landscape) and (max-height: 500px) { .specimen-group { padding: 10px 0; } .specimen-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="board" data-specimen-board="auto-center">
+    <header class="board-head"><h1>AutoCenter 自动居中</h1><span>固有宽度 · 满宽回流 · 空内容</span></header>
+
+    <section class="specimen-group" data-specimen-group="intrinsic">
+      <h2>固有宽度居中</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="short" data-first-view-specimen><div class="specimen-label"><span>短内容</span><span>intrinsic</span></div><div class="host"><div class="adm-auto-center" data-ant-mobile-component="auto-center" data-component-anatomy="auto-center-root" data-state="short-centered"><div class="adm-auto-center-content" data-component-anatomy="auto-center-content"><div class="content-surface">处理完成</div></div></div></div></div>
+        <div class="specimen" data-specimen-id="inline-group" data-first-view-specimen><div class="specimen-label"><span>多个短元素</span><span>整体居中</span></div><div class="host"><div class="adm-auto-center" data-ant-mobile-component="auto-center" data-component-anatomy="auto-center-root" data-variant="inline-group"><div class="adm-auto-center-content inline-group" data-component-anatomy="auto-center-content"><span>待办 3</span><span>消息 8</span></div></div></div></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="constrained">
+      <h2>达到宽度后的自然排版</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="paragraph" data-first-view-specimen><div class="specimen-label"><span>长段落</span><span>full width</span></div><div class="host"><div class="adm-auto-center" data-ant-mobile-component="auto-center" data-component-anatomy="auto-center-root" data-state="full-width-left"><div class="adm-auto-center-content content-surface paragraph" data-component-anatomy="auto-center-content">当内容达到当前容器宽度后，内容层使用全部可用空间，并保持正常阅读方向和自然换行。</div></div></div></div>
+        <div class="specimen" data-specimen-id="long-token" data-first-view-specimen><div class="specimen-label"><span>长token</span><span>不撑宽页面</span></div><div class="host"><div class="adm-auto-center" data-ant-mobile-component="auto-center" data-component-anatomy="auto-center-root" data-state="long-wrap"><div class="adm-auto-center-content content-surface long-token" data-component-anatomy="auto-center-content">REQUEST-20260901-REGION-COLLABORATION-VERY-LONG-IDENTIFIER</div></div></div></div>
+      </div>
+    </section>
+
+    <section class="specimen-group" data-specimen-group="empty">
+      <h2>宿主与空内容边界</h2>
+      <div class="specimen-grid">
+        <div class="specimen" data-specimen-id="nested-width"><div class="specimen-label"><span>嵌套窄宿主</span><span>220px以内</span></div><div class="host"><div class="narrow-host"><div class="adm-auto-center" data-ant-mobile-component="auto-center" data-component-anatomy="auto-center-root" data-variant="nested-width"><div class="adm-auto-center-content content-surface" data-component-anatomy="auto-center-content">窄容器中的短内容</div></div></div></div></div>
+        <div class="specimen" data-specimen-id="empty"><div class="specimen-label"><span>空children</span><span>无伪内容</span></div><div class="host empty-host" data-state="empty"><div class="adm-auto-center" data-ant-mobile-component="auto-center" data-component-anatomy="auto-center-root"><div class="adm-auto-center-content" data-component-anatomy="auto-center-content"></div></div></div></div>
+      </div>
+      <div class="result" id="layout-result" role="status" aria-live="polite">正在核对中心与宽度</div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const short = document.querySelector('[data-specimen-id="short"]');
+      const host = short.querySelector('.host').getBoundingClientRect();
+      const content = short.querySelector('.adm-auto-center-content').getBoundingClientRect();
+      const centerDelta = Math.abs((host.left + host.width / 2) - (content.left + content.width / 2));
+      const paragraph = document.querySelector('[data-specimen-id="paragraph"]');
+      const paragraphHost = paragraph.querySelector('.host').getBoundingClientRect();
+      const paragraphContent = paragraph.querySelector('.adm-auto-center-content').getBoundingClientRect();
+      const widthDelta = Math.abs((paragraphHost.width - 24) - paragraphContent.width);
+      document.getElementById('layout-result').textContent = `短内容中心偏差 ${centerDelta.toFixed(1)}px · 长内容宽度偏差 ${widthDelta.toFixed(1)}px`;
+    })();
+  </script>
+</body>
+</html>

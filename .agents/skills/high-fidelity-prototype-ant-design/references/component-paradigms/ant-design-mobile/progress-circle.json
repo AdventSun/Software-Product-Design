@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.progress-circle",
+  "canonical_id": "progress-circle",
+  "name": "ProgressCircle 进度圈",
+  "platform": "mobile",
+  "family": "data-display",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./progress-circle.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["empty", "progress", "complete", "paused", "error"],
+  "purpose": "以环形轨道表达百分比，并在中心显示数值、图标或短状态。",
+  "choose_when": ["紧凑区域需要显示单项确定进度。", "中心信息具有辨识价值。"],
+  "avoid_when": ["横向比较多个任务时使用ProgressBar。", "未知进度使用Loading，不显示伪造的0%。"],
+  "ownership": {
+    "circle": "负责percent、size、track width/color、fill和children。",
+    "host": "负责将percent限制在0至100，并提供状态词和合理尺寸。"
+  },
+  "anatomy": {
+    "root": "固定px尺寸容器。",
+    "svg": "环形画布。",
+    "track": "完整轨道。",
+    "fill": "进度弧。",
+    "info": "中心内容。"
+  },
+  "props": {
+    "percent": {"type": "number", "default": 0},
+    "children": {"type": "ReactNode", "default": null}
+  },
+  "css_variables": {
+    "size": {"type": "px", "default": "50px"},
+    "track_width": {"type": "px", "default": "3px"},
+    "track_color": {"type": "color", "default": "border"},
+    "fill_color": {"type": "color", "default": "primary"}
+  },
+  "value_model": {
+    "stroke": "dashoffset按1-percent/100计算。",
+    "units": "--size和--track-width只支持px。",
+    "validation": "组件不clamp，宿主必须把percent限制在0至100。"
+  },
+  "states": {
+    "empty": "0%。",
+    "progress": "1至99%。",
+    "complete": "100%。",
+    "paused": "确定进度暂停，中心显示暂停状态。",
+    "error": "确定进度失败，使用危险色和错误文字。"
+  },
+  "interaction": {
+    "none": "进度圈不交互。",
+    "updates": "数值变化同步ARIA和中心文字。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "固定px尺寸，不进行rem转换；在窄屏自然换行。"
+  },
+  "accessibility": {
+    "progress": "使用role=progressbar及aria-valuemin、aria-valuemax和aria-valuenow。",
+    "center": "中心内容不作为唯一数值来源。",
+    "color": "错误、暂停和完成同时具有文字。",
+    "motion": "reduced-motion取消弧线过渡。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "primary": "#376FE6",
+    "track": "#E3E8EF",
+    "success": "#087F5B",
+    "warning": "#A15C00",
+    "danger": "#B42318",
+    "sizes_px": [50, 72, 96],
+    "track_widths_px": [2, 4, 6]
+  },
+  "specimen_groups": [
+    {"id": "percent", "purpose": "0、35、72和100"},
+    {"id": "size", "purpose": "50、72和96px"},
+    {"id": "track", "purpose": "2、4和6px线宽"},
+    {"id": "content-semantic", "purpose": "数字、图标、短文本、暂停和错误"}
+  ],
+  "required_variants": ["small", "default", "large", "thin-track", "default-track", "thick-track", "number", "icon", "text", "paused", "error"],
+  "required_states": ["empty", "progress", "complete", "paused", "error"],
+  "interaction_entry_points": [],
+  "boundary_cases": ["尺寸只使用px", "线宽只使用px", "宿主限制0至100", "中心内容保持简短", "未知进度改用Loading", "Safari不进行rem转换"],
+  "json_to_html_coverage": [
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "percent-0", "dom_selector": "[data-state=empty]", "browser_assertion": "0%轨道为空"},
+    {"capability_id": "progress", "json_path": "$.states.progress", "specimen_id": "percent-72", "dom_selector": "[data-state=progress]", "browser_assertion": "72%弧线与ARIA一致"},
+    {"capability_id": "complete", "json_path": "$.states.complete", "specimen_id": "percent-100", "dom_selector": "[data-state=complete]", "browser_assertion": "100%完整弧线和完成文字"},
+    {"capability_id": "small", "json_path": "$.css_variables.size", "specimen_id": "size-small", "dom_selector": "[data-size=small]", "browser_assertion": "50px画布"},
+    {"capability_id": "large", "json_path": "$.css_variables.size", "specimen_id": "size-large", "dom_selector": "[data-size=large]", "browser_assertion": "96px画布"},
+    {"capability_id": "thin-track", "json_path": "$.css_variables.track_width", "specimen_id": "track-thin", "dom_selector": "[data-variant=thin-track]", "browser_assertion": "2px线宽"},
+    {"capability_id": "thick-track", "json_path": "$.css_variables.track_width", "specimen_id": "track-thick", "dom_selector": "[data-variant=thick-track]", "browser_assertion": "6px线宽"},
+    {"capability_id": "icon", "json_path": "$.props.children", "specimen_id": "content-icon", "dom_selector": "[data-variant=icon]", "browser_assertion": "中心图标保持18px"},
+    {"capability_id": "text", "json_path": "$.props.children", "specimen_id": "content-text", "dom_selector": "[data-variant=text]", "browser_assertion": "中心短文本不溢出"},
+    {"capability_id": "paused", "json_path": "$.states.paused", "specimen_id": "semantic-paused", "dom_selector": "[data-state=paused]", "browser_assertion": "警告色与暂停文字并存"},
+    {"capability_id": "error", "json_path": "$.states.error", "specimen_id": "semantic-error", "dom_selector": "[data-state=error]", "browser_assertion": "危险色与失败文字并存"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=progress-circle]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=circle-root]", "[data-component-anatomy=svg]", "[data-component-anatomy=track]", "[data-component-anatomy=fill]", "[data-component-anatomy=info]"],
+    "state_selectors": ["[data-state=empty]", "[data-state=progress]", "[data-state=complete]", "[data-state=paused]", "[data-state=error]"],
+    "interaction_selectors": [],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": [], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": {"order": ["small", "default", "large"], "visual_height_px": [50, 72, 96]},
+    "minimum_groups": 4,
+    "minimum_specimens": 15,
+    "first_view_min_specimens": 3,
+    "first_view_min_specimens_by_viewport": {"390x844": 3, "844x390": 4, "1440x900": 8},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=circle-root]", "minimum": 15},
+      {"selector": "[data-component-anatomy=fill]", "minimum": 15}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.progress-circle"],
+  "audit_components": ["progress-circle"],
+  "acceptance": [
+    "百分比、尺寸、线宽、中心内容和语义状态均由真实ProgressCircle实物呈现。",
+    "尺寸和线宽仅使用px，percent由宿主限制在0至100。",
+    "ARIA数值、中心文字和视觉弧线一致。",
+    "未知进度不伪装为0%，改用Loading。"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209133800-8043baec",
+  "prototypeKey": "ee0a42928a2613bb",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/verify-phone.html",
+  "sourceHash": "119e6291b011ff17f357ce52d27f7c70b9a7607ddca43e79a6e015e28b1a2248",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:verify-phone",
+      "title": "验证手机号",
+      "scope": "page:verify-phone",
+      "selector": "[data-proto-scope^=\"page:verify-phone\"]",
+      "key": "verify-phone",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {},
+  "status": "active",
+  "createdAt": "2026-12-09T13:38:00.272Z",
+  "updatedAt": "2026-12-09T13:38:00.279Z",
+  "server": {
+    "pid": 28700,
+    "url": "http://127.0.0.1:56510/"
+  }
+}

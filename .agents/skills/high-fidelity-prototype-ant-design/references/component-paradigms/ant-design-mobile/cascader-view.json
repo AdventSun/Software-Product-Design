@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.cascader-view",
+  "canonical_id": "cascader-view",
+  "name": "CascaderView 级联选择视图",
+  "platform": "mobile",
+  "family": "data-entry",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./cascader-view.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["empty", "partial", "leaf", "loading", "disabled", "controlled", "uncontrolled"],
+  "purpose": "通过层级Tabs与当前层CheckList逐级选择树路径，并即时返回items和isLeaf。",
+  "choose_when": ["树节点标签较长、需要逐层浏览和返回上层。", "需要disabled节点、字段映射、骨架加载或明确isLeaf。"],
+  "avoid_when": ["紧凑轮盘更适合时使用CascadePickerView。", "需要Popup确认/取消事务时使用Cascader。"],
+  "ownership": {
+    "view": "负责levels、Tabs、当前层列表、value、placeholder、disabled、fieldNames、loading和isLeaf。",
+    "tabs": "选中路径每一级形成一个Tab，最后追加待选Tab，切换只改变查看层级。",
+    "check_list": "当前层使用单选CheckList语义。",
+    "leaf": "children缺失是叶子；children=[]表示继续到空下级，常用于异步加载。"
+  },
+  "anatomy": {
+    "root": "内嵌级联选择视图。",
+    "tabs": "已选节点和当前placeholder组成的层级路径。",
+    "tab": "切换当前查看深度。",
+    "content": "当前层唯一纵向列表区。",
+    "option": "可选、选中或禁用节点。",
+    "active_icon": "选中节点可选图标。",
+    "skeleton": "全局或optionSkeleton加载状态。"
+  },
+  "props": {
+    "options": {"type": "CascaderOption[]", "default": null},
+    "value": {"type": "CascaderValue[]", "default": "undefined"},
+    "defaultValue": {"type": "CascaderValue[]", "default": []},
+    "placeholder": {"type": "string | index => string", "default": "请选择"},
+    "activeIcon": {"type": "ReactNode", "default": null},
+    "loading": {"type": "boolean", "default": false},
+    "fieldNames": {"type": "{label,value,disabled,children}", "default": {"label": "label", "value": "value", "disabled": "disabled", "children": "children"}},
+    "onChange": {"type": "(value, extend) => void", "default": null},
+    "onTabsChange": {"type": "index => void", "default": null}
+  },
+  "value_model": {
+    "option": "{label?,value?,disabled?,children?,...extra}",
+    "levels": "逐个value在当前options中定位节点，记录该层options与selected；未到叶子再追加待选层。",
+    "select": "选择depth项时截断更深value并写入当前value。",
+    "extend": "items是沿路径匹配的节点；isLeaf根据最终路径后是否还有children判断。",
+    "repeat_value": "value只在当前层options内匹配，不因不同层重复而串层。",
+    "field_names": "字段映射同步应用于label/value/disabled/children。"
+  },
+  "states": {
+    "empty": "当前层无选项，显示等待加载或空状态。",
+    "partial": "路径尚未到叶子，最后一个Tab显示placeholder。",
+    "leaf": "最终节点无children，isLeaf=true，不追加下一层。",
+    "loading": "loading或options===optionSkeleton时显示稳定骨架。",
+    "disabled": "禁用节点不可选择并保留解释。",
+    "controlled": "value由宿主回写。",
+    "uncontrolled": "defaultValue提供初值，内部维护。"
+  },
+  "interaction": {
+    "select": "选择节点更新路径；若有children自动进入下一Tab。",
+    "tab": "点击已生成Tab回看该层并触发onTabsChange。",
+    "async": "选择children=[]节点进入空下级；宿主回填后当前层显示新项。",
+    "keyboard": "Tabs与选项按视觉顺序进入Tab，方向键在同组移动。",
+    "loading": "骨架期间不暴露空的可操作CheckList。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "height_px": 240,
+    "layout": "Tabs可横向滚动但页面不横向滚动；内容区独立纵向滚动。",
+    "landscape": "视图高度压缩，Tabs和当前列表仍同时可见。"
+  },
+  "accessibility": {
+    "tabs": "Tab、aria-selected、tabpanel关系完整。",
+    "options": "当前层为单选列表，选中与disabled语义明确，触控行不小于44px。",
+    "path": "每次变化播报完整路径和是否叶子，不只播报当前标签。",
+    "loading": "骨架使用aria-busy与状态文本。",
+    "color": "选中项同时使用图标/字重/aria-selected，不只依赖主色。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "colors": {"surface": "#FFFFFF", "text": "#2B3447", "secondary": "#5F697C", "divider": "#E9EDF3", "selection": "#F3F7FF", "primary": "#376FE6", "disabled_surface": "#F2F4F7", "disabled_text": "#9AA7B8"},
+    "font_px": {"tab": 14, "option": 14, "helper": 12},
+    "touch_target_min_px": 44,
+    "radius_px": 6
+  },
+  "specimen_groups": [
+    {"id": "paths", "purpose": "空路径、部分路径、叶子和回看Tab"},
+    {"id": "options", "purpose": "disabled、activeIcon、fieldNames和重复value"},
+    {"id": "async", "purpose": "loading、optionSkeleton、空children和回填"},
+    {"id": "interaction", "purpose": "逐级选择、Tabs、路径与isLeaf"}
+  ],
+  "required_variants": ["default", "custom-placeholder", "active-icon", "field-names", "repeat-value", "custom-height"],
+  "required_states": ["empty", "partial", "leaf", "loading", "disabled", "controlled", "uncontrolled"],
+  "interaction_entry_points": [
+    {"id": "root", "selector": "button[data-interaction=cascader-view-root]", "result": "选择首级并进入下一Tab"},
+    {"id": "child", "selector": "button[data-interaction=cascader-view-child]", "result": "选择子级并更新路径"},
+    {"id": "tab", "selector": "button[data-interaction=cascader-view-tab]", "result": "回看指定层"},
+    {"id": "disabled", "selector": "button[data-interaction=cascader-view-disabled]", "result": "禁用项不改变路径"},
+    {"id": "load", "selector": "button[data-interaction=cascader-view-load]", "result": "回填空children"}
+  ],
+  "boundary_cases": ["children=[]不是叶子", "重复value按层匹配", "disabled不选择", "fieldNames全字段映射", "placeholder按层函数", "Tabs超宽局部滚动"],
+  "json_to_html_coverage": [
+    {"capability_id": "empty", "json_path": "$.states.empty", "specimen_id": "empty-path", "dom_selector": "[data-state=empty]", "browser_assertion": "初始placeholder与根选项"},
+    {"capability_id": "partial", "json_path": "$.states.partial", "specimen_id": "partial-path", "dom_selector": "[data-state=partial]", "browser_assertion": "已选Tab加待选Tab"},
+    {"capability_id": "leaf", "json_path": "$.states.leaf", "specimen_id": "leaf-path", "dom_selector": "[data-state=leaf]", "browser_assertion": "isLeaf=true且无额外Tab"},
+    {"capability_id": "placeholder", "json_path": "$.props.placeholder", "specimen_id": "custom-placeholder", "dom_selector": "[data-variant=custom-placeholder]", "browser_assertion": "第三层显示区/县"},
+    {"capability_id": "disabled", "json_path": "$.states.disabled", "specimen_id": "disabled-option", "dom_selector": "button[aria-disabled=true]", "browser_assertion": "路径不变"},
+    {"capability_id": "field-names", "json_path": "$.value_model.field_names", "specimen_id": "field-names", "dom_selector": "[data-variant=field-names]", "browser_assertion": "映射字段正常展示"},
+    {"capability_id": "repeat", "json_path": "$.value_model.repeat_value", "specimen_id": "repeat-value", "dom_selector": "[data-variant=repeat-value]", "browser_assertion": "不同层同值不串层"},
+    {"capability_id": "loading", "json_path": "$.states.loading", "specimen_id": "loading", "dom_selector": "[data-component-anatomy=skeleton]", "browser_assertion": "aria-busy稳定"},
+    {"capability_id": "async", "json_path": "$.interaction.async", "specimen_id": "async-children", "dom_selector": "button[data-interaction=cascader-view-load]", "browser_assertion": "空下级回填"},
+    {"capability_id": "select", "json_path": "$.interaction.select", "specimen_id": "interactive", "dom_selector": "button[data-interaction=cascader-view-root]", "browser_assertion": "逐级路径与isLeaf同步"},
+    {"capability_id": "tab", "json_path": "$.interaction.tab", "specimen_id": "interactive", "dom_selector": "button[data-interaction=cascader-view-tab]", "browser_assertion": "回看首级"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=cascader-view]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=cascader-view-root]", "[data-component-anatomy=tabs]", "button[data-component-anatomy=tab]", "[data-component-anatomy=content]", "button[data-component-anatomy=option]", "[data-component-anatomy=skeleton]"],
+    "state_selectors": ["[data-state=empty]", "[data-state=partial]", "[data-state=leaf]", "[data-state=loading]", "[data-state=disabled]", "[data-state=controlled]", "[data-state=uncontrolled]"],
+    "interaction_selectors": ["button[data-interaction=cascader-view-root]", "button[data-interaction=cascader-view-child]", "button[data-interaction=cascader-view-tab]", "button[data-interaction=cascader-view-disabled]", "button[data-interaction=cascader-view-load]"],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": ["button.cascader-tab", "button.cascader-option", "button.ref-action"], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 11,
+    "first_view_min_specimens": 2,
+    "first_view_min_specimens_by_viewport": {"390x844": 2, "844x390": 3}
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.cascader-view", "mobile.tabs", "mobile.check-list"],
+  "audit_components": ["cascader-view", "tabs", "check-list"],
+  "acceptance": [
+    "空、部分、叶子、disabled、fieldNames、重复value、loading、异步children和逐级选择均有实物。",
+    "Tabs与当前层列表关系清晰，路径与isLeaf同步。",
+    "children=[]进入空下级而不是叶子，回填后继续选择。",
+    "横竖屏无页面溢出、外部请求或Console错误。"
+  ]
+}

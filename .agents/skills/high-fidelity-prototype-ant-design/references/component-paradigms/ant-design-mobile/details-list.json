@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.details-list",
+  "canonical_id": "details-list",
+  "name": "详情列表",
+  "platform": "mobile",
+  "family": "data-display",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./details-list.html",
+  "artifact_role": "composition-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "default",
+    "grouped",
+    "long_value",
+    "empty",
+    "restricted",
+    "actionable"
+  ],
+  "purpose": "用List组织只读字段、附件和下级入口，用Card承载独立摘要，形成可扫描的移动详情页。",
+  "choose_when": [
+    "移动端查看对象详情、属性和附件。"
+  ],
+  "avoid_when": [
+    "可编辑字段使用Form。",
+    "连续同构字段不逐项套Card。",
+    "操作按钮不混入普通字段值。"
+  ],
+  "ownership": {
+    "list": "负责连续只读字段、分组和行分隔。",
+    "card": "只承载独立摘要或高价值模块。",
+    "entry": "附件与下级详情使用可操作行。",
+    "host": "负责权限、格式化和页面动作。"
+  },
+  "anatomy": {
+    "root": "详情内容。",
+    "summary": "独立摘要Card。",
+    "group": "字段分组。",
+    "row": "标签和值。",
+    "label": "字段名。",
+    "value": "只读值。",
+    "entry": "附件/下级入口。",
+    "status": "反馈。"
+  },
+  "props": {
+    "sections": {
+      "type": "DetailSection[]",
+      "default": []
+    },
+    "summary": {
+      "type": "ReactNode",
+      "default": null
+    }
+  },
+  "value_model": {
+    "field": "空值统一显示短占位，不臆造内容。",
+    "long": "长值换行；标识符可复制但不撑破。",
+    "entry": "有明确去向才显示箭头。",
+    "permission": "无权限显示状态词，不显示假值。"
+  },
+  "states": {
+    "default": "普通字段。",
+    "grouped": "多分组。",
+    "long_value": "长内容换行。",
+    "empty": "无值。",
+    "restricted": "权限受限。",
+    "actionable": "附件或下级入口。"
+  },
+  "interaction": {
+    "entry": "进入下级或预览附件。",
+    "copy": "标识符按需提供复制按钮。",
+    "back": "由AppShell管理。"
+  },
+  "responsive": {
+    "required_viewports": [
+      "375x812",
+      "390x844",
+      "414x896",
+      "844x390 landscape"
+    ],
+    "layout": "标签和值上下或两列自适应；正文唯一滚动，不横向溢出。"
+  },
+  "accessibility": {
+    "structure": "分组标题与dl或List语义。",
+    "entry": "可操作行使用button且44px。",
+    "empty": "占位含可理解文本。",
+    "permission": "不只用锁图标。",
+    "long": "内容可重排。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "surface": "#FFFFFF",
+    "canvas": "#F6F8FB",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "border": "#E3E8EF",
+    "primary": "#376FE6",
+    "row_min_px": 52,
+    "module_radius_px": 6
+  },
+  "specimen_groups": [
+    {
+      "id": "page",
+      "purpose": "摘要、字段和入口"
+    },
+    {
+      "id": "value",
+      "purpose": "普通、长值和空值"
+    },
+    {
+      "id": "state",
+      "purpose": "权限与加载边界"
+    },
+    {
+      "id": "boundary",
+      "purpose": "Card使用、动作区与下级路由"
+    }
+  ],
+  "required_variants": [
+    "summary-card",
+    "field-list",
+    "attachment-entry",
+    "nested-entry",
+    "long-content"
+  ],
+  "required_states": [
+    "default",
+    "grouped",
+    "long_value",
+    "empty",
+    "restricted",
+    "actionable"
+  ],
+  "interaction_entry_points": [
+    {
+      "id": "attachment",
+      "selector": "button[data-interaction=detail-attachment]",
+      "result": "预览附件"
+    },
+    {
+      "id": "nested",
+      "selector": "button[data-interaction=detail-nested]",
+      "result": "进入下级详情"
+    },
+    {
+      "id": "copy",
+      "selector": "button[data-interaction=detail-copy]",
+      "result": "复制标识符"
+    }
+  ],
+  "boundary_cases": [
+    "空值不臆造",
+    "无权限不显示假值",
+    "长值可换行",
+    "连续字段不套卡片",
+    "箭头只用于入口",
+    "操作与字段值分离"
+  ],
+  "json_to_html_coverage": [
+    {
+      "capability_id": "page",
+      "json_path": "$.ownership.list",
+      "specimen_id": "page",
+      "dom_selector": "[data-component-anatomy=root]",
+      "browser_assertion": "完整详情"
+    },
+    {
+      "capability_id": "long",
+      "json_path": "$.value_model.long",
+      "specimen_id": "long",
+      "dom_selector": "[data-state=long_value]",
+      "browser_assertion": "长值重排"
+    },
+    {
+      "capability_id": "entry",
+      "json_path": "$.value_model.entry",
+      "specimen_id": "attachment",
+      "dom_selector": "button[data-interaction=detail-attachment-sample]",
+      "browser_assertion": "附件入口"
+    },
+    {
+      "capability_id": "permission",
+      "json_path": "$.value_model.permission",
+      "specimen_id": "restricted",
+      "dom_selector": "[data-state=restricted]",
+      "browser_assertion": "权限状态"
+    },
+    {
+      "capability_id": "empty",
+      "json_path": "$.value_model.field",
+      "specimen_id": "empty",
+      "dom_selector": "[data-state=empty]",
+      "browser_assertion": "空值"
+    }
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=details-list]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": [
+      "[data-component-anatomy=root]",
+      "[data-component-anatomy=summary]",
+      "[data-component-anatomy=group]",
+      "[data-component-anatomy=row]",
+      "[data-component-anatomy=label]",
+      "[data-component-anatomy=value]",
+      "[data-component-anatomy=entry]",
+      "[data-component-anatomy=status]"
+    ],
+    "state_selectors": [
+      "[data-state=default]",
+      "[data-state=grouped]",
+      "[data-state=long_value]",
+      "[data-state=empty]",
+      "[data-state=restricted]",
+      "[data-state=actionable]"
+    ],
+    "interaction_selectors": [
+      "button[data-interaction=detail-attachment]",
+      "button[data-interaction=detail-nested]",
+      "button[data-interaction=detail-copy]"
+    ],
+    "focus_contract": {
+      "input_root_selectors": [],
+      "other_control_selectors": [
+        "button.detail-control"
+      ],
+      "static_state_selectors": []
+    },
+    "minimum_font_px": 12,
+    "contrast_pairs": [
+      {
+        "selector": ".board",
+        "foreground": "#2B3447",
+        "background": "#F6F8FB",
+        "minimum": 4.5
+      }
+    ],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 8,
+    "first_view_min_specimens": 1,
+    "first_view_min_specimens_by_viewport": {
+      "844x390": 0
+    }
+  },
+  "local_functional_colors": [],
+  "required_component_ids": [
+    "mobile.details-list",
+    "mobile.list",
+    "mobile.card"
+  ],
+  "audit_components": [
+    "details-list",
+    "list",
+    "card"
+  ],
+  "acceptance": [
+    "摘要、字段、附件、下级、空值和权限均有实物。",
+    "连续字段不滥用Card。",
+    "长内容无横向溢出。",
+    "操作行焦点和回馈完整。"
+  ]
+}

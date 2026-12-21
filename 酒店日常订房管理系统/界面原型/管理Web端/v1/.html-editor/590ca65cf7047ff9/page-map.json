@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "be7dceb505f4512de535793b992fdb84759f4030e2ae4642a6ba49fb232df0e1",
+  "source": "agent",
+  "createdAt": "2026-12-09T06:32:45.101Z",
+  "pages": [
+    {
+      "id": "page:order-detail",
+      "key": "order-detail",
+      "title": "订单详情",
+      "scope": "page:order-detail",
+      "selector": "[data-page-scope=\"page:order-detail\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "前台业务",
+      "rootSelector": "[data-page-scope=\"page:order-detail\"]",
+      "activeSelector": "body[data-page=\"order-detail\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:order-detail-account",
+      "title": "切换员工账号",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+      "openSelector": "[data-proto-route=\"modal:account\"]"
+    },
+    {
+      "id": "surface:order-detail-alerts",
+      "title": "当班提醒",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+      "openSelector": "[data-proto-route=\"modal:alerts\"]"
+    },
+    {
+      "id": "surface:order-detail-checkin",
+      "title": "分房并办理入住",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:checkin\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:checkin\"]",
+      "openSelector": "[data-proto-route=\"modal:checkin\"]"
+    },
+    {
+      "id": "surface:order-detail-no-room",
+      "title": "暂无可交付房号",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:no-room\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:no-room\"]",
+      "openSelector": "[data-proto-route=\"modal:no-room\"]"
+    },
+    {
+      "id": "surface:order-detail-checkout",
+      "title": "确认办理退房",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:checkout\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:checkout\"]",
+      "openSelector": "[data-proto-route=\"modal:checkout\"]"
+    },
+    {
+      "id": "surface:order-detail-amend",
+      "title": "改期或调整房型",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:amend\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:amend\"]",
+      "openSelector": "[data-proto-route=\"modal:amend\"]"
+    },
+    {
+      "id": "surface:order-detail-extend",
+      "title": "续住原房",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:extend\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:extend\"]",
+      "openSelector": "[data-proto-route=\"modal:extend\"]"
+    },
+    {
+      "id": "surface:order-detail-cancel",
+      "title": "确认取消预订",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:cancel\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:cancel\"]",
+      "openSelector": "[data-proto-route=\"modal:cancel\"]"
+    },
+    {
+      "id": "surface:order-detail-no-show",
+      "title": "按未到店取消",
+      "kind": "modal",
+      "pageId": "page:order-detail",
+      "rootSelector": "body:has([data-proto-route=\"modal:no-show\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:no-show\"]",
+      "openSelector": "[data-proto-route=\"modal:no-show\"]"
+    },
+    {
+      "id": "surface:order-detail-calendar-amend-new-start",
+      "title": "选择新入住日",
+      "kind": "popover",
+      "pageId": "page:order-detail",
+      "parentId": "surface:order-detail-amend",
+      "rootSelector": "#calendar",
+      "openSelector": "#modal[data-proto-scope=\"modal:amend\"] [data-calendar=\"new-start\"]"
+    },
+    {
+      "id": "surface:order-detail-calendar-amend-new-end",
+      "title": "选择新离店日",
+      "kind": "popover",
+      "pageId": "page:order-detail",
+      "parentId": "surface:order-detail-amend",
+      "rootSelector": "#calendar",
+      "openSelector": "#modal[data-proto-scope=\"modal:amend\"] [data-calendar=\"new-end\"]"
+    },
+    {
+      "id": "surface:order-detail-calendar-extend-new-end",
+      "title": "选择新离店日",
+      "kind": "popover",
+      "pageId": "page:order-detail",
+      "parentId": "surface:order-detail-extend",
+      "rootSelector": "#calendar",
+      "openSelector": "#modal[data-proto-scope=\"modal:extend\"] [data-calendar=\"new-end\"]"
+    }
+  ]
+}

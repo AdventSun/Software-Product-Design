@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "id": "ant-design-mobile.result",
+  "canonical_id": "result",
+  "name": "Result 结果",
+  "platform": "mobile",
+  "family": "feedback-overlay",
+  "library": "Ant Design Mobile 5.42.3",
+  "official_version": "5.42.3",
+  "stability": "stable",
+  "preview": "./result.html",
+  "artifact_role": "component-reference",
+  "validation_profile": "component-reference",
+  "applicable_states": ["info", "success", "warning", "error", "waiting", "custom"],
+  "purpose": "在当前页面区块内用图标、标题和描述反馈一项重要操作的复杂结果。",
+  "choose_when": ["反馈比Toast更复杂且仍属于当前页面。"],
+  "avoid_when": ["整页关键结果使用ResultPage。", "字段错误就近显示。", "简单短结果使用Toast。"],
+  "ownership": {
+    "result": "负责status、title、description和icon。",
+    "host": "负责恢复动作、后续导航和放置区域。"
+  },
+  "anatomy": {
+    "root": "结果区块。",
+    "icon": "64px状态图标区。",
+    "title": "结果标题。",
+    "description": "原因或下一步说明。"
+  },
+  "props": {
+    "status": {"type": "success | error | info | waiting | warning", "default": "info"},
+    "title": {"type": "ReactNode", "required": true},
+    "description": {"type": "ReactNode", "default": null},
+    "icon": {"type": "ReactNode", "default": "status icon"}
+  },
+  "value_model": {
+    "status": "status为空时组件不渲染。",
+    "description": "description为真值时才渲染，不预留空白。",
+    "icon": "自定义icon优先于默认状态图标。"
+  },
+  "states": {
+    "info": "中性信息。",
+    "success": "处理成功。",
+    "warning": "需要关注。",
+    "error": "处理失败。",
+    "waiting": "等待处理。",
+    "custom": "自定义图标仍保留明确文字结果。"
+  },
+  "interaction": {
+    "none": "Result本身不交互。",
+    "recovery": "恢复动作由宿主Button组合并放在结果区下方。"
+  },
+  "responsive": {
+    "required_viewports": ["375x812", "390x844", "414x896", "844x390 landscape"],
+    "layout": "局部结果不强制占满视口；横屏压缩垂直留白。"
+  },
+  "accessibility": {
+    "status": "使用status或alert并保留标题。",
+    "icon": "装饰图标aria-hidden。",
+    "color": "状态词与图标共同表达。",
+    "description": "说明原因或下一步，不写空话。"
+  },
+  "design_system_mapping": {
+    "source": "../../design-system-contract.json#/shared",
+    "platform_source": "../../design-system-contract.json#/platforms/mobile",
+    "info": "#376FE6",
+    "success": "#087F5B",
+    "warning": "#A15C00",
+    "danger": "#B42318",
+    "waiting": "#168E84",
+    "text": "#2B3447",
+    "secondary": "#5F697C",
+    "surface": "#FFFFFF",
+    "icon_box_px": 64,
+    "padding_px": 24
+  },
+  "specimen_groups": [
+    {"id": "status", "purpose": "info、success、warning、error和waiting"},
+    {"id": "content", "purpose": "有描述、无描述和长描述"},
+    {"id": "custom", "purpose": "自定义icon"},
+    {"id": "scope", "purpose": "局部结果和宿主恢复动作边界"}
+  ],
+  "required_variants": ["info", "success", "warning", "error", "waiting", "description", "no-description", "long-description", "custom-icon", "local"],
+  "required_states": ["info", "success", "warning", "error", "waiting", "custom"],
+  "interaction_entry_points": [],
+  "boundary_cases": ["空status不渲染", "无description不留空位", "自定义icon仍有状态词", "局部而非整页", "恢复动作由宿主提供", "不重复Toast"],
+  "json_to_html_coverage": [
+    {"capability_id": "info", "json_path": "$.states.info", "specimen_id": "status-info", "dom_selector": "[data-state=info]", "browser_assertion": "信息图标和文字共同表达"},
+    {"capability_id": "success", "json_path": "$.states.success", "specimen_id": "status-success", "dom_selector": "[data-state=success]", "browser_assertion": "成功图标和下一步说明"},
+    {"capability_id": "warning", "json_path": "$.states.warning", "specimen_id": "status-warning", "dom_selector": "[data-state=warning]", "browser_assertion": "警告与错误视觉可区分"},
+    {"capability_id": "error", "json_path": "$.states.error", "specimen_id": "status-error", "dom_selector": "[data-state=error]", "browser_assertion": "失败具有原因和恢复说明"},
+    {"capability_id": "waiting", "json_path": "$.states.waiting", "specimen_id": "status-waiting", "dom_selector": "[data-state=waiting]", "browser_assertion": "等待图标和文字共同表达"},
+    {"capability_id": "description", "json_path": "$.props.description", "specimen_id": "content-description", "dom_selector": "[data-variant=description]", "browser_assertion": "标题与描述间距完整"},
+    {"capability_id": "no-description", "json_path": "$.value_model.description", "specimen_id": "content-no-description", "dom_selector": "[data-variant=no-description]", "browser_assertion": "无描述不保留空位"},
+    {"capability_id": "long-description", "json_path": "$.responsive.layout", "specimen_id": "content-long", "dom_selector": "[data-variant=long-description]", "browser_assertion": "两行描述自然换行"},
+    {"capability_id": "custom-icon", "json_path": "$.props.icon", "specimen_id": "custom-icon", "dom_selector": "[data-variant=custom-icon]", "browser_assertion": "自定义图标仍配合明确结果词"},
+    {"capability_id": "local", "json_path": "$.boundary_cases[3]", "specimen_id": "local", "dom_selector": "[data-variant=local]", "browser_assertion": "结果保持在当前内容模块内"}
+  ],
+  "html_audit_profile": {
+    "board_selector": "[data-specimen-board=result]",
+    "group_selector": "[data-specimen-group]",
+    "specimen_selector": "[data-specimen-id]",
+    "anatomy_selectors": ["[data-component-anatomy=result-root]", "[data-component-anatomy=icon]", "[data-component-anatomy=title]", "[data-component-anatomy=description]"],
+    "state_selectors": ["[data-state=info]", "[data-state=success]", "[data-state=warning]", "[data-state=error]", "[data-state=waiting]", "[data-state=custom]"],
+    "interaction_selectors": [],
+    "focus_contract": {"input_root_selectors": [], "other_control_selectors": [], "static_state_selectors": []},
+    "minimum_font_px": 12,
+    "contrast_pairs": [{"selector": ".board", "foreground": "#2B3447", "background": "#F6F8FB", "minimum": 4.5}],
+    "size_progression": null,
+    "minimum_groups": 4,
+    "minimum_specimens": 10,
+    "first_view_min_specimens": 3,
+    "first_view_min_specimens_by_viewport": {"390x844": 3, "844x390": 3, "1440x900": 5},
+    "minimum_dom_counts": [
+      {"selector": "[data-component-anatomy=result-root]", "minimum": 10},
+      {"selector": "[data-component-anatomy=icon]", "minimum": 10}
+    ]
+  },
+  "local_functional_colors": [],
+  "required_component_ids": ["mobile.result"],
+  "audit_components": ["result"],
+  "acceptance": [
+    "五种状态、描述边界、自定义图标和局部范围均由真实Result实物呈现。",
+    "状态不只依赖颜色，警告与错误明确区分。",
+    "无description时不保留空位。",
+    "横竖屏留白合理且不形成完整页面壳。"
+  ]
+}

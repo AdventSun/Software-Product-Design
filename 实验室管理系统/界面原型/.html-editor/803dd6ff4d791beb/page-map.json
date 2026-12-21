@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "412f08bb76a81ae3f792d66399b2eca5068c7569f2583105b51a8c4b4b6bab7f",
+  "platform": "web",
+  "source": "agent",
+  "createdAt": "2026-12-09T14:25:51.582Z",
+  "pages": [
+    {
+      "id": "page:index",
+      "key": "index",
+      "title": "实验室工作台",
+      "scope": "page:index",
+      "selector": "[data-page-scope=\"index\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "工作空间",
+      "rootSelector": "[data-page-scope=\"index\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:index-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:index",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:index-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:index",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    }
+  ]
+}

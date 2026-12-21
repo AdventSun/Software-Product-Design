@@ -1,0 +1,1230 @@
+{
+  "schema_version": "3.0.0",
+  "status": "confirmed-runtime-authority",
+  "authority_id": "ant-design-prototype-foundation-v3",
+  "purpose": "面向通用 Web 产品原型的唯一视觉、交互、页面框架和数据表达合同。Ant Design Web 只提供组件语义，本文件提供全部 Web D 视觉角色。",
+  "allowed_component_systems": {
+    "web": "Ant Design Web 6.6.1",
+    "rule": "组件名称、结构、状态和API语义采用固定版本的Ant Design Web与Ant Design Mobile；图表采用Ant Design Charts/AntV语义；全部视觉角色统一读取本合同。",
+    "mobile": "Ant Design Mobile 5.42.3",
+    "charts": "Ant Design Charts/AntV semantics rendered in self-contained HTML"
+  },
+  "component_derivation": "./design-system-component-derivation.json",
+  "shared": {
+    "font_family": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif",
+    "numeric_font_family": "ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace",
+    "external_font_files": false,
+    "letter_spacing": 0,
+    "spacing_px": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      32,
+      40,
+      48
+    ],
+    "interaction_scale": {
+      "50": "#F3F7FF",
+      "100": "#E7EFFF",
+      "200": "#CFDDFF",
+      "300": "#A8C0FF",
+      "400": "#7A9CFF",
+      "500": "#4F7DF3",
+      "600": "#376FE6",
+      "700": "#2F64D8",
+      "800": "#2859C5",
+      "900": "#224BA5"
+    },
+    "interaction_roles": {
+      "action_default": "#376FE6",
+      "action_hover": "#2F64D8",
+      "action_pressed": "#2859C5",
+      "action_text": "#FFFFFF",
+      "link": "#2F64D8",
+      "link_hover": "#2859C5",
+      "selection_surface": "#F3F7FF",
+      "selection_border": "#A8C0FF",
+      "focus_ring": "#376FE6"
+    },
+    "neutral_scale": {
+      "0": "#FFFFFF",
+      "25": "#FCFDFE",
+      "50": "#F7F9FC",
+      "100": "#F2F5F9",
+      "200": "#E9EDF3",
+      "300": "#D9E0E9",
+      "400": "#B6C0CF",
+      "500": "#8490A3",
+      "600": "#667085",
+      "700": "#4B5568",
+      "800": "#2B3447",
+      "900": "#172033",
+      "950": "#101828"
+    },
+    "surfaces": {
+      "canvas": "#F6F8FB",
+      "canvas_quiet": "#F9FAFC",
+      "module": "#FFFFFF",
+      "module_subtle": "#FCFDFE",
+      "sunken": "#F2F5F9",
+      "selected": "#F3F7FF",
+      "disabled": "#F2F4F7",
+      "scrim": "rgba(16, 24, 40, 0.42)",
+      "media_preview": {
+        "stage": "rgba(16, 24, 40, 0.92)",
+        "control_surface": "rgba(16, 24, 40, 0.56)",
+        "control_surface_hover": "rgba(16, 24, 40, 0.76)",
+        "control_text": "#FFFFFF",
+        "control_text_muted": "rgba(255, 255, 255, 0.72)",
+        "control_text_disabled": "rgba(255, 255, 255, 0.32)",
+        "thumbnail_cover": "rgba(16, 24, 40, 0.48)",
+        "rule": "仅用于图片或视频的全屏检视层及缩略图局部遮罩，不得作为页面框架、内容模块或普通卡片背景。"
+      },
+      "border": "#E3E8EF",
+      "divider": "#E9EDF3",
+      "control_border": "#C9D2DE",
+      "control_border_hover": "#AAB5C4",
+      "control_border_focus": "#376FE6",
+      "text": "#2B3447",
+      "text_strong": "#172033",
+      "secondary_text": "#5F697C",
+      "supporting_text": "#667085",
+      "placeholder_text": "#667085",
+      "disabled_text": "#9AA7B8"
+    },
+    "control_states": {
+      "scope": "Web 输入、选择、日期、级联、搜索及表单容器共同继承；组件不得自行生成近似边框或焦点环。",
+      "default": {
+        "border": "#/shared/surfaces/control_border",
+        "surface": "#/shared/surfaces/module",
+        "ring": "none"
+      },
+      "hover": {
+        "border": "#/shared/surfaces/control_border_hover",
+        "surface": "#/shared/surfaces/module",
+        "ring": "none",
+        "rule": "Hover 只增强中性边界，不使用主色焦点边界。"
+      },
+      "focus": {
+        "border": "#/shared/surfaces/control_border_focus",
+        "ring_color": "rgba(55, 111, 230, 0.14)",
+        "ring_width_px": 2,
+        "ring_offset_px": 0,
+        "rule": "表单控件只呈现一组主色边界与柔和外环，不叠加浏览器 Outline 或第二层 Focus ring。"
+      },
+      "read_only": {
+        "border": "#/shared/surfaces/control_border",
+        "surface": "#/shared/surfaces/module_subtle",
+        "text": "#/shared/surfaces/text",
+        "rule": "保持内容可选择复制，并与 Disabled 明确区分。"
+      },
+      "disabled": {
+        "border": "#/shared/surfaces/border",
+        "surface": "#/shared/surfaces.disabled",
+        "text": "#/shared/surfaces.disabled_text",
+        "ring": "none"
+      },
+      "warning": {
+        "border": "#/shared/semantic_colors/warning",
+        "ring_color": "rgba(242, 165, 26, 0.14)",
+        "ring_width_px": 2,
+        "required_companions": [
+          "nearby warning text",
+          "aria-describedby",
+          "clear confirmation or recovery guidance when applicable"
+        ]
+      },
+      "error": {
+        "border": "#/shared/semantic_colors/danger",
+        "ring_color": "rgba(240, 68, 85, 0.12)",
+        "ring_width_px": 2,
+        "required_companions": [
+          "nearby error text",
+          "aria-invalid",
+          "aria-describedby",
+          "recovery guidance when applicable"
+        ]
+      },
+      "static_preview_rule": "规范页中的固定状态样本不可接受真实焦点或指针交互，防止 Hover、Focus 等状态叠加。"
+    },
+    "semantic_colors": {
+      "info": "#376FE6",
+      "success": "#12A06A",
+      "warning": "#F2A51A",
+      "danger": "#F04455",
+      "processing": "#376FE6",
+      "neutral": "#8490A3"
+    },
+    "semantic_text_colors": {
+      "info": "#2F64D8",
+      "success": "#087F5B",
+      "warning": "#A15C00",
+      "danger": "#B42318",
+      "processing": "#2B3447",
+      "neutral": "#4B5568",
+      "rule": "状态正文默认使用中性文字；只有需要直接强调且通过 4.5:1 对比度时使用本组语义文字色。"
+    },
+    "semantic_surfaces": {
+      "info": {
+        "background": "#F3F7FF",
+        "border": "#C9D8FF",
+        "icon": "info-circle"
+      },
+      "success": {
+        "background": "#F0FBF6",
+        "border": "#B8ECD6",
+        "icon": "check-circle"
+      },
+      "warning": {
+        "background": "#FFF8E8",
+        "border": "#F4D995",
+        "icon": "warning"
+      },
+      "danger": {
+        "background": "#FFF2F3",
+        "border": "#F5C2C9",
+        "icon": "close-circle"
+      },
+      "processing": {
+        "background": "#F3F7FF",
+        "border": "#C9D8FF",
+        "icon": "loading"
+      },
+      "neutral": {
+        "background": "#F2F5F9",
+        "border": "#D9E0E9",
+        "icon": "minus-circle"
+      },
+      "rule": "反馈面板统一使用本组浅色背景、边界、图标和状态词，禁止组件各自生成近似色。"
+    },
+    "status_display": {
+      "default_pattern": "neutral-label-with-semantic-dot",
+      "allow_colored_text_when": [
+        "文本本身是可操作链接",
+        "警告或错误信息需要直接强调且与背景组合通过 4.5:1 对比度"
+      ],
+      "forbid": [
+        "仅靠颜色表达状态",
+        "Warning 与 Danger 共用颜色",
+        "整行状态文字使用高饱和色",
+        "在浅灰画布上使用低对比灰字"
+      ]
+    },
+    "contrast_contract": {
+      "normal_text_min": 4.5,
+      "large_text_min": 3,
+      "meaningful_graphics_min": 3,
+      "focus_indicator_min": 3,
+      "primary_white_ratio": 4.59,
+      "default_control_boundary_role": "轻量轮廓，只用于区分白色控件与白色模块",
+      "control_state_rule": "Hover 必须强于 Default；Focus 必须使用可见主色边界与 2px 焦点环"
+    },
+    "typography": {
+      "web_d": {
+        "body_base_px": 14,
+        "roles": {
+          "page_title": {
+            "size": 18,
+            "line_height": 26,
+            "weight": 600
+          },
+          "section_title": {
+            "size": 16,
+            "line_height": 24,
+            "weight": 600
+          },
+          "subsection_title": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 600
+          },
+          "body": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          },
+          "control": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          },
+          "button": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 500
+          },
+          "navigation": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          },
+          "system_tab": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          },
+          "table_header": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 500
+          },
+          "table_cell": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          },
+          "form_label": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 500
+          },
+          "helper": {
+            "size": 12,
+            "line_height": 18,
+            "weight": 400
+          },
+          "metric_primary": {
+            "size": 24,
+            "line_height": 32,
+            "weight": 600,
+            "numeric": true
+          },
+          "metric_secondary": {
+            "size": 18,
+            "line_height": 26,
+            "weight": 600,
+            "numeric": true
+          },
+          "chart_axis": {
+            "size": 12,
+            "line_height": 18,
+            "weight": 400
+          },
+          "chart_legend": {
+            "size": 12,
+            "line_height": 18,
+            "weight": 400
+          },
+          "overlay_title": {
+            "size": 16,
+            "line_height": 24,
+            "weight": 600
+          },
+          "overlay_body": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          }
+        },
+        "minimum_visible_text_px": 12,
+        "exceptions": [
+          "图形中的非必要装饰标记可不呈现文字",
+          "二维码内部不可读微字不作为正文",
+          "任何真实说明、状态、轴标签和图例不得低于 12px"
+        ]
+      },
+      "mobile_c": {
+        "body_base_px": 14,
+        "editable_input_px": 16,
+        "roles": {
+          "screen_title": {
+            "size": 18,
+            "line_height": 26,
+            "weight": 600
+          },
+          "section_title": {
+            "size": 16,
+            "line_height": 24,
+            "weight": 600
+          },
+          "body": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          },
+          "control": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          },
+          "editable_input": {
+            "size": 16,
+            "line_height": 24,
+            "weight": 400
+          },
+          "button": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 500
+          },
+          "navigation": {
+            "size": 12,
+            "line_height": 18,
+            "weight": 500
+          },
+          "helper": {
+            "size": 12,
+            "line_height": 18,
+            "weight": 400
+          },
+          "metric_primary": {
+            "size": 24,
+            "line_height": 32,
+            "weight": 600,
+            "numeric": true
+          },
+          "chart_axis": {
+            "size": 12,
+            "line_height": 18,
+            "weight": 400
+          },
+          "chart_legend": {
+            "size": 12,
+            "line_height": 18,
+            "weight": 400
+          },
+          "overlay_title": {
+            "size": 16,
+            "line_height": 24,
+            "weight": 600
+          },
+          "overlay_body": {
+            "size": 14,
+            "line_height": 22,
+            "weight": 400
+          }
+        },
+        "minimum_visible_text_px": 12,
+        "text_scaling_required": true
+      }
+    },
+    "spacing": {
+      "base": 4,
+      "scale": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32,
+        40,
+        48
+      ],
+      "web_page_padding": 20,
+      "web_section_gap": 16,
+      "web_field_gap": 12,
+      "touch_gap_min": 8
+    },
+    "radius": {
+      "small": 4,
+      "medium": 6,
+      "large": 8,
+      "overlay": 10,
+      "pill": 999,
+      "rules": [
+        "页面模块默认 6px，不使用夸张大圆角",
+        "卡片仅在确有独立对象语义时使用 6–8px",
+        "pill 只用于 Tag、Badge、Switch、分段选择等胶囊语义"
+      ]
+    },
+    "elevation": {
+      "none": "none",
+      "floating": "0 6px 20px rgba(16, 24, 40, 0.10)",
+      "overlay": "0 12px 32px rgba(16, 24, 40, 0.14)",
+      "rules": [
+        "普通页面模块依赖边界与留白，不使用阴影",
+        "阴影只用于下拉、浮层、抽屉和 Modal"
+      ]
+    },
+    "motion": {
+      "fast_ms": 120,
+      "standard_ms": 180,
+      "overlay_enter_ms": 220,
+      "overlay_exit_ms": 160,
+      "easing_enter": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "easing_exit": "cubic-bezier(0.4, 0, 1, 1)",
+      "animate_only": [
+        "opacity",
+        "transform"
+      ],
+      "reduced_motion_required": true
+    },
+    "icons": {
+      "family": "Ant Design Icons semantics rendered inline",
+      "sizes": {
+        "small": 14,
+        "regular": 16,
+        "large": 20
+      },
+      "stroke_consistency_required": true,
+      "emoji_as_control_forbidden": true
+    },
+    "component_states": {
+      "applicability_rule": "本清单是状态目录，不表示每个组件都必须实现全部状态。单组件通过 paradigm-authoring-contract.json 声明 applicable_states；只有官方语义或实际任务适用的状态才要求可见或可触发。",
+      "required_meaning": "适用状态一旦进入 applicable_states 就必须完整实现，不得只写说明或隐藏标记。",
+      "required": [
+        "default",
+        "hover-when-pointer",
+        "pressed",
+        "focus-visible",
+        "selected-or-checked",
+        "disabled",
+        "read-only-when-applicable",
+        "loading-when-async",
+        "success-when-result",
+        "warning-when-risk",
+        "error-when-failed",
+        "empty-when-data-bearing"
+      ],
+      "rules": {
+        "focus": "表单控件使用 1px 主色边界与唯一 2px 柔和外环；按钮、链接等非输入控件使用 2px 可见 outline 与 2px offset；不得双重叠加。",
+        "disabled": "semantic disabled attribute plus reduced emphasis and no action",
+        "read_only": "must remain readable and focusable when useful; visually distinct from disabled",
+        "async": "disable duplicate submission, keep button width stable, expose loading text",
+        "error": "state color plus icon/text and recovery action; never red border only",
+        "motion": "opacity/transform only and reduced-motion fallback"
+      },
+      "families": {
+        "action": [
+          "Button",
+          "Dropdown.Button",
+          "FloatButton"
+        ],
+        "input": [
+          "Input",
+          "InputNumber",
+          "Select",
+          "DatePicker",
+          "TimePicker",
+          "Cascader",
+          "AutoComplete"
+        ],
+        "choice": [
+          "Checkbox",
+          "Radio",
+          "Switch",
+          "Segmented",
+          "Slider",
+          "Rate",
+          "TreeSelect"
+        ],
+        "data": [
+          "Table",
+          "List",
+          "Descriptions",
+          "Statistic",
+          "Pagination",
+          "Tree",
+          "Timeline"
+        ],
+        "navigation": [
+          "Menu",
+          "Tabs",
+          "Breadcrumb",
+          "Anchor",
+          "Steps"
+        ],
+        "feedback": [
+          "Alert",
+          "Message",
+          "Notification",
+          "Result",
+          "Empty",
+          "Spin",
+          "Skeleton",
+          "Progress"
+        ],
+        "overlay": [
+          "Tooltip",
+          "Popover",
+          "Popconfirm",
+          "Modal",
+          "Drawer",
+          "Dropdown",
+          "Tour"
+        ]
+      },
+      "preview": {
+        "default_and_common_states_in_static_dom": true,
+        "javascript_role": "state switching and genuine dynamic behavior only",
+        "component_objects_first": true,
+        "short_explanation_after_objects": true,
+        "empty_mount_shell_forbidden": true
+      }
+    },
+    "data_palette": {
+      "categorical": [
+        {
+          "id": "blue",
+          "stroke": "#4F7DF3",
+          "fill": "#DCE6FF",
+          "shape": "circle"
+        },
+        {
+          "id": "teal",
+          "stroke": "#168E84",
+          "fill": "#D5F4EF",
+          "shape": "square"
+        },
+        {
+          "id": "orange",
+          "stroke": "#D97706",
+          "fill": "#FDE8C6",
+          "shape": "triangle"
+        },
+        {
+          "id": "purple",
+          "stroke": "#8B6CF6",
+          "fill": "#E8E0FF",
+          "shape": "diamond"
+        },
+        {
+          "id": "rose",
+          "stroke": "#D94F7D",
+          "fill": "#F9DCE7",
+          "shape": "cross"
+        },
+        {
+          "id": "green",
+          "stroke": "#23875C",
+          "fill": "#D8F0E4",
+          "shape": "hexagon"
+        },
+        {
+          "id": "coral",
+          "stroke": "#D94F4A",
+          "fill": "#F9DDD9",
+          "shape": "star"
+        },
+        {
+          "id": "sky",
+          "stroke": "#208BB9",
+          "fill": "#D9EFF8",
+          "shape": "plus"
+        },
+        {
+          "id": "amber",
+          "stroke": "#B7791F",
+          "fill": "#F7E9CB",
+          "shape": "line-dash"
+        },
+        {
+          "id": "slate",
+          "stroke": "#687386",
+          "fill": "#E4E8EE",
+          "shape": "line-dot"
+        }
+      ],
+      "sequential": {
+        "blue": [
+          "#EDF3FF",
+          "#D8E5FF",
+          "#B6CDFF",
+          "#8DAEFF",
+          "#628EF8",
+          "#376FE6"
+        ],
+        "teal": [
+          "#EAF9F7",
+          "#CFF0EB",
+          "#9EDFD6",
+          "#65C9BC",
+          "#32AA9D",
+          "#168E84"
+        ]
+      },
+      "diverging": {
+        "negative_to_positive": [
+          "#D94F4A",
+          "#EE8A82",
+          "#F8C6C1",
+          "#EEF1F5",
+          "#BFE5D3",
+          "#6EC49B",
+          "#23875C"
+        ],
+        "zero": "#EEF1F5"
+      },
+      "rules": {
+        "category_limit_per_chart": 8,
+        "donut_category_limit": 5,
+        "essential_line_or_border_contrast_min": 3,
+        "labels_min_px": 12,
+        "legend_required": true,
+        "exact_value_on_hover_focus_or_tap": true,
+        "keyboard_equivalent_required": true,
+        "text_summary_required": true,
+        "data_table_or_list_fallback_required": true,
+        "color_only_forbidden": true,
+        "large_dark_color_background_forbidden": true,
+        "gridlines": "#E9EDF3"
+      },
+      "chart_routing": {
+        "trend": [
+          "line",
+          "area when range/volume matters"
+        ],
+        "comparison": [
+          "bar",
+          "grouped-bar"
+        ],
+        "composition": [
+          "donut up to 5 categories",
+          "100%-stacked-bar"
+        ],
+        "ranking": [
+          "ordered-horizontal-bar",
+          "ranked-list"
+        ],
+        "process": [
+          "funnel",
+          "flow",
+          "progress-step"
+        ],
+        "target": [
+          "bullet",
+          "progress"
+        ],
+        "distribution": [
+          "histogram",
+          "box",
+          "scatter when relationship matters"
+        ],
+        "multi_metric": [
+          "small-multiples",
+          "combo only when scales are explicit"
+        ]
+      },
+      "states": [
+        "loading",
+        "empty",
+        "error-with-retry",
+        "partial",
+        "stale",
+        "permission-limited",
+        "ready"
+      ]
+    },
+    "accessibility": {
+      "normal_text_contrast_min": 4.5,
+      "large_text_contrast_min": 3,
+      "meaningful_graphics_contrast_min": 3,
+      "focus_indicator_contrast_min": 3,
+      "focus_not_obscured": true,
+      "color_only_forbidden": true,
+      "reduced_motion_required": true,
+      "error_recovery_required": true,
+      "long_token_rule": "文字子项允许收缩；标识符使用 overflow-wrap:anywhere，普通段落不使用 break-all。"
+    }
+  },
+  "platforms": {
+    "web": {
+      "style_id": "web-d",
+      "style_name": "清亮高密度 Web D",
+      "token_sources": {
+        "colors": "#/shared",
+        "typography": "#/shared/typography/web_d",
+        "spacing": "#/shared/spacing",
+        "radius": "#/shared/radius",
+        "elevation": "#/shared/elevation",
+        "motion": "#/shared/motion",
+        "icons": "#/shared/icons",
+        "component_states": "#/shared/component_states"
+      },
+      "primary": {
+        "default": "#376FE6",
+        "hover": "#2F64D8",
+        "active": "#2859C5",
+        "solid_action": "#376FE6",
+        "text": "#2F64D8",
+        "soft": "#F3F7FF",
+        "focus": "#376FE6"
+      },
+      "gradient": {
+        "frame_allowed": false,
+        "component_local_allowed": true,
+        "allowed_regions": [
+          "component-border-effect",
+          "progress-local-fill",
+          "color-editor",
+          "media-local-overlay"
+        ],
+        "forbidden_regions": [
+          "page-background",
+          "workspace",
+          "module-surface",
+          "global-navigation",
+          "system-tabs",
+          "ordinary-control-surface"
+        ],
+        "functional_exceptions": [
+          "BorderBeam 等组件的 1～3px 窄边框轨迹",
+          "Progress 图形内部可使用合同声明的局部填充，并保留文本值。",
+          "ColorPicker 的色谱与透明度编辑",
+          "RichText 的颜色编辑",
+          "媒体像素范围内保证控制器可读的局部透明蒙层"
+        ],
+        "rule": "Web D 页面框架、导航、系统页签、内容模块和普通控件表面不使用大面积渐变；组件可在自身合同明确的局部功能区域使用浅色或受控渐变，不得扩散为页面背景或模块皮肤。"
+      },
+      "typography": {
+        "source": "#/shared/typography/web_d"
+      },
+      "radius_px": {
+        "small": 4,
+        "standard": 6,
+        "large": 8,
+        "overlay": 10,
+        "pill": 999
+      },
+      "control_height_px": {
+        "compact": 28,
+        "standard": 32,
+        "table_header": 40,
+        "table_row": 48,
+        "module_header": 44
+      },
+      "density": {
+        "body_px": 14,
+        "minimum_visible_text_px": 12,
+        "control_height_px": 32,
+        "compact_control_height_px": 28,
+        "table_header_height_px": 40,
+        "table_row_height_px": 48,
+        "module_header_height_px": 44
+      },
+      "pointer_target": {
+        "minimum_px": 24,
+        "rule": "独立控件命中区不小于 24×24px；Checkbox 和 Radio 可由关联 Label 扩大整体命中区。",
+        "exceptions_require_contract": true
+      },
+      "shell": {
+        "sider_expanded_px": 196,
+        "sider_collapsed_px": 56,
+        "sider_surface": "#FFFFFF",
+        "sider_text": "#/shared/surfaces/text",
+        "sider_selected_surface": "#/shared/interaction_roles/selection_surface",
+        "sider_selected_text": "#/shared/interaction_roles/link",
+        "topbar_px": 48,
+        "system_tabs_px": 40,
+        "content_padding_px": 20,
+        "menu_levels": 4,
+        "frame_gradients_allowed": false,
+        "component_local_gradients_allowed": true,
+        "main_scroll_owner": "workspace-content",
+        "body_scroll": false,
+        "nested_vertical_scroll_default": false
+      },
+      "navigation": {
+        "levels_supported": 4,
+        "collapsed_state": "icons-with-tooltips",
+        "active_state": "light-primary-surface-plus-primary-indicator",
+        "level_disclosure": "chevron-and-expanded-state",
+        "requirements": [
+          "左侧导航支持展开与收起",
+          "左侧导航固定纯白表面、轻边界和浅主色选中态，禁止深色或渐变侧栏",
+          "一至四级栏目具有稳定缩进、展开状态和当前位置",
+          "顶栏、侧栏和系统页签在所有页面保持相同几何与交互"
+        ]
+      },
+      "system_tabs": {
+        "home_pinned": true,
+        "commands": [
+          "switch",
+          "refresh-current",
+          "close-current",
+          "close-left",
+          "close-right",
+          "close-others",
+          "close-all-except-home",
+          "open-tab-list",
+          "fullscreen",
+          "open-in-new-window"
+        ],
+        "global_tools_location": "right-edge-of-system-tabbar",
+        "per_tab_actions": [
+          "close-when-allowed"
+        ],
+        "overflow": "horizontal-scroll-plus-tab-list",
+        "content_tab_confusion_forbidden": true,
+        "required": true,
+        "actions": [
+          "切换",
+          "刷新当前",
+          "关闭当前",
+          "关闭左侧",
+          "关闭右侧",
+          "关闭其他",
+          "关闭全部",
+          "页签列表",
+          "全屏",
+          "独立打开"
+        ]
+      },
+      "page_composition": {
+        "default": [
+          "page-header",
+          "optional-content-tabs",
+          "page-panel"
+        ],
+        "list": [
+          "page-header",
+          "query-region",
+          "list-toolbar",
+          "table",
+          "pagination"
+        ],
+        "detail": [
+          "page-header",
+          "summary",
+          "section-divider",
+          "detail-sections"
+        ],
+        "form": [
+          "page-header",
+          "error-summary-when-needed",
+          "form-sections",
+          "sticky-or-inline-actions"
+        ],
+        "rules": [
+          "普通页面不把每个分区都装进独立卡片",
+          "页面标题只出现一次",
+          "查询与重置固定在筛选区右侧",
+          "新增、导入、导出、批量等列表动作只进入列表工具栏",
+          "超宽表格只允许表格内部横向滚动，页面本身不得横向滚动"
+        ],
+        "light_metric": [
+          "page-header",
+          "statistic-or-progress",
+          "detail-content"
+        ]
+      },
+      "overlays": {
+        "message": {
+          "use_for": "brief result without decision",
+          "duration_ms": 2400,
+          "steals_focus": false
+        },
+        "notification": {
+          "use_for": "persistent contextual update or background event",
+          "duration_ms": 5000,
+          "manual_close": true
+        },
+        "popconfirm": {
+          "use_for": "short confirmation anchored to trigger",
+          "max_body_lines": 3
+        },
+        "modal": {
+          "use_for": "blocking decision or focused form",
+          "widths": [
+            420,
+            520,
+            760
+          ]
+        },
+        "drawer": {
+          "use_for": "detail or multi-section editing preserving page context",
+          "widths": [
+            420,
+            640
+          ]
+        },
+        "image_preview": {
+          "use_for": "full-screen inspection of image details or an image group",
+          "z_index": 120,
+          "color_source": "#/shared/surfaces/media_preview",
+          "required": [
+            "close route",
+            "focus trap",
+            "return focus",
+            "background scroll lock",
+            "current/total announcement",
+            "disabled boundaries",
+            "reduced-motion support"
+          ]
+        }
+      },
+      "overlay_universal": {
+        "required": [
+          "visible title when needed",
+          "single scrollable body",
+          "stable footer actions",
+          "initial focus",
+          "focus trap on Web blocking overlays",
+          "Escape or back behavior",
+          "close button or cancel route",
+          "return focus to trigger",
+          "background scroll lock",
+          "loading, error, long-content and unsaved-change behavior",
+          "reduced-motion support"
+        ],
+        "forbid": [
+          "using Toast for form validation",
+          "using Modal as primary navigation",
+          "duplicating page padding inside overlay body",
+          "same color for warning and danger",
+          "closing unsaved edits without confirmation"
+        ]
+      },
+      "z_index": {
+        "navigation": 20,
+        "dropdown": 60,
+        "drawer": 100,
+        "modal": 120,
+        "floating": 130,
+        "notification": 140,
+        "message": 160
+      },
+      "responsive": {
+        "required_viewports": [
+          {
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "width": 1440,
+            "height": 900
+          },
+          {
+            "width": 1366,
+            "height": 768
+          },
+          {
+            "width": 1280,
+            "height": 720
+          }
+        ],
+        "minimum_supported_width_px": 1280,
+        "rule": "保持固定工作台骨架；窄桌面可收起侧栏和压缩辅助列，不缩小正文或控件。"
+      },
+      "reference_files": {
+        "components": "./paradigm-authoring-contract.html"
+      }
+    },
+    "mobile": {
+      "style_id": "mobile-c",
+      "style_name": "清亮连续分区移动界面",
+      "token_sources": {
+        "colors": "#/shared",
+        "typography": "#/shared/typography/mobile_c",
+        "spacing": "#/shared/spacing",
+        "radius": "#/shared/radius",
+        "elevation": "#/shared/elevation",
+        "motion": "#/shared/motion",
+        "icons": "#/shared/icons",
+        "component_states": "#/shared/component_states",
+        "data_palette": "#/shared/data_palette"
+      },
+      "primary": {
+        "default": "#376FE6",
+        "hover": "#2F64D8",
+        "active": "#2859C5",
+        "solid_action": "#376FE6",
+        "text": "#2F64D8",
+        "soft": "#F3F7FF",
+        "focus": "#376FE6"
+      },
+      "gradient": {
+        "allowed_regions": [
+          "navbar"
+        ],
+        "colors": [
+          "#F8FBFF",
+          "#EEF5FF"
+        ],
+        "component_local_allowed": true,
+        "forbidden_regions": [
+          "content-canvas",
+          "content-module",
+          "content-tabs",
+          "tab-bar",
+          "ordinary-control-surface"
+        ],
+        "rule": "Mobile C只在NavBar使用固定浅色渐变；组件局部功能区域按专属合同使用受控效果。"
+      },
+    "density": {
+      "body_px": 14,
+      "editable_input_px": 16,
+      "minimum_visible_text_px": 12,
+      "touch_target_min_px": 44,
+      "touch_gap_min_px": 8
+    },
+    "radius_roles": {
+      "ordinary_control_px": 4,
+      "module_px": 6,
+      "floating_feedback_px": 8,
+      "overlay_px": 10,
+      "pill_px": 999,
+      "ordinary_control_components": ["button", "form", "input", "search-bar", "text-area", "virtual-input", "passcode-input"],
+      "rule": "Button、Input、SearchBar、TextArea、选择触发器及表单内普通控件使用4px；Card与独立内容模块使用6px；Toast使用8px；Popup、Dialog和ActionSheet使用10px。"
+    },
+      "shell": {
+        "navbar_px": 52,
+        "content_tabs_px": 44,
+        "tab_bar_px": 72,
+        "tab_bar_items": 4,
+        "horizontal_gutter_px": 16,
+        "main_scroll_owner": "screen-content",
+        "body_scroll": false,
+        "safe_area_required": true,
+        "navbar_side_slot_px": 44,
+        "title_center_tolerance_px": 1
+      },
+      "navigation": {
+        "levels_supported": 4,
+        "tab_bar_top_level_only": true,
+        "icon_and_label_required": true,
+        "preserve_state_per_destination": true,
+        "back_restores": [
+          "scroll",
+          "filter",
+          "input"
+        ]
+      },
+      "overlays": {
+        "toast": "brief-nonblocking-result",
+        "dialog": "critical-decision",
+        "popup": "bottom-content-or-lightweight-task",
+        "action_sheet": "short-action-set",
+        "picker": "structured-selection",
+        "calendar_picker": "date-or-range-selection",
+        "return_focus_required": true,
+        "background_scroll_lock_required": true
+      },
+      "responsive": {
+        "required_viewports": [
+          {
+            "width": 375,
+            "height": 812
+          },
+          {
+            "width": 390,
+            "height": 844
+          },
+          {
+            "width": 414,
+            "height": 896
+          },
+          {
+            "width": 844,
+            "height": 390,
+            "orientation": "landscape"
+          }
+        ],
+        "page_horizontal_overflow": "forbidden",
+        "focused_control_visible": true
+      },
+      "reference_files": {
+      "platform_contract": "./mobile-c-platform-contract.json",
+      "platform_preview": "./mobile-c-platform-contract.html",
+      "page_composition": "./mobile-page-composition-contract.md",
+      "page_composition_machine": "./mobile-page-composition-contract.json",
+      "page_starter": "../assets/mobile-c-starter.html",
+      "component_families": "./mobile-component-family-contracts.md",
+        "component_adoption": "./mobile-component-adoption-contract.md"
+      }
+    }
+  },
+  "overlay_selection_order": [
+    "blocking",
+    "decision_required",
+    "content_length",
+    "editing_scope",
+    "platform",
+    "recovery_path"
+  ],
+  "validation_contract": {
+    "schema_version": "4.0.0-candidate",
+    "authority": "role-based-candidate",
+    "authoring_contract": "./paradigm-authoring-contract.json",
+    "scope_rule": "范式HTML按artifact_role验收；普通组件样本不是可上线系统页面。只有application-shell、full-page-pattern和generated-prototype承担完整页面视口、导航和主滚动责任。",
+    "static": [
+      "all JSON parses",
+      "all relative references resolve",
+      "no absolute paths",
+      "no external resources or fonts",
+      "no organization/company terms",
+      "no second palette or local global token source",
+      "HTML and JSON role values match",
+      "normal visible text is at least 12px",
+      "Web body/control/navigation/table/form/button defaults to 14px",
+      "warning and danger use different hues and icons",
+      "default/common component states exist as readable static DOM",
+      "artifact_role, validation_profile and applicable_states exist when a component is reverified",
+      "no QA/debug hooks in runtime previews"
+    ],
+    "computed_style": [
+      "text contrast",
+      "meaningful non-text contrast",
+      "focus indicator contrast and area",
+      "control geometry",
+      "canvas/module/boundary tokens",
+      "hover and pressed differ from default",
+      "only allowed gradients are present"
+    ],
+    "browser_common": [
+      "reference object is nonblank and readable",
+      "no component-boundary overflow, incoherent overlap or clipping",
+      "applicable keyboard, pointer or touch operation produces an observable result",
+      "focus and accessible names are valid",
+      "long text and identifiers follow the declared component strategy",
+      "reduced-motion behavior when animation exists",
+      "zero console and page errors",
+      "zero external network requests"
+    ],
+    "browser_profiles": {
+      "foundation-reference": "./paradigm-authoring-contract.json#/validation_profiles/foundation-reference",
+      "component-reference": "./paradigm-authoring-contract.json#/validation_profiles/component-reference",
+      "responsive-reference": "./paradigm-authoring-contract.json#/validation_profiles/responsive-reference",
+      "platform-shell": "./paradigm-authoring-contract.json#/validation_profiles/platform-shell",
+      "data-container": "./paradigm-authoring-contract.json#/validation_profiles/data-container",
+      "full-page": "./paradigm-authoring-contract.json#/validation_profiles/full-page",
+      "generated-prototype": "./paradigm-authoring-contract.json#/validation_profiles/generated-prototype"
+    },
+    "stability": {
+      "scope": "只针对最终Skill用同一输入生成的generated-prototype，不针对每个静态组件参考页。",
+      "same_web_requirement_runs": 3,
+      "must_remain_identical": [
+        "shell",
+        "tokens",
+        "navigation",
+        "system tabs",
+        "overlay selection",
+        "font roles",
+        "spacing",
+        "radius",
+        "scroll ownership"
+      ],
+      "same_mobile_requirement_runs": 3,
+      "mobile_must_remain_identical": [
+        "platform-shell",
+        "tokens",
+        "navigation-order",
+        "page-stack",
+        "overlay-selection",
+        "font-roles",
+        "spacing",
+        "radius",
+        "scroll-ownership"
+      ]
+    }
+  },
+  "derivation_rules": [
+    "任何 HTML、JSON、MD、profile 和生成页面只能引用本文件的角色，不得创建第二套全局 Token。",
+    "Ant Design 官方组件决定公开结构、状态、属性和 API；视觉角色、页面框架、浮层决策和滚动归属由本文件决定。",
+    "组件独有尺寸允许作为 component_specific_tokens 记录，但不得重定义主色、文字、边界、表面、字体阶梯或应用壳层。",
+    "普通组件与数据范式保持 content-only；只有对应平台 app-shell 拥有全局导航、系统页签和主滚动。",
+    "图表颜色与框架主色解耦，并同时使用图例、形状、线型、精确值和数据替代。"
+  ],
+  "stability_invariants": [
+    "同一平台的 style_id、色彩角色、字体、间距、圆角、框架尺寸、导航、系统页签、浮层选择和滚动归属不得随业务变化。",
+    "同一职责只保留一个 canonical 入口；composition 只有在需求命中明确条件时追加。",
+    "组件预览以直接可读的静态实物为主，JavaScript 只承担真实状态切换与交互。",
+    "全部验证报告必须绑定当前文件、脚本和 runtime manifest 哈希。"
+  ]
+}

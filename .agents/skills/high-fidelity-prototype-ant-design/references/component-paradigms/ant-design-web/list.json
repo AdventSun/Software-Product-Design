@@ -1,0 +1,318 @@
+{
+  "schema_version": "4.0.0",
+  "id": "ant-design-web.list",
+  "name": "List 列表兼容范式",
+  "platform": "web",
+  "category": "data-display",
+  "description": "用于已有 antd List 页面迁移核对的组件实物；新长列表默认使用 Listy。",
+  "preview": "./list.html",
+  "presentation_archetype": "data-structure-scenario",
+  "artifact_role": "component-specimen",
+  "validation_profile": "component-reference",
+  "applicable_states": [
+    "basic",
+    "header-footer",
+    "bordered",
+    "split",
+    "size",
+    "horizontal",
+    "vertical",
+    "actions-extra",
+    "grid-legacy",
+    "pagination",
+    "loading",
+    "empty",
+    "error",
+    "permission",
+    "load-more",
+    "long-content",
+    "selection",
+    "keyboard",
+    "deprecated-boundary"
+  ],
+  "library": {
+    "name": "Ant Design Web",
+    "version": "6.6.1",
+    "component": "List",
+    "status": "deprecated"
+  },
+  "purpose": "维护明确采用 Deprecated List API 的页面；新页面按官方建议选择 Listy、Table、原生语义列表或 Row/Col/Card。",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-display",
+    "profile": "web-d",
+    "platform": "web-d",
+    "family": "data-display",
+    "rule": "List 的颜色、字体、边界、密度、焦点和状态只从唯一 Web D 母规范派生；Ant Design 只提供兼容组件结构和 API 语义。",
+    "component_specific_tokens": {
+      "item_padding_block_px": {
+        "small": 8,
+        "default": 12,
+        "large": 16
+      },
+      "item_padding_inline_px": 12,
+      "avatar_size_px": 34,
+      "control_height_px": 32
+    }
+  },
+  "routing_status": {
+    "canonical": false,
+    "canonical_reason": "仅作为 Ant Design 6.6.1 Deprecated List 的兼容与迁移入口；新页面不得将其作为默认列表方案。",
+    "component_kind": "deprecated-official-compatibility",
+    "runtime_default": false,
+    "default_priority": 10,
+    "superseded_by": "./listy.json",
+    "use_only_when": "任务明确维护 Deprecated List API 页面，或源码明确使用 antd List 且本轮只做兼容核对。",
+    "explicit_names": [
+      "Deprecated List",
+      "Deprecated List",
+      "兼容 List",
+      "antd List"
+    ],
+    "forbidden_default": "新页面不得因为出现‘列表’一词就默认读取本合同。",
+    "read_with": [
+      "./button.json",
+      "./empty.json",
+      "./skeleton.json",
+      "./popconfirm.json"
+    ],
+    "conditional_read_with": {
+      "pagination": "./pagination.json",
+      "new_long_list": "./listy.json",
+      "columnar_comparison": "./table.json",
+      "new_card_grid": "./grid.json"
+    }
+  },
+  "official_contract": {
+    "status": "deprecated; will be removed in the next major version",
+    "replacement": "Listy（自6.6.0提供）",
+    "visual_boundary": "官方兼容实现不提供本 Skill 的视觉默认值；所有视觉只读取 design_mapping.master。",
+    "list_props": [
+      "bordered",
+      "dataSource",
+      "footer",
+      "grid",
+      "header",
+      "itemLayout",
+      "loading",
+      "loadMore",
+      "locale.emptyText",
+      "pagination",
+      "renderItem",
+      "rowKey",
+      "size",
+      "split"
+    ],
+    "item_props": [
+      "List.Item.Meta.avatar",
+      "List.Item.Meta.title",
+      "List.Item.Meta.description",
+      "actions",
+      "extra"
+    ],
+    "pagination_position": [
+      "top",
+      "bottom",
+      "both"
+    ],
+    "virtual_boundary": "List 的 virtual-list Demo 依赖外部 rc-virtual-list；virtual、height、sticky group headers、scrollTo 不属于 List 内建 API。新需求改用 Listy。",
+    "migration_mapping": {
+      "dataSource": "Listy.items",
+      "renderItem": "Listy.itemRender",
+      "rowKey": "Listy 必填 rowKey",
+      "loading": "Listy 外组合 Spin 或 Skeleton",
+      "pagination": "Listy 外组合 Pagination",
+      "loadMore": "Listy 外组合业务加载区",
+      "grid": "新页面使用 Row + Col + Card"
+    }
+  },
+  "selection_logic": [
+    {
+      "when": "新页面需要长列表、虚拟窗口、分组吸顶或程序化定位",
+      "use": "Listy"
+    },
+    {
+      "when": "列结构稳定，需要横向比较、排序、筛选或批量选择",
+      "use": "Table"
+    },
+    {
+      "when": "少量简单连续信息且不需要 List API",
+      "use": "原生 ul/li 语义列表"
+    },
+    {
+      "when": "新页面需要响应式对象网格",
+      "use": "Row + Col + Card"
+    },
+    {
+      "when": "明确维护旧页面并继续使用 dataSource/renderItem/List.Item",
+      "use": "Deprecated List 兼容范式"
+    }
+  ],
+  "official_compatibility_api": {
+    "list": {
+      "bordered": "为完整 List 增加外边框；不得给每个 Item 单独套浮动卡片。",
+      "dataSource": "Deprecated List API 的数据源；Listy 使用 items。",
+      "footer": "低频补充信息或结束说明。",
+      "grid": "旧响应式 Grid 配置；新页面不继续扩展，改用 Row/Col/Card。",
+      "header": "列表级标题，不重复页面标题。",
+      "itemLayout": [
+        "horizontal",
+        "vertical"
+      ],
+      "loading": "可使用 boolean 或 SpinProps；Loading 与 Empty 互斥。",
+      "loadMore": "位于列表尾的显式加载区域，保留请求锁、失败恢复与结束状态。",
+      "locale.emptyText": "空状态文案或 Empty 节点。",
+      "pagination": "PaginationConfig 或 false；属于组合能力，不把分页动作写进 Item。",
+      "renderItem": "渲染 List.Item；必须使用稳定 rowKey。",
+      "rowKey": "字段名或稳定 Key 函数；可变数据禁止长期使用数组索引。",
+      "size": [
+        "small",
+        "default",
+        "large"
+      ],
+      "split": "控制 Item 分割线。"
+    },
+    "item": {
+      "actions": "每项 1 至 3 个文字操作；主要批量动作放页面工具栏。",
+      "extra": "竖向 Item 的右侧媒体或摘要；窄宽时移到正文上方。"
+    },
+    "item_meta": {
+      "avatar": "对象或身份标识；颜色只使用 shared.data_palette 派生值。",
+      "title": "可链接标题；重要名称必须有完整详情路径。",
+      "description": "12px/18px 辅助信息；允许省略但不隐藏唯一重要含义。"
+    }
+  },
+  "anatomy": {
+    "root": "完整 List 表面，承载 header、items、loading、loadMore、pagination 和 footer。",
+    "items": "普通模式使用 ul/li 或等价 list/listitem 语义。",
+    "meta": "avatar + title + description 的可收缩摘要区。",
+    "secondary": "低频区域、时间或数量；不抢占主要标题。",
+    "status": "中性状态词搭配语义色点，禁止只靠颜色。",
+    "actions": "独立操作列表；危险操作打开 Popconfirm。",
+    "extra": "竖向条目的媒体或摘要区。"
+  },
+  "item_contract": {
+    "horizontal": {
+      "order": [
+        "avatar",
+        "title and description",
+        "secondary",
+        "status",
+        "actions"
+      ],
+      "use_for": "任务、成员、记录和对象摘要",
+      "overflow": "Meta 使用 min-width:0；标题与描述省略时保留详情入口。"
+    },
+    "vertical": {
+      "order": [
+        "title",
+        "description",
+        "tags",
+        "actions",
+        "extra"
+      ],
+      "use_for": "公告、文章和带媒体内容",
+      "responsive": "窄宽时 extra 占满一行并位于主要内容上方。"
+    },
+    "density": {
+      "small": "8px 8px；仅用于高频扫描和短内容。",
+      "default": "12px 8px；常规对象摘要。",
+      "large": "16px 8px；富内容条目。"
+    },
+    "identity": "分页、追加、排序和动态更新都必须使用稳定业务 Key。"
+  },
+  "composition_contract": {
+    "load_more": {
+      "trigger": "用户点击明确按钮。",
+      "loading": "按钮宽度稳定、disabled、列表 aria-busy、polite 状态反馈。",
+      "error": "保留已有条目并提供重试。",
+      "end": "按钮停止触发并显示已加载全部。"
+    },
+    "pagination": {
+      "position": "List 之后；默认 bottom/end。",
+      "current": "total 或 pageSize 变化后收敛到有效页。",
+      "identity": "翻页后条目仍使用稳定 Key。"
+    },
+    "grid": {
+      "status": "legacy-only",
+      "rule": "只复现既有 List grid；新页面使用 Row/Col/Card，并由 Grid 合同决定列数。"
+    },
+    "popconfirm": {
+      "use_for": "移除、删除等短危险确认。",
+      "close": [
+        "取消",
+        "确认",
+        "Escape",
+        "点击外部"
+      ],
+      "focus": "打开后聚焦取消；取消或 Escape 返回触发器；确认后聚焦下一个合理条目操作。"
+    }
+  },
+  "state_contract": {
+    "loading": "保留列表预期高度并显示无渐变 Skeleton；不得同时显示 Empty。",
+    "empty": "说明没有数据的原因，并提供匹配的下一步操作。",
+    "error": "使用 role=alert、明确原因和重试动作，不只改变颜色。",
+    "partial": "保留已加载条目，只在尾部展示追加加载或失败反馈。",
+    "end": "显示已加载全部并停止继续请求。",
+    "disabled_action": "使用原生 disabled，保留位置但不响应操作。"
+  },
+  "visual_contract": {
+    "token_source": "../../design-system-contract.json",
+    "typography": "正文、标题和操作为14px/22px；辅助信息为12px/18px；页面标题18px/26px。",
+    "surface": "#/shared/surfaces",
+    "status": "#/shared/semantic_colors 与 #/shared/semantic_text_colors",
+    "category_markers": "#/shared/data_palette/categorical",
+    "radius": "完整列表与局部面板使用 shared.radius.medium 6px；普通控件使用 shared.radius.small 4px；Tag 使用 pill。",
+    "controls": "按钮和 Pagination 使用32px标准高度、14px文字及唯一控件边界。",
+    "focus": "文字操作使用2px柔和焦点环；有外框控件使用1px主色边界和2px柔和焦点环；不叠加浏览器outline。",
+    "motion": "只使用共享 opacity/transform 动效并支持 prefers-reduced-motion。",
+    "gradient": "页面框架、列表表面、状态、Skeleton和普通控件不使用渐变；本兼容范式没有需要渐变的局部功能。"
+  },
+  "responsive_contract": {
+    "formal_viewports": [
+      "1440x900",
+      "1366x768",
+      "1280x720"
+    ],
+    "wide": "Meta、secondary、status 和 actions 保持稳定顺序。",
+    "narrow_preview": "两列演示转单列；secondary/status可隐藏但主要标题和操作保留；vertical extra上移。",
+    "overflow": "长内容在可收缩区内省略或换行；页面根不得横向滚动。",
+    "scroll": "List 默认不新增局部纵向滚动；长列表改用 Listy 的明确 height。"
+  },
+  "accessibility": {
+    "semantics": [
+      "普通条目使用ul/li",
+      "Grid兼容项使用list/listitem",
+      "条目操作使用原生button"
+    ],
+    "status": "状态词与色点并用；Loading、Error和结果通过aria-live或role=alert通知。",
+    "keyboard": "所有动作按视觉顺序进入Tab序列；Popconfirm支持Escape和焦点恢复。",
+    "focus": "可见焦点不被overflow裁剪。",
+    "content": "重要标题、操作、错误和安全信息不得只用省略号隐藏。",
+    "motion": "支持prefers-reduced-motion。"
+  },
+  "generation_rules": [
+    "先判断Listy、Table、原生短列表、Row/Col/Card或Deprecated List，不得只因出现‘列表’一词选择本合同。",
+    "明确维护旧List页面时，第一屏直接展示可读的horizontal List.Item.Meta实物。",
+    "horizontal、vertical和legacy grid按真实需求选择，不随机叠加。",
+    "loadMore与Pagination只选择需求实际需要的一种；虚拟化、分组和程序化滚动改用Listy。",
+    "所有视觉只从design_mapping.master派生，不创建临时Hex、第二套Token或Ant官方色卡。",
+    "状态、长文本、危险操作、键盘路径和窄宽布局必须同时完整。"
+  ],
+  "acceptance_contract": [
+    "HTML首屏直接包含horizontal、density、vertical、loadMore、pagination、legacy grid和四类状态实物",
+    "JSON明确Deprecated边界和Listy/Table/Grid确定路由",
+    "所有路径相对且无外部运行依赖",
+    "V3颜色、字体、边界、圆角、焦点和状态与computed style一致",
+    "三个正式Web视口和一个补充窄视口无页面横向溢出、裁切或重叠",
+    "loadMore、Pagination、Popconfirm、Escape、焦点恢复和Error重试真实可操作"
+  ],
+  "design_guidance": [
+    "8至12px局部间距、规则网格、密集但可读的12至14px层级",
+    "Loading保留布局与aria-busy，避免短请求闪烁",
+    "Empty提供明确说明和下一步动作",
+    "Error使用role=alert并提供重试",
+    "重要标题和操作不得仅靠截断隐藏",
+    "所有操作具备键盘路径、可见焦点和不被遮挡的焦点位置"
+  ]
+}

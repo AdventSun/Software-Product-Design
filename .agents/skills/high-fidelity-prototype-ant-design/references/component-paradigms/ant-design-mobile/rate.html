@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rate 评分实物范式</title><style>
+    :root{--primary:#376FE6;--warning:#F2A51A;--canvas:#F6F8FB;--surface:#FFFFFF;--surface-subtle:#FCFDFE;--text-strong:#172033;--text:#2B3447;--secondary:#5F697C;--border:#E3E8EF;--control-border:#C9D2DE;--divider:#E9EDF3}
+    *,*::before,*::after{box-sizing:border-box}html,body{margin:0;min-height:100%;overflow-x:hidden}body{background:var(--canvas);color:var(--text);font:14px/22px Arial,"PingFang SC","Microsoft YaHei",sans-serif}.board{width:min(100%,920px);margin:0 auto;padding:16px 16px 28px}.board-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}.board-head h1{margin:0;color:var(--text-strong);font-size:18px;line-height:26px}.board-head span{color:var(--secondary);font-size:12px}.specimen-group{padding:14px 0;border-bottom:1px solid var(--border)}.specimen-group:last-child{border-bottom:0}.specimen-group h2{margin:0 0 10px;color:var(--text-strong);font-size:14px;line-height:22px}.specimen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.specimen{min-width:0;padding:10px 12px;border:1px solid var(--border);background:var(--surface)}.specimen-label{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;color:var(--secondary);font-size:12px;line-height:18px}
+    .rate-row{display:flex;align-items:center;gap:8px;min-width:0}.adm-rate{--star-size:24px;display:inline-flex;max-width:100%;touch-action:pan-y;user-select:none}.rate-box{position:relative;width:44px;height:44px;flex:0 0 44px}.rate-star{position:absolute;inset:0;display:grid;place-items:center;color:var(--control-border);cursor:pointer}.rate-star svg{width:var(--star-size);height:var(--star-size);fill:currentColor;stroke:currentColor;stroke-width:1}.rate-star.active{color:var(--warning)}.rate-star.half{width:50%;overflow:hidden;z-index:2;justify-content:start}.rate-star.half svg{min-width:var(--star-size);margin-left:calc((44px - var(--star-size))/2)}.rate-star[role=radio]:focus{outline:none}.rate-star[role=radio]:focus-visible,.rate-star[data-state=focus-visible]{outline:2px solid var(--primary);outline-offset:2px;box-shadow:none}.rate-star[data-state=pressed]{background:var(--surface-subtle)}.adm-rate[aria-readonly=true] .rate-star{cursor:default}.rate-value{min-width:42px;color:var(--text);font-variant-numeric:tabular-nums}.character-text{font-size:var(--star-size);line-height:1;color:var(--control-border)}.character-text.active{color:var(--warning)}[data-static-state]{pointer-events:none}.result{min-height:36px;margin-top:10px;padding:7px 10px;border-left:3px solid var(--primary);background:var(--surface-subtle);color:var(--secondary);font-size:12px;line-height:18px}
+    @media(max-width:430px){.board{padding:12px}.specimen-grid{grid-template-columns:1fr}.rate-box{width:44px;flex-basis:44px}}@media(orientation:landscape) and (max-height:500px){.board{padding-top:10px}.board-head{padding-bottom:8px}.specimen-group{padding:8px 0}.specimen-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.specimen{padding:8px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
+  </style></head><body><main class="board" data-specimen-board="rate"><header class="board-head"><h1>Rate 评分</h1><span>整数 · 半值 · 清除 · 拖动</span></header>
+    <section class="specimen-group" data-specimen-group="value"><h2>值与只读</h2><div class="specimen-grid">
+      <div class="specimen" data-specimen-id="zero" data-first-view-specimen><div class="specimen-label"><span>0分</span><span>zero</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="零分评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-state="zero" data-value="0"></div><strong class="rate-value">0</strong></div></div>
+      <div class="specimen" data-specimen-id="integer" data-first-view-specimen><div class="specimen-label"><span>整数</span><span>3 / 5</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="整数评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-variant="default-star" data-state="integer" data-value="3"><span class="rate-box" data-component-anatomy="rate-box"><span class="rate-star active" role="radio" aria-checked="true" aria-label="1分" data-component-anatomy="full-character"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.7-4.6 6.5-.9Z"/></svg></span></span></div><strong class="rate-value">3</strong></div></div>
+      <div class="specimen" data-specimen-id="half" data-first-view-specimen><div class="specimen-label"><span>半星</span><span>2.5 / 5</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="半星评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-state="half" data-value="2.5" data-half><span class="rate-box" data-component-anatomy="rate-box"><span class="rate-star" role="radio" aria-checked="false" aria-label="3分" data-component-anatomy="full-character"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.7-4.6 6.5-.9Z"/></svg></span><span class="rate-star half active" aria-hidden="true" data-component-anatomy="half-character"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.7-4.6 6.5-.9Z"/></svg></span></span></div><strong class="rate-value">2.5</strong></div></div>
+      <div class="specimen" data-specimen-id="read-only" data-first-view-specimen><div class="specimen-label"><span>只读</span><span>4 / 5</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="只读评分四分" aria-readonly="true" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-state="read-only" data-value="4"></div><strong class="rate-value">4</strong></div></div>
+    </div></section>
+    <section class="specimen-group" data-specimen-group="clear-count"><h2>清除策略与数量</h2><div class="specimen-grid">
+      <div class="specimen" data-specimen-id="clearable" data-first-view-specimen><div class="specimen-label"><span>可清除</span><span>repeat → 0</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="可清除评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-state="clearable" data-value="3" data-interaction="rate-clear"></div><strong class="rate-value">3</strong></div></div>
+      <div class="specimen" data-specimen-id="no-clear" data-first-view-specimen><div class="specimen-label"><span>不可清除</span><span>repeat → 3</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="不可清除评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-state="no-clear" data-value="3" data-no-clear data-interaction="rate-no-clear"></div><strong class="rate-value">3</strong></div></div>
+      <div class="specimen" data-specimen-id="count-3"><div class="specimen-label"><span>3级</span><span>count=3</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="三级评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-count="3" data-value="2"></div><strong class="rate-value">2</strong></div></div>
+      <div class="specimen" data-specimen-id="count-7"><div class="specimen-label"><span>7级</span><span>count=7</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="七级评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-count="7" data-value="5"></div><strong class="rate-value">5</strong></div></div>
+    </div></section>
+    <section class="specimen-group" data-specimen-group="character"><h2>自定义字符与尺寸</h2><div class="specimen-grid">
+      <div class="specimen" data-specimen-id="custom-character"><div class="specimen-label"><span>文字字符</span><span>character=好</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="文字评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-variant="custom-character" data-character="好" data-value="3"></div><strong class="rate-value">3</strong></div></div>
+      <div class="specimen" data-specimen-id="custom-size"><div class="specimen-label"><span>32px</span><span>触控仍44px</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="大号评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-variant="custom-size" data-value="2" style="--star-size:32px"></div><strong class="rate-value">2</strong></div></div>
+    </div></section>
+    <section class="specimen-group" data-specimen-group="interaction"><h2>真实交互与状态</h2><div class="specimen-grid">
+      <div class="specimen" data-specimen-id="interaction"><div class="specimen-label"><span>点击/拖动/键盘</span><span>0—5</span></div><div class="rate-row"><div class="adm-rate" role="radiogroup" aria-label="交互评分" data-ant-mobile-component="rate" data-component-anatomy="rate-root" data-state="dragging" data-value="1" data-interaction="rate-main"></div><strong class="rate-value">1</strong></div></div>
+      <div class="specimen" data-specimen-id="pressed"><div class="specimen-label"><span>Pressed</span><span>固定状态</span></div><div class="adm-rate" role="radiogroup" aria-label="按下状态" data-static-example data-ant-mobile-component="rate" data-component-anatomy="rate-root"><span class="rate-box" data-component-anatomy="rate-box"><span class="rate-star" inert data-static-state role="radio" tabindex="-1" aria-checked="false" aria-disabled="true" data-state="pressed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.7-4.6 6.5-.9Z"/></svg></span></span></div></div>
+      <div class="specimen" data-specimen-id="focus"><div class="specimen-label"><span>Focus</span><span>固定状态</span></div><div class="adm-rate" role="radiogroup" aria-label="焦点状态" data-static-example data-ant-mobile-component="rate" data-component-anatomy="rate-root"><span class="rate-box" data-component-anatomy="rate-box"><span class="rate-star" inert data-static-state role="radio" tabindex="-1" aria-checked="false" aria-disabled="true" data-state="focus-visible"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.7-4.6 6.5-.9Z"/></svg></span></span></div></div>
+    </div><div class="result" id="rate-result" role="status" aria-live="polite">交互评分 1</div></section>
+  </main><script>
+    (() => {
+      const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5-4.7-4.6 6.5-.9Z"/></svg>';
+      const render = root => {
+        const count = Number(root.dataset.count || 5);
+        const value = Number(root.dataset.value || 0);
+        const half = root.hasAttribute('data-half');
+        const character = root.dataset.character;
+        root.replaceChildren();
+        for (let index = 1; index <= count; index += 1) {
+          const box = document.createElement('span');
+          box.className = 'rate-box';
+          box.dataset.componentAnatomy = 'rate-box';
+          const full = document.createElement('span');
+          full.className = `rate-star ${value >= index ? 'active' : ''}`;
+          full.dataset.componentAnatomy = 'full-character';
+          full.role = 'radio';
+          full.tabIndex = root.getAttribute('aria-readonly') === 'true' ? -1 : (index === Math.ceil(value || 1) ? 0 : -1);
+          full.setAttribute('aria-checked', String(value >= index));
+          full.setAttribute('aria-label', `${index}分`);
+          full.dataset.rateValue = String(index);
+          full.innerHTML = character ? `<span class="character-text ${value >= index ? 'active' : ''}">${character}</span>` : star;
+          box.append(full);
+          if (half && value === index - 0.5) {
+            const layer = full.cloneNode(true);
+            layer.classList.add('half', 'active');
+            layer.dataset.componentAnatomy = 'half-character';
+            layer.setAttribute('aria-hidden', 'true');
+            layer.removeAttribute('role');
+            layer.tabIndex = -1;
+            box.append(layer);
+          }
+          root.append(box);
+        }
+        if (root.nextElementSibling) root.nextElementSibling.textContent = String(value);
+      };
+      const setValue = (root, next) => {
+        root.dataset.value = String(Math.max(0, Math.min(Number(root.dataset.count || 5), next)));
+        render(root);
+        document.getElementById('rate-result').textContent = `交互评分 ${root.dataset.value}`;
+      };
+      document.querySelectorAll('.adm-rate:not([data-static-example])').forEach(root => {
+        render(root);
+        if (root.getAttribute('aria-readonly') === 'true' || !root.dataset.interaction) return;
+        const activate = value => {
+          const current = Number(root.dataset.value);
+          if (value === current && !root.hasAttribute('data-no-clear')) setValue(root, 0);
+          else setValue(root, value);
+        };
+        root.addEventListener('click', event => {
+          const item = event.target.closest('[data-rate-value]');
+          if (item) activate(Number(item.dataset.rateValue));
+        });
+        root.addEventListener('keydown', event => {
+          let value = Number(root.dataset.value);
+          const step = root.hasAttribute('data-half') ? 0.5 : 1;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowUp') value += step;
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') value -= step;
+          if (event.key === 'Home') value = 0;
+          if (event.key === 'End') value = Number(root.dataset.count || 5);
+          if (['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+            event.preventDefault();
+            setValue(root, value);
+          }
+        });
+        let dragging = false;
+        let moved = false;
+        let startX = 0;
+        const move = event => {
+          if (!dragging || !moved) return;
+          const rect = root.getBoundingClientRect();
+          const raw = ((event.clientX - rect.left) / rect.width) * Number(root.dataset.count || 5);
+          setValue(root, root.hasAttribute('data-half') ? Math.ceil(raw * 2) / 2 : Math.ceil(raw));
+        };
+        root.addEventListener('pointerdown', event => {
+          dragging = true;
+          moved = false;
+          startX = event.clientX;
+        });
+        root.addEventListener('pointermove', event => {
+          if (dragging && !moved && Math.abs(event.clientX - startX) >= 6) {
+            moved = true;
+            root.setPointerCapture?.(event.pointerId);
+          }
+          move(event);
+        });
+        root.addEventListener('pointerup', () => { dragging = false; moved = false; });
+        root.addEventListener('pointercancel', () => { dragging = false; moved = false; });
+      });
+    })();
+  </script></body></html>

@@ -1,0 +1,373 @@
+{
+  "schema_version": "6.1.0",
+  "id": "ant-design-web.table-form",
+  "name": "表格表单",
+  "version": "6.6.1",
+  "platform": "web",
+  "family": "data-entry",
+  "category": "数据录入",
+  "component_scope": "official-composition",
+  "description": "使用 Ant Design Form.List 与 Table 组合批量录入，覆盖常规字段、选择带回、图片与附件三类表格表单。",
+  "preview": "./table-form.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "family": "data-entry",
+    "rule": "这是 Table 与 Form.List 的批量录入组合；表格、字段、校验和反馈只从官方合同与 Web D 派生。"
+  },
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "common-fields",
+    "selection-and-lookup",
+    "image-and-attachment",
+    "filled-row",
+    "partial-row",
+    "empty-row",
+    "focused",
+    "disabled",
+    "validation-error",
+    "list-error",
+    "popup-open",
+    "upload-valid",
+    "upload-invalid",
+    "delete-confirming",
+    "submitting",
+    "submit-success",
+    "responsive",
+    "semantic-dom",
+    "reduced-motion"
+  ],
+  "authority": {
+    "component_semantics": "Ant Design Web 6.6.1",
+    "visual_system": "Web D V3",
+    "component": "table-form",
+    "components": [
+      "Form",
+      "Form.List",
+      "Form.ErrorList",
+      "Table",
+      "Input",
+      "Radio.Group",
+      "Select",
+      "InputNumber",
+      "Switch",
+      "TimePicker",
+      "Upload",
+      "Modal",
+      "Popconfirm",
+      "Radio",
+      "Button",
+      "Message"
+    ]
+  },
+  "component_adoption": {
+    "form_root": "实际 form 根声明 Form；页面说明不冒充 table-form 组件。",
+    "list_and_table": "三类数组区域分别声明 Form.List，实际 table 声明 Table，列表级错误声明 Form.ErrorList。",
+    "data_entry_components": [
+      "Input",
+      "Input.TextArea",
+      "Radio.Group",
+      "Radio",
+      "Select",
+      "InputNumber",
+      "Switch",
+      "TimePicker",
+      "Upload"
+    ],
+    "feedback_and_overlay": [
+      "Button",
+      "Modal",
+      "Message"
+    ],
+    "initial_markup": "三类 tbody 和查找选项的初始实物必须直接存在于 HTML；JavaScript 只更新受控行模型和交互状态。"
+  },
+  "selection_boundary": [
+    {
+      "need": "同一批数据始终处于录入态",
+      "use": "Form.List + Table，本范式主场景。"
+    },
+    {
+      "need": "只允许一行进入编辑态",
+      "use": "Table editable row，保存/取消后退出编辑。"
+    },
+    {
+      "need": "只修改少量单元格",
+      "use": "Table editable cell，进入编辑后单字段校验保存。"
+    },
+    {
+      "need": "多层嵌套动态对象",
+      "use": "卡片或独立页面，不把多层 Form.List 硬塞进表格。"
+    }
+  ],
+  "anatomy": [
+    {
+      "part": "Form.List",
+      "role": "持有数组字段、稳定 field.key 与 add/remove/move 操作。"
+    },
+    {
+      "part": "Table header",
+      "role": "提供字段名称、必填标记和固定列宽。"
+    },
+    {
+      "part": "Table body",
+      "role": "按 field.name 组合每一行字段路径。"
+    },
+    {
+      "part": "Form.Item noStyle",
+      "role": "在单元格内注册字段；错误文案由单元格容器显示。"
+    },
+    {
+      "part": "Action column",
+      "role": "删除、清除、刷新和选择等行级命令。"
+    },
+    {
+      "part": "Form.ErrorList",
+      "role": "显示列表级数量或跨行规则错误。"
+    },
+    {
+      "part": "Summary",
+      "role": "提交失败时汇总错误并将焦点移到首个无效字段。"
+    }
+  ],
+  "variants": [
+    {
+      "id": "common",
+      "purpose": "批量录入文本、枚举、数字、布尔和备注。",
+      "minimum_columns": 8
+    },
+    {
+      "id": "selection",
+      "purpose": "批量选择时间、标签和关联对象。",
+      "minimum_columns": 5
+    },
+    {
+      "id": "upload",
+      "purpose": "按业务行管理图片和附件集合。",
+      "minimum_columns": 4
+    }
+  ],
+  "official_api": {
+    "FormList": [
+      {
+        "name": "name",
+        "type": "NamePath",
+        "required": true
+      },
+      {
+        "name": "initialValue",
+        "type": "any[]",
+        "rule": "优先使用 Form.initialValues；List 子 Item 不设置 initialValue。"
+      },
+      {
+        "name": "rules",
+        "type": "{validator,message}[]",
+        "rule": "只支持自定义规则，错误由 Form.ErrorList 显示。"
+      },
+      {
+        "name": "children",
+        "type": "(fields,operation,meta)=>ReactNode"
+      }
+    ],
+    "operation": [
+      {
+        "name": "add",
+        "type": "(defaultValue?,insertIndex?)=>void",
+        "mapping": "插入首行使用 add(defaultValue,0)。"
+      },
+      {
+        "name": "remove",
+        "type": "(index | index[])=>void"
+      },
+      {
+        "name": "move",
+        "type": "(from,to)=>void",
+        "mapping": "拖拽需另接 dnd-kit，不是内置 UI。"
+      }
+    ],
+    "ErrorList": [
+      {
+        "name": "errors",
+        "type": "ReactNode[]"
+      }
+    ],
+    "binding": [
+      {
+        "component": "Switch",
+        "rule": "Form.Item valuePropName=\"checked\"。"
+      },
+      {
+        "component": "Upload",
+        "rule": "valuePropName=\"fileList\" + getValueFromEvent 归一化。"
+      },
+      {
+        "component": "TimePicker",
+        "rule": "值为 dayjs，提交接口前格式化。"
+      },
+      {
+        "component": "Select multiple",
+        "rule": "字段值为数组，required 规则设置 type=\"array\"。"
+      },
+      {
+        "component": "Table",
+        "rule": "rowKey 使用 field.key；pagination=false；横向列宽由 scroll.x 承担。"
+      }
+    ]
+  },
+  "api": {
+    "form_list": "读取 official_api.FormList；负责数组字段、列表规则和稳定 field.key。",
+    "operations": "读取 official_api.operation；支持 add、remove、move，不虚构额外表格表单方法。",
+    "error_list": "读取 official_api.ErrorList；承载列表级校验结果。",
+    "field_binding": "读取 official_api.binding；明确 Switch、Upload、TimePicker、Select multiple 与 Table 的字段绑定。"
+  },
+  "field_paths": {
+    "common_example": [
+      "items",
+      0,
+      "name"
+    ],
+    "selection_example": [
+      "selectionRows",
+      0,
+      "tags"
+    ],
+    "upload_example": [
+      "uploadRows",
+      0,
+      "images"
+    ],
+    "dependency_rule": "依赖路径必须包含列表名和行索引，例如 [\"items\",0,\"quantity\"]。"
+  },
+  "validation": [
+    "字段错误在所属单元格下方展示，并保留 aria-describedby。",
+    "行级规则可检查同一行多个字段，例如数量与启用状态组合。",
+    "列表级规则检查最少/最多行数或跨行重复项，使用 Form.ErrorList。",
+    "提交失败聚焦第一个无效字段；不可只用红色边框表达错误。",
+    "删除带错误的行后，剩余错误必须随字段重排而不是串行。"
+  ],
+  "upload_rules": [
+    "图片使用 listType=\"picture-card\"，达到上限后隐藏上传入口。",
+    "beforeUpload 返回 false 只阻止自动上传；要阻止进入列表需返回 Upload.LIST_IGNORE。",
+    "手动上传将 fileList 组装为 FormData，上传中禁用重复提交。",
+    "缩略图使用 URL 或 FileReader 本地 preview；离线原型只使用内嵌资源。",
+    "文件项必须显示名称、状态、移除操作；错误项不能伪装成成功。"
+  ],
+  "application_override": {
+    "version": "Ant Design Web 6.6.1",
+    "control_height_px": 32,
+    "module_header_height_px": 44,
+    "control_radius_px": 4,
+    "module_radius_px": 6,
+    "overlay_radius_px": 10,
+    "modal_z_index": 120,
+    "reason": "Web D 唯一 Design System 对组合范式的应用值；HTML 仅执行这一组确定值。"
+  },
+  "responsive_rules": [
+    "桌面保持表格列宽，外层容器横向滚动，不压缩控件文字。",
+    "平板优先保留首列和操作列可见；列内容仍可横向访问。",
+    "窄屏仍使用横向表格而不是把每个 td 强制堆成不可识别卡片。",
+    "页面本身不得横向溢出；滚动只发生在 table-scroll 容器。",
+    "Modal 在窄屏使用 16px 外边距并限制最大高度。"
+  ],
+  "column_and_content_rules": {
+    "alignment": "表头、文本、数字、状态和操作内容统一左对齐；数字使用 tabular-nums 保持纵向可比较。",
+    "long_text": "普通说明优先换行；单行单元格使用省略并提供 Hover 与 Focus 都可触达的 Tooltip。",
+    "long_token": "长编号、文件名和无空格 token 的弹性容器使用 min-inline-size:0 与 overflow-wrap:anywhere，不使用 word-break:break-all。",
+    "fixed_columns": "固定识别列和操作列使用不透明背景与连续分隔，滚动字段不得从下方透出。"
+  },
+  "accessibility": [
+    "table 使用 caption、thead、th scope=\"col\"；序号列不替代稳定数据 key。",
+    "输入控件具有可读 aria-label，并通过 aria-invalid/aria-describedby 关联错误。",
+    "图标按钮使用 aria-label；删除确认和选择 Modal 恢复触发器焦点。",
+    "多选触发器使用 aria-haspopup=listbox、aria-expanded；选项使用 aria-selected。",
+    "上传 input 具有可读标签；缩略图预览使用 button 而不是裸 div。",
+    "多行校验失败时先聚焦表格上方错误摘要；摘要项可定位对应行列控件，并保留单元格内联错误。"
+  ],
+  "interaction_rules": [
+    "新增行插入索引 0，已有行序号立即重排。",
+    "删除前确认；取消不改变数据，确认后同时移除字段和值。",
+    "InputNumber 加减遵守 0–100 边界。",
+    "多选标签点击切换，禁用项不改变；Escape 关闭弹层并恢复焦点。",
+    "查找带回在 Modal 确认后一次写入 id 和 label；清除同时清空二者。",
+    "reset 恢复 initialValues；submit 输出经过格式化的稳定数据结构。"
+  ],
+  "data_contract": {
+    "common_row": {
+      "key": "stable string",
+      "name": "string",
+      "gender": "male | female | null",
+      "category": "string",
+      "quantity": "number",
+      "enabled": "boolean",
+      "note": "string"
+    },
+    "selection_row": {
+      "key": "stable string",
+      "time": "HH:mm",
+      "tags": "string[]",
+      "related": "{id,label} | null"
+    },
+    "upload_row": {
+      "key": "stable string",
+      "images": "UploadFile[]",
+      "attachments": "UploadFile[]"
+    },
+    "submit": "字段数组按当前视觉顺序输出；上传对象只提交服务端需要的 uid/name/url/status。"
+  },
+  "related_paradigms": [
+    "./form.json",
+    "./table.json",
+    "./input.json",
+    "./radio.json",
+    "./select.json",
+    "./number-input.json",
+    "./switch.json",
+    "./time-picker.json",
+    "./upload.json",
+    "./modal.json",
+    "./popconfirm.json"
+  ],
+  "application_scenarios": [
+    {
+      "scenario": "商品 SKU 批量建档",
+      "recommendation": "common；名称、规格、库存、启用和备注。"
+    },
+    {
+      "scenario": "排班与人员关联",
+      "recommendation": "selection；时间、标签和查找带回。"
+    },
+    {
+      "scenario": "资质材料清单",
+      "recommendation": "upload；按材料项上传图片和附件。"
+    }
+  ],
+  "known_pitfalls": [
+    "用数组索引作为 React key，删除后把输入状态串到另一行。",
+    "把 Form.List 的 label/error 当成普通 Form.Item 自动存在。",
+    "在每个 List 子 Form.Item 上设置 initialValue。",
+    "让错误文案绝对定位覆盖下一行。",
+    "移除全部输入框边界，导致可编辑区域不可识别。",
+    "把 Upload 的 beforeUpload=false 当成忽略文件。",
+    "窄屏压缩所有列直到文字和控件重叠。"
+  ],
+  "validation_requirements": {
+    "primary_viewport": "1280x720",
+    "conditional_boundaries": [
+      "760x900 验证局部表格滚动、Popup 和错误摘要",
+      "390x844 验证页面不横向溢出、Modal 16px 外边距和控件可操作"
+    ],
+    "browser": [
+      "Form/Form.List/Form.ErrorList/Table 与全部录入组件使用真实身份",
+      "不存在可见原生 Select、time input、原生 Radio 或未声明的文本控件",
+      "表头40px、字段左对齐、表格只在 table-scroll 局部横向滚动",
+      "Radio、Select、TimePicker、InputNumber、Switch、Upload 的鼠标和键盘状态正确",
+      "新增、移动、删除、取消、确认、查找带回和上传边界不串行",
+      "字段内联错误与可聚焦错误摘要同时存在，提交失败聚焦摘要",
+      "Modal 10px/z120、Popup 10px/z60、Escape 与回焦正确",
+      "提交 busy、成功反馈、reset 和 reduced-motion 正确",
+      "无 Console Error、外部请求、第二套 Token 和页面级横向溢出"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "57d666e6363f71566da3a2a7f2b2a5a4105385a4a563f52ea360903aaf0139f4",
+  "source": "agent",
+  "createdAt": "2026-12-09T06:32:43.404Z",
+  "pages": [
+    {
+      "id": "page:availability",
+      "key": "availability",
+      "title": "余房查询",
+      "scope": "page:availability",
+      "selector": "[data-page-scope=\"page:availability\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "前台业务",
+      "rootSelector": "[data-page-scope=\"page:availability\"]",
+      "activeSelector": "body[data-page=\"availability\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:availability-account",
+      "title": "切换员工账号",
+      "kind": "modal",
+      "pageId": "page:availability",
+      "rootSelector": "body:has([data-proto-route=\"modal:account\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:account\"]",
+      "openSelector": "[data-proto-route=\"modal:account\"]"
+    },
+    {
+      "id": "surface:availability-alerts",
+      "title": "当班提醒",
+      "kind": "modal",
+      "pageId": "page:availability",
+      "rootSelector": "body:has([data-proto-route=\"modal:alerts\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:alerts\"]",
+      "openSelector": "[data-proto-route=\"modal:alerts\"]"
+    },
+    {
+      "id": "surface:availability-nights",
+      "title": "逐晚余量与挂牌价",
+      "kind": "modal",
+      "pageId": "page:availability",
+      "rootSelector": "body:has([data-proto-route=\"modal:nights\"]) #layer[hidden] > #modal, #layer:not([hidden]) > #modal[data-proto-scope=\"modal:nights\"]",
+      "openSelector": "[data-proto-route=\"modal:nights\"]"
+    },
+    {
+      "id": "surface:availability-calendar-start",
+      "title": "入住日期选择",
+      "kind": "popover",
+      "pageId": "page:availability",
+      "rootSelector": "#calendar",
+      "openSelector": "[data-calendar=\"start\"]"
+    },
+    {
+      "id": "surface:availability-calendar-end",
+      "title": "离店日期选择",
+      "kind": "popover",
+      "pageId": "page:availability",
+      "rootSelector": "#calendar",
+      "openSelector": "[data-calendar=\"end\"]"
+    }
+  ]
+}

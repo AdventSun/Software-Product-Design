@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "092ca1016f15cc85cc749ee718eb447ac5bcf37ddf8a42c95aedf57a7f8a196e",
+  "platform": "web",
+  "source": "agent",
+  "createdAt": "2026-12-09T14:26:34.248Z",
+  "pages": [
+    {
+      "id": "page:projects",
+      "key": "projects",
+      "title": "研发项目",
+      "scope": "page:projects",
+      "selector": "[data-page-scope=\"projects\"]",
+      "source": "agent-map",
+      "confidence": "high",
+      "group": "研发协作",
+      "rootSelector": "[data-page-scope=\"projects\"]"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface:projects-identity",
+      "title": "切换演示身份",
+      "kind": "popover",
+      "pageId": "page:projects",
+      "rootSelector": "body:has([data-identity]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"identity\"]",
+      "openSelector": "[data-identity]"
+    },
+    {
+      "id": "surface:projects-notifications",
+      "title": "办理提醒",
+      "kind": "popover",
+      "pageId": "page:projects",
+      "rootSelector": "body:has([data-notifications]) #pop[hidden], #pop:not([hidden])[data-lab-popup=\"notifications\"]",
+      "openSelector": "[data-notifications]"
+    },
+    {
+      "id": "surface:projects-newproject",
+      "title": "新建研发项目",
+      "kind": "modal",
+      "pageId": "page:projects",
+      "rootSelector": "body:has([data-proto-route=\"modal:newproject\"]) #mask[hidden] > .modal, #mask:not([hidden])[data-proto-scope=\"modal:newproject\"] > .modal",
+      "openSelector": "[data-proto-route=\"modal:newproject\"]"
+    }
+  ]
+}

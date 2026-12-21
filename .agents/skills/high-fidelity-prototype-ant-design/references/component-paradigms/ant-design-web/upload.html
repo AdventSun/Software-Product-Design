@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ant Design Upload 上传范式</title>
+  <style>
+    :root{
+      --primary-default:#376FE6;--primary:#376FE6;--primary-action:#376FE6;--primary-hover:#2F64D8;--primary-active:#2859C5;--primary-soft:#F3F7FF;
+      --canvas:#F6F8FB;--surface:#fff;--border:#E3E8EF;--divider:#E9EDF3;
+      --text:#2B3447;--secondary:#5F697C;--muted:#5F697C;--disabled:#9AA7B8;
+      --success:#12A06A;--success-soft:#F0FBF6;--warning:#F2A51A;--danger:#F04455;--danger-soft:#FFF2F3;
+      --radius:4px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      color:var(--text);letter-spacing:0
+    }
+    *{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--canvas)}body{margin:0;background:var(--canvas);font-size:14px;line-height:22px}
+    button,input{font:inherit;letter-spacing:0}button{cursor:pointer}button:disabled{cursor:not-allowed}
+    button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--primary-default);outline-offset:2px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .page{width:min(1200px,calc(100% - 40px));margin:0 auto;padding:20px 0 40px}
+    .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+    .hero h1{margin:0;font-size:18px;line-height:26px;font-weight:600}.hero p{max-width:760px;margin:2px 0 0;color:var(--secondary)}
+    .meta{flex:none;color:var(--secondary);font-size:12px;line-height:18px;text-align:right}
+    .module{margin-top:16px;border:1px solid var(--border);border-radius:6px;background:var(--surface);overflow:hidden}
+    .module-head{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:44px;padding:10px 16px;border-bottom:1px solid var(--divider)}
+    .module-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600}.module-head p{margin:0;color:var(--secondary);font-size:12px;line-height:18px;text-align:right}
+    .module-body{padding:20px}.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.demo{min-width:0}
+    .demo-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 12px;font-size:14px;line-height:22px;font-weight:600}
+    .demo-title span{color:var(--secondary);font-size:12px;font-weight:400;text-align:right}
+    .sample{min-width:0;padding:16px;border:1px solid var(--divider);border-radius:var(--radius);background:#fff}.sample+.sample{margin-top:12px}
+    .rule{margin:10px 0 0;color:var(--secondary);font-size:12px;line-height:18px}
+    .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.helper{color:var(--secondary);font-size:12px;line-height:18px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 11px;border:1px solid #C9D2DE;border-radius:var(--radius);background:#fff;color:var(--text)}
+    .button:hover:not(:disabled){border-color:#AAB5C4;color:var(--primary-hover)}.button:active:not(:disabled){border-color:var(--primary-active);color:var(--primary-active)}
+    .button.primary{border-color:var(--primary-action);background:var(--primary-action);color:#fff}.button.primary:hover:not(:disabled){border-color:var(--primary-hover);background:var(--primary-hover)}
+    .button.danger{border-color:#F5C2C9;color:var(--danger)}.button:disabled{border-color:var(--divider);background:#F2F4F7;color:var(--disabled)}
+    .button svg,.icon-button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .live{min-height:18px;margin-top:8px;color:var(--secondary);font-size:12px;line-height:18px}.live.success{color:var(--success)}.live.error{color:var(--danger)}
+
+    .file-list{display:flex;flex-direction:column;margin-top:10px;border:1px solid var(--divider);border-radius:var(--radius);overflow:hidden}
+    .file-item{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;padding:6px 10px;background:#fff;border-bottom:1px solid var(--divider)}
+    .file-item:last-child{border-bottom:0}.file-item:hover{background:#FCFDFE}.file-item.error{background:var(--danger-soft)}.file-item.disabled-item{color:var(--disabled)}.file-item.queued{background:#FFF8E8}
+    .file-type{display:grid;place-items:center;width:28px;height:28px;border-radius:3px;background:var(--primary-soft);color:var(--primary-hover);font-size:12px;line-height:1;font-weight:700}
+    .file-type.pdf{background:#FFF2F3;color:#F04455}.file-type.xls{background:#F0FBF6;color:var(--success)}.file-type.zip{background:#f2f4f7;color:var(--secondary)}
+    .file-main{min-width:0}.file-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;font-size:14px;line-height:22px}.file-sub{display:block;color:var(--secondary);font-size:12px;line-height:18px}.error .file-name,.error .file-sub{color:var(--danger)}
+    .file-actions{display:flex;align-items:center;gap:2px}.icon-button{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--secondary)}
+    .icon-button:hover:not(:disabled){border-color:#C9D8FF;background:var(--primary-soft);color:var(--primary-hover)}.icon-button.danger:hover{border-color:#F5C2C9;background:var(--danger-soft);color:var(--danger)}
+    .icon-button:disabled{color:var(--disabled)}.progress{position:absolute;right:0;bottom:0;left:0;height:2px;background:#E9EDF3}.progress span{display:block;height:100%;background:var(--primary);transition:width .18s ease}.progress.indeterminate span{width:42%;animation:upload-indeterminate 1.2s ease-in-out infinite}
+    .status{display:inline-flex;align-items:center;gap:5px;color:var(--secondary);font-size:12px;white-space:nowrap}.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.status.success{color:var(--success)}.status.error{color:var(--danger)}.status.uploading{color:var(--primary-hover)}
+
+    .dragger{display:flex;min-height:154px;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:20px;border:1px dashed #C9D2DE;border-radius:var(--radius);background:#FCFDFE;color:var(--text);text-align:center}
+    .dragger:hover,.dragger.is-dragover{border-color:var(--primary-hover);background:#F3F7FF}.dragger.is-dragover{box-shadow:inset 0 0 0 1px var(--primary)}.dragger:disabled{border-color:var(--divider);background:#F2F4F7;color:var(--disabled)}
+    .dragger svg{width:30px;height:30px;margin-bottom:8px;fill:none;stroke:var(--primary);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dragger:disabled svg{stroke:var(--disabled)}
+    .dragger strong{font-size:14px;line-height:22px;font-weight:500}.dragger span{margin-top:2px;color:var(--secondary);font-size:12px;line-height:18px}
+    .entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.entry-card{padding:14px;border:1px solid var(--divider);border-radius:var(--radius)}.entry-card h3{margin:0 0 4px;font-size:14px;line-height:22px}.entry-card p{min-height:36px;margin:0 0 10px;color:var(--secondary);font-size:12px;line-height:18px}
+    .paste-zone{min-height:32px;border:1px dashed #C9D2DE;border-radius:var(--radius);background:#FCFDFE;color:var(--secondary)}.paste-zone:focus{border-color:var(--primary-default);background:#F3F7FF;color:var(--primary-hover)}
+
+    .validation-row{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--divider)}.validation-row:last-child{border-bottom:0}.validation-row strong{font-size:12px}.validation-row span{color:var(--secondary);font-size:12px}
+    .queue-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--divider)}
+    .queue-summary span{color:var(--secondary);font-size:12px}
+
+    .style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.style-panel{min-width:0}.style-panel h3{margin:0 0 10px;font-size:14px;line-height:22px}
+    .picture-list .file-item{min-height:58px}.thumb{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--divider);border-radius:var(--radius);background:#F3F7FF;color:var(--primary-hover);font-size:12px;font-weight:700}
+    .picture-list .file-item{grid-template-columns:40px minmax(0,1fr) auto}
+    .picture-wall{display:flex;flex-wrap:wrap;gap:8px}.picture-card{position:relative;width:88px;height:88px;border:1px solid var(--divider);border-radius:var(--radius);background:#F3F7FF;overflow:hidden}
+    .picture-card.circle{border-radius:50%}.picture-art{position:absolute;inset:0;display:grid;place-items:center;color:var(--primary-hover);font-size:12px;font-weight:600;background:#F3F7FF}.picture-image{display:block;width:100%;height:100%;object-fit:cover}
+    .picture-actions{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;background:rgba(16,24,40,0.56);opacity:0;transition:opacity .15s}.picture-card:hover .picture-actions,.picture-card:focus-within .picture-actions{opacity:1}.picture-actions .icon-button{color:#fff}
+    .picture-add{display:flex;flex-direction:column;align-items:center;justify-content:center;width:88px;height:88px;border:1px dashed #C9D2DE;border-radius:var(--radius);background:#FCFDFE;color:var(--secondary);font-size:12px}.picture-add.circle{border-radius:50%}.picture-add>svg{width:20px;height:20px;margin-bottom:4px}.picture-add:hover{border-color:var(--primary-default);color:var(--primary-hover)}
+
+    .boundary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.boundary{min-width:0;padding:14px;border:1px solid var(--divider);border-radius:var(--radius)}.boundary h3{margin:0 0 8px;font-size:14px;line-height:22px}.boundary p{margin:0 0 10px;color:var(--secondary);font-size:12px;line-height:18px}.boundary .file-list{margin-top:0}
+    .modal{position:fixed;z-index:120;inset:0;display:grid;place-items:center;padding:24px;background:rgba(16,24,40,0.42)}.modal[hidden]{display:none}.modal-panel{width:min(520px,calc(100vw - 48px));border-radius:10px;background:#fff;box-shadow:0 12px 32px rgba(16,24,40,0.14);overflow:hidden}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:9px 16px;border-bottom:1px solid var(--divider)}.modal-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
+    .modal-body{padding:20px}.preview-art{display:grid;place-items:center;aspect-ratio:16/9;border:1px solid var(--divider);border-radius:6px;background:#F3F7FF;color:var(--primary-hover);font-size:24px;font-weight:600}.preview-meta{display:flex;justify-content:space-between;gap:16px;margin-top:12px;color:var(--secondary);font-size:12px}
+    .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--divider)}.preview-art img{display:block;width:100%;height:100%;object-fit:contain}
+    @keyframes upload-indeterminate{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+    @media(max-width:860px){.page{width:min(100% - 28px,1200px)}.hero,.module-head{display:block}.meta{margin-top:8px;text-align:left}.module-head p{margin-top:2px;text-align:left}.grid-2,.style-grid,.boundary-grid{grid-template-columns:1fr}.module-body{padding:16px}.entry-grid{grid-template-columns:1fr}.file-item{grid-template-columns:28px minmax(0,1fr) auto}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <main class="page" data-ant-component="Upload" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="upload" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-upload-paradigm>
+    <header class="hero">
+      <div><h1>Upload 上传</h1><p>选择、校验并提交文件，在点击、拖拽、目录和粘贴入口中保持一致的队列、进度、预览与错误恢复。</p></div>
+      <div class="meta">Ant Design 6.6.1<br>Web D · 组件范式</div>
+    </header>
+
+    <section class="module" data-module="file-state">
+      <div class="module-head"><h2>基础上传与文件状态</h2><p>入口旁先说明类型、大小和数量限制，文件状态就地反馈</p></div>
+      <div class="module-body grid-2">
+        <div class="demo">
+          <p class="demo-title">点击上传 <span>Upload / text list</span></p>
+          <div class="sample" data-basic-upload>
+            <div class="toolbar" data-ant-component="Button">
+              <button class="button" type="button" data-file-trigger="basic"><svg viewBox="0 0 16 16"><path d="M8 11V3M5 6l3-3 3 3M3 13h10"/></svg>选择文件</button>
+              <input class="file-input" data-ant-component="Upload" type="file" multiple accept=".pdf,.docx,.xlsx" data-file-input="basic" aria-label="选择待上传文件" tabindex="-1">
+              <span class="helper">支持 PDF、DOCX、XLSX，单个不超过 20 MB</span>
+            </div>
+            <div class="file-list" role="list" data-basic-list>
+              <div class="file-item queued" role="listitem" data-file-id="queued"><span class="file-type xls">XLS</span><span class="file-main"><span class="file-name">渠道经营数据.xlsx</span><span class="file-sub">待上传 · 未自动提交 · 1.8 MB</span></span><span class="file-actions"><button class="icon-button danger" type="button" data-remove="queued" aria-label="移除渠道经营数据"><svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.8h4V4m-6 0 .7 9h6.6l.7-9M6.5 6.5v4M9.5 6.5v4"/></svg></button></span></div>
+              <div class="file-item uploading" role="listitem" data-file-id="uploading"><span class="file-type pdf">PDF</span><span class="file-main"><span class="file-name">服务质量月报.pdf</span><span class="file-sub" data-progress-label>上传中 62% · 6.4 MB</span></span><span class="file-actions"><button class="icon-button danger" type="button" data-cancel="uploading" aria-label="取消上传服务质量月报"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></span><span class="progress" data-ant-component="Progress" role="progressbar" aria-label="服务质量月报上传进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span style="width:62%"></span></span></div>
+              <div class="file-item" role="listitem" data-file-id="done"><span class="file-type">DOC</span><span class="file-main"><span class="file-name">项目交付说明.docx</span><span class="file-sub">上传完成 · 820 KB</span></span><span class="file-actions"><button class="icon-button" type="button" data-preview="项目交付说明.docx" aria-label="预览项目交付说明"><svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button><button class="icon-button" type="button" data-download="项目交付说明.docx" aria-label="下载项目交付说明"><svg viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"/></svg></button><button class="icon-button danger" type="button" data-remove="done" aria-label="移除项目交付说明"><svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.8h4V4m-6 0 .7 9h6.6l.7-9M6.5 6.5v4M9.5 6.5v4"/></svg></button></span></div>
+              <div class="file-item error" role="listitem" data-file-id="error"><span class="file-type zip">ZIP</span><span class="file-main"><span class="file-name">历史附件归档.zip</span><span class="file-sub">上传失败：网络连接中断</span></span><span class="file-actions"><button class="icon-button" type="button" data-retry="error" aria-label="重试上传历史附件归档"><svg viewBox="0 0 16 16"><path d="M13 5V2l-1.5 1.5A5.5 5.5 0 1 0 13.2 9"/></svg></button><button class="icon-button danger" type="button" data-remove="error" aria-label="移除历史附件归档"><svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.8h4V4m-6 0 .7 9h6.6l.7-9M6.5 6.5v4M9.5 6.5v4"/></svg></button></span></div>
+            </div>
+            <div class="live" data-live="basic">已显示待上传、上传中、完成与失败状态</div>
+            <p class="rule">拦截自动上传后，文件保留在待上传列表；移除后停止对应任务并忽略迟到结果。</p>
+          </div>
+        </div>
+        <div class="demo">
+          <p class="demo-title">数量与禁用 <span>maxCount / disabled</span></p>
+          <div class="sample" data-single-upload>
+            <div class="toolbar"><button class="button" type="button" data-replace-one>替换单个文件</button><span class="helper">maxCount=1 时新文件替换旧文件</span></div>
+            <div class="file-list" role="list" data-single-list><div class="file-item" role="listitem"><span class="file-type pdf">PDF</span><span class="file-main"><span class="file-name" data-single-name>合同确认单.pdf</span><span class="file-sub">当前文件 · 540 KB</span></span><span class="file-actions"><button class="icon-button" type="button" data-preview="合同确认单.pdf" aria-label="预览合同确认单"><svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></div></div>
+            <div class="live" data-live="single">当前仅保留 1 个文件</div>
+          </div>
+          <div class="sample">
+            <div class="toolbar"><button class="button" type="button" disabled><svg viewBox="0 0 16 16"><path d="M8 11V3M5 6l3-3 3 3M3 13h10"/></svg>选择文件</button><span class="helper">禁用时关闭选择和移除，已上传文件仍可预览</span></div>
+            <div class="file-list" role="list"><div class="file-item disabled-item" role="listitem" aria-disabled="true"><span class="file-type">DOC</span><span class="file-main"><span class="file-name">只读材料说明.docx</span><span class="file-sub">已上传 · 当前不可替换</span></span><span class="file-actions"><button class="icon-button" type="button" data-preview="只读材料说明.docx" aria-label="预览只读材料说明"><svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button><button class="icon-button" type="button" disabled aria-label="移除只读材料说明"><svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.8h4V4m-6 0 .7 9h6.6l.7-9"/></svg></button></span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" data-module="entry-modes">
+      <div class="module-head"><h2>拖拽、目录与粘贴</h2><p>入口形式可以变化，文件仍进入同一套校验、列表和上传状态</p></div>
+      <div class="module-body grid-2">
+        <div class="demo">
+          <p class="demo-title">拖拽上传 <span>Upload.Dragger</span></p>
+          <div class="sample" data-drag-upload>
+            <button class="dragger" type="button" data-dragger><svg viewBox="0 0 32 32"><path d="M16 22V7m-6 6 6-6 6 6M6 25h20"/></svg><strong>点击或拖拽文件到此区域</strong><span>支持批量上传，单个文件不超过 20 MB</span></button>
+            <input class="file-input" data-ant-component="Upload" type="file" multiple data-file-input="drag" aria-label="选择批量上传文件" tabindex="-1">
+            <div class="live" data-live="drag">等待选择或拖入文件</div>
+          </div>
+        </div>
+        <div class="demo">
+          <p class="demo-title">批量入口 <span>directory / pastable</span></p>
+          <div class="sample entry-grid">
+            <div class="entry-card"><h3>文件夹上传</h3><p>保留文件的相对路径，适合批量资料和层级资产。</p><button class="button" type="button" data-file-trigger="directory">选择文件夹</button><input class="file-input" data-ant-component="Upload" type="file" multiple webkitdirectory directory data-file-input="directory" aria-label="选择待上传文件夹" tabindex="-1"><div class="live" data-live="directory">尚未选择文件夹</div></div>
+            <div class="entry-card"><h3>粘贴上传</h3><p>聚焦后粘贴剪贴板文件，文本内容不会进入队列。</p><button class="paste-zone" type="button" data-paste-zone>聚焦后按 Ctrl+V 粘贴文件</button><div class="live" data-live="paste">尚未粘贴文件</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" data-module="manual-validation">
+      <div class="module-head"><h2>手动队列与上传前校验</h2><p>待提交与忽略文件必须区分，错误反馈紧邻当前入口</p></div>
+      <div class="module-body grid-2">
+        <div class="demo">
+          <p class="demo-title">手动上传队列 <span>选择后暂不提交</span></p>
+          <div class="sample" data-manual-upload>
+            <div class="toolbar"><button class="button" type="button" data-add-manual>选择示例文件</button><button class="button primary" type="button" data-start-manual disabled>开始上传</button></div>
+            <div class="file-list" role="list" data-manual-list><div class="file-item queued" role="listitem" data-empty-row><span class="file-type">—</span><span class="file-main"><span class="file-name">队列为空</span><span class="file-sub">选择后不会自动发起请求；列表保留无 status 文件</span></span><span></span></div></div>
+            <div class="queue-summary"><span data-queue-count>待上传 0 项</span><span>确认表单后统一提交</span></div>
+            <div class="live" data-live="manual">尚未选择文件</div>
+          </div>
+        </div>
+        <div class="demo">
+          <p class="demo-title">校验边界 <span>类型过滤 / 忽略项</span></p>
+          <div class="sample" data-validation>
+            <div class="toolbar"><button class="button" type="button" data-validate="valid">添加有效 PDF</button><button class="button" type="button" data-validate="type">添加 TXT</button><button class="button" type="button" data-validate="size">添加超大 ZIP</button></div>
+            <div class="validation-row"><strong>类型</strong><span>PDF、DOCX、XLSX；accept 只过滤选择器，仍需上传前校验</span></div>
+            <div class="validation-row"><strong>大小</strong><span>单个不超过 20 MB，失败文件不进入列表</span></div>
+            <div class="validation-row"><strong>数量</strong><span>最多 5 个；图片卡片达到上限后隐藏追加入口</span></div>
+            <div class="live" data-live="validation">等待校验</div>
+            <p class="rule">被忽略的文件不进入列表，也不会继续接收后续状态更新。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" data-module="request-boundary">
+      <div class="module-head"><h2>离线请求与受控列表</h2><p>只模拟进度与结果，不连接远程服务</p></div>
+      <div class="module-body grid-2">
+        <div class="sample"><p class="demo-title">自定义上传 <span>离线模拟</span></p><p class="rule">上传实现必须回传真实进度、成功或失败；本范式只演示状态闭环，不发起网络请求。</p><div class="toolbar"><button class="button primary" type="button" data-custom-request>模拟上传</button><span class="status uploading" data-custom-status>等待触发</span></div></div>
+        <div class="sample"><p class="demo-title">受控文件列表 <span>外部状态回写</span></p><p class="rule">列表移除文件后，迟到的进度、成功或失败结果不得把它重新插入。</p><div class="live" data-live="controlled-log">当前受控列表 1 项</div></div>
+      </div>
+    </section>
+
+    <section class="module" data-module="list-types">
+      <div class="module-head"><h2>四种文件列表外观</h2><p>外观按文件类型和任务选择，状态与操作规则保持一致</p></div>
+      <div class="module-body style-grid">
+        <div class="style-panel"><h3>Text 文本列表</h3><div class="file-list" role="list"><div class="file-item" role="listitem"><span class="file-type pdf">PDF</span><span class="file-main"><span class="file-name">客户服务分析报告.pdf</span><span class="file-sub">上传完成</span></span><span class="file-actions"><button class="icon-button" type="button" data-download="客户服务分析报告.pdf" aria-label="下载客户服务分析报告"><svg viewBox="0 0 16 16"><path d="M8 2v8M5 7l3 3 3-3M3 13h10"/></svg></button></span></div><div class="file-item error" role="listitem"><span class="file-type zip">ZIP</span><span class="file-main"><span class="file-name">素材归档.zip</span><span class="file-sub">上传失败</span></span><span class="file-actions"><button class="icon-button" type="button" data-retry-static aria-label="重试上传素材归档"><svg viewBox="0 0 16 16"><path d="M13 5V2l-1.5 1.5A5.5 5.5 0 1 0 13.2 9"/></svg></button></span></div></div></div>
+        <div class="style-panel"><h3>Picture 图片行列表</h3><div class="file-list picture-list" role="list"><div class="file-item" role="listitem"><span class="thumb"><img class="picture-image" alt="活动封面横图缩略图" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%23F3F7FF%27/%3E%3Cpath d=%27M12 59 30 38l12 13 9-10 17 18H12Z%27 fill=%27%23376FE6%27/%3E%3Ccircle cx=%2755%27 cy=%2725%27 r=%278%27 fill=%27%234F7DF3%27/%3E%3C/svg%3E"></span><span class="file-main"><span class="file-name">活动封面横图.png</span><span class="file-sub">1600×900 · 上传完成</span></span><span class="file-actions"><button class="icon-button" type="button" data-preview="活动封面横图.png" aria-label="预览活动封面横图"><svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></div><div class="file-item uploading" role="listitem"><span class="thumb"><img class="picture-image" alt="栏目插图缩略图" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%23F7F9FC%27/%3E%3Cpath d=%27M12 60 25 42l12 10 10-13 21 21H12Z%27 fill=%27%238B6CF6%27/%3E%3C/svg%3E"></span><span class="file-main"><span class="file-name">栏目插图.png</span><span class="file-sub">上传中 45%</span></span><span class="status uploading">45%</span><span class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><span style="width:45%"></span></span></div></div></div>
+        <div class="style-panel"><h3>Picture Card 图片墙</h3><div class="picture-wall"><div class="picture-card"><img class="picture-image" alt="专题封面 A" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 88 88%27%3E%3Crect width=%2788%27 height=%2788%27 fill=%27%23F3F7FF%27/%3E%3Cpath d=%27M8 68 30 40l14 15 10-14 26 27H8Z%27 fill=%27%23376FE6%27/%3E%3Ccircle cx=%2764%27 cy=%2725%27 r=%2710%27 fill=%27%234F7DF3%27/%3E%3C/svg%3E"><span class="picture-actions"><button class="icon-button" type="button" data-preview="专题封面-A.png" aria-label="预览专题封面 A"><svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button><button class="icon-button" type="button" data-remove-card aria-label="移除专题封面 A"><svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.8h4V4m-6 0 .7 9h6.6l.7-9"/></svg></button></span></div><div class="picture-card"><img class="picture-image" alt="专题封面 B" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 88 88%27%3E%3Crect width=%2788%27 height=%2788%27 fill=%27%23F7F9FC%27/%3E%3Cpath d=%27M8 68 27 45l16 13 12-18 25 28H8Z%27 fill=%27%238B6CF6%27/%3E%3C/svg%3E"><span class="picture-actions"><button class="icon-button" type="button" data-preview="专题封面-B.png" aria-label="预览专题封面 B"><svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></div><button class="picture-add" type="button" data-add-card><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span>上传图片</span></button></div><p class="rule">达到 maxCount 后隐藏追加入口；悬停和键盘聚焦均显示操作。</p></div>
+        <div class="style-panel"><h3>Picture Circle 圆形图片</h3><div class="picture-wall"><div class="picture-card circle"><img class="picture-image" alt="用户头像" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 88 88%27%3E%3Crect width=%2788%27 height=%2788%27 fill=%27%23F3F7FF%27/%3E%3Ccircle cx=%2744%27 cy=%2734%27 r=%2714%27 fill=%27%234F7DF3%27/%3E%3Cpath d=%27M18 75c3-17 14-25 26-25s23 8 26 25%27 fill=%27%23376FE6%27/%3E%3C/svg%3E"><span class="picture-actions"><button class="icon-button" type="button" data-preview="用户头像.png" aria-label="预览用户头像"><svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></div><button class="picture-add circle" type="button" data-add-circle><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span>更换头像</span></button></div><p class="rule">适合头像等单一圆形资产，不用于普通附件或大量图片。</p></div>
+      </div>
+    </section>
+
+    <section class="module" data-module="preview-boundary">
+      <div class="module-head"><h2>预览与边界状态</h2><p>长名称、未知进度和受控移除不能破坏布局或造成状态回流</p></div>
+      <div class="module-body boundary-grid">
+        <div class="boundary"><h3>长文件名</h3><p>名称单行省略，操作区固定可见。</p><div class="file-list" role="list"><div class="file-item" role="listitem"><span class="file-type pdf">PDF</span><span class="file-main"><span class="file-name" title="跨区域客户服务流程优化与交付验收说明最终确认版.pdf">跨区域客户服务流程优化与交付验收说明最终确认版.pdf</span><span class="file-sub">2.4 MB</span></span><span class="file-actions"><button class="icon-button" type="button" data-preview="跨区域客户服务流程优化与交付验收说明最终确认版.pdf" aria-label="预览长文件名示例"><svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button></span></div></div></div>
+        <div class="boundary"><h3>未知进度</h3><p>缺少 percent 时仍显示上传中，不伪造百分比。</p><div class="file-list" role="list"><div class="file-item uploading" role="listitem"><span class="file-type">DOC</span><span class="file-main"><span class="file-name">批量导入模板.docx</span><span class="file-sub">正在上传，请稍候</span></span><span class="status uploading">上传中</span><span class="progress indeterminate" role="progressbar" aria-label="批量导入模板上传中" aria-valuetext="上传中"><span></span></span></div></div></div>
+        <div class="boundary" data-controlled-remove><h3>受控移除</h3><p>业务可阻止移除，并就地说明原因。</p><div class="file-list" role="list"><div class="file-item" role="listitem"><span class="file-type xls">XLS</span><span class="file-main"><span class="file-name">已提交核验清单.xlsx</span><span class="file-sub">流程处理中</span></span><span class="file-actions"><button class="icon-button danger" type="button" data-deny-remove aria-label="移除已提交核验清单"><svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.8h4V4m-6 0 .7 9h6.6l.7-9"/></svg></button></span></div></div><div class="live" data-live="controlled">该文件正在流程中</div></div>
+      </div>
+    </section>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" data-announcer></div>
+  </main>
+
+  <div class="modal" data-ant-component="Modal" data-preview-modal hidden>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <div class="modal-head" data-ant-semantic="header"><h2 id="preview-title" data-preview-title>文件预览</h2><button class="icon-button" type="button" data-preview-close aria-label="关闭文件预览"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>
+      <div class="modal-body" data-ant-semantic="body"><div class="preview-art" data-preview-art><img alt="文件预览缩略图" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 320 180%27%3E%3Crect width=%27320%27 height=%27180%27 fill=%27%23F3F7FF%27/%3E%3Cpath d=%27M30 145 105 68l45 38 35-42 105 81H30Z%27 fill=%27%23376FE6%27/%3E%3Ccircle cx=%27245%27 cy=%2750%27 r=%2722%27 fill=%27%234F7DF3%27/%3E%3C/svg%3E"></div><div class="preview-meta"><span data-preview-name>文件名</span><span>本地示意预览</span></div></div>
+      <div class="modal-foot" data-ant-semantic="footer"><button class="button" type="button" data-preview-cancel>关闭</button><button class="button primary" type="button" data-preview-download>下载文件</button></div>
+    </section>
+  </div>
+
+  <script>
+    const $=(selector,root=document)=>root.querySelector(selector);
+    const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
+    const announcer=$('[data-announcer]');
+    const icons={
+      eye:'<svg viewBox="0 0 16 16"><path d="M1.5 8s2.2-4 6.5-4 6.5 4 6.5 4-2.2 4-6.5 4S1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg>',
+      trash:'<svg viewBox="0 0 16 16"><path d="M3 4h10M6 4V2.8h4V4m-6 0 .7 9h6.6l.7-9M6.5 6.5v4M9.5 6.5v4"/></svg>'
+    };
+    function setLive(name,text,type='') { const node=$(`[data-live="${name}"]`); if(node){node.textContent=text;node.className=`live ${type}`.trim();} announcer.textContent=text; }
+    function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+    function fileType(name){const ext=(name.split('.').pop()||'FILE').toUpperCase();return {label:ext.slice(0,3),className:ext==='PDF'?'pdf':/^XLS/.test(ext)?'xls':/ZIP|RAR/.test(ext)?'zip':''};}
+    function makeFileItem(file,{queued=false,removable=true}={}){
+      const type=fileType(file.name);const safeName=escapeHtml(file.name);const item=document.createElement('div');item.className='file-item';item.setAttribute('role','listitem');
+      item.innerHTML=`<span class="file-type ${type.className}">${type.label}</span><span class="file-main"><span class="file-name" title="${safeName}">${safeName}</span><span class="file-sub">${queued?'待上传':'上传完成'} · ${formatSize(file.size||0)}</span></span><span class="file-actions"><button class="icon-button" type="button" data-preview="${safeName}" aria-label="预览${safeName}">${icons.eye}</button>${removable?`<button class="icon-button danger" type="button" data-remove-dynamic aria-label="移除${safeName}">${icons.trash}</button>`:''}</span>`;
+      return item;
+    }
+    function formatSize(size){if(!size)return '0 KB';return size>=1048576?`${(size/1048576).toFixed(1)} MB`:`${Math.max(1,Math.round(size/1024))} KB`;}
+    function simulateProgress(item,onDone){let value=8;item.classList.add('uploading');const sub=$('.file-sub',item);const progress=document.createElement('span');progress.className='progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');progress.setAttribute('aria-valuenow','8');progress.innerHTML='<span style="width:8%"></span>';item.append(progress);const timer=setInterval(()=>{value=Math.min(100,value+23);progress.setAttribute('aria-valuenow',String(value));$('span',progress).style.width=`${value}%`;sub.textContent=value===100?'上传完成':`上传中 ${value}%`;if(value===100){clearInterval(timer);item.classList.remove('uploading');setTimeout(()=>progress.remove(),120);onDone?.();}},70);}
+    $$('[data-file-trigger]').forEach(button=>button.addEventListener('click',()=>{const input=$(`[data-file-input="${button.dataset.fileTrigger}"]`);input?.click();}));
+    $$('[data-file-input]').forEach(input=>input.addEventListener('change',()=>{const files=[...input.files];const mode=input.dataset.fileInput;if(mode==='basic'){const list=$('[data-basic-list]');files.forEach(file=>{const item=makeFileItem(file);list.prepend(item);simulateProgress(item,()=>setLive('basic',`${file.name} 上传完成`,'success'));});if(files.length)setLive('basic',`已选择 ${files.length} 个文件`);}else if(mode==='drag'){setLive('drag',`已选择 ${files.length} 个文件，进入上传队列`,'success');}else if(mode==='directory'){const path=files[0]?.webkitRelativePath||files[0]?.name;if(path)setLive('directory',`已读取 ${files.length} 个文件 · ${path}`,'success');}input.value='';}));
+    $('[data-retry="error"]').addEventListener('click',event=>{const item=event.currentTarget.closest('.file-item');item.classList.remove('error');$('.file-sub',item).removeAttribute('role');$('.file-sub',item).textContent='重新上传中';simulateProgress(item,()=>setLive('basic','历史附件归档.zip 重试成功','success'));});
+    $('[data-cancel="uploading"]').addEventListener('click',event=>{event.currentTarget.closest('.file-item').remove();setLive('basic','已取消服务质量月报.pdf');});
+    $$('[data-remove]').forEach(button=>button.addEventListener('click',()=>{button.closest('.file-item').remove();setLive('basic','已从列表移除文件');}));
+    $('[data-replace-one]').addEventListener('click',()=>{const name=$('[data-single-name]');name.textContent=name.textContent.includes('合同')?'新版合作协议.pdf':'合同确认单.pdf';setLive('single',`${name.textContent} 已替换当前文件`,'success');});
+
+    const dragger=$('[data-dragger]');dragger.addEventListener('click',()=> $('[data-file-input="drag"]').click());
+    ['dragenter','dragover'].forEach(type=>dragger.addEventListener(type,event=>{event.preventDefault();dragger.classList.add('is-dragover');}));
+    ['dragleave','drop'].forEach(type=>dragger.addEventListener(type,event=>{event.preventDefault();dragger.classList.remove('is-dragover');}));
+    dragger.addEventListener('drop',event=>{const files=[...event.dataTransfer.files];setLive('drag',files.length?`已接收 ${files.length} 个文件，进入统一上传队列`:'未识别到可上传文件',files.length?'success':'error');});
+    const pasteZone=$('[data-paste-zone]');pasteZone.addEventListener('paste',event=>{const files=[...(event.clipboardData?.files||[])];setLive('paste',files.length?`已粘贴 ${files.length} 个文件`:'剪贴板中没有文件',files.length?'success':'error');event.preventDefault();});
+
+    const manualList=$('[data-manual-list]'),startManual=$('[data-start-manual]');let manualCount=0;
+    $('[data-add-manual]').addEventListener('click',()=>{if(manualCount===0)manualList.replaceChildren();manualCount+=1;const file={name:`待提交附件-${manualCount}.pdf`,size:680000+manualCount*120000};manualList.append(makeFileItem(file,{queued:true}));startManual.disabled=false;$('[data-queue-count]').textContent=`待上传 ${manualCount} 项`;setLive('manual',`${file.name} 已加入队列`);});
+    startManual.addEventListener('click',()=>{startManual.disabled=true;startManual.textContent='上传中';const items=$$('.file-item',manualList);let done=0;items.forEach(item=>simulateProgress(item,()=>{done+=1;if(done===items.length){manualCount=0;startManual.textContent='开始上传';$('[data-queue-count]').textContent='待上传 0 项';setLive('manual','队列文件已全部上传','success');}}));});
+    $$('[data-validate]').forEach(button=>button.addEventListener('click',()=>{const type=button.dataset.validate;if(type==='valid')setLive('validation','经营分析报告.pdf 校验通过，已进入文件列表','success');if(type==='type')setLive('validation','notes.txt 类型不受支持，文件未进入列表','error');if(type==='size')setLive('validation','历史素材.zip 超过 20 MB，文件未进入列表','error');}));
+
+    let lastPreviewTrigger=null,currentPreview='';const modal=$('[data-preview-modal]');const pageRoot=$('[data-ant-component="Upload"]');
+    function bindDynamic(){
+      $$('[data-preview]').forEach(button=>{if(button.dataset.bound)return;button.dataset.bound='1';button.addEventListener('click',()=>openPreview(button,button.dataset.preview));});
+      $$('[data-download]').forEach(button=>{if(button.dataset.bound)return;button.dataset.bound='1';button.addEventListener('click',()=>setLive('basic',`${button.dataset.download} 已开始下载`,'success'));});
+      $$('[data-remove-dynamic]').forEach(button=>{if(button.dataset.bound)return;button.dataset.bound='1';button.addEventListener('click',()=>{button.closest('.file-item').remove();setLive('basic','已移除新上传文件');});});
+    }
+    function openPreview(trigger,name){lastPreviewTrigger=trigger;currentPreview=name;$('[data-preview-title]').textContent='文件预览';$('[data-preview-name]').textContent=name;pageRoot.inert=true;pageRoot.setAttribute('aria-hidden','true');modal.hidden=false;document.body.style.overflow='hidden';$('[data-preview-close]').focus();}
+    function closePreview(){if(modal.hidden)return;modal.hidden=true;pageRoot.inert=false;pageRoot.removeAttribute('aria-hidden');document.body.style.overflow='';lastPreviewTrigger?.focus();}
+    $('[data-preview-close]').addEventListener('click',closePreview);$('[data-preview-cancel]').addEventListener('click',closePreview);modal.addEventListener('click',event=>{if(event.target===modal)closePreview();});document.addEventListener('keydown',event=>{if(modal.hidden)return;if(event.key==='Escape'){closePreview();return;}if(event.key==='Tab'){const focusable=$$('button:not(:disabled),a[href],[tabindex]:not([tabindex="-1"])',modal);if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+    $('[data-preview-download]').addEventListener('click',()=>{$('[data-preview-download]').textContent='已开始下载';announcer.textContent=`${currentPreview} 已开始下载`;setTimeout(()=>$('[data-preview-download]').textContent='下载文件',3000);});
+    $('[data-retry-static]').addEventListener('click',event=>{const item=event.currentTarget.closest('.file-item');item.classList.remove('error');$('.file-sub',item).textContent='重新上传中';simulateProgress(item);});
+    $('[data-add-card]').addEventListener('click',event=>{event.currentTarget.hidden=true;});$('[data-add-circle]').addEventListener('click',()=>openPreview($('[data-add-circle]'),'新头像预览.png'));
+    $$('[data-remove-card]').forEach(button=>button.addEventListener('click',()=>button.closest('.picture-card').remove()));
+    $('[data-deny-remove]').addEventListener('click',()=>setLive('controlled','当前文件已提交核验，暂不可移除','error'));
+    $('[data-custom-request]').addEventListener('click',event=>{const button=event.currentTarget,status=$('[data-custom-status]');button.disabled=true;status.textContent='处理中 42%';status.className='status uploading';setTimeout(()=>{status.textContent='离线模拟完成';status.className='status success';button.disabled=false;announcer.textContent='自定义上传模拟已完成';},420);});
+    new MutationObserver(bindDynamic).observe(document.body,{childList:true,subtree:true});bindDynamic();
+  </script>
+</body>
+</html>

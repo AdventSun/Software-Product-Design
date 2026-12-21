@@ -1,0 +1,481 @@
+{
+  "schema_version": "5.0.0",
+  "id": "ant-design-web.color-picker",
+  "name": "ColorPicker 颜色选择器",
+  "platform": "web",
+  "family": "data-entry",
+  "presentation_archetype": "form-state-matrix",
+  "artifact_role": "responsive-pattern",
+  "validation_profile": "responsive-reference",
+  "applicable_states": [
+    "single",
+    "gradient",
+    "small",
+    "medium",
+    "large",
+    "closed",
+    "open",
+    "hover",
+    "focus",
+    "disabled",
+    "warning",
+    "error",
+    "clear",
+    "alpha",
+    "disabled-alpha",
+    "format-select-open",
+    "format-hex",
+    "format-rgb",
+    "format-hsb",
+    "disabled-format",
+    "preset",
+    "controlled",
+    "rollback",
+    "keyboard",
+    "responsive",
+    "reduced-motion"
+  ],
+  "category": "数据录入",
+  "preview": "./color-picker.html",
+  "design_mapping": {
+    "master": "../../design-system-contract.json#/platforms/web",
+    "family": "data-entry",
+    "derivation": "../../design-system-component-derivation.json#/platforms/web/family_rules/data-entry",
+    "profile": "web-d",
+    "rule": "ColorPicker 继承 Web D 唯一视觉合同；组件专属尺寸与功能性渐变仅在局部数据区域生效。"
+  },
+  "local_color_exceptions": [
+    {
+      "value": "#000000",
+      "scope": "二维色盘的亮度渐变"
+    },
+    {
+      "value": "#FFFFFF",
+      "scope": "色盘、滑块与浅色预设的功能性对比"
+    },
+    {
+      "value": "#F00",
+      "scope": "Hue 轨道功能性渐变"
+    },
+    {
+      "value": "#FF0",
+      "scope": "Hue 轨道功能性渐变"
+    },
+    {
+      "value": "#0F0",
+      "scope": "Hue 轨道功能性渐变"
+    },
+    {
+      "value": "#0FF",
+      "scope": "Hue 轨道功能性渐变"
+    },
+    {
+      "value": "#00F",
+      "scope": "Hue 轨道功能性渐变"
+    },
+    {
+      "value": "#F0F",
+      "scope": "Hue 轨道功能性渐变"
+    },
+    {
+      "value": "rgba(16, 24, 40, 0.08)",
+      "scope": "透明棋盘与色块内描边"
+    },
+    {
+      "value": "rgba(16, 24, 40, 0.25)",
+      "scope": "色盘与滑块手柄内描边"
+    },
+    {
+      "value": "rgba(16, 24, 40, 0.28)",
+      "scope": "渐变色标内描边"
+    },
+    {
+      "value": "rgba(16, 24, 40, 0.35)",
+      "scope": "功能性轨道内描边"
+    }
+  ],
+  "design_system": {
+    "component": "Ant Design ColorPicker",
+    "official_version": "6.6.1",
+    "style_id": "web-d",
+    "canonical_tokens": "../../design-system-contract.json",
+    "platform_profile": "../../design-systems/profiles/ant-design.md"
+  },
+  "official_contract": {
+    "version": "6.6.1",
+    "component": "ColorPicker",
+    "trigger_sizes_px": {
+      "small": 24,
+      "medium": 32,
+      "large": 40
+    },
+    "defaults": {
+      "size": "medium",
+      "trigger": "click",
+      "placement": "bottomLeft",
+      "arrow": true,
+      "mode": "single",
+      "format": "hex",
+      "allowClear": false,
+      "destroyOnHidden": false
+    },
+    "semantic_dom": [
+      "root",
+      "body",
+      "content",
+      "description",
+      "popup.root"
+    ],
+    "deprecated": [
+      "destroyTooltipOnHide -> destroyOnHidden"
+    ],
+    "input_composition": "官方 ColorInput 使用 Ant Select 切换 HEX/HSB/RGB，并使用 Ant Input/Stepper 编辑颜色与 Alpha；不得用浏览器原生 select 冒充格式控件。",
+    "gradient_boundary": "Gradient Slider支持新增、排序、活动色标、Delete/Backspace和minCount=2；值必须保存stop数组。"
+  },
+  "application_override": {
+    "basis": "Web D应用控件密度覆盖官方触发器视觉高度，但保留small/medium/large语义和顺序。",
+    "trigger_sizes_px": {
+      "small": 28,
+      "medium": 32,
+      "large": 36
+    },
+    "popup": {
+      "content_width_px": 234,
+      "outer_width_px": 258,
+      "radius": "#/shared/radius/overlay",
+      "shadow": "#/shared/elevation/overlay",
+      "z_index": "#/platforms/web/z_index/dropdown"
+    }
+  },
+  "purpose": "在用户确实需要自由配置颜色时，编辑单色、透明度或结构化线性渐变；有限品牌色、标签色、状态色和图表色优先使用预设色。",
+  "decision": {
+    "use_when": [
+      "编辑器、画布、图表系列或营销素材允许用户自由配置颜色",
+      "下游数据能保存精确单色或渐变 stop 数组",
+      "用户需要在 HEX、RGB、HSB 之间读取或输入颜色"
+    ],
+    "do_not_use_when": [
+      "只允许选择少量固定状态或标签，此时使用 Select、Radio 或预设色块",
+      "修改系统主色、导航色、语义状态色或可访问性关键颜色",
+      "业务只接收名称而不接收颜色值",
+      "渐变只能保存成不可再编辑的 CSS 字符串"
+    ],
+    "default_choice": "使用 medium、single、HEX、Click，不显示文字、不允许清空；业务需要精确确认时开启 showText，需要撤销配置时再开启 allowClear。"
+  },
+  "value_model": {
+    "single": {
+      "shape": "Color | string",
+      "example": "#376FE6",
+      "rule": "受控场景优先保留 Color 对象，跨格式转换时避免反复串行化造成精度损失。"
+    },
+    "gradient": {
+      "shape": "Array<{ color: Color | string, percent: number }>",
+      "example": [
+        {
+          "color": "#376FE6",
+          "percent": 0
+        },
+        {
+          "color": "#8B6CF6",
+          "percent": 48
+        },
+        {
+          "color": "#168E84",
+          "percent": 100
+        }
+      ],
+      "rule": "percent 位于 0–100，按 percent 排序，至少保留 2 个 stop；CSS 预览固定为 90deg，但持久化保存 stop 数组。"
+    },
+    "cleared": {
+      "shape": "null | Color(cleared=true, alpha=0)",
+      "rule": "清空表示未设置颜色；它与白色、普通透明黑、默认主色是不同业务状态。"
+    }
+  },
+  "anatomy": {
+    "semantic_slots": [
+      {
+        "part": "root",
+        "required": true,
+        "content": "Trigger 根容器，承载尺寸、边框、状态与开关语义。"
+      },
+      {
+        "part": "body",
+        "required": true,
+        "content": "透明棋盘底和色块容器。"
+      },
+      {
+        "part": "content",
+        "required": true,
+        "content": "实际单色、透明色或渐变内容。"
+      },
+      {
+        "part": "description",
+        "required": false,
+        "content": "showText 开启时的格式值或业务描述。"
+      },
+      {
+        "part": "popup.root",
+        "required": false,
+        "content": "Popup 根容器，包含 Picker、输入和可选 Presets。"
+      }
+    ],
+    "popup_order": [
+      "operation：仅多 mode 或 allowClear 时出现",
+      "gradient bar：仅 gradient mode 出现",
+      "palette：饱和度与亮度二维选择",
+      "slider container：24px preview + Hue/Alpha slider",
+      "input container：Format + 当前格式输入 + Alpha",
+      "divider：仅有 Presets 时出现",
+      "presets：按组折叠的单色或渐变预设"
+    ]
+  },
+  "dimensions": {
+    "trigger": {
+      "small": "28px",
+      "medium": "32px",
+      "large": "36px",
+      "rule": "HTML生成使用Web D应用覆盖；官方24/32/40只作为API语义参考。尺寸只改变Trigger，Popup内部保持同一密度。"
+    },
+    "popup": {
+      "content_width": "234px",
+      "outer_width": "258px，包含左右各 12px padding",
+      "palette_min_height": "160px",
+      "preset_color": "24px",
+      "preview": "24px",
+      "palette_handle": "16px",
+      "slider_handle": "12px",
+      "slider_track": "8px",
+      "alpha_input": "44px",
+      "input_number_handle": "16px"
+    },
+    "surface": {
+      "trigger_radius": "#/shared/radius/small",
+      "popup_radius": "#/shared/radius/overlay",
+      "border": "#/shared/surfaces/border",
+      "shadow": "#/shared/elevation/overlay",
+      "z_index": "#/platforms/web/z_index/dropdown"
+    }
+  },
+  "recipes": {
+    "default_single": {
+      "label": "默认单色",
+      "required": true,
+      "config": [
+        "mode=single",
+        "format=hex",
+        "trigger=click",
+        "size=medium"
+      ],
+      "rule": "Trigger 只显示色块；Popup 直接编辑，不增加确认按钮。"
+    },
+    "single_with_text": {
+      "label": "显示精确值",
+      "config": [
+        "showText=true"
+      ],
+      "rule": "色块在左、格式值在右；透明状态显示“透明”，长值保持单行但不得挤压相邻控件。"
+    },
+    "preset_first": {
+      "label": "预设优先",
+      "config": [
+        "presets=[业务允许色卡]"
+      ],
+      "rule": "用于品牌、标签、图表或最近使用色；每个预设提供可读名称，选中同时用对勾表示。"
+    },
+    "gradient_editor": {
+      "label": "渐变编辑",
+      "config": [
+        "mode=gradient 或 [single, gradient]"
+      ],
+      "rule": "只有数据模型支持 stop 数组时使用；显示 Gradient bar 并允许添加、选择、移动和删除 stop。"
+    },
+    "without_alpha": {
+      "label": "禁止透明",
+      "config": [
+        "disabledAlpha=true"
+      ],
+      "rule": "移除 Alpha slider 和 Alpha input，新编辑值归一为 100% 不透明；不要只把 Alpha 控件置灰。"
+    },
+    "fixed_format": {
+      "label": "固定格式",
+      "config": [
+        "format=hex|rgb|hsb",
+        "disabledFormat=true"
+      ],
+      "rule": "移除 Format Select，但保留并允许编辑当前格式输入。"
+    },
+    "form_field": {
+      "label": "表单字段",
+      "rule": "required 失败时 Trigger 使用 error border 和 focus ring，错误文案紧随字段；warning 与 error 不用颜色值本身替代。"
+    },
+    "custom_trigger": {
+      "label": "自定义触发器",
+      "rule": "只用于编辑器工具栏等明确场景；自定义节点自行显示颜色、disabled、open 与可访问名称，默认仍用 ColorPicker Trigger。"
+    },
+    "hover_preview": {
+      "label": "悬停预览",
+      "rule": "仅用于低风险短时预览，并保留 Click/键盘等价入口；拖动中不得因离开 Trigger 边界提前关闭。"
+    }
+  },
+  "formats": {
+    "default": "hex",
+    "switch_order": [
+      "HEX",
+      "HSB",
+      "RGB"
+    ],
+    "hex": {
+      "valid_input": "6 或 8 位十六进制；视觉固定 # 前缀",
+      "editing": "过滤非法字符；半成品可留在输入框，但仅完整合法值触发变更。"
+    },
+    "rgb": {
+      "channels": [
+        "R 0–255",
+        "G 0–255",
+        "B 0–255"
+      ]
+    },
+    "hsb": {
+      "channels": [
+        "H 0–360",
+        "S 0–100%",
+        "B 0–100%"
+      ]
+    },
+    "alpha": {
+      "range": "0–100%",
+      "rule": "修改 Alpha 保留原色相、饱和度与亮度。"
+    },
+    "invariant": "切换格式只改变同一颜色的表示方式，不创建新的颜色状态。"
+  },
+  "interaction": {
+    "open_close": {
+      "open": "默认 Click Trigger；受控 open 仍受 disabled 约束。",
+      "close": [
+        "再次点击 Trigger",
+        "点击 Popup 外部",
+        "按 Escape"
+      ],
+      "focus": "Escape 关闭后焦点返回 Trigger。",
+      "retention": "默认关闭后保留 Popup DOM、未提交输入和 active stop；仅明确需要时销毁。"
+    },
+    "change_cycle": {
+      "preview": "Palette、Hue、Alpha 和 stop 拖动期间持续触发 onChange，更新 Popup 内实时预览。",
+      "complete": "松手、合法输入、预设选择、模式切换或清空完成时触发 onChangeComplete。",
+      "controlled_complete_only": "Trigger 保持已提交值，Popup 内跟随草稿；外部未接收时操作结束后回滚。"
+    },
+    "palette": {
+      "pointer": "点击或拖动选择饱和度与亮度。",
+      "keyboard": "方向键移动 handle，并同步 aria-valuetext。"
+    },
+    "gradient": {
+      "add": "点击轨道空白处，按相邻 stop 插值新增。",
+      "select": "点击 handle 设置 active stop，后续 Picker/Input 只修改该 stop。",
+      "move": "拖动 handle 更新 percent，并持续保持按 percent 排序。",
+      "remove": "按 Delete/Backspace 或拖出轨道删除；剩余 2 个时禁止继续删除。",
+      "mode_switch": "single→gradient 复制当前色为 0%/100%；gradient→single 取 active/第一 stop，并缓存原 gradient 以便未改色时恢复。"
+    },
+    "clear": {
+      "availability": "仅 allowClear=true 时出现；与多 mode 共用顶部 operation bar。",
+      "result": "保留基础 HSB，Alpha 归零并标记 cleared；不关闭 Popup，不重复触发已清空值。",
+      "recovery": "清空后首次移动 Hue/Alpha/Palette 自动恢复可见颜色。"
+    },
+    "presets": {
+      "groups": "每组包含 label、稳定 key、defaultOpen 和 colors；默认展开。",
+      "selection": "点击立即更新颜色并走同一 change/complete 流程，不增加二次确认。",
+      "empty": "空分组显示明确空状态，不保留空白高度。"
+    }
+  },
+  "states": [
+    "closed / open / focus",
+    "single / gradient / mode switch",
+    "editing / complete / controlled rollback",
+    "opaque / alpha / cleared",
+    "normal / hover / active / disabled / warning / error",
+    "small / medium / large",
+    "preset default / hover / selected / bright-check / dark-check",
+    "gradient stop default / active / dragging / delete-blocked"
+  ],
+  "color_palette": {
+    "component_shell": {
+      "action": "../../design-system-contract.json#/shared/interaction_roles/action_default",
+      "focus": "../../design-system-contract.json#/shared/control_states/focus",
+      "error": "../../design-system-contract.json#/shared/control_states/error",
+      "warning": "../../design-system-contract.json#/shared/semantic_colors/warning"
+    },
+    "system_presets": {
+      "semantic": "../../design-system-contract.json#/shared/semantic_colors",
+      "chart": "../../design-system-contract.json#/shared/data_palette/categorical"
+    },
+    "user_color_boundary": "用户输入、Palette、Hue、Alpha与Gradient stop属于数据值，可以跨色相，但不得反向修改页面画布、文字、边界、导航或语义Token。",
+    "rule": "组件外壳只读唯一V3；任意用户色和功能渐变必须保持局部作用域。"
+  },
+  "accessibility": [
+    "默认 Trigger 可聚焦，提供 aria-haspopup、aria-expanded、aria-controls 与可读颜色名称。",
+    "Palette、Hue、Alpha 和 gradient stop 都可键盘操作，并同步当前数值或百分比。",
+    "Clear 支持 Enter/Space；Gradient stop 支持 Delete/Backspace。",
+    "预设按钮名称包含分组语义和颜色值，selected 同时使用对勾，不只依赖颜色。",
+    "透明棋盘格同时配合“透明/未设置”文本；disabled 使用真实禁用语义。",
+    "Popup 自动调整位置，不能被局部滚动容器裁切；关闭后焦点路径连续。",
+    "亮色预设使用深色对勾，暗色预设使用白色对勾，满足对比度。"
+  ],
+  "responsive": {
+    "desktop": "Popup 优先 bottomLeft；空间不足时自动翻转或贴边，禁止横向溢出。",
+    "narrow": "保持 234px 内容宽；浮层居中或贴近 Trigger，不压缩 Picker 内部控件。",
+    "scroll": "Popup 自身仅在视口高度不足时纵向滚动，页面保留唯一主滚动区。"
+  },
+  "anti_patterns": [
+    "使用原生 input[type=color]、range 或另一套 UI 组件伪装 Ant Design ColorPicker。",
+    "使用浏览器原生 select 冒充内部 Format Select，或让颜色/通道输入脱离 Ant Input 视觉与状态合同。",
+    "把 API 表、源码路径、提交记录、测试日志或事件控制台放进运行 HTML/JSON。",
+    "为 Picker 增加确认按钮，导致 onChangeComplete 语义被改写。",
+    "Popup 宽度随意扩大，或跟随 large Trigger 放大内部控件。",
+    "disabledAlpha 只置灰 Alpha 控件而不移除，仍输出半透明值。",
+    "disabledFormat 隐藏整个输入区，导致用户看不到当前值。",
+    "清空等同于白色、透明黑或默认主色，或清空后自动关闭面板。",
+    "Gradient 只显示两端颜色，缺少 active stop、新增、删除、排序和最少数量约束。",
+    "把 Gradient CSS 字符串作为唯一持久化值。",
+    "把主色相邻色当作唯一色卡，导致图表和业务颜色缺乏区分。",
+    "在同一页面生成多套 ColorPicker 主题或暴露 Semantic 样式调试器。"
+  ],
+  "generation_checklist": [
+    "平台为 Web，页面和组件只读取 Web D 唯一 Token。",
+    "默认方案已明确 single/gradient、format、alpha、allowClear、presets 和提交时机。",
+    "官方尺寸24/32/40只用于API参考；生成Trigger使用Web D 28/32/36，Popup内容宽234px、外宽258px、层级60。",
+    "Popup 结构顺序与条件节点正确，未用空容器等待运行时生成。",
+    "Gradient 保存 stop 数组，至少 2 个，并覆盖 active/new/move/delete。",
+    "清空、透明、白色和默认色的数据语义不同。",
+    "实时预览与完成提交分离，受控回滚逻辑明确。",
+    "格式输入边界、Alpha 归一、disabledFormat 和 disabledAlpha 正确。",
+    "Trigger、Clear、Preset、Palette、Slider、Gradient stop 均可键盘操作。",
+    "页面无 API/源码/QA 噪声，无外部依赖，无整页横向溢出。"
+  ],
+  "verification_requirements": {
+    "viewports": [
+      "1280x720",
+      "720x900"
+    ],
+    "computed_style": [
+      "正文14px与可见文字>=12px",
+      "Trigger 28/32/36",
+      "控件4px",
+      "Popup 10px/z60/overlay shadow",
+      "唯一2px柔和focus ring"
+    ],
+    "interaction": [
+      "Trigger开关与Escape回焦",
+      "Ant Format Select 的弹层、方向键、Enter/Space 与 Escape 回焦",
+      "HEX/RGB/HSB和非法输入",
+      "Palette/Hue/Alpha键盘",
+      "Preset选择/折叠",
+      "Gradient新增/移动/删除/min2",
+      "Clear不关闭",
+      "受控完成边界"
+    ],
+    "runtime": [
+      "0根横溢",
+      "0 Console/Page error",
+      "0外部请求"
+    ]
+  }
+}

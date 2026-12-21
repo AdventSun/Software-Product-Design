@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "patchMode": "runtime",
+  "sessionId": "20261209122617-6c162c9f",
+  "prototypeKey": "44e27422469c09c5",
+  "sourcePath": "/Users/zqh/Documents/code_learn/需求分析/产品设计练习/酒店日常订房管理系统/界面原型/客人手机端/v2/booking-result.html",
+  "sourceHash": "8386cbe20cce0ca1cc36c9d43a1dd59b35c350b8f45ad0e48f18df0c3d286ce8",
+  "platform": "mobile",
+  "pages": [
+    {
+      "id": "page:booking-result",
+      "title": "预订结果",
+      "scope": "page:booking-result",
+      "selector": "[data-proto-scope^=\"page:booking-result\"]",
+      "key": "booking-result",
+      "source": "data-proto-scope",
+      "confidence": "high"
+    }
+  ],
+  "surfaces": [],
+  "commands": [],
+  "rejectedCommands": [],
+  "cursor": 0,
+  "ui": {
+    "leftWidth": 280,
+    "rightWidth": 320,
+    "leftCollapsed": false,
+    "rightCollapsed": false,
+    "viewportWidth": 414,
+    "viewportHeight": 844,
+    "zoom": 0.6445497630331753,
+    "treeMode": "full"
+  },
+  "status": "active",
+  "createdAt": "2026-12-09T12:26:17.825Z",
+  "updatedAt": "2026-12-09T13:38:00.582Z",
+  "server": {
+    "pid": 28701,
+    "url": "http://127.0.0.1:56513/"
+  }
+}

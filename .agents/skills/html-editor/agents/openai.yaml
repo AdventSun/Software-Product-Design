@@ -1,0 +1,7 @@
+interface:
+  display_name: "HTML 原型编辑器"
+  short_description: "按项目、模块或页面打开 HTML 原型，恢复本地草稿并导出新版本"
+  brand_color: "#2563EB"
+  default_prompt: "使用 $html-editor 定位并打开我要编辑的 HTML 原型，有匹配的本地草稿时继续上次的编辑。"
+policy:
+  allow_implicit_invocation: false

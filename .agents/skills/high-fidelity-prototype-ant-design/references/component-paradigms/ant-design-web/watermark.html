@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>
+      Watermark 水印组件范式
+    </title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23376FE6'/%3E%3C/svg%3E">
+    <style>
+:root{
+  --canvas:#F6F8FB;
+  --surface:#FFFFFF;
+  --text:#2B3447;
+  --secondary:#5F697C;
+  --border:#E3E8EF;
+  --divider:#E9EDF3;
+  --primary:#376FE6;
+  --primary-action:#376FE6;
+  --primary-text:#2F64D8;
+  --primary-foreground:#FFFFFF;
+  --primary-hover:#2F64D8;
+  --primary-soft:#F3F7FF;
+  --success:#12A06A;
+  --success-text:#087F5B;
+  --danger:#F04455;
+  --danger-text:#B42318;
+  --warning:#F2A51A;
+  --control:#C9D2DE;
+  --control-hover:#AAB5C4;
+  --selection:#A8C0FF;
+  --subtle:#F7F9FC;
+  --radius:4px;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif
+}
+*{
+  box-sizing:border-box
+}
+html{
+  background:var(--canvas)
+}
+body{
+  margin:0;
+  background:var(--canvas);
+  color:var(--text);
+  font:14px/1.57 var(--font);
+  letter-spacing:0
+}
+button,input{
+  font:inherit;
+  letter-spacing:0
+}
+button{
+  cursor:pointer
+}
+button:disabled{
+  cursor:not-allowed
+}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:2px
+}
+input:focus-visible{
+  outline:0;
+  border-color:var(--primary);
+  box-shadow:0 0 0 2px var(--focus-ring)
+}
+.page{
+  width:min(1180px,calc(100% - 40px));
+  margin:0 auto;
+  padding:28px 0 52px
+}
+.back{
+  display:inline-flex;
+  align-items:center;
+  min-height:30px;
+  margin-bottom:16px;
+  padding:0 10px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface);
+  color:var(--secondary);
+  font-size:12px;
+  text-decoration:none
+}
+.back:hover{
+  border-color:var(--control-hover);
+  color:var(--primary-text)
+}
+.hero{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:22px
+}
+.eyebrow{
+  margin:0 0 4px;
+  color:var(--primary-text);
+  font-size:12px;
+  line-height:18px;
+  font-weight:600
+}
+.hero h1{
+  margin:0;
+  font-size:18px;
+  line-height:26px;
+  font-weight:600
+}
+.hero p{
+  max-width:720px;
+  margin:6px 0 0;
+  color:var(--secondary)
+}
+.meta{
+  flex:none;
+  color:var(--secondary);
+  font-size:12px;
+  line-height:18px;
+  text-align:right
+}
+.module{
+  margin-top:16px;
+  border:1px solid var(--border);
+  border-radius:var(--module-radius);
+  background:var(--surface);
+  overflow:hidden
+}
+.module-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  min-height:44px;
+  padding:9px 16px;
+  border-bottom:1px solid var(--divider)
+}
+.module-head h2{
+  margin:0;
+  font-size:16px;
+  line-height:24px;
+  font-weight:600
+}
+.module-head p{
+  margin:0;
+  color:var(--secondary);
+  font-size:12px;
+  line-height:18px;
+  text-align:right
+}
+.module-body{
+  padding:16px
+}
+.grid-4{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px
+}
+.grid-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px
+}
+.demo{
+  min-width:0
+}
+.demo-title{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 9px;
+  font-size:14px;
+  line-height:22px;
+  font-weight:600
+}
+.demo-title span{
+  color:var(--secondary);
+  font-size:12px;
+  font-weight:400;
+  text-align:right
+}
+.sample{
+  min-width:0;
+  border:1px solid var(--divider);
+  border-radius:var(--radius);
+  background:var(--surface);
+  overflow:hidden
+}
+.wm-host{
+  position:relative;
+  min-height:170px;
+  overflow:hidden;
+  background:#FFFFFF
+}
+.wm-host.compact{
+  min-height:148px
+}
+.wm-host.tall{
+  min-height:245px
+}
+.content-card{
+  position:relative;
+  z-index:1;
+  min-height:inherit;
+  padding:14px
+}
+.content-card h3{
+  margin:0 0 3px;
+  font-size:14px;
+  line-height:22px
+}
+.content-card p{
+  margin:0;
+  color:var(--secondary);
+  font-size:12px;
+  line-height:18px
+}
+.metric-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  margin-top:14px
+}
+.metric{
+  padding:8px;
+  border:1px solid var(--divider);
+  border-radius:var(--radius);
+  background:#FFFFFF
+}
+.metric span{
+  display:block;
+  color:var(--secondary);
+  font-size:12px
+}
+.metric strong{
+  display:block;
+  margin-top:1px;
+  font-size:16px;
+  line-height:24px;
+  font-weight:600
+}
+.document-lines{
+  display:grid;
+  gap:7px;
+  margin-top:14px
+}
+.document-lines i{
+  display:block;
+  height:6px;
+  border-radius:2px;
+  background:#F2F5F9
+}
+.document-lines i:nth-child(1){
+  width:90%
+}
+.document-lines i:nth-child(2){
+  width:72%
+}
+.document-lines i:nth-child(3){
+  width:84%
+}
+.brand-panel{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:16px;
+  padding:10px;
+  border:1px solid var(--divider);
+  border-radius:var(--radius)
+}
+.brand-mark{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border-radius:var(--radius);
+  background:var(--primary-action);
+  color:var(--primary-foreground);
+  font-size:12px;
+  font-weight:700
+}
+.brand-panel strong{
+  display:block;
+  font-size:14px
+}
+.brand-panel span{
+  display:block;
+  color:var(--secondary);
+  font-size:12px
+}
+.toolbar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap
+}
+.button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  padding:0 11px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:#FFFFFF;
+  color:var(--text);
+  font-size:14px
+}
+.button:hover:not(:disabled){
+  border-color:var(--control-hover);
+  color:var(--primary-text)
+}
+.button:active:not(:disabled){
+  border-color:var(--primary-text);
+  color:var(--primary-text)
+}
+.button.primary{
+  border-color:var(--primary-action);
+  background:var(--primary-action);
+  color:var(--primary-foreground)
+}
+.button.primary:hover:not(:disabled){
+  border-color:var(--primary-hover);
+  background:var(--primary-hover)
+}
+.button.danger{
+  border-color:#F5C2C9;
+  color:var(--danger-text)
+}
+.live{
+  min-height:22px;
+  margin-top:8px;
+  color:var(--secondary);
+  font-size:12px;
+  line-height:18px
+}
+.live.success{
+  color:var(--success-text)
+}
+.live.error{
+  color:var(--danger-text)
+}
+.config-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(300px,.6fr);
+  gap:16px
+}
+.config-panel{
+  padding:2px 0 0 16px;
+  border-left:1px solid var(--divider)
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 12px
+}
+.field{
+  min-width:0
+}
+.field.wide{
+  grid-column:1/-1
+}
+.field label{
+  display:block;
+  margin-bottom:4px;
+  color:var(--text);
+  font-size:14px;
+  line-height:22px;
+  font-weight:500
+}
+.control{
+  width:100%;
+  height:32px;
+  padding:0 9px;
+  border:1px solid var(--control);
+  border-radius:var(--radius);
+  background:#FFFFFF;
+  color:var(--text);
+  font-size:14px
+}
+.control:hover{
+  border-color:var(--control-hover)
+}
+.control[type=range]{
+  height:20px;
+  padding:8px 0;
+  appearance:none;
+  border:0;
+  background:linear-gradient(to right,var(--primary) var(--slider-percent,50%),var(--divider) 0);
+  background-clip:content-box
+}
+.control[type=range]::-webkit-slider-runnable-track{
+  height:4px;
+  border-radius:2px;
+  background:transparent
+}
+.control[type=range]::-webkit-slider-thumb{
+  width:14px;
+  height:14px;
+  margin-top:-5px;
+  appearance:none;
+  border:2px solid #FFFFFF;
+  border-radius:50%;
+  background:var(--primary)
+}
+.value{
+  float:right;
+  color:var(--text);
+  font-variant-numeric:tabular-nums
+}
+.rule-strip{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--divider)
+}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  min-height:24px;
+  padding:0 8px;
+  border:1px solid var(--selection);
+  border-radius:var(--radius);
+  background:var(--primary-soft);
+  color:var(--primary-text);
+  font-size:12px
+}
+.portal-stage{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px
+}
+.portal-card{
+  min-width:0;
+  padding:14px;
+  border:1px solid var(--divider);
+  border-radius:var(--radius)
+}
+.portal-card h3{
+  margin:0 0 4px;
+  font-size:14px
+}
+.portal-card p{
+  min-height:36px;
+  margin:0 0 10px;
+  color:var(--secondary);
+  font-size:12px
+}
+.table-watermark{
+  position:relative;
+  overflow:hidden
+}
+.table-scroll{
+  position:relative;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-gutter:stable
+}
+.wide-table{
+  width:1040px;
+  border-collapse:collapse;
+  table-layout:fixed
+}
+.wide-table th,.wide-table td{
+  height:48px;
+  padding:0 11px;
+  border-bottom:1px solid var(--divider);
+  background:#FFFFFF;
+  text-align:left;
+  white-space:nowrap
+}
+.wide-table th{
+  height:40px;
+  background:var(--subtle);
+  color:var(--text);
+  font-size:14px;
+  font-weight:500
+}
+.wide-table .sticky-start{
+  position:sticky;
+  left:0;
+  z-index:3
+}
+.wide-table .sticky-end{
+  position:sticky;
+  right:0;
+  z-index:3
+}
+.wide-table td.sticky-start,.wide-table td.sticky-end{
+  background:#FFFFFF
+}
+.wide-table th.sticky-start,.wide-table th.sticky-end{
+  background:var(--subtle)
+}
+.link-command{
+  min-height:28px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--primary-text);
+  font:inherit;
+  cursor:pointer
+}
+.link-command:hover{
+  text-decoration:underline
+}
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap
+}
+.status:before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--status-marker,var(--primary))
+}
+.status.success{
+  --status-marker:var(--success);
+  color:var(--text)
+}
+.status.warning{
+  --status-marker:var(--warning);
+  color:var(--text)
+}
+.status.primary{
+  --status-marker:var(--primary);
+  color:var(--text)
+}
+.tamper-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 320px;
+  gap:16px
+}
+.tamper-actions{
+  display:flex;
+  align-content:flex-start;
+  gap:8px;
+  flex-wrap:wrap;
+  padding-left:16px;
+  border-left:1px solid var(--divider)
+}
+.boundary-list{
+  display:grid;
+  margin-top:12px;
+  border:1px solid var(--divider);
+  border-radius:var(--radius);
+  overflow:hidden
+}
+.boundary-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:36px;
+  padding:6px 10px;
+  border-bottom:1px solid var(--divider);
+  font-size:12px
+}
+.boundary-item:last-child{
+  border-bottom:0
+}
+.boundary-item span{
+  color:var(--secondary)
+}
+.check{
+  color:var(--success-text);
+  font-weight:600
+}
+.overlay{
+  position:fixed;
+  z-index:120;
+  inset:0;
+  background:rgba(16, 24, 40, 0.42)
+}
+.overlay[hidden]{
+  display:none
+}
+.modal-shell{
+  display:grid;
+  place-items:center;
+  min-height:100%;
+  padding:24px
+}
+.modal-panel,.drawer-panel{
+  position:relative;
+  background:#FFFFFF;
+  box-shadow:0 12px 32px rgba(16,24,40,.14);
+  overflow:hidden
+}
+.modal-panel{
+  width:min(520px,calc(100vw - 48px));
+  border-radius:var(--floating-radius)
+}
+.drawer-panel{
+  position:absolute;
+  top:0;
+  right:0;
+  bottom:0;
+  width:min(430px,calc(100vw - 32px))
+}
+.float-head{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:48px;
+  padding:9px 16px;
+  border-bottom:1px solid var(--divider);
+  background:#FFFFFF
+}
+.float-head h2{
+  margin:0;
+  font-size:16px;
+  line-height:24px
+}
+.float-body{
+  position:relative;
+  min-height:210px;
+  padding:16px
+}
+.float-foot{
+  position:relative;
+  z-index:2;
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  padding:10px 16px;
+  border-top:1px solid var(--divider);
+  background:#FFFFFF
+}
+.icon-button{
+  display:inline-grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  padding:0;
+  border:1px solid transparent;
+  border-radius:var(--radius);
+  background:transparent;
+  color:var(--secondary);
+  font-size:20px;
+  line-height:1
+}
+.icon-button:hover{
+  border-color:var(--selection);
+  background:var(--primary-soft);
+  color:var(--primary-text)
+}
+@media(max-width:900px){
+  .page{
+    width:min(100% - 28px,1180px)
+  }
+  .hero,.module-head{
+    display:block
+  }
+  .meta{
+    margin-top:8px;
+    text-align:left
+  }
+  .module-head p{
+    margin-top:2px;
+    text-align:left
+  }
+  .grid-4,.portal-stage{
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .config-layout,.tamper-layout{
+    grid-template-columns:1fr
+  }
+  .config-panel,.tamper-actions{
+    padding:14px 0 0;
+    border-top:1px solid var(--divider);
+    border-left:0
+  }
+}
+@media(max-width:640px){
+  .page{
+    width:calc(100% - 24px);
+    padding-top:20px
+  }
+  .grid-4,.grid-2,.portal-stage,.form-grid{
+    grid-template-columns:1fr
+  }
+  .field.wide{
+    grid-column:auto
+  }
+  .metric-row{
+    grid-template-columns:1fr
+  }
+  .wide-table{
+    width:980px
+  }
+  .module-body{
+    padding:14px
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    transition:none!important;
+    animation:none!important
+  }
+}
+:root{
+  --module-radius:6px;
+  --floating-radius:10px;
+  --focus-ring:rgba(55, 111, 230, 0.14)
+}
+.back{
+  gap:6px
+}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+  box-shadow:none
+}
+input:focus-visible{
+  outline:0;
+  border-color:var(--primary);
+  box-shadow:0 0 0 2px var(--focus-ring)
+}
+[data-drawer].overlay{
+  z-index:100
+}
+</style>
+  </head>
+  <body>
+    <main class="page" data-component="watermark" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-artifact-role="component-specimen" data-validation-profile="component-reference" data-watermark-paradigm>
+      <header class="hero">
+        <div>
+          <p class="eyebrow">
+            UTILITY · WEB
+          </p>
+          <h1>
+            Watermark 水印
+          </h1>
+          <p>
+            为内容区域重复绘制低干扰标识，覆盖真实内容但不阻断按钮、链接、选择与滚动。
+          </p>
+        </div>
+        <div class="meta">
+          Ant Design 6.6.1<br>
+          Web D · component specimen
+        </div>
+      </header>
+      <section class="module" data-module="content-types">
+        <div class="module-head">
+          <h2>
+            内容模型
+          </h2>
+          <p>
+            字符串、逐行字体、内嵌图片与失败回退
+          </p>
+        </div>
+        <div class="module-body grid-4">
+          <div class="demo">
+            <p class="demo-title">
+              单行文字<span>
+              content</span>
+            </p>
+            <div data-ant-component="Watermark" class="sample wm-host compact" data-watermark-host="single">
+              <div class="content-card">
+                <h3>
+                  阅读摘要
+                </h3>
+                <p>
+                  水印覆盖内容，但正文保持可读。
+                </p>
+                <div class="metric-row">
+                  <div class="metric"><span>
+                    条目</span><strong>
+                    128</strong>
+                  </div>
+                  <div class="metric"><span>
+                    状态</span><strong>
+                    稳定</strong>
+                  </div>
+                  <div class="metric"><span>
+                    版本</span><strong>
+                    2.4</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="demo">
+            <p class="demo-title">
+              多行文字<span>
+              WatermarkText</span>
+            </p>
+            <div data-ant-component="Watermark" class="sample wm-host compact" data-watermark-host="multi">
+              <div class="content-card">
+                <h3>
+                  访问记录
+                </h3>
+                <p>
+                  每行可覆盖统一字体角色。
+                </p>
+                <div class="document-lines"><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="demo">
+            <p class="demo-title">
+              图片水印<span>
+              image 优先</span>
+            </p>
+            <div data-ant-component="Watermark" class="sample wm-host compact" data-watermark-host="image">
+              <div class="content-card">
+                <h3>
+                  图像内容
+                </h3>
+                <p>
+                  使用内嵌 data URI，无网络依赖。
+                </p>
+                <div class="brand-panel"><span class="brand-mark">
+                  IMG</span><span><strong>
+                  预览素材</strong><span>
+                  内嵌图像 · 120 × 64</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="demo">
+            <p class="demo-title">
+              失败回退<span>
+              image → content</span>
+            </p>
+            <div data-ant-component="Watermark" class="sample wm-host compact" data-watermark-host="fallback">
+              <div class="content-card">
+                <h3>
+                  回退内容
+                </h3>
+                <p>
+                  图片解码失败时仍保留文字水印。
+                </p>
+                <div class="brand-panel"><span class="brand-mark">
+                  ALT</span><span><strong>
+                  文字替代</strong><span>
+                  回退保持可见</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="live" data-fallback-live aria-live="polite">
+              等待图片回退结果
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="module" data-module="configuration">
+        <div class="module-head">
+          <h2>
+            实时配置
+          </h2>
+          <p>
+            修改参数即可观察实际 Canvas 覆盖效果
+          </p>
+        </div>
+        <div class="module-body config-layout">
+          <div data-ant-component="Watermark" class="sample wm-host tall" data-watermark-host="config">
+            <div class="content-card">
+              <h3>
+                可交互内容
+              </h3>
+              <p>
+                下方操作验证水印层不会阻断底层交互。
+              </p>
+              <div class="metric-row">
+                <div class="metric"><span>
+                  字号</span><strong data-config-readout>
+                  16px</strong>
+                </div>
+                <div class="metric"><span>
+                  间距</span><strong data-gap-readout>
+                  100</strong>
+                </div>
+                <div class="metric"><span>
+                  DPR</span><strong data-dpr-readout>
+                  1x</strong>
+                </div>
+              </div>
+              <div class="toolbar" style="margin-top:16px">
+                <button data-ant-component="Button" class="button primary" type="button" data-underlay-action>
+                  确认可点击
+                </button><a class="button" href="#config-result" style="text-decoration:none">
+                查看状态</a>
+              </div>
+              <div class="live" id="config-result" data-underlay-live aria-live="polite">
+                水印层 pointer-events: none
+              </div>
+            </div>
+          </div>
+          <form class="config-panel" data-ant-component="Form" data-config-form>
+            <div class="form-grid">
+              <div class="field wide"><label for="wm-content">
+                水印文字</label><input class="control" id="wm-content" name="content" value="仅供审阅" maxlength="24" data-ant-component="Input" data-ant-semantic="root">
+              </div>
+              <div class="field"><label for="wm-size">
+                字号<span class="value" data-value="size">
+                16px</span></label><input class="control slider-control" id="wm-size" name="fontSize" type="range" min="12" max="24" value="16" data-ant-component="Slider" data-ant-semantic="root">
+              </div>
+              <div class="field"><label for="wm-rotate">
+                旋转<span class="value" data-value="rotate">
+                -22°</span></label><input class="control slider-control" id="wm-rotate" name="rotate" type="range" min="-45" max="45" value="-22" data-ant-component="Slider" data-ant-semantic="root">
+              </div>
+              <div class="field"><label for="wm-gap-x">
+                横向间距<span class="value" data-value="gapX">
+                100px</span></label><input class="control slider-control" id="wm-gap-x" name="gapX" type="range" min="60" max="180" step="10" value="100" data-ant-component="Slider" data-ant-semantic="root">
+              </div>
+              <div class="field"><label for="wm-gap-y">
+                纵向间距<span class="value" data-value="gapY">
+                100px</span></label><input class="control slider-control" id="wm-gap-y" name="gapY" type="range" min="60" max="180" step="10" value="100" data-ant-component="Slider" data-ant-semantic="root">
+              </div>
+              <div class="field"><label for="wm-offset-x">
+                横向偏移</label><input class="control" id="wm-offset-x" name="offsetX" type="text" inputmode="decimal" min="-100" max="160" value="50" data-ant-component="InputNumber" data-ant-semantic="root" data-input-number-controls="false">
+              </div>
+              <div class="field"><label for="wm-offset-y">
+                纵向偏移</label><input class="control" id="wm-offset-y" name="offsetY" type="text" inputmode="decimal" min="-100" max="160" value="50" data-ant-component="InputNumber" data-ant-semantic="root" data-input-number-controls="false">
+              </div>
+            </div>
+            <div class="rule-strip"><span class="tag">
+              rotate -22°</span><span class="tag">
+              gap 100 × 100</span><span class="tag">
+              DPR Canvas</span><span class="tag">
+              z-index 24</span>
+            </div>
+            <div class="live" data-config-live aria-live="polite">
+              当前配置：仅供审阅 · 16px · -22°
+            </div>
+          </form>
+        </div>
+      </section>
+      <section class="module" data-module="portal-inheritance">
+        <div class="module-head">
+          <h2>
+            Portal 继承
+          </h2>
+          <p>
+            inherit=true 覆盖浮层内容区；false 保持公开内容无水印
+          </p>
+        </div>
+        <div class="module-body portal-stage">
+          <div class="portal-card">
+            <h3>
+              Modal · inherit=true
+            </h3>
+            <p>
+              打开后水印进入 Modal 内容区，操作控件保持在上层。
+            </p>
+            <div class="toolbar">
+              <button data-ant-component="Button" class="button primary" type="button" data-open="modal" data-inherit="true">
+                打开 Modal
+              </button>
+            </div>
+          </div>
+          <div class="portal-card">
+            <h3>
+              Drawer · inherit=true
+            </h3>
+            <p>
+              Drawer 内容区复用同一水印策略。
+            </p>
+            <div class="toolbar">
+              <button data-ant-component="Button" class="button" type="button" data-open="drawer" data-inherit="true">
+                打开 Drawer
+              </button>
+            </div>
+          </div>
+          <div class="portal-card">
+            <h3>
+              Drawer · inherit=false
+            </h3>
+            <p>
+              明确关闭传递，不在 Drawer 内容区注入水印。
+            </p>
+            <div class="toolbar">
+              <button data-ant-component="Button" class="button" type="button" data-open="drawer" data-inherit="false">
+                打开公开 Drawer
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="module" data-module="table-compatibility">
+        <div class="module-head">
+          <h2>
+            固定列与局部滚动
+          </h2>
+          <p>
+            只有表格视口横向滚动，固定列使用不透明背景
+          </p>
+        </div>
+        <div class="module-body">
+          <div data-ant-component="Watermark" class="sample table-watermark" data-watermark-host="table">
+            <div class="table-scroll" tabindex="0" aria-label="可横向滚动的数据表格">
+              <table class="wide-table" data-ant-component="Table" data-ant-semantic="root">
+                <thead>
+                  <tr>
+                    <th class="sticky-start" style="width:150px">
+                      记录编号
+                    </th>
+                    <th style="width:150px">
+                      名称
+                    </th>
+                    <th style="width:120px">
+                      类别
+                    </th>
+                    <th style="width:120px">
+                      日期
+                    </th>
+                    <th style="width:120px">
+                      负责人
+                    </th>
+                    <th style="width:120px">
+                      状态
+                    </th>
+                    <th style="width:140px">
+                      备注
+                    </th>
+                    <th class="sticky-end" style="width:80px">
+                      操作
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="sticky-start">
+                      REC-018
+                    </td>
+                    <td>
+                      澄明条目
+                    </td>
+                    <td>
+                      常规
+                    </td>
+                    <td>
+                      2026-08-18
+                    </td>
+                    <td>
+                      值班人
+                    </td>
+                    <td><span class="status success">
+                      已完成</span>
+                    </td>
+                    <td>
+                      内容完整
+                    </td>
+                    <td class="sticky-end">
+                      <button data-ant-component="Button" class="link-command" type="button" data-table-action>
+                        查看
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="sticky-start">
+                      REC-012
+                    </td>
+                    <td>
+                      远山条目
+                    </td>
+                    <td>
+                      复核
+                    </td>
+                    <td>
+                      2026-08-20
+                    </td>
+                    <td>
+                      值班人
+                    </td>
+                    <td><span class="status primary">
+                      处理中</span>
+                    </td>
+                    <td>
+                      等待确认
+                    </td>
+                    <td class="sticky-end">
+                      <button data-ant-component="Button" class="link-command" type="button" data-table-action>
+                        跟进
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="sticky-start">
+                      REC-097
+                    </td>
+                    <td>
+                      清川条目
+                    </td>
+                    <td>
+                      补充
+                    </td>
+                    <td>
+                      2026-08-16
+                    </td>
+                    <td>
+                      值班人
+                    </td>
+                    <td><span class="status warning">
+                      待处理</span>
+                    </td>
+                    <td>
+                      需要备注
+                    </td>
+                    <td class="sticky-end">
+                      <button data-ant-component="Button" class="link-command" type="button" data-table-action>
+                        打开
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="live" data-table-live aria-live="polite">
+            固定列可见，视口可横向滚动
+          </div>
+        </div>
+      </section>
+      <section class="module" data-module="hardening">
+        <div class="module-head">
+          <h2>
+            恢复与边界
+          </h2>
+          <p>
+            外部改写在同一帧恢复；正常销毁不触发 onRemove
+          </p>
+        </div>
+        <div class="module-body tamper-layout">
+          <div data-ant-component="Watermark" class="sample wm-host" data-watermark-host="tamper">
+            <div class="content-card">
+              <h3>
+                受保护内容
+              </h3>
+              <p>
+                使用右侧操作模拟节点删除、属性篡改与容器样式改写。
+              </p>
+              <div class="boundary-list">
+                <div class="boundary-item"><span>
+                  空内容</span><strong class="check">
+                  不绘制伪图块</strong>
+                </div>
+                <div class="boundary-item"><span>
+                  nativeElement ref</span><strong class="check">
+                  仅暴露根节点</strong>
+                </div>
+                <div class="boundary-item"><span>
+                  视觉保护提示</span><strong class="check">
+                  不替代权限与审计</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tamper-actions">
+            <button data-ant-component="Button" class="button danger" type="button" data-tamper="remove">
+              删除节点
+            </button>
+            <button data-ant-component="Button" class="button" type="button" data-tamper="style">
+              清空样式
+            </button>
+            <button data-ant-component="Button" class="button" type="button" data-tamper="hidden">
+              添加 hidden
+            </button>
+            <button data-ant-component="Button" class="button" type="button" data-tamper="container">
+              改写容器
+            </button>
+            <button data-ant-component="Button" class="button" type="button" data-tamper="empty">
+              切换空内容
+            </button>
+            <button data-ant-component="Button" class="button" type="button" data-tamper="destroy">
+              正常销毁
+            </button>
+            <button data-ant-component="Button" class="button" type="button" data-tamper="restore" hidden>
+              重新启用
+            </button>
+            <button data-ant-component="Button" class="button" type="button" data-direction>
+              RTL 方向
+            </button>
+            <div class="live" data-tamper-live aria-live="polite">
+              等待边界操作 · onRemove 0 次
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="overlay" data-modal data-ant-component="Modal" data-ant-semantic="root" hidden>
+      <div class="modal-shell">
+        <section class="modal-panel" data-ant-semantic="container" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="float-head" data-ant-semantic="header">
+            <h2 id="modal-title" tabindex="-1">
+              Modal 内容区
+            </h2>
+            <button data-ant-component="Button" class="icon-button" type="button" aria-label="关闭 Modal" data-close>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="float-body" data-ant-semantic="body" data-portal-body>
+            <h3>
+              可操作内容
+            </h3>
+            <p>
+              水印低于弹层控件，不阻断关闭、确认和文本选择。
+            </p>
+            <div class="toolbar" style="margin-top:18px">
+              <button data-ant-component="Button" class="button primary" type="button" data-portal-action>
+                确认操作
+              </button>
+            </div>
+            <div class="live" data-portal-live aria-live="polite">
+              等待操作
+            </div>
+          </div>
+          <div class="float-foot" data-ant-semantic="footer">
+            <button data-ant-component="Button" class="button" type="button" data-close>
+              关闭
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="overlay" data-drawer data-ant-component="Drawer" data-ant-semantic="root" hidden>
+      <section class="drawer-panel" data-ant-semantic="container" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="float-head" data-ant-semantic="header">
+          <h2 id="drawer-title" tabindex="-1">
+            Drawer 内容区
+          </h2>
+          <button data-ant-component="Button" class="icon-button" type="button" aria-label="关闭 Drawer" data-close>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="float-body" data-ant-semantic="body" data-portal-body>
+          <h3>
+            滚动内容
+          </h3>
+          <p>
+            内容区保持 position: relative 与 overflow: hidden。
+          </p>
+          <div class="document-lines"><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="live" data-portal-live aria-live="polite">
+            等待操作
+          </div>
+        </div>
+        <div class="float-foot" data-ant-semantic="footer">
+          <button data-ant-component="Button" class="button" type="button" data-close>
+            关闭
+          </button>
+        </div>
+      </section>
+    </div>
+    <script>
+(() => {
+  'use strict';
+  const one = (selector, root = document) => root.querySelector(selector); const all = (selector, root = document) => [...root.querySelectorAll(selector)]; const raf = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+  const validImage = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAiIGhlaWdodD0iNjQiPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjMzc2RkU2Ii8+PHRleHQgeD0iNjAiIHk9IjM5IiBmaWxsPSIjZmZmIiBmb250LXNpemU9IjE4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+V008L3RleHQ+PC9zdmc+';
+  const defaultFont = {
+    color: 'rgba(31,35,41,.12)', fontSize: 16, fontWeight: 'normal', fontStyle: 'normal', fontFamily: 'sans-serif', textAlign: 'center'
+  };
+  const normalize = (content, font) => (Array.isArray(content) ? content : [content]).filter((item) => item !== null && item !== undefined && (typeof item === 'string' ? item.trim() : item.text)).map((item) => typeof item === 'string' ? {
+    text: item, font: {
+      ...font
+    }
+  }
+  : {
+    text: String(item.text || ''), font: {
+      ...font, ...(item.font || {
+      })
+    }
+  }).filter((item) => item.text.trim());
+  const canvasFont = (font, ratio = 1) => `${font.fontStyle} normal ${font.fontWeight} ${Number(font.fontSize) * ratio}px ${font.fontFamily}`;
+  const drawTile = (options, image) => {
+    const ratio = window.devicePixelRatio || 1; const font = {
+      ...defaultFont, ...(options.font || {
+      })
+    }; const lines = normalize(options.content, font); const probe = document.createElement('canvas').getContext('2d'); let markWidth = Number(options.width) || 0; let markHeight = Number(options.height) || 0; if (image) {
+      markWidth ||= 120; markHeight ||= 64;
+    }
+    if (!image && probe && lines.length) {
+      const sizes = lines.map((line) => {
+        probe.font = canvasFont(line.font); return probe.measureText(line.text).width;
+      }); markWidth ||= Math.ceil(Math.max(...sizes)); markHeight ||= Math.ceil(lines.reduce((sum, line) => sum + Number(line.font.fontSize), 0) + Math.max(0, lines.length - 1) * 3);
+    }
+    if (!image && !lines.length) return {
+      empty: true, tileWidth: 1, tileHeight: 1, ratio
+    }; const gapX = Number(options.gap?.[0] ?? 100); const gapY = Number(options.gap?.[1] ?? 100); const tileWidth = Math.max(1, (markWidth + gapX) * 2); const tileHeight = Math.max(1, markHeight + gapY); const canvas = document.createElement('canvas'); canvas.width = Math.ceil(tileWidth * ratio); canvas.height = Math.ceil(tileHeight * ratio); const ctx = canvas.getContext('2d'); if (!ctx) return {
+      empty: true, tileWidth: 1, tileHeight: 1, ratio
+    }; ctx.scale(ratio, ratio); const angle = Number(options.rotate ?? -22) * Math.PI / 180; const drawAt = (x, y) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle); if (image) {
+        ctx.globalAlpha = .16; ctx.drawImage(image, -markWidth / 2, -markHeight / 2, markWidth, markHeight);
+      }
+      else {
+        ctx.textBaseline = 'top'; let top = -markHeight / 2; lines.forEach((line) => {
+          ctx.font = canvasFont(line.font); ctx.fillStyle = line.font.color; ctx.textAlign = line.font.textAlign; ctx.fillText(line.text, 0, top); top += Number(line.font.fontSize) + 3;
+        });
+      }
+      ctx.restore();
+    }; drawAt(markWidth / 2 + gapX / 2, markHeight / 2 + gapY / 2); drawAt(tileWidth * .75, tileHeight * .75); return {
+      empty: false, dataUrl: canvas.toDataURL('image/png'), tileWidth, tileHeight, ratio
+    };
+  };
+  let sequence = 0;
+  function createWatermark(container, initial = {
+  }) {
+    const id = ++sequence; container.setAttribute('data-ant-component', 'Watermark'); let options = {
+      rotate: -22, gap: [100, 100], offset: undefined, zIndex: 24, inherit: true, ...initial
+    }; let layer = document.createElement('div'); let info = null; let destroyed = false; let repairQueued = false; let repairing = false; let removeCount = 0; let imageFallback = false; const fixedStyle = () => ({
+      position: options.style?.position || 'relative', overflow: options.style?.overflow || 'hidden'
+    }); Object.assign(container.style, fixedStyle()); layer.dataset.watermarkLayer = String(id); layer.setAttribute('aria-hidden', 'true'); const styleLayer = (tile) => {
+      const [gapX, gapY] = options.gap || [100, 100]; const [offsetX, offsetY] = options.offset || [gapX / 2, gapY / 2]; let left = offsetX - gapX / 2; let top = offsetY - gapY / 2; const style = {
+        zIndex: String(options.zIndex ?? 24), position: 'absolute', left: '0px', top: '0px', width: '100%', height: '100%', pointerEvents: 'none', backgroundRepeat: 'repeat', backgroundPosition: `${Math.min(0, left)}px ${Math.min(0, top)}px`, backgroundSize: `${tile.tileWidth}px ${tile.tileHeight}px`, backgroundImage: tile.empty ? 'none' : `url("${tile.dataUrl}")`
+      }; if (left > 0) {
+        style.left = `${left}px`; style.width = `calc(100% - ${left}px)`;
+      }
+      if (top > 0) {
+        style.top = `${top}px`; style.height = `calc(100% - ${top}px)`;
+      }
+      layer.removeAttribute('class'); layer.removeAttribute('hidden'); layer.setAttribute('aria-hidden', 'true'); layer.setAttribute('style', Object.entries(style).map(([key, value]) => `${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:${value}`).join(';')); layer.style.setProperty('visibility', 'visible', 'important');
+    }; const attach = (hard) => {
+      if (layer.parentElement !== container) {
+        if (hard) {
+          removeCount += 1; options.onRemove?.();
+        }
+        container.appendChild(layer);
+      }
+    }; const finish = (tile) => {
+      if (destroyed) return; repairing = true; info = tile; styleLayer(tile); attach(false); requestAnimationFrame(() => {
+        repairing = false;
+      });
+    }; const render = () => {
+      if (destroyed) return; imageFallback = false; if (options.image) {
+        const image = new Image(); image.onload = () => finish(drawTile(options, image)); image.onerror = () => {
+          imageFallback = true; options.onImageFallback?.(); finish(drawTile({
+            ...options, image: undefined
+          }, null));
+        }; image.src = options.image;
+      }
+      else finish(drawTile(options, null));
+    }; const scheduleRepair = (hard = false) => {
+      if (repairQueued || destroyed) return; repairQueued = true; requestAnimationFrame(() => {
+        repairQueued = false; repairing = true; Object.assign(container.style, fixedStyle()); styleLayer(info || drawTile(options, null)); attach(hard); requestAnimationFrame(() => {
+          repairing = false;
+        });
+      });
+    }; const observer = new MutationObserver((records) => {
+      if (repairing || destroyed) return; let hard = false; let changed = false; records.forEach((record) => {
+        if (record.type === 'childList' && [...record.removedNodes].includes(layer)) {
+          hard = true; changed = true;
+        }
+        if (record.type === 'attributes' && record.target === layer) changed = true; if (record.type === 'attributes' && record.target === container && record.attributeName === 'style') changed = true;
+      }); if (changed) scheduleRepair(hard);
+    }); observer.observe(container, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden']
+    }); render(); return {
+      id, nativeElement: container, getLayer: () => layer, getInfo: () => info, getStats: () => ({
+        removeCount, attached: layer.parentElement === container, destroyed, imageFallback
+      }), update(next = {
+      }) {
+        options = {
+          ...options, ...next, font: {
+            ...(options.font || {
+            }), ...(next.font || {
+            })
+          }
+        }; render();
+      }, destroy() {
+        destroyed = true; observer.disconnect(); if (layer.parentElement) layer.remove(); if (container.hasAttribute('data-portal-body')) container.removeAttribute('data-ant-component');
+      }, restore() {
+        destroyed = false; container.setAttribute('data-ant-component', 'Watermark'); layer = document.createElement('div'); layer.dataset.watermarkLayer = String(id); layer.setAttribute('aria-hidden', 'true'); observer.observe(container, {
+          childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden']
+        }); render();
+      }
+    };
+  }
+  const instances = {
+    single: createWatermark(one('[data-watermark-host="single"]'), {
+      content: '仅供审阅'
+    }), multi: createWatermark(one('[data-watermark-host="multi"]'), {
+      content: [{
+        text: '访问范围', font: {
+          fontSize: 15, fontWeight: 600
+        }
+      }, {
+        text: '日期 2026-08-26', font: {
+          fontSize: 12, fontStyle: 'italic'
+        }
+      }]
+    }), image: createWatermark(one('[data-watermark-host="image"]'), {
+      image: validImage, content: '图像回退', width: 120, height: 64
+    }), fallback: createWatermark(one('[data-watermark-host="fallback"]'), {
+      image: 'data:image/png;base64,invalid', content: '图片失败 · 文字回退', onImageFallback: () => {
+        one('[data-fallback-live]').textContent = '图片加载失败，已回退到文字水印'; one('[data-fallback-live]').classList.add('success');
+      }
+    }), config: createWatermark(one('[data-watermark-host="config"]'), {
+      content: '仅供审阅'
+    }), table: createWatermark(one('[data-watermark-host="table"]'), {
+      content: '数据标识', gap: [118, 92], offset: [59, 46], zIndex: 24
+    })
+  };
+  let tamperRemovals = 0; const tamperHost = one('[data-watermark-host="tamper"]'); const newTamper = () => createWatermark(tamperHost, {
+    content: '受保护内容', onRemove: () => {
+      tamperRemovals += 1; one('[data-tamper-live]').textContent = `检测到外部删除，已恢复 · onRemove ${tamperRemovals} 次`;
+    }
+  }); instances.tamper = newTamper(); const configForm = one('[data-config-form]'); const updateConfig = () => {
+    const data = new FormData(configForm); const content = String(data.get('content') || '').trim(); const fontSize = Number(data.get('fontSize')); const rotate = Number(data.get('rotate')); const gapX = Number(data.get('gapX')); const gapY = Number(data.get('gapY')); const offsetX = Number(data.get('offsetX')); const offsetY = Number(data.get('offsetY')); one('[data-value="size"]').textContent = `${fontSize}px`; one('[data-value="rotate"]').textContent = `${rotate}°`; one('[data-value="gapX"]').textContent = `${gapX}px`; one('[data-value="gapY"]').textContent = `${gapY}px`; one('[data-config-readout]').textContent = `${fontSize}px`; one('[data-gap-readout]').textContent = `${gapX}`; all('.slider-control', configForm).forEach((input) => {
+      const min = Number(input.min); const max = Number(input.max); const percent = max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0; input.style.setProperty('--slider-percent', `${percent}%`);
+    }); instances.config.update({
+      content, font: {
+        fontSize
+      }, rotate, gap: [gapX, gapY], offset: [offsetX, offsetY]
+    }); one('[data-config-live]').textContent = `当前配置：${content || '空内容'} · ${fontSize}px · ${rotate}°`;
+  }; configForm.addEventListener('input', updateConfig); configForm.addEventListener('change', updateConfig); one('[data-dpr-readout]').textContent = `${(window.devicePixelRatio || 1).toFixed(2)}x`; one('[data-underlay-action]').addEventListener('click', () => {
+    one('[data-underlay-live]').textContent = '点击成功：水印没有阻断底层按钮'; one('[data-underlay-live]').className = 'live success';
+  });
+  let activeOverlay = null;
+  let activePortalWatermark = null;
+  let lastTrigger = null;
+  let savedOverflow = '';
+  const pageRoot = one('[data-component="watermark"]');
+  const overlayFocusable = (overlay) => all('button:not([hidden]):not(:disabled),input:not([hidden]):not(:disabled),[tabindex]:not([tabindex="-1"])', overlay).filter((node) => node.offsetParent !== null);
+  const closeOverlay = () => {
+    if (!activeOverlay) return;
+    activePortalWatermark?.destroy();
+    activePortalWatermark = null;
+    activeOverlay.hidden = true;
+    activeOverlay = null;
+    pageRoot.inert = false;
+    document.body.style.overflow = savedOverflow;
+    lastTrigger?.focus();
+  };
+  const openOverlay = (trigger) => {
+    const type = trigger.dataset.open;
+    const inherit = trigger.dataset.inherit === 'true';
+    activeOverlay = one(type === 'modal' ? '[data-modal]' : '[data-drawer]');
+    lastTrigger = trigger;
+    savedOverflow = document.body.style.overflow;
+    activeOverlay.hidden = false;
+    pageRoot.inert = true;
+    document.body.style.overflow = 'hidden';
+    const body = one('[data-portal-body]', activeOverlay);
+    if (inherit) activePortalWatermark = createWatermark(body, {
+      content: '仅供审阅', gap: [92, 84], offset: [46, 42]
+    });
+    one('h2', activeOverlay).focus();
+  };
+  all('[data-open]').forEach((button) => button.addEventListener('click', () => openOverlay(button)));
+  all('[data-close]').forEach((button) => button.addEventListener('click', closeOverlay));
+  all('.overlay').forEach((overlay) => overlay.addEventListener('mousedown', (event) => {
+    if (event.target === overlay || event.target.classList.contains('modal-shell')) closeOverlay();
+  }));
+  document.addEventListener('keydown', (event) => {
+    if (!activeOverlay) return;
+    if (event.key === 'Escape') {
+      event.preventDefault(); closeOverlay(); return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = overlayFocusable(activeOverlay);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first) return;
+    const currentIndex = focusable.indexOf(document.activeElement);
+    if (event.shiftKey && currentIndex <= 0) {
+      event.preventDefault(); last.focus();
+    }
+    else if (!event.shiftKey && (currentIndex < 0 || document.activeElement === last)) {
+      event.preventDefault(); first.focus();
+    }
+  });
+  all('[data-portal-action]').forEach((button) => button.addEventListener('click', () => {
+    one('[data-portal-live]', button.closest('.overlay')).textContent = '操作成功：水印层保持不可交互';
+  }));
+  all('[data-table-action]').forEach((button) => button.addEventListener('click', () => {
+    one('[data-table-live]').textContent = `${button.textContent}操作已触发；水印未阻断点击`;
+  })); all('[data-tamper]').forEach((button) => button.addEventListener('click', () => {
+    const action = button.dataset.tamper; const instance = instances.tamper; const layer = instance?.getLayer(); if (action === 'remove') layer.remove(); if (action === 'style') layer.setAttribute('style', ''); if (action === 'hidden') {
+      layer.className = 'external-change'; layer.setAttribute('hidden', '');
+    }
+    if (action === 'container') tamperHost.setAttribute('style', ''); if (action === 'empty') instance.update({
+      content: ''
+    }); if (action === 'destroy') {
+      instance.destroy(); button.hidden = true; one('[data-tamper="restore"]').hidden = false; one('[data-tamper-live]').textContent = `正常销毁 · onRemove ${tamperRemovals} 次`; return;
+    }
+    if (action === 'restore') {
+      instances.tamper = newTamper(); button.hidden = true; one('[data-tamper="destroy"]').hidden = false; one('[data-tamper-live]').textContent = `水印已重新启用 · onRemove ${tamperRemovals} 次`; return;
+    }
+    if (action === 'empty') {
+      one('[data-tamper-live]').textContent = '空内容：保留容器，不绘制伪图块';
+    }
+    else {
+      raf(() => {
+        one('[data-tamper-live]').textContent = `已恢复 ${action} 改写 · onRemove ${tamperRemovals} 次`;
+      });
+    }
+  })); one('[data-direction]').addEventListener('click', () => {
+    const next = document.documentElement.dir === 'rtl' ? 'ltr' : 'rtl'; document.documentElement.dir = next; one('[data-tamper-live]').textContent = `方向已切换为 ${next.toUpperCase()} · 水印保持可用`;
+  }); updateConfig();
+})();
+</script>
+  </body>
+</html>

@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Popover 气泡卡片 · Ant Design Web D</title>
+  <style>
+    :root{
+      --primary-default:#376FE6;--primary:#376FE6;--primary-action:#376FE6;--primary-text:#2F64D8;--action-text:#FFFFFF;--primary-hover:#2F64D8;--primary-active:#2859C5;--primary-soft:#F3F7FF;
+      --canvas:#F6F8FB;--surface:#FFFFFF;--border:#E3E8EF;--divider:#E9EDF3;--control-border:#C9D2DE;--control-hover:#AAB5C4;
+      --text:#2B3447;--secondary:#5F697C;--weak:#667085;
+      --success:#12A06A;--warning:#F2A51A;--danger:#F04455;
+      --control-radius:4px;--module-radius:6px;--overlay-radius:10px;--shadow:0 6px 20px rgba(16,24,40,0.10);
+    }
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{background:var(--canvas)}
+    body{margin:0;background:var(--canvas);color:var(--text);font:14px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+    button,a{font:inherit;letter-spacing:0}
+    button{color:inherit}
+    .page{width:min(1180px,calc(100% - 32px));margin:20px auto 40px}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:12px}
+    .page-head h1{margin:0;font-size:18px;line-height:26px;font-weight:600}
+    .page-head p{margin:2px 0 0;color:var(--secondary)}
+    .contract{flex:0 0 auto;color:var(--secondary);font-size:12px}
+    .contract span+span::before{content:" · ";color:var(--weak)}
+    .section{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--module-radius);overflow:visible}
+    .section-head{min-height:44px;padding:10px 16px;border-bottom:1px solid var(--divider);display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .section-head h2{margin:0;font-size:16px;line-height:24px;font-weight:600}
+    .section-note{margin:0;color:var(--secondary);font-size:12px;line-height:18px;text-align:right}
+    .section-body{padding:16px}
+    .button,.icon-button,.text-button,.placement-button,.context-target{
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--control-border);border-radius:var(--control-radius);background:var(--surface);cursor:pointer;text-decoration:none;white-space:nowrap
+    }
+    .button:hover,.icon-button:hover,.placement-button:hover,.context-target:hover{border-color:var(--control-hover);color:var(--primary-hover)}
+    .button:focus-visible,.icon-button:focus-visible,.text-button:focus-visible,.placement-button:focus-visible,.context-target:focus-visible,.popover a:focus-visible,.popover button:focus-visible{outline:2px solid var(--primary-default);outline-offset:2px}
+    .button.primary{border-color:var(--primary-action);background:var(--primary-action);color:var(--action-text)}
+    .button.primary:hover{background:var(--primary-hover);color:var(--action-text)}
+    .icon-button{width:32px;padding:0}
+    .icon-button svg{width:15px;height:15px}
+    .text-button{min-height:24px;display:inline-flex;align-items:center;padding:0;border:0;background:none;color:var(--primary-text)}
+    .text-button:hover{color:var(--primary-hover)}
+    .subtle{color:var(--secondary)}
+    .table-wrap{border:1px solid var(--border);border-radius:var(--module-radius);overflow-x:auto;overflow-y:hidden}
+    table{width:100%;min-width:780px;border-collapse:collapse;table-layout:fixed}
+    th{height:40px;padding:9px 12px;background:#F7F9FC;color:var(--secondary);font-size:14px;line-height:22px;font-weight:500;text-align:left}
+    td{height:48px;padding:7px 12px 8px;border-top:1px solid var(--divider);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+    .status{display:inline-flex;align-items:center;gap:6px}
+    .status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--success)}
+    .status.warning::before{background:var(--warning)}
+    .status.danger::before{background:var(--danger)}
+    .intro-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.55fr);gap:16px;align-items:stretch}
+    .anatomy{min-height:222px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--module-radius);background:#FCFDFE;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:10px}
+    .anatomy-caption{position:relative;z-index:2}
+    .anatomy-caption strong{display:block;font-weight:600}
+    .anatomy-caption span{color:var(--secondary);font-size:12px}
+    .static-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px}
+    .static-popover{position:relative;width:280px}
+    .static-popover .popover-arrow{left:50%;bottom:-5px;transform:translateX(-50%) rotate(45deg)}
+    .trigger-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .trigger-cell{min-height:98px;padding:14px;border:1px solid var(--border);border-radius:var(--module-radius);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px}
+    .trigger-cell strong{display:block;font-weight:500}
+    .trigger-cell p{margin:2px 0 0;color:var(--secondary);font-size:12px;line-height:18px}
+    .content-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .content-sample{position:relative;min-height:172px;padding:14px;border:1px solid var(--border);border-radius:var(--module-radius);display:flex;align-items:flex-end;justify-content:center;background:#FCFDFE}
+    .content-sample .static-popover{width:min(100%,280px)}
+    .content-sample .popover-arrow{display:none}
+    .content-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--divider)}
+    .placement-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:stretch}
+    .placement-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .placement-button{height:28px;padding:0 8px;font-size:12px}
+    .placement-button[aria-pressed="true"]{border-color:var(--primary-text);background:var(--primary-soft);color:var(--primary-text)}
+    .placement-stage{position:relative;min-height:250px;border:1px solid var(--border);border-radius:var(--module-radius);background:#FCFDFE;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .placement-stage::before,.placement-stage::after{content:"";position:absolute;background:var(--divider)}
+    .placement-stage::before{left:16px;right:16px;top:50%;height:1px}
+    .placement-stage::after{top:16px;bottom:16px;left:50%;width:1px}
+    .placement-stage .button{position:relative;z-index:1}
+    .placement-help{margin:12px 0 0;color:var(--secondary);font-size:12px}
+    .boundary-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .boundary-cell{position:relative;min-height:154px;padding:14px;border:1px solid var(--border);border-radius:var(--module-radius);overflow:hidden}
+    .boundary-cell h3{margin:0;font-size:14px;font-weight:500}
+    .boundary-cell p{margin:2px 0 14px;color:var(--secondary);font-size:12px}
+    .edge-zone{height:70px;border:1px solid var(--divider);background:#FCFDFE;display:flex;align-items:flex-start;justify-content:flex-start;padding:8px}
+    .empty-result{height:30px;display:flex;align-items:center;color:var(--secondary);font-size:12px}
+    .rtl-box{direction:rtl;text-align:right}
+    .popover{position:fixed;z-index:60;width:max-content;max-width:min(360px,calc(100vw - 16px));filter:drop-shadow(0 6px 20px rgba(16,24,40,0.10));animation:popover-in 180ms cubic-bezier(0.22,1,0.36,1)}
+    .popover[data-popup-container="local"]{position:absolute}
+    .popover.static-popover{position:relative;z-index:1;max-width:100%;filter:drop-shadow(0 6px 20px rgba(16,24,40,0.10));animation:none}
+    .popover-container{position:relative;min-width:177px;max-width:100%;padding:12px;border:1px solid var(--border);border-radius:var(--overlay-radius);background:var(--surface);color:var(--text)}
+    .popover-title{margin-bottom:4px;font-weight:600;overflow-wrap:anywhere}
+    .popover-content{overflow-wrap:anywhere;white-space:normal}
+    .popover-content p{margin:0}
+    .popover-content .meta{margin-top:4px;color:var(--secondary);font-size:12px;line-height:18px}
+    .popover-arrow{position:absolute;z-index:-1;width:10px;height:10px;border:1px solid var(--border);background:var(--surface);transform:rotate(45deg)}
+    .popover[data-placement^="top"] .popover-arrow{bottom:-5px;border-left:0;border-top:0}
+    .popover[data-placement^="bottom"] .popover-arrow{top:-5px;border-right:0;border-bottom:0}
+    .popover[data-placement^="left"] .popover-arrow{right:-5px;border-left:0;border-bottom:0}
+    .popover[data-placement^="right"] .popover-arrow{left:-5px;border-right:0;border-top:0}
+    .popover[data-placement="top"] .popover-arrow,.popover[data-placement="bottom"] .popover-arrow{left:calc(50% - 5px)}
+    .popover[data-placement="topLeft"] .popover-arrow,.popover[data-placement="bottomLeft"] .popover-arrow{left:16px}
+    .popover[data-placement="topRight"] .popover-arrow,.popover[data-placement="bottomRight"] .popover-arrow{right:16px}
+    .popover[data-placement="left"] .popover-arrow,.popover[data-placement="right"] .popover-arrow{top:calc(50% - 5px)}
+    .popover[data-placement="leftTop"] .popover-arrow,.popover[data-placement="rightTop"] .popover-arrow{top:14px}
+    .popover[data-placement="leftBottom"] .popover-arrow,.popover[data-placement="rightBottom"] .popover-arrow{bottom:14px}
+    .popover[data-point-at-center][data-placement^="top"] .popover-arrow,.popover[data-point-at-center][data-placement^="bottom"] .popover-arrow{left:calc(50% - 5px);right:auto}
+    .popover[data-point-at-center][data-placement^="left"] .popover-arrow,.popover[data-point-at-center][data-placement^="right"] .popover-arrow{top:calc(50% - 5px);bottom:auto}
+    .popover.no-arrow .popover-arrow{display:none}
+    .popover.rtl{direction:rtl;text-align:right}
+    .inline-link{min-height:24px;display:inline-flex;align-items:center;color:var(--primary-text);text-decoration:none}
+    .inline-link:hover{text-decoration:underline}
+    .open-trigger{border-color:var(--primary-text)!important;color:var(--primary-text)!important}
+    .button.primary.open-trigger{border-color:var(--primary-action)!important;color:var(--action-text)!important}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @keyframes popover-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){.popover{animation:none}}
+    @media(max-width:900px){.intro-grid,.placement-layout{grid-template-columns:1fr}.trigger-row,.content-row{grid-template-columns:repeat(2,minmax(0,1fr))}.boundary-row{grid-template-columns:1fr}.content-sample{min-height:150px}.content-sample .popover-container{min-width:0}.section-note{max-width:55%}}
+    @media(max-width:560px){.page{width:calc(100% - 24px);margin-top:12px}.page-head,.section-head{align-items:flex-start;flex-direction:column;gap:4px}.contract{display:flex;flex-wrap:wrap}.section-note{max-width:none;text-align:left}}
+  </style>
+</head>
+<body>
+  <main class="page" data-platform="web" data-style="web-d" data-design-system="web-d-v3" data-component="popover" data-artifact-role="component-specimen" data-validation-profile="component-reference">
+    <header class="page-head">
+      <div><h1>Popover 气泡卡片</h1><p>在当前对象附近补充信息或承载低风险轻量操作。</p></div>
+      <div class="contract"><span>正文 14px</span><span>浮层圆角 10px</span><span>纯白浮层</span><span>层级 60</span></div>
+    </header>
+
+    <section class="section" aria-labelledby="context-title">
+      <div class="section-head"><h2 id="context-title">上下文信息</h2><p class="section-note">内容依附当前对象；含操作时使用 click</p></div>
+      <div class="section-body intro-grid">
+        <div class="table-wrap" data-ant-component="Table">
+          <table aria-label="内容条目列表">
+            <colgroup><col style="width:22%"><col style="width:25%"><col style="width:18%"><col style="width:20%"><col style="width:15%"></colgroup>
+            <thead><tr><th>条目编号</th><th>条目名称</th><th>维护人</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>ITEM-018</td><td>月度摘要</td><td>内容小组</td><td><span class="status">处理中</span></td><td><button id="risk-trigger" class="text-button" type="button" data-ant-component="Button">查看风险</button></td></tr>
+              <tr><td>ITEM-012</td><td>反馈归档</td><td>内容小组</td><td><span class="status warning">待确认</span></td><td><button id="detail-trigger" class="text-button" type="button" data-ant-component="Button">查看详情</button></td></tr>
+              <tr><td>ITEM-097</td><td>数据复核</td><td>内容小组</td><td><span class="status danger">有风险</span></td><td><button class="text-button" type="button" data-ant-component="Button">处理</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="anatomy">
+          <div class="anatomy-caption"><strong>标准结构</strong><span>箭头、标题、正文与低风险操作</span></div>
+          <div class="static-wrap">
+            <div class="popover static-popover" data-ant-component="Popover" data-ant-semantic="root" data-placement="top" role="dialog" aria-label="条目风险">
+              <span class="popover-arrow" data-ant-semantic="arrow" aria-hidden="true"></span>
+              <div class="popover-container" data-ant-semantic="container"><div class="popover-title" data-ant-semantic="title">条目风险</div><div class="popover-content" data-ant-semantic="content"><p>当前存在 2 项待确认内容。</p><div class="meta">最近检查：今天 10:32</div><div class="content-actions"><a class="inline-link" href="#context-title">查看详情</a></div></div></div>
+            </div>
+            <button class="button" type="button" aria-describedby="static-popover-description">查看风险</button>
+            <span id="static-popover-description" class="sr-only">上方展示标准气泡卡片结构</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="trigger-title">
+      <div class="section-head"><h2 id="trigger-title">触发方式</h2><p class="section-note">无操作用 hover+focus；含操作用 click；右键只用于专业工具</p></div>
+      <div class="section-body trigger-row">
+        <div class="trigger-cell"><div><strong>Hover + Focus</strong><p>指标口径等不可交互说明</p></div><button id="hover-trigger" class="button" type="button" data-ant-component="Button">查看统计口径</button></div>
+        <div class="trigger-cell"><div><strong>Focus</strong><p>键盘聚焦时可读取补充信息</p></div><button id="focus-trigger" class="button" type="button" data-ant-component="Button">聚焦查看</button></div>
+        <div class="trigger-cell"><div><strong>Click</strong><p>包含链接或按钮的轻量内容</p></div><button id="click-trigger" class="button primary" type="button" data-ant-component="Button">打开快捷操作</button></div>
+        <div class="trigger-cell"><div><strong>Context Menu</strong><p>对象明确支持右键时使用</p></div><button id="context-trigger" class="context-target" type="button" data-ant-component="Button">右键查看对象信息</button></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="content-title">
+      <div class="section-head"><h2 id="content-title">内容结构</h2><p class="section-note">标题可省略；正文保持短小；操作通常不超过两个</p></div>
+      <div class="section-body content-row">
+        <div class="content-sample"><div class="popover static-popover no-arrow" role="tooltip"><div class="popover-container"><div class="popover-title" style="margin-bottom:0">数据已同步</div></div></div></div>
+        <div class="content-sample"><div class="popover static-popover no-arrow" role="tooltip"><div class="popover-container"><div class="popover-content">数据每 10 分钟更新一次。</div></div></div></div>
+        <div class="content-sample"><div class="popover static-popover no-arrow" role="tooltip"><div class="popover-container"><div class="popover-title">进度摘要</div><div class="popover-content"><p>已完成条目数 / 计划条目总数。</p><div class="meta">统计周期：最近 30 天</div></div></div></div></div>
+        <div class="content-sample"><div class="popover static-popover no-arrow" role="dialog" aria-label="协作信息"><div class="popover-container"><div class="popover-title">协作信息</div><div class="popover-content"><p>内容小组 · 维护队列</p><div class="meta">今天 11:20 更新</div><div class="content-actions"><button class="text-button" type="button">关闭</button><a class="inline-link" href="#content-title">查看档案</a></div></div></div></div></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="placement-title">
+      <div class="section-head"><h2 id="placement-title">方位与自动调整</h2><p class="section-note">12 个 placement 使用同一浮层；靠近边界时自动翻转或位移</p></div>
+      <div class="section-body placement-layout">
+        <div>
+          <div class="placement-controls" role="group" aria-label="选择气泡卡片方位">
+            <button class="placement-button" data-placement="topLeft" type="button">topLeft</button><button class="placement-button" data-placement="top" type="button" aria-pressed="true">top</button><button class="placement-button" data-placement="topRight" type="button">topRight</button>
+            <button class="placement-button" data-placement="leftTop" type="button">leftTop</button><button class="placement-button" data-placement="left" type="button">left</button><button class="placement-button" data-placement="leftBottom" type="button">leftBottom</button>
+            <button class="placement-button" data-placement="rightTop" type="button">rightTop</button><button class="placement-button" data-placement="right" type="button">right</button><button class="placement-button" data-placement="rightBottom" type="button">rightBottom</button>
+            <button class="placement-button" data-placement="bottomLeft" type="button">bottomLeft</button><button class="placement-button" data-placement="bottom" type="button">bottom</button><button class="placement-button" data-placement="bottomRight" type="button">bottomRight</button>
+          </div>
+          <p class="placement-help">点击方位后，右侧同一个触发控件会按所选位置重新打开。默认显示箭头并保留 8px 视口安全边距。</p>
+        </div>
+        <div id="placement-stage" class="placement-stage"><button id="placement-trigger" class="button primary" type="button">定位目标</button></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="boundary-title">
+      <div class="section-head"><h2 id="boundary-title">边界与状态</h2><p class="section-note">边缘自动修正；空内容不打开；RTL 保持相同语义</p></div>
+      <div class="section-body boundary-row">
+        <div class="boundary-cell"><h3>视口边缘</h3><p>请求 topLeft，空间不足时自动调整。</p><div class="edge-zone"><button id="edge-trigger" class="button" type="button">靠近边缘</button></div></div>
+        <div class="boundary-cell"><h3>空内容与数字 0</h3><p>空标题和空正文不生成浮层，数字 0 有效。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="empty-trigger" class="button" type="button">空内容</button><button id="zero-trigger" class="button" type="button">数字 0</button></div><div id="empty-result" class="empty-result">等待操作</div></div>
+        <div class="boundary-cell rtl-box"><h3>RTL 方向</h3><p>方向与对齐镜像，内容语义不变。</p><button id="rtl-trigger" class="button" type="button">打开 RTL 气泡卡片</button></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="state-title">
+      <div class="section-head"><h2 id="state-title">受控与生命周期</h2><p class="section-note">open 由单一状态源维护；fresh 与销毁策略互不混淆</p></div>
+      <div class="section-body boundary-row">
+        <div class="boundary-cell">
+          <h3>Controlled open</h3><p>外部开关与触发器共享同一个 open 状态。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="controlled-trigger" class="button primary" type="button">打开受控卡片</button><button id="controlled-toggle" class="text-button" data-popover-control type="button">切换 open</button></div>
+          <div id="controlled-result" class="empty-result">open=false</div>
+        </div>
+        <div class="boundary-cell">
+          <h3>fresh</h3><p>关闭后保留节点；再次打开时重新读取内容。</p>
+          <button id="fresh-trigger" class="button" type="button">打开 fresh</button><div id="fresh-result" class="empty-result">内容版本 1</div>
+        </div>
+        <div class="boundary-cell">
+          <h3>destroyOnHidden</h3><p>关闭后移除浮层 DOM，再次打开重新创建。</p>
+          <button id="destroy-trigger" class="button" type="button">打开并销毁</button><div id="destroy-result" class="empty-result">节点未创建</div>
+        </div>
+      </div>
+      <div class="section-body" style="padding-top:0">
+        <div class="boundary-cell" style="min-height:126px">
+          <h3>嵌套边界</h3><p>子 Popover 打开时父级保持可用；关闭父级会同步关闭子级。</p>
+          <button id="nested-trigger" class="button" type="button">打开父级卡片</button>
+        </div>
+      </div>
+    </section>
+    <div class="sr-only" aria-live="polite" aria-atomic="true" data-announcer></div>
+  </main>
+
+  <script>
+    (() => {
+      const active = new Set();
+      const announcer = document.querySelector('[data-announcer]');
+      let seed = 0;
+      const renderable = (value) => value === 0 || (value !== null && value !== undefined && value !== false && value !== '');
+      const valueOf = (value) => typeof value === 'function' ? value() : value;
+      const isAncestor = (ancestor, item) => Boolean(item && item.parent && (item.parent === ancestor || isAncestor(ancestor, item.parent)));
+      const closeOthers = (current) => active.forEach((item) => {
+        if (item !== current && !isAncestor(item, current) && !isAncestor(current, item)) item.close(false);
+      });
+
+      function createPopover(trigger, input) {
+        const options = Object.assign({ placement:'top', trigger:'hover', arrow:true, autoAdjustOverflow:true, mouseEnterDelay:100, mouseLeaveDelay:100, fresh:false, destroyOnHidden:false, zIndex:60 }, input || {});
+        const id = `popover-${++seed}`;
+        let popup = null;
+        let openTimer = 0;
+        let closeTimer = 0;
+        let opened = Boolean(options.defaultOpen);
+        let currentPlacement = options.placement;
+        let cachedValues = null;
+        let hostElement = document.body;
+        const modes = Array.isArray(options.trigger) ? options.trigger : [options.trigger];
+        const children = new Set();
+        const controlled = Object.prototype.hasOwnProperty.call(options, 'open');
+
+        function contentValue() { return { title:valueOf(options.title), content:valueOf(options.content) }; }
+        function hasContent() { const values = contentValue(); return renderable(values.title) || renderable(values.content); }
+        function appendValue(host, value) {
+          if (!renderable(value)) return;
+          if (value instanceof Node) host.append(value);
+          else host.textContent = String(value);
+        }
+        function semanticClass(host, value) {
+          if (typeof value === 'string' && value.trim()) host.classList.add(...value.trim().split(/\s+/));
+        }
+        function semanticStyle(host, value) { if (value && typeof value === 'object') Object.assign(host.style, value); }
+        function build() {
+          if (popup && !options.fresh) return popup;
+          if (!hasContent()) return popup;
+          if (popup) popup.remove();
+          const values = contentValue();
+          cachedValues = options.fresh || !cachedValues ? values : cachedValues;
+          const shown = cachedValues;
+          popup = document.createElement('div');
+          popup.className = `popover${options.rtl ? ' rtl' : ''}${options.arrow === false ? ' no-arrow' : ''}`;
+          popup.id = id; popup.dataset.antComponent = 'Popover'; popup.dataset.antSemantic = 'root'; popup.dataset.placement = options.placement; popup.dataset.semanticRoot = 'root'; popup.style.visibility = 'hidden'; popup.style.display = 'block'; popup.style.zIndex = String(options.zIndex);
+          if (options.arrow && typeof options.arrow === 'object' && options.arrow.pointAtCenter) popup.dataset.pointAtCenter = 'true';
+          semanticClass(popup, options.classNames?.root || options.overlayClassName);
+          semanticStyle(popup, options.styles?.root || options.overlayStyle);
+          const arrow = document.createElement('span'); arrow.className = 'popover-arrow'; arrow.dataset.antSemantic = 'arrow'; arrow.setAttribute('aria-hidden','true');
+          semanticClass(arrow, options.classNames?.arrow); semanticStyle(arrow, options.styles?.arrow);
+          const container = document.createElement('div'); container.className = 'popover-container'; container.dataset.semantic = 'container'; container.dataset.antSemantic = 'container';
+          semanticClass(container, options.classNames?.container); semanticStyle(container, options.styles?.container || options.overlayInnerStyle);
+          if (renderable(shown.title)) { const title = document.createElement('div'); title.className = 'popover-title'; title.dataset.semantic = 'title'; title.dataset.antSemantic = 'title'; semanticClass(title, options.classNames?.title); semanticStyle(title, options.styles?.title); appendValue(title, shown.title); container.append(title); }
+          if (renderable(shown.content)) { const content = document.createElement('div'); content.className = 'popover-content'; content.dataset.semantic = 'content'; content.dataset.antSemantic = 'content'; semanticClass(content, options.classNames?.content); semanticStyle(content, options.styles?.content); appendValue(content, shown.content); container.append(content); }
+          popup.append(arrow,container);
+          popup.setAttribute('role',container.querySelector('button,a,input,select,textarea') ? 'dialog' : 'tooltip');
+          if (popup.getAttribute('role') === 'dialog' && renderable(shown.title)) popup.setAttribute('aria-label',String(shown.title));
+          const host = options.getPopupContainer?.(trigger) || document.body;
+          hostElement = host || document.body;
+          hostElement.append(popup);
+          popup.dataset.popupContainer = hostElement === document.body ? 'body' : 'local';
+          popup.addEventListener('mouseenter', () => clearTimeout(closeTimer));
+          popup.addEventListener('mouseleave', () => { if (modes.includes('hover')) scheduleClose(false); });
+          popup.addEventListener('focusin', () => clearTimeout(closeTimer));
+          popup.addEventListener('focusout', () => { if (modes.includes('focus')) setTimeout(() => { if (popup && !popup.contains(document.activeElement) && document.activeElement !== trigger) close(false); },0); });
+          return popup;
+        }
+        function coordinates(placement, triggerRect, popupRect) {
+          const gap = 10;
+          let left = triggerRect.left + (triggerRect.width - popupRect.width) / 2;
+          let top = triggerRect.top - popupRect.height - gap;
+          if (placement.startsWith('bottom')) top = triggerRect.bottom + gap;
+          if (placement.startsWith('left')) { left = triggerRect.left - popupRect.width - gap; top = triggerRect.top + (triggerRect.height - popupRect.height) / 2; }
+          if (placement.startsWith('right')) { left = triggerRect.right + gap; top = triggerRect.top + (triggerRect.height - popupRect.height) / 2; }
+          if (placement.endsWith('Left')) left = triggerRect.left;
+          if (placement.endsWith('Right')) left = triggerRect.right - popupRect.width;
+          if (placement.endsWith('Top')) top = triggerRect.top;
+          if (placement.endsWith('Bottom')) top = triggerRect.bottom - popupRect.height;
+          return { left, top };
+        }
+        function opposite(placement) {
+          if (placement.startsWith('top')) return placement.replace('top','bottom');
+          if (placement.startsWith('bottom')) return placement.replace('bottom','top');
+          if (placement.startsWith('left')) return placement.replace('left','right');
+          if (placement.startsWith('right')) return placement.replace('right','left');
+          return placement;
+        }
+        function position() {
+          if (!popup || !opened) return;
+          const margin = 8;
+          const triggerRect = trigger.getBoundingClientRect();
+          const popupRect = popup.getBoundingClientRect();
+          let placement = options.placement;
+          let point = coordinates(placement,triggerRect,popupRect);
+          if (options.autoAdjustOverflow) {
+            const verticalFail = (placement.startsWith('top') && point.top < margin) || (placement.startsWith('bottom') && point.top + popupRect.height > innerHeight - margin);
+            const horizontalFail = (placement.startsWith('left') && point.left < margin) || (placement.startsWith('right') && point.left + popupRect.width > innerWidth - margin);
+            if (verticalFail || horizontalFail) { placement = opposite(placement); point = coordinates(placement,triggerRect,popupRect); }
+            point.left = Math.min(Math.max(point.left,margin),Math.max(margin,innerWidth-popupRect.width-margin));
+            point.top = Math.min(Math.max(point.top,margin),Math.max(margin,innerHeight-popupRect.height-margin));
+          }
+          currentPlacement = placement; popup.dataset.placement = placement;
+          if (hostElement !== document.body) {
+            const hostRect = hostElement.getBoundingClientRect();
+            point.left = point.left - hostRect.left + hostElement.scrollLeft;
+            point.top = point.top - hostRect.top + hostElement.scrollTop;
+          }
+          popup.style.left = `${Math.round(point.left)}px`; popup.style.top = `${Math.round(point.top)}px`; popup.style.visibility = 'visible';
+        }
+        function open() {
+          if (!hasContent()) { options.onEmpty?.(); return; }
+          if (controlled) { options.onOpenChange?.(true); opened = Boolean(valueOf(options.open)); }
+          else opened = true;
+          closeOthers(api); build(); active.add(api);
+          if (popup) { popup.style.display = 'block'; popup.style.visibility = 'hidden'; }
+          trigger.classList.add('open-trigger'); trigger.setAttribute('aria-expanded','true');
+          if (popup?.getAttribute('role') === 'dialog') trigger.setAttribute('aria-controls',id);
+          else trigger.setAttribute('aria-describedby',id);
+          requestAnimationFrame(position); if (!controlled) options.onOpenChange?.(true);
+        }
+        function close(returnFocus) {
+          clearTimeout(openTimer); clearTimeout(closeTimer);
+          if (!opened) return; opened = false; active.delete(api);
+          children.forEach((child) => child.close(false));
+          if (options.destroyOnHidden) { popup?.remove(); popup = null; cachedValues = null; } else if (popup) { popup.style.visibility = 'hidden'; popup.style.display = 'none'; }
+          trigger.classList.remove('open-trigger'); trigger.setAttribute('aria-expanded','false'); trigger.removeAttribute('aria-describedby'); trigger.removeAttribute('aria-controls');
+          if (controlled) { options.onOpenChange?.(false); opened = Boolean(valueOf(options.open)); }
+          else options.onOpenChange?.(false);
+          if (returnFocus) trigger.focus();
+        }
+        function toggle() { opened ? close(true) : open(); }
+        function scheduleOpen() { clearTimeout(closeTimer); openTimer = setTimeout(open,options.mouseEnterDelay); }
+        function scheduleClose(returnFocus) {
+          clearTimeout(openTimer);
+          closeTimer = setTimeout(() => {
+            const focusInside = document.activeElement === trigger || Boolean(popup?.contains(document.activeElement));
+            if (modes.includes('focus') && focusInside) return;
+            close(returnFocus);
+          }, options.mouseLeaveDelay);
+        }
+        function setPlacement(value) { options.placement = value; if (opened) position(); }
+        function setArrow(value) { options.arrow = value; if (popup) { popup.classList.toggle('no-arrow',value === false); popup.toggleAttribute('data-point-at-center',Boolean(value?.pointAtCenter)); } }
+
+        if (modes.includes('click')) trigger.addEventListener('click',toggle);
+        if (modes.includes('contextMenu')) trigger.addEventListener('contextmenu',(event) => { event.preventDefault(); open(); });
+        if (modes.includes('hover')) { trigger.addEventListener('mouseenter',scheduleOpen); trigger.addEventListener('mouseleave',() => scheduleClose(false)); }
+        if (modes.includes('focus')) { trigger.addEventListener('focusin',open); trigger.addEventListener('focusout',() => setTimeout(() => { if (popup && !popup.contains(document.activeElement)) close(false); },0)); }
+        if (modes.includes('click') || modes.includes('contextMenu')) trigger.setAttribute('aria-haspopup','dialog');
+        trigger.setAttribute('aria-expanded','false');
+        const api = { open, close, toggle, position, setPlacement, setArrow, isOpen:() => opened, getPlacement:() => currentPlacement, getReturnFocus:() => modes.includes('click') || modes.includes('contextMenu'), parent:options.parent || null, children };
+        options.parent?.children?.add(api);
+        window.addEventListener('resize',position); window.addEventListener('scroll',position,true);
+        if (options.defaultOpen) requestAnimationFrame(open);
+        return api;
+      }
+
+      document.addEventListener('pointerdown',(event) => active.forEach((item) => {
+        if (!event.target.closest('.popover') && !event.target.closest('[aria-expanded="true"]') && !event.target.closest('[data-popover-control]')) item.close(false);
+      }),true);
+      document.addEventListener('keydown',(event) => { if (event.key === 'Escape') { const items = [...active]; items.at(-1)?.close(true); } });
+
+      const riskActions = document.createElement('div');
+      riskActions.innerHTML = '<p>2 项内容等待确认。</p><div class="meta">最近检查：今天 10:32</div><div class="content-actions"><button class="text-button" type="button" data-ant-component="Button" data-close>关闭</button><a class="inline-link" href="#context-title">查看详情</a></div>';
+      const riskApi = createPopover(document.getElementById('risk-trigger'),{ title:'条目风险',content:riskActions,trigger:'click',placement:'topRight' });
+      riskActions.querySelector('[data-close]').addEventListener('click',() => riskApi.close(true));
+      createPopover(document.getElementById('detail-trigger'),{ title:'条目详情',content:'内容已归档 128 条，仍有 6 条待分类。',trigger:'click',placement:'topRight' });
+
+      createPopover(document.getElementById('hover-trigger'),{ title:'有效转化率',content:'完成关键行为的用户数 / 访问用户数。',trigger:['hover','focus'],placement:'top' });
+      createPopover(document.getElementById('focus-trigger'),{ title:'键盘访问',content:'按 Escape 可关闭当前气泡卡片。',trigger:'focus',placement:'top' });
+      const clickActions = document.createElement('div');
+      clickActions.innerHTML = '<p>可在当前上下文完成轻量操作。</p><div class="content-actions"><button class="text-button" type="button" data-ant-component="Button" data-close>关闭</button><a class="inline-link" href="#content-title">查看规则</a></div>';
+      const clickApi = createPopover(document.getElementById('click-trigger'),{ title:'快捷操作',content:clickActions,trigger:'click',placement:'bottom' });
+      clickActions.querySelector('[data-close]').addEventListener('click',() => clickApi.close(true));
+      createPopover(document.getElementById('context-trigger'),{ title:'对象信息',content:'右键入口只用于明确支持上下文菜单的专业工具。',trigger:'contextMenu',placement:'bottom' });
+
+      const placementApi = createPopover(document.getElementById('placement-trigger'),{ title:'方位预览',content:'当前使用 top placement。',trigger:'click',placement:'top',getPopupContainer:() => document.getElementById('placement-stage') });
+      document.querySelectorAll('.placement-button[data-placement]').forEach((button) => button.addEventListener('click',() => {
+        document.querySelectorAll('.placement-button[data-placement]').forEach((item) => item.setAttribute('aria-pressed',String(item === button)));
+        placementApi.setPlacement(button.dataset.placement); placementApi.open();
+        const content = document.querySelector(`#${document.getElementById('placement-trigger').getAttribute('aria-describedby')} .popover-content`);
+        if (content) content.textContent = `当前使用 ${button.dataset.placement} placement。`;
+      }));
+
+      createPopover(document.getElementById('edge-trigger'),{ title:'已自动调整',content:'浮层保持在视口安全边距内。',trigger:'click',placement:'topLeft',arrow:{pointAtCenter:true} });
+      createPopover(document.getElementById('empty-trigger'),{ title:null,content:null,trigger:'click',onEmpty:() => { document.getElementById('empty-result').textContent='标题和正文都为空，不生成浮层'; announcer.textContent='空内容不会生成气泡卡片'; } });
+      createPopover(document.getElementById('zero-trigger'),{ content:0,trigger:'click',placement:'top',onOpenChange:(open) => { if (open) { document.getElementById('empty-result').textContent='数字 0 是有效内容'; announcer.textContent='数字零已作为有效内容打开'; } } });
+      createPopover(document.getElementById('rtl-trigger'),{ title:'RTL 信息',content:'方向和对齐已镜像，内容含义保持不变。',trigger:'click',placement:'topRight',rtl:true });
+
+      const controlledState = { open:false };
+      const controlledResult = document.getElementById('controlled-result');
+      const controlledApi = createPopover(document.getElementById('controlled-trigger'),{
+        title:'受控状态',content:'open 与 onOpenChange 共享同一个状态源。',trigger:'click',placement:'bottom',open:() => controlledState.open,
+        onOpenChange:(open) => { controlledState.open = open; controlledResult.textContent = `open=${open}`; announcer.textContent = open ? '受控气泡卡片已打开' : '受控气泡卡片已关闭'; }
+      });
+      document.getElementById('controlled-toggle').addEventListener('click',() => controlledState.open ? controlledApi.close(true) : controlledApi.open());
+
+      let freshVersion = 1;
+      const freshResult = document.getElementById('fresh-result');
+      const freshApi = createPopover(document.getElementById('fresh-trigger'),{ title:'fresh=true',content:() => `内容版本 ${freshVersion}`,trigger:'click',placement:'top',fresh:true,
+        onOpenChange:(open) => { if (!open) { freshVersion += 1; freshResult.textContent = `内容版本 ${freshVersion}`; announcer.textContent = 'fresh 内容已更新'; } }
+      });
+      const destroyResult = document.getElementById('destroy-result');
+      createPopover(document.getElementById('destroy-trigger'),{ title:'destroyOnHidden=true',content:'关闭后移除浮层 DOM。',trigger:'click',placement:'top',destroyOnHidden:true,
+        onOpenChange:(open) => { destroyResult.textContent = open ? '节点已创建' : '节点已销毁'; announcer.textContent = open ? '浮层节点已创建' : '浮层节点已销毁'; }
+      });
+
+      const nestedActions = document.createElement('div');
+      nestedActions.innerHTML = '<p>父级内容保持可用。</p><div class="content-actions"><button class="text-button" type="button" data-ant-component="Button" data-close-parent>关闭父级</button><button id="nested-child-trigger" class="text-button" type="button" data-ant-component="Button">打开子级</button></div>';
+      const nestedApi = createPopover(document.getElementById('nested-trigger'),{ title:'父级 Popover',content:nestedActions,trigger:'click',placement:'right',destroyOnHidden:true });
+      nestedActions.querySelector('[data-close-parent]').addEventListener('click',() => nestedApi.close(true));
+      createPopover(nestedActions.querySelector('#nested-child-trigger'),{ title:'子级 Popover',content:'子级关闭边界独立，焦点不会被锁定。',trigger:'click',placement:'right',parent:nestedApi });
+    })();
+  </script>
+</body>
+</html>

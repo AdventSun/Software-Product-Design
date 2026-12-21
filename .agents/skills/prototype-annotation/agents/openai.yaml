@@ -1,0 +1,4 @@
+interface:
+  display_name: "原型标注"
+  short_description: "结合 PRD 和已有原型，按页面或操作增删、修改 Web 与移动端业务标注"
+  default_prompt: "使用 $prototype-annotation 确认标注范围，结合现有 PRD 和项目实现更新指定 HTML 的业务标注，保留其他内容。"
