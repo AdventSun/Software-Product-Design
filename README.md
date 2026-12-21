@@ -30,7 +30,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "酒店日常订房管�
 
 演示订单保存在当前浏览器中。预览结束后，在终端按 `Ctrl+C` 停止服务。
 
-**发布酒店原型到自己的服务器**时，先完成[一次性配置](酒店日常订房管理系统/部署/README.md)，再从 [GitHub Actions](https://github.com/AdventSun/Software-Product-Design/actions/workflows/deploy-hotel.yml) 手动运行，或在 Mac 上双击 `酒店日常订房管理系统/部署/发布并打开酒店原型.command`。两种方式都只发布远程 `main` 中的酒店双端页面。
+**发布界面原型到自己的服务器**时，先完成[一次性配置](部署/README.md)，再打开 [GitHub Actions → 发布界面原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/deploy-hotel.yml)，选择 `main` 和项目目录，填写网站端口后手动运行。新项目在 `项目名/界面原型/` 或其子目录下放置 `index.html`，配置好提交钩子后，项目菜单随提交更新。
 
 ## 在 Codex 中使用技能
 

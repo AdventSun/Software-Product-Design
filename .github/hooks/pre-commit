@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+script=.github/scripts/sync_prototypes.py
+test -f "$script" || exit 0
+# 仅当提交新增、删除、移动入口或改变文件类型时才需要刷新。
+if git diff --cached --quiet --no-renames --diff-filter=ADT -- ':(glob)*/界面原型/**/index.html'; then
+  exit 0
+fi
+if [ "$(uname -s)" = Darwin ]; then
+  exec /usr/bin/python3 -B "$script" --staged
+fi
+exec python3 -B "$script" --staged
