@@ -32,6 +32,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "酒店日常订房管�
 
 **发布界面原型到自己的服务器**时，先完成[一次性配置](部署/README.md)，再打开 [GitHub Actions → 发布界面原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/deploy-hotel.yml)，选择 `main` 和项目目录，填写网站端口后手动运行。新项目在 `项目名/界面原型/` 或其子目录下放置 `index.html`，配置好提交钩子后，项目菜单随提交更新。
 
+**停止发布**时，先按[部署说明](部署/README.md#停止发布和恢复)升级服务器，再打开 [GitHub Actions → 停止发布界面原型](https://github.com/AdventSun/Software-Product-Design/actions/workflows/stop-prototype.yml)，选择 `main`、原项目和发布时使用的网站端口。停止后保留页面文件，重新发布即可恢复。
+
 ## 在 Codex 中使用技能
 
 用 Codex 打开本工作区，新建对话，按任务选择一条请求即可。左栏链接指向 [`.agents/skills/`](.agents/skills/) 下对应的 `SKILL.md`。

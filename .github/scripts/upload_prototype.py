@@ -1,40 +1,14 @@
 """通过一个受限 SSH 会话发送原型包，等待服务器验证网站入口。"""
 
 import os
-import re
 import select
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
+from prototype_ssh import ssh_command
 from prototypes import MIB, selection
-
-
-def ssh_command(directory, site, port):
-    for name, secret in (("HOST", "HOTEL_SSH_HOST"), ("SSH_KEY", "HOTEL_SSH_KEY"),
-                         ("HOST_KEY", "HOTEL_HOST_KEY")):
-        if not os.environ.get(name, "").strip():
-            raise ValueError(f"请配置 {secret}")
-    ssh_port = os.environ.get("SSH_PORT") or "22"
-    if not re.fullmatch(r"[1-9][0-9]{0,4}", ssh_port) or int(ssh_port) > 65535:
-        raise ValueError("请检查 HOTEL_SSH_PORT")
-
-    # 密钥只写到本次运行的私有临时目录，不在 ssh 的参数或环境中传递内容。
-    key = directory / "key"
-    known_hosts = directory / "known_hosts"
-    key.write_text(os.environ.pop("SSH_KEY").replace("\r", "").rstrip("\n") + "\n")
-    known_hosts.write_text("hotel-server " + os.environ.pop("HOST_KEY").strip() + "\n")
-    command = "publish-hotel" if port == "8080" else f"publish-prototype {site} {port}"
-    return [
-        "ssh", "-T", "-p", ssh_port, "-i", str(key),
-        "-o", "BatchMode=yes", "-o", "IdentitiesOnly=yes", "-o", "ConnectTimeout=20",
-        "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4",
-        "-o", "HostKeyAlias=hotel-server", "-o", "StrictHostKeyChecking=yes",
-        "-o", f"UserKnownHostsFile={known_hosts}",
-        "hotel-deploy@" + os.environ["HOST"], command,
-    ]
 
 
 def choose_archive(pipe, site, port):
@@ -125,9 +99,8 @@ def main():
         if archive.is_symlink() or not archive.is_file() or not 0 < archive.stat().st_size <= 64 * MIB:
             raise ValueError(f"发布包缺失或大小异常 {name}")
 
-    os.umask(0o077)
-    with tempfile.TemporaryDirectory(prefix="prototype-ssh-") as directory:
-        command = ssh_command(Path(directory), site, port)
+    remote = "publish-hotel" if port == "8080" else f"publish-prototype {site} {port}"
+    with ssh_command(remote) as command:
         upload(command, package_dir, site, port)
 
     url = f"http://服务器地址:{port}"
