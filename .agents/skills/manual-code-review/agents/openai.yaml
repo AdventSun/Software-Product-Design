@@ -1,0 +1,4 @@
+interface:
+  display_name: "人工代码审查指南"
+  short_description: "按业务事件串起流程图、伪代码、可折叠源码树与审查要点"
+  default_prompt: "请用 $manual-code-review 按交友名片指南的格式，整理当前功能的人工代码审查材料。"

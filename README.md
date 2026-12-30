@@ -1,6 +1,6 @@
 # 产品设计与 Codex 技能
 
-这里收录了 5 个产品设计案例和 7 个项目级 Codex 技能。第一次看原型，建议从[活动小组管理系统](活动小组管理系统/界面原型/index.html)开始。对照[需求文档（PRD）](活动小组管理系统/prd/20261209活动小组管理系统PRD-v1.md)，在活动详情、小组详情和活动汇总三个页面里走一遍报名、审批和到场登记。
+这里收录了 5 个产品设计案例和 8 个项目级 Codex 技能。第一次看原型，建议从[活动小组管理系统](活动小组管理系统/界面原型/index.html)开始。对照[需求文档（PRD）](活动小组管理系统/prd/20261209活动小组管理系统PRD-v1.md)，在活动详情、小组详情和活动汇总三个页面里走一遍报名、审批和到场登记。
 
 ## 项目导航
 
@@ -52,6 +52,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "酒店日常订房管�
 | [添加业务标注](.agents/skills/prototype-annotation/SKILL.md) | `$prototype-annotation 对照活动小组管理系统的 PRD，给界面原型/group.html 中的撤回申请操作标注可用条件和操作结果。` |
 | [生成原型画布](.agents/skills/prototype-canvas/SKILL.md) | `$prototype-canvas 根据活动小组管理系统/界面原型/group.html 生成画布，只展示该文件内的审批状态和弹窗。` |
 | [可视化编辑](.agents/skills/html-editor/SKILL.md) | `$html-editor 打开活动小组管理系统/界面原型/group.html，让我在本地工作台调整按钮文字和位置。` |
+| [编写人工代码审查指南](.agents/skills/manual-code-review/SKILL.md) | `$manual-code-review 梳理活动小组管理系统原型的报名和取消报名流程，按事件生成带流程图、伪代码、源码链接和审查要点的阅读指南。` |
 
 原型画布每次处理一个自包含 HTML，跨文件跳转需分开梳理。使用可视化编辑器时，请在请求中明确写出 `$html-editor`。
 
